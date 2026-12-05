@@ -401,6 +401,45 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - **On foot:** no engine, wind or skid sound; footsteps instead (`footStep` in `updateAudio`).
 - **Shared lines touched (merge hotspots):** the presence line (`xw: xwOut()`), `netUpdate` (`xwIn`), the `runFrame` list (`xFrame`), `xInput()` after readInput, the KeyF and gamepad interact chains (`venKey`), the keydown top (dance arrows), `fireGun` (`exp` return, shrink damage, `hit.ven`), `footFrame` trigger and reload lines, `reloadGun`, `setGun`, `cycleGun`, the digit keys, the ammo HUD, `actorFx`, `updateHeld`, `stepPcar`, the POI defs and `ven` kind, the `bCity` lot loop, `nukeMat`'s beam else, the heist payout, and `__drive`.
 
+## Phone HUD, backpack, gun models, walking, performance (V77-V88)
+- **Touch HUD (Hypershot-style):**
+  - The plate is smaller (12px). Health, armour and ammo are moved into `#vit` at top left by `vitSync()` on touch (also in cars).
+  - `#qbar` (top right) has 3 quick slots plus the backpack button `#bagBtn` (`BAGSVG`, a backpack icon). The slots are `QS = {s: [3], sig}`, saved in `dd-qs`.
+    - `qsFill` fills guns before fists.
+    - `qsAssign(i)`: picking from the backpack replaces the slot of the gun in your hand.
+    - `qsUpdate()` hides the bar unless `data-veh === 'foot'`. It also hides it while the tools menu, map, travel or servers are open, and places it under the tools.
+  - The backpack opens `#wbar` as a dropdown. `wbarFit()` puts it under `#qbar`, right-aligned, with the slot width measured from a real `.wslot`. Weapon tags are hidden on touch.
+  - Removed on touch: the `#tFW` Guns button, double-tap swap, drag-pick, and the gun-name toast. Fullscreen is hidden at max-height 360.
+  - `#tExit` (Get in / Get out) sits on the main screen above the pad, via `exitBtn()`.
+  - `xFrame` calls `wbarGuard(); wbarDecor(); vitSync(); qsUpdate(); exitBtn();` every frame.
+- **Map on phones:**
+  - Tapping the minimap opens the map. `#mapX` closes it; tapping outside the canvas also closes it.
+  - Zoom: `MZM` holds the state; `mzApply` clamps scale to 1-4 and `mzAt(cx, cy, ns)` zooms about a point. Pinch zooms, one finger drags when zoomed, and double-tap toggles 2.5x. The canvas sits in `.mapclip`.
+  - Do not rename `MZ`, the existing map constant.
+- **Gun models and icons:**
+  - `GM` rebuilt: 9-21 boxes per gun, using `B`/`G` helpers in hand space. In hand space, x is width, y runs along the barrel (negative is forward) and z is vertical (negative is up).
+  - `FINISH` skins swap the colours `#16171a`, `#2a2d31` and `#8a9098`. The muzzle position still comes from `GUNS[i].len`.
+  - Attachments are placed from the model's own shape:
+    - The magazine is the lowest box with `q[3] <= -0.3`.
+    - `span`, `topAt` and `botAt` measure the model at a point along the barrel.
+    - Sights go at `yMin * 0.45` (dot) and `0.55` (long). Grip and laser hang from `botAt`.
+  - Icons: `iconCanvas`, `iconShade`, `iconDraw` and `wIcon(i)` (rotated to fill a square; fist for melee), plus `wIconDrill`.
+- **Walking (`stepFoot`):**
+  - Speeds up at rate 8.5 when pushing, comes to rest at 12, and 3.5 in the air. It no longer shares the car's response.
+  - `FV = {y, yaw, aimT}` eases the body's height (rate 14) and its turn: 9 normally, 20 while aiming. Aiming covers ads, trigger, scope, punch, first person, riding, prone, down, dance, chute and drill. `FV` is reset when you are not on foot.
+- **Performance (V86-V88):**
+  - `bakeCars(grp, cars)`: the dealership's 11 parked cars are merged into one mesh per material, keeping their shadow and render order. The turntable car is not merged.
+  - Traffic detail by distance:
+    - `makeNpc` stores `mesh.userData.lod = {hi, lo, on}`. `lo` is shared per type and colour in `NPCLO`.
+    - `lodFrame` swaps body and glass geometry past 90 m and swaps back inside 80 m. The distance is scaled by `min(1, (fov/62)^2)`, so scoped cars stay full.
+    - `carParts(..., lo = 2)` is the traffic light body: 18 sections and dark `cRimFar` wheels. `lo = true` (10 sections, bright rims) stays for parked cars.
+    - Only player, parked-player, police and remote cars go through `applyLook`, so the shared geometry is never disposed.
+  - `lampPoolMat` and `beamPoolMat` are invisible by day (`night <= 0.004`).
+  - Far parked cars (`PARKED.far`) share the near light body `pg`. The old boxy body with full wheels cost about 1.75k triangles each.
+  - Downtown, by day: ultra went from 571 draws / 839k triangles to 531 / 770k, and classic from 404 / 665k to 362 / 603k. Highway and harbour are unchanged.
+  - Not worth doing (measured): sharing gun geometry (hidden guns draw nothing) and `matrixAutoUpdate` (0.5 ms for the whole scene).
+  - Still open: the shadow pass, about 156 draws.
+
 ## Multiplayer (room presence)
 
 - `netSend()` builds one presence object ~18 Hz; `netUpdate()` reads peers. Fields: v n col rd w hp dm g c m p q vel bo beam frz oil pre
