@@ -510,7 +510,7 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - **`#atkHud`** is hidden while the map is open (`|| mapOpen`).
 - **Debug exports:** `__drive` adds `atkRay`.
 
-## Ultralight and the low-power PC tier (V95, V96)
+## Ultralight and the low-power PC tier (V95 to V97)
 
 - **Ultralight port:** the artifact now has the GitHub build's Ultralight mode (`LIGHT`, `dd-gfx='light'`), the same code: 1x resolution, 1024 PCF shadows, V67 cars, wheels and facades, plain towers. The Graphics button cycles Classic, Ultralight, Ultra (tested).
 - **Auto-select:** as on GitHub, with no saved `dd-gfx` it picks Ultralight on the app, touch screens, `deviceMemory` < 6 or <= 4 cores. A Raspberry Pi 4B (4 cores) gets it. A saved choice always wins.
@@ -518,8 +518,9 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - no antialiasing (the device detection now runs before the renderer is made);
   - no shadows (the shadow pass draws the scene a second time);
   - at most 720 lines rendered: `lowCap() = min(1, 720 / innerHeight) * lowS`, recomputed in `resize()`, so going full screen after loading stays at 720;
-  - adaptive resolution: after 5 s of play (`lowWarm`), under about 28 fps (`ftAvg` > 36 ms) for 1.5 s drops `lowS` by 0.1, down to 0.5 (360 lines). It does not step back up within a session. Tested: 1280x720 -> 1024x576 -> 768x432 -> 640x360, then stops;
-  - traffic more than 260 m from the camera is not drawn (`present()` hides it for the frame and shows it again after; the shared traffic simulation is untouched).
+  - adaptive resolution: after 5 s of play (`lowWarm`), under about 28 fps (`ftAvg` > 36 ms) for 1.5 s drops `lowS` by 0.1, down to 0.5 (360 lines). V97: each drop stores the frame time before it (`lowPrev`); if the next trigger shows under 10% gain, the pixels are not what is slow, so the drop is undone and the step-down stops (`lowDone`). It never steps back up otherwise. Tested by driving the frame loop with simulated frame times: a fixed 45 ms goes 720p -> 648p -> 720p and stops; frame time that scales with pixels goes 720p -> 648p -> 576p and stops once frames are under 36 ms. A real 6x CPU throttle went 720 -> 576 -> 432 -> 360 and stopped at the floor;
+  - traffic more than 260 m from the camera is not drawn (`present()` hides it for the frame and shows it again after; the shared traffic simulation is untouched);
+  - the FPS label adds the rendered lines, e.g. `22 FPS · Ultralight · 576p`, so a reading from a real Pi says which tier and resolution it was.
 - **Measured** (1920x1080 window, downtown at noon, swiftshader; proxies, not a real Pi). Traffic counts differ run to run, so "no traffic" is the like-for-like scene cost:
 
   | Mode | Draw calls | No-traffic draws | Triangles | Pixels | Shadows | Frame ms, 4x CPU | JS tick ms, 4x CPU |
@@ -529,8 +530,8 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   | Ultra (41 cars) | 548 | 445 | 807k | 1920x1080 | yes | 51.0 | 16.4 |
 
   Each traffic car costs about 1.5 draw calls; culling past 260 m removed about 35 in a 50-car scene.
-- **Ultra and Classic unchanged:** Ultra's no-traffic draw count is 445 both in V94 before the port and in V96; the low-power code only runs when `LOWPC` is true.
-- **Tested** in Classic, Ultralight (desktop) and a mixed Ultralight + Classic two-player room: xt2, xt5, hud, atkram2, duckfix, arctest, xpbuff2, no page errors. Phone path (Pixel 7 emulation, no saved setting): Ultralight, touch UI, shadows and antialiasing on.
+- **Ultra and Classic:** static scene cost unchanged within noise (Ultra no-traffic draws: 445 in V94 before the port, 416 to 445 across runs since; Classic was not measured before the port, 318 to 330 since; differences under about 30 draws are run-to-run noise). The low-power code only runs when `LOWPC` is true. The two ported adaptive-resolution conditions do change Ultra and Classic at run time: they now match GitHub.
+- **Tested** in Classic and Ultralight (desktop): xt2, xt5, hud, atkram2, duckfix, arctest, no page errors; xpbuff2 in Classic only; a mixed Ultralight + Classic two-player room (xt2). The hud test sometimes crashes the harness under load and passes when rerun. Phone path (Pixel 7 emulation, no saved setting): Ultralight, touch UI, shadows and antialiasing on.
 
 ## Refunds pay once (V94)
 
