@@ -175,7 +175,9 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - In the mall a cop's `sees` also needs `mallClear` on the walls: `canSee` samples every 1.5 m and saw through 0.5 m walls, so cops chased and shot through them.
   - Playtest: the alarm raised from the far unit of each row and from the casino's far corner brings a cop to you in 15-22 s.
   - V100: the routing is the helper `mallSteer(a, tx, tz, dt, speed)` (caches the waypoint in `a.navT`/`a.navW`). Mall cops use it when they cannot see you; street police (`a.police`) who followed you through the doors use it toward `WANTED.last`.
-  - Playtest (V100): wanted outside, the street officers follow you in and reach you in the far unit 0 of hall A in 36 s.
+  - V101: after a door follow, `WANTED.last` is still out on the street, so a street officer whose last-seen spot is in another region sweeps the building towards you at a walk (3.5 m/s) instead of heading for a spot 24 km away. Once an officer's bubble or sight finds you, last-seen is inside again and the normal chase resumes.
+  - Playtest (V101, the test no longer moves last-seen for them): you enter after the officers are out on foot and hide in the far unit 0 of hall A, and they find you in about 45 s; you enter while they are still driving, and they find you in 53 s. (The V100 note of 36 s came from a test that moved last-seen to your hiding spot.)
+  - Sight walls (`mallNav().walls`) are boxes taller than 2.2 m: you are seen and shot over counters, plinths, tables and the fountain.
 - Saved in localStorage: dd-cash, dd-guns, dd-rockets, dd-armour, dd-fit, dd-ward, dd-att, dd-attown, dd-upg, dd-dec.
 
 ## Homes and furniture (V54)
@@ -549,10 +551,11 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 
 ## Police and mall fixes (V100)
 - Station officers going to a patrol car (`boardStep`) walked straight into the front desk and stood there for good, so station cars never left. Inside `PSTN.box` they now go round the desk (x = -/+7.5 from the station centre), to (0, 0) and out the doors (0, 4), then to the car door.
-- A crewed police car circling within 90 m of you for 8 s while you are on foot (no road in, for example the mall plaza) unloads its officers (`c.circ`), who come on foot.
-- Ultra: indoors (x < -12000: mall, bank, bunker) `scene.environment` is cleared, so the open sky is not lit into the walls; outside it is the baked sky again. The mall had washed out to near white.
+- Checked (V101): all six station officers board (three cars leave); a patrol car still unloads at 20 m in the normal way.
+- A crewed police car circling within 90 m of its target (you, or the last-seen spot) for 8 s while you are on foot (no road in, for example the mall plaza) unloads its officers (`c.circ`), who come on foot.
+- Ultra: indoors (x < -12000: only the mall, the bank vault and the bunker live there) `scene.environment` is cleared, so the open sky is not lit into the walls; outside it is the baked sky again. The mall had washed out to near white.
 - The hall floor's centre line is a 0.4 m stone inlay; the 1.2 m dark strip read as a glitch from behind the player.
-- Phone: toasts sit at 112 px with z-index 45, below the weapon buttons, which covered them; the mall arrival toast drops "casino north" on touch screens so it fits.
+- Phone: toasts sit at 112 px with z-index 30 (above the weapon buttons at 4, which covered them; below the open backpack at 40, so it is not hidden by a toast); `pointer-events:none`; the mall arrival toast drops "casino north" on touch screens so it fits.
 - Dying anywhere in the mall (casino included) revives you outside at your car or on the road, unchanged; checked.
 
 ## Refunds pay once (V94)
