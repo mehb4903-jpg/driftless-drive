@@ -454,7 +454,7 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   |---|---|---|
   | Duck Feeder | Quackzooka | `GUN.cool` 1.8 -> 1 |
   | Bass Booster | Disco | recharge 30 -> 20 s |
-  | Capacitor Bank | Tesla | 12 per coil instead of 8 (refill, `reloadGun`, `xHud`, `wbarAmmo`) |
+  | Capacitor Bank | Tesla | V92: ×1.5 arc damage to AI only (was 12 shots per coil before coil packs were removed) |
   | Diamond Teeth | Sawmerang | x1.5 to traffic, police cars and the armored truck (`ATK.hp` is per-client); players unchanged |
   | Quantum Cell | Swapshot | 5 charges instead of 3 |
   | Cryo Chiller | Snowglobe | `XCOOL.hole` 20 -> 12 s |
@@ -478,6 +478,28 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - A ram counts when the distance is within that reach at more than 5 m/s.
   - A car passing alongside in the next lane does no damage.
 - **Shooting** the truck was already fine from every side. Bullets hit a 2.6 m sphere at its centre, with no wall check.
+
+## Continuous Tesla Tickler and floating-truck fix (V92)
+
+- **Tesla Tickler is a held, continuous arc with no ammo.**
+  - `xTrig` calls `xFireZap()` every frame while the trigger is held, from keyboard X, mouse, touch `tFF` or the controller trigger.
+  - It fires one tick every `ZAP_TICK` = 0.1 s. Each tick does `ZAP_DMG[h] * ZAP_K` (`ZAP_K` = 0.1 / 0.9), so damage per second matches the old 0.9 s bolt: about 29 HP/s on a player.
+  - **Network:** a bolt goes out through `xFx(3, …)` at most every 240 ms (`ZAPB.net`). The ticks in between are drawn locally only (`xZapFx`). A bolt lasts 0.3 s, so other players see an unbroken arc.
+  - **Stuns:** a player is stunned for at most 0.4 s every 1.5 s (`ZAPB.st`), so they can still move. AI targets are re-stalled each tick.
+  - **People:** they are hit from their own position (`hitPerson(t, d, t.x, t.z)`), so there is no shove nine times a second.
+  - **Bolt visual:** each segment is a 1 px line plus two crossed glowing strips (`boltGlow`), because WebGL lines are always 1 px.
+- **Coil packs are gone.**
+  - Removed from the Iron Works shop, `xBought`, `reloadGun` and the per-frame reload.
+  - The HUD and weapon bar show ∞.
+  - Packs a player already owned are refunded at $300 each on load, with a toast.
+- **Capacitor Bank (custom part)** now gives ×1.5 arc damage to AI only (traffic, police cars, the armored truck, street people). Players are unaffected.
+- **Floating truck fix.** A Quackzooka duck lifts a traffic car (npc mode 9).
+  - Before: shooting it threw the driver out (`exitDriver` → mode 8) and the car hung in the sky forever. The duck-pop damage at the end of the float did the same.
+  - Now `dmgNpc` keeps the driver in while the car is held, falling or under an effect (modes 4, 5 and 9).
+  - Stopped or wrecked cars (modes 6 and 8, the `updateHeld` else branch) fall to `groundAt` under gravity.
+  - `wreckNpc` clears `n.xs`.
+  - Tested: stopped cars on bridges and roads keep their height, and cars that were hovering on slopes settle by at most 0.1 m.
+- **Debug exports:** `__drive` adds `xNpc` and `dmgNpc`.
 
 ## Multiplayer (room presence)
 
