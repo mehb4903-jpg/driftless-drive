@@ -501,6 +501,15 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - Tested: stopped cars on bridges and roads keep their height, and cars that were hovering on slopes settle by at most 0.1 m.
 - **Debug exports:** `__drive` adds `xNpc` and `dmgNpc`.
 
+## Truck hit puffs on the body, banner off the map (V93)
+
+- **Bullets on the armored truck** still hit a 2.6 m sphere, so where a hit counts is unchanged.
+  - The tracer and puff now end where the bullet meets the body. `atkRay(o, d)` tests the ray against two boxes in the truck's frame (`ATKBOX`: the cargo box with rear doors, and the cab), using `ATK.yaw`.
+  - Before, back hits puffed inside the truck (the body is 3.55 m long, more than the 2.6 m sphere), and side hits puffed in mid-air.
+  - `atkHit(d, kind, noPuff)`: guns pass `noPuff` so the centre puff is skipped.
+- **`#atkHud`** is hidden while the map is open (`|| mapOpen`).
+- **Debug exports:** `__drive` adds `atkRay`.
+
 ## Multiplayer (room presence)
 
 - `netSend()` builds one presence object ~18 Hz; `netUpdate()` reads peers. Fields: v n col rd w hp dm g c m p q vel bo beam frz oil pre
