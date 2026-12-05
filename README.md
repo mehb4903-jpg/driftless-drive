@@ -63,3 +63,7 @@ whenever a tag like `v0.1.0-exp` is pushed (or `main` is pushed to the `android-
 - **Google sign in** works in the app: it opens your phone's browser (`native-auth.html` on this site), then returns to the game through a `com.driftless.drive://auth` link checked with a one-time code. Details and privacy notes in docs/ANDROID.md.
 - **Graphics:** the app starts in the light **Ultralight** mode to save battery; Menu → **Graphics** cycles Ultra / Classic / Ultralight (the game reloads, your choice is saved as `dd-gfx`).
 - Everything else (how the build works, signing, switching to real ads, YouTube and AdMob policy notes): [docs/ANDROID.md](docs/ANDROID.md).
+
+## School Chromebook / offline file
+
+Every release also carries `chaos-coast-chromebook-<version>.html`: the whole game (with three.js and PeerJS inside) as one file. Save it to Google Drive or Downloads and open it in Chrome from the Files app: no install, and no GitHub or CDN access needed to start it. Multiplayer still needs the PeerJS server to be reachable; Google sign-in is hidden in this file (use *Copy my save* and *Import save*). It is built by `tools/build_chromebook.py` and `tools/inline_libs.py` (see `tools/README_chromebook.md`).

@@ -130,10 +130,25 @@ jobs:
           echo "APK=$APK" >> "$GITHUB_ENV"
           rm -f "$DD_KS"
 
+      - name: Build the offline Chromebook file
+        run: |
+          # one self-contained .html (game + three.js + PeerJS inside) for school Chromebooks that block GitHub and the CDNs
+          mkdir -p "$RUNNER_TEMP/libs" && cd "$RUNNER_TEMP/libs"
+          npm pack three@0.128.0 peerjs@1.5.4 --silent
+          mkdir three peerjs && tar -xzf three-0.128.0.tgz -C three && tar -xzf peerjs-1.5.4.tgz -C peerjs
+          cd "$GITHUB_WORKSPACE"
+          CB="chaos-coast-chromebook-${TAG}.html"
+          python3 tools/build_chromebook.py index.html "$RUNNER_TEMP/chromebook-plain.html" "$TAG"
+          python3 tools/inline_libs.py "$RUNNER_TEMP/chromebook-plain.html" "$RUNNER_TEMP/libs/three/package/build/three.min.js" "$RUNNER_TEMP/libs/peerjs/package/dist/peerjs.min.js" "$CB"
+          sha256sum "$CB" | tee "$CB.sha256"
+          echo "CB=$CB" >> "$GITHUB_ENV"
+
       - uses: actions/upload-artifact@v4
         with:
           name: chaos-coast-apk
-          path: chaos-coast-*.apk*
+          path: |
+            chaos-coast-*.apk*
+            chaos-coast-chromebook-*.html*
 
       - name: Publish GitHub prerelease
         env:
@@ -147,10 +162,12 @@ jobs:
 
           Signed with: ${SIGNING}.
           SHA-256: \`$(cut -d' ' -f1 "$APK.sha256")\`
+
+          **Chromebook / school computers:** download \`${CB}\` (one self-contained file), save it to Google Drive or Downloads and open it in Chrome from the Files app. It needs no install and no GitHub access to run; multiplayer still needs the PeerJS server to be reachable. Google sign-in is hidden in this file: use *Copy my save* and *Import save* to move progress.
           NOTES
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
+            gh release upload "$TAG" "$APK" "$APK.sha256" "$CB" "$CB.sha256" --clobber
             gh release edit "$TAG" --prerelease --title "Experimental $TAG" --notes-file notes.md
           else
-            gh release create "$TAG" "$APK" "$APK.sha256" --prerelease --title "Experimental $TAG" --notes-file notes.md --target "$GITHUB_SHA"
+            gh release create "$TAG" "$APK" "$APK.sha256" "$CB" "$CB.sha256" --prerelease --title "Experimental $TAG" --notes-file notes.md --target "$GITHUB_SHA"
           fi
