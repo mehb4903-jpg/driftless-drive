@@ -267,6 +267,32 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @keyframes cashpop{0%{transform:scale(1.35);color:#fff}100%{transform:scale(1)}}
 #shopP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#ffc44d;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
 #shopP kbd{font:inherit;opacity:.65;margin-left:6px}
+#casP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#1a0a0e;background:#ffd76a;border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+#casP kbd{font:inherit;opacity:.65;margin-left:6px}
+#cas{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:41;width:min(440px,calc(100vw - 24px));max-height:calc(100vh - 76px - env(safe-area-inset-top,0px));overflow:auto;pointer-events:auto;font:500 14px var(--body,system-ui);color:#fff;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+.cmB{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#5a0f1a;background-image:linear-gradient(135deg,rgba(255,255,255,.12),rgba(0,0,0,.2));border-radius:8px 8px 0 0}
+.cmB b{font:italic 700 26px/1 var(--display);text-transform:uppercase;color:#ffd76a}
+.cmB span{font:700 18px var(--display);color:#7ee04b;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:4px}
+.cmS{display:flex;justify-content:space-between;background:#000;color:#9fd8ff;font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;padding:6px 14px}
+.cmD{display:flex;gap:10px;align-items:baseline;background:#0f3a22;padding:7px 14px;font:600 19px var(--display);letter-spacing:.04em}
+.cmL{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#bfe7c9}
+#cmDt{margin-left:auto;color:#ffd76a}
+#cmSeats{list-style:none;margin:0;padding:3px 0;background:rgba(10,30,18,.94)}
+#cmSeats li{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:baseline;padding:3px 14px}
+#cmSeats li.me{background:rgba(255,215,106,.16)}
+#cmSeats b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmSeats span{font:600 16px var(--display);letter-spacing:.04em}
+#cmSeats .up{color:#7ee04b}#cmSeats .dn{color:#ff8a7a}
+.cmBet,.cmA{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;background:rgba(0,0,0,.86);padding:7px 8px}
+#cas button{font:600 16px var(--display);letter-spacing:.06em;text-transform:uppercase;min-height:40px;min-width:52px;padding:6px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:#22303c;color:#fff;cursor:pointer}
+#cas button:disabled{opacity:.35;cursor:default}
+#cas #cmH{background:#2f7d4a}#cas #cmDb{background:#8a6a1a}#cas #cmX{background:#5a1e1e}
+#cmBetV{font:700 20px var(--display);min-width:4.5em;text-align:center;color:#ffd76a}
+.casOn #pad,.casOn #stick{display:none!important}.mapOn #cas,.menuOn #cas{visibility:hidden}
+@media (max-height:440px){#cas{top:calc(6px + env(safe-area-inset-top,0px));max-height:calc(100vh - 12px)}.cmB{padding:3px 12px}.cmB b{font-size:19px}.cmB span{font-size:15px}.cmS{padding:2px 12px;font-size:12px}.cmD{padding:2px 12px;font-size:16px}
+  #cmSeats li{padding:1px 12px;font-size:13px}#cmSeats span{font-size:14px}.cmBet,.cmA{padding:3px 6px}#cas button{min-height:34px;font-size:14px;padding:3px 10px}#cmBetV{font-size:17px}.cmK{display:none}
+  #cas .cmBet,#cas .cmA{display:inline-flex;width:auto;vertical-align:top}}
+.cmK{background:rgba(0,0,0,.86);padding:3px 14px 8px;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#8a8f98;border-radius:0 0 8px 8px;text-align:center}
 #shop{position:fixed;inset:0;pointer-events:none;z-index:40;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 16px max(16px,env(safe-area-inset-left,0px))}
 #shop .sm{pointer-events:auto;width:min(400px,100%);font:500 15px var(--body,system-ui);color:#fff;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
 .smB{height:92px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--sc,#c8463a);background-image:linear-gradient(135deg,rgba(255,255,255,.14),rgba(0,0,0,.18));border-radius:8px 8px 0 0}
@@ -675,6 +701,16 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
 <div id="wbar" hidden aria-label="Weapons"></div>
 <div id="qbar" hidden aria-label="Quick weapons"></div>
 <button id="shopP" type="button" hidden>Talk</button>
+<button id="casP" type="button" hidden>Sit</button>
+<div id="cas" hidden role="dialog" aria-label="Blackjack table">
+  <div class="cmB"><b id="cmN">Blackjack</b><span id="cmCash">$0</span></div>
+  <div class="cmS"><span id="cmPh">Place your bets</span><span id="cmT"></span></div>
+  <div class="cmD"><span class="cmL">Dealer</span><span id="cmDc"></span><span id="cmDt"></span></div>
+  <ol id="cmSeats"></ol>
+  <div class="cmBet"><button id="cmM" type="button" aria-label="Lower bet">&minus;</button><span id="cmBetV">$10</span><button id="cmP" type="button" aria-label="Raise bet">+</button></div>
+  <div class="cmA"><button id="cmH" type="button">Hit</button><button id="cmSt" type="button">Stand</button><button id="cmDb" type="button">Double</button><button id="cmX" type="button">Leave</button></div>
+  <div class="cmK" id="cmK"></div>
+</div>
 <div id="shop" hidden><div class="sm" role="dialog" aria-label="Shop">
   <div class="smB" id="smB"><b id="smN">Shop</b><span id="smCash">$0</span></div>
   <div class="smS"><span id="smH">Categories</span><span id="smC">1/6</span></div>
@@ -829,7 +865,7 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
         old._ddDrop = true; safe(() => old.close());
       }
       conn._ddOut = outgoing; m[kind] = conn;
-      conn.on('open', () => { m.seen = now(); if (kind === 'rel') { sendRel(m, { t: 'peers', ids: openIds(), by: introBy }); changed(); } });
+      conn.on('open', () => { m.seen = now(); if (kind === 'rel') { sendRel(m, { t: 'peers', ids: openIds(), by: introBy }); if (localAt) sendRel(m, { t: 'p', q: pseq, s: local }); changed(); } });   // a newcomer gets our presence at once (the casino publishes only on change)
       conn.on('data', d => onData(m, d));
       conn.on('close', () => { if (m[kind] === conn) m[kind] = null; if (!conn._ddDrop && kind === 'rel' && members.get(id) === m) drop(id); });
       conn.on('error', () => { /* followed by close, or by the stale sweep */ });
@@ -974,7 +1010,8 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
       clockOffset: () => clk.off, clockCalibrated: () => clk.cal, clock: () => roomTime(),
       emit(topic, data) { if (!closed && typeof topic === 'string') broadcast({ t: 'ev', topic, data }); return Promise.resolve(); },
       on(topic, cb) { if (!topics.has(topic)) topics.set(topic, new Set()); topics.get(topic).add(cb); return () => topics.get(topic).delete(cb); },
-      close: () => shut(),
+      close: () => shut(), leave: () => { shut(); return Promise.resolve(); },
+      join: name => joinNamed(name, Peer, opts),      // a second, independent room (the casino): see joinNamed below
       debug: () => ({ id: myId, up, introducer: !!intro, introBy, members: [...members.values()].map(m => ({ id: m.id, rel: relOpen(m), unrel: !!(m.unrel && m.unrel.open), age: now() - m.seen })) })
     });
     return { api, start, shut };
@@ -991,6 +1028,22 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
     if (!ok) { r.shut(); return { error: 'server' }; }
     addEventListener('pagehide', () => r.shut());
     return { room: r.api };
+  }
+  /* NAMED ROOMS (the casino, V102): room.join(name) opens a second, independent room on top of the same transport, like the
+     artifact's room.join. It is its own mesh with its own PeerJS Peer (ids driftless-<name>-<random>, introducer
+     driftless-<name>-host; a main room code is letters and digits only, so a hyphenated name can never collide with one),
+     its own max of 8 players and 5 s stale rule, and its own clock. It is global (the same for every Server), like the
+     artifact's named rooms. Resolves to the room object (presence, peers, onPeers, clock, leave, ...); REJECTS when the
+     signalling server cannot be reached in 12 s, so the caller falls back (the casino runs its tables locally with AI). */
+  async function joinNamed(name, Peer, opts) {
+    const n = String(name || '').toLowerCase();
+    if (n.length > 40 || !/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(n)) throw new Error('bad room name');
+    const r = mesh(n, Peer, { peerOptions: (opts && opts.peerOptions) || undefined });
+    const ok = await r.start((opts && opts.namedTimeout) || 12000);
+    if (!ok) { r.shut(); throw Object.assign(new Error('server'), { code: 'server' }); }   // not 'not_permitted': the casino retries in 15 s
+    const ph = () => r.shut(); addEventListener('pagehide', ph);
+    const a = r.api;
+    return Object.freeze(Object.assign({}, a, { name: n, join: undefined, close: () => { removeEventListener('pagehide', ph); r.shut(); }, leave: () => { removeEventListener('pagehide', ph); r.shut(); return Promise.resolve(); } }));
   }
   /* the six public servers: fixed room codes, so everyone who picks one lands in the same room without needing an invite link */
   const SERVERS = Object.freeze([1, 2, 3, 4, 5, 6].map(n => Object.freeze({ code: 'srv' + n, name: 'Server ' + n })));
@@ -1063,6 +1116,7 @@ const MALLI = { x: -24000, z: 0, y: 60 }, inMall = x => x < -12000; let MALLDOOR
 const MALLP = (() => { const X = MALLI.x, Z = MALLI.z, halls = [X - 26, X + 26], zs = [Z - 81, Z - 59, Z - 37, Z + 15, Z + 37, Z + 59], units = [];
   for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) units.push({ n: r * 6 + k, r, k, hx: halls[r >> 1], sd: r & 1 ? 1 : -1, z0: zs[k], zm: zs[k] + 11 });
   return { halls, units, n0: Z - 81, s0: Z + 81, door: [X, Z + 91.4], entry: [X, Z + 85.5], fount: [X, Z], cas: { x0: X - 52, x1: X + 52, z0: Z - 141, z1: Z - 81 } }; })();
+const CASL = (() => { const X = MALLI.x, Z = MALLI.z; return [{ id: 'bj1', g: 'bj', name: 'Blackjack 1', x: X - 42, z: Z - 97 }, { id: 'bj2', g: 'bj', name: 'Blackjack 2', x: X - 12, z: Z - 97 }, { id: 'bj3', g: 'bj', name: 'Blackjack 3', x: X + 12, z: Z - 97 }]; })();   /* the casino's tables (more games come in the same list) */
 const BUNKI = { x: -24000, z: -700, y: 60 }, inBunk = (x, z) => x < -12000 && z < -300;          // the waterfall bunker's rooms
 const SPC = { x: 48000, RE: 2500, RM: 1100, HOP: 260, ex: 48000, ey: -2500, ez: 0, mx: 48000, my: 5450, mz: -7380 };   // open space: the Earth and the Moon as real spheres, far apart
 const inSpace = x => x > 36000, onMoon = x => x > 12000 && x < 36000, gravAt = x => x > 12000 ? GRAV / 6 : GRAV, moonGrip = () => P.x > 12000 ? 0.55 : 1;
@@ -2448,7 +2502,7 @@ function buildMallInside() {                             // V99: two halls joine
       SOLIDS.push([bx, z - 0.9, 0.7, y + 1], [bx, z + 0.9, 0.7, y + 1], [bx, z + 7, 1.25, y + 2.3]); }
     for (const e of [-1, 1]) W(hb, hx + e * 6 - 2, hx + e * 6 + 2, y, top, n0 - 0.25, n0 + 0.25, cwall, true);         // the casino arch: an 8 m opening at the hall's north end
     hb.box(hx - 4, hx + 4, y + 6, top, n0 - 0.25, n0 + 0.25, cwall); hg.box(hx - 4, hx + 4, y + 5.92, y + 6, n0 - 0.3, n0 + 0.3, gold);
-    const cs = mallSign('CASINO  ·  OPENING SOON', 7.4, 1.0, '#5a0f1a', '#ffd76a'); cs.position.set(hx, y + 7.4, n0 + 0.32); grp.add(cs);
+    const cs = mallSign('CASINO  ·  BLACKJACK OPEN', 7.4, 1.0, '#5a0f1a', '#ffd76a'); cs.position.set(hx, y + 7.4, n0 + 0.32); grp.add(cs);
   }
   for (const U of M.units) {                              // the units: a 12 m shopfront between two piers, the fascia in the unit's colour, walls, a ceiling, a sign
     const h = U.r >> 1, ub = HB[h], ug = HG[h], sd = U.sd, n = U.n, z0 = U.z0, z1 = z0 + 22, zm = U.zm, xa = U.hx + sd * 8, xb = U.hx + sd * 26, x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), tint = C(tints[n % 10]);
@@ -2492,6 +2546,11 @@ function buildMallInside() {                             // V99: two halls joine
   b.box(cz.x0, cz.x1, top + 1, top + 1.4, cz.z0, cz.z1, cceil);
   for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) { const lx = cz.x0 + 16 + i * 24, lz = cz.z0 + 18 + k * 24; gl.box(lx - 2, lx + 2, top + 0.6, top + 1, lz - 2, lz + 2, warm); b.box(lx - 0.05, lx + 0.05, top + 0.2, top + 1, lz - 0.05, lz + 0.05, gold); }   // chandeliers
   W(b, X - 9, X + 9, y, y + 1.1, cz.z0 + 5, cz.z0 + 6, wood, true); b.box(X - 9, X + 9, y + 1.1, y + 3.2, cz.z0 + 5.45, cz.z0 + 5.55, gold); b.box(X - 9.2, X + 9.2, y + 3.2, y + 3.4, cz.z0 + 4.8, cz.z0 + 6.2, cwall);   // the cashier's cage
+  for (const L of CASL) { const felt = C('#1f6b3a'), rim = C('#5a3a22'), stool = C('#7a1020');   /* blackjack: a felt top with a rounded front; the dealer stands on the north side */
+    b.box(L.x - 0.5, L.x + 0.5, y, y + 0.75, L.z - 0.5, L.z + 0.3, rim); b.box(L.x - 2.4, L.x + 2.4, y + 0.75, y + 0.9, L.z - 1.0, L.z + 0.3, rim); b.box(L.x - 2.3, L.x + 2.3, y + 0.9, y + 0.93, L.z - 0.9, L.z + 0.3, felt);
+    for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.5, cx = L.x + Math.sin(a) * 1.35, cz2 = L.z + 0.2 + Math.cos(a) * 0.75; b.obox(cx, y + 0.75, y + 0.9, cz2, Math.cos(a), -Math.sin(a), 0.75, 0.5, rim); b.obox(cx, y + 0.9, y + 0.93, cz2, Math.cos(a), -Math.sin(a), 0.68, 0.43, felt);
+      const p = casSeat(L, i); b.box(p[0] - 0.2, p[0] + 0.2, y, y + 0.55, p[1] - 0.2, p[1] + 0.2, stool); }
+    BOXES.push([L.x - 2.5, L.x + 2.5, L.z - 1.1, L.z + 0.9, y + 0.95]); }
   const cc = mallSign('CASHIER', 4, 0.8, '#5a0f1a', '#ffd76a'); cc.position.set(X, y + 3.95, cz.z0 + 6.25); grp.add(cc);
   for (let h = 0; h < 2; h++) { const m = new T.Mesh(HB[h].geo(), propMat); m.receiveShadow = false; m.castShadow = false; grp.add(m); grp.add(new T.Mesh(HG[h].geo(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))); }
   const m = new T.Mesh(b.geo(), propMat); m.receiveShadow = false; m.castShadow = false; grp.add(m);
@@ -3283,7 +3342,7 @@ function drawMap(g, k, labels) {                       // g is already scaled so
 const mini = $('mini'), miniG = mini.getContext('2d'), bigCv = $('mapCanvas'), bigG = bigCv.getContext('2d');
 const BK = 900 / MW; bigCv.width = 900; bigCv.height = Math.round(MH * BK);
 let mapOpen = false, placeT = 0;
-function toggleMap(v) { mapOpen = v === undefined ? !mapOpen : v; $('map').hidden = !mapOpen; if (mapOpen) { drawBig(); if (touchMode) { const n = $('mapNote'); n.textContent = n.textContent.replace(/M or Esc closes the map/, 'Pinch or double-tap to zoom'); } MZM.s = 1; MZM.x = MZM.y = 0; mapzApply(); gpsUi(); } }
+function toggleMap(v) { mapOpen = v === undefined ? !mapOpen : v; $('map').hidden = !mapOpen; document.documentElement.classList.toggle('mapOn', mapOpen); if (mapOpen) { drawBig(); if (touchMode) { const n = $('mapNote'); n.textContent = n.textContent.replace(/M or Esc closes the map/, 'Pinch or double-tap to zoom'); } MZM.s = 1; MZM.x = MZM.y = 0; mapzApply(); gpsUi(); } }
 const MZM = { s: 1, x: 0, y: 0, pts: new Map(), d0: 0, s0: 1, tap: 0, moved: false };
 function mapzApply() { const c = bigCv, w = c.clientWidth, h = c.clientHeight; MZM.s = clamp(MZM.s, 1, 4); MZM.x = clamp(MZM.x, w / 2 - w * MZM.s, w / 2); MZM.y = clamp(MZM.y, h / 2 - h * MZM.s, h / 2); c.style.transform = MZM.s === 1 && !MZM.x && !MZM.y ? '' : 'translate(' + MZM.x + 'px,' + MZM.y + 'px) scale(' + MZM.s + ')'; }
 function mapzAt(cx, cy, ns) { const r = bigCv.parentNode.getBoundingClientRect(), ox = bigCv.offsetLeft, px = cx - r.left - ox, py = cy - r.top; const k = ns / MZM.s; MZM.x = px - (px - MZM.x) * k; MZM.y = py - (py - MZM.y) * k; MZM.s = ns; mapzApply(); }
@@ -3997,7 +4056,7 @@ function shopFrame(dt) {
   if (!shopBuilt && inMall(P.x)) shopBuild();
   SHOPNEAR = null; if (inMall(P.x) && CAR.foot && !RIDE && started && HP.dead <= 0) for (const sh of SHOPS) { if (!(sh.down > 0) && Math.hypot(P.x - sh.spot[0], P.z - sh.spot[1]) < 2.2) { SHOPNEAR = sh; break; } }
   if (shopBuilt) for (const sh of SHOPS) { if (sh.down > 0) { sh.down -= dt; sh.m.rotation.x = -1.5; sh.m.position.y = sh.y + 0.15; continue; } sh.m.rotation.x = 0; sh.m.position.y = sh.y; const m = sh.m, near = Math.hypot(P.x - sh.x, P.z - sh.z) < 9; const want = near ? Math.atan2(-(P.x - sh.x), -(P.z - sh.z)) : sh.yaw; m.rotation.y += wrapPi(want - m.rotation.y) * (1 - Math.exp(-4 * dt)); m.userData.ch.scale.y = 1 + Math.sin(performance.now() / 700 + sh.n) * 0.008; }   // keepers watch you come in
-  const bp = $('shopP'); bp.hidden = !SHOPNEAR || SHOP.on || HACK.on;
+  const bp = $('shopP'); bp.hidden = !SHOPNEAR || SHOP.on || HACK.on || CAS.on;
   if (SHOPNEAR && !bp.hidden) bp.innerHTML = 'Talk to ' + SHOPNEAR.def.name + (touchMode ? '' : ' <kbd>' + (GP.pad ? 'D-pad up' : 'F') + '</kbd>');
   if (SHOP.on && !SHOP.s.bin && (!SHOPNEAR || SHOPNEAR !== SHOP.s)) closeShop();
 }
@@ -4040,6 +4099,186 @@ function shopStock(d, cat) {                          // what each counter sells
   return [{ name: 'Coming soon', right: '', dim: true }];
 }
 function shopBack() { if (!SHOP.on) return; if (SHOP.page === 'items') { SHOP.page = 'cats'; SHOP.i = SHOP.cat; drawShop(); } else closeShop(); }
+/* ───────────── casino: card engine (pure; the same code runs on every client, so a seed and the actions decide every hand) ───────────── */
+function casRng(a) { a >>>= 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function bjStream(seed, k) { const r = casRng((seed ^ Math.imul(k + 1, 0x9E3779B1)) >>> 0); return () => Math.floor(r() * 52); }   /* each seat (and the dealer, k 99) draws from its own stream: an endless deck */
+const bjVal = c => { const r = c % 13; return r === 0 ? 11 : r >= 9 ? 10 : r + 1; };
+function bjTotal(cs) { let t = 0, a = 0; for (const c of cs) { const v = bjVal(c); t += v; if (v === 11) a++; } while (t > 21 && a) { t -= 10; a--; } return { t, soft: a > 0 }; }
+function bjHand(seed, seat, acts) {                     /* acts: 'h' hit, 's' stand, 'd' double (first two cards only) */
+  const d = bjStream(seed, seat), cards = [d(), d()]; let dbl = false, done = false;
+  if (bjTotal(cards).t === 21) return { cards, bj: true, done: true, dbl, bust: false, t: 21 };
+  for (const a of acts) { if (done) break; if (a === 'h') { cards.push(d()); if (bjTotal(cards).t >= 21) done = true; } else if (a === 'd' && cards.length === 2) { dbl = true; cards.push(d()); done = true; } else if (a === 's') done = true; }
+  const t = bjTotal(cards).t; return { cards, bj: false, done: done || t >= 21, dbl, bust: t > 21, t };
+}
+function bjDealer(seed) { const d = bjStream(seed, 99), cards = [d(), d()]; while (bjTotal(cards).t < 17) cards.push(d()); return cards; }   /* stands on all 17s */
+function bjPay(bet, h, dc) {                            /* what comes back to you (stake included) */
+  const dt = bjTotal(dc).t, dbj = dc.length === 2 && dt === 21, st = bet * (h.dbl ? 2 : 1);
+  if (h.bj) return dbj ? bet : Math.floor(bet * 2.5); if (dbj || h.bust) return 0; if (dt > 21 || h.t > dt) return st * 2; return h.t === dt ? st : 0;
+}
+function bjAI(cards, up) {                              /* basic strategy, no splits (the AI players, and the auto-play when your time runs out) */
+  const { t, soft } = bjTotal(cards), u = bjVal(up), two = cards.length === 2;
+  if (soft) { if (t >= 19) return 's'; if (t === 18) return u <= 6 && u >= 3 && two ? 'd' : u <= 8 ? 's' : 'h'; if (two && u >= 5 && u <= 6) return 'd'; return 'h'; }
+  if (t >= 17) return 's'; if (t >= 13) return u <= 6 ? 's' : 'h'; if (t === 12) return u >= 4 && u <= 6 ? 's' : 'h';
+  if (t === 11) return two ? 'd' : 'h'; if (t === 10) return two && u <= 9 ? 'd' : 'h'; if (t === 9) return two && u >= 3 && u <= 6 ? 'd' : 'h'; return 'h';
+}
+function bjAIacts(seed, seat) { const up = bjDealer(seed)[0]; let a = ''; for (let k = 0; k < 8; k++) { const h = bjHand(seed, seat, a); if (h.done) break; a += bjAI(h.cards, up); } return a; }
+const CARDR = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], CARDS = ['♠', '♥', '♦', '♣'];
+const cardTxt = c => CARDR[c % 13] + CARDS[Math.floor(c / 13) % 4];
+/* ───────────── casino: the blackjack tables (seats, AI players, the casino room, your bets) ─────────────
+   The tables run in a named room, 'driftless-casino', joined while you are near the casino; its presence is its own 4 KiB.
+   - cs (anyone): the seat you sit in or ask for, your bet and your actions this round.
+   - ct (the table's host): epoch, heartbeat, round, phase, seconds left, the round's seed (0 until bets lock) and who sits where.
+   Every hand is worked out from the seed and the actions, so each player settles their own bets on their own machine:
+   a host that leaves, lies or migrates can never move anyone's money. Without the room every table runs here, with AI only. */
+const CAS = { on: false, want: null, seat: -1, wantT: 0, bet: 10, acts: '', rm: null, joining: false, lastTry: -1e9, near: null, built: false, pub: '', pubT: 0, uiT: 0, warned: false, T: [] };
+const CASPH = ['Place your bets', 'Playing', 'Dealer plays', 'Payouts'], CASAI = ['Vinnie', 'Rosa', 'Dmitri', 'Kiko', 'Lou', 'Mags', 'Theo', 'Ines', 'Big Sal', 'Priya', 'Ox', 'June', 'Rocco', 'Nell', 'Gus'];
+const CASBETS = [10, 20, 50, 100, 200, 300, 500], CASCAP = 50000, CASK = 'dd-casino';
+for (const L of CASL) CAS.T.push({ L, s: { e: 0, hb: 0, r: 1, ph: 0, tl: 6, seed: 0, who: [0, 0, 0, 0, 0] }, host: 'local', rh: new Map(), maxE: 0, hbT: 0, p1: 0, aiM: [], dl: null });
+function casSeat(L, i) { const a = (i - 2) * 0.5, x = L.x + Math.sin(a) * 2.35, z = L.z + 0.2 + Math.cos(a) * 2.0; return [x, z, Math.atan2(-(L.x - x), -(L.z - z))]; }
+const casDay = () => new Date().toISOString().slice(0, 10);
+let CASREC = null;   /* the record lives in memory and is written through, so blocked storage never loses a bet */
+function casLoad() { if (CASREC) return CASREC; try { const o = JSON.parse(localStorage.getItem(CASK) || '{}'); CASREC = o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { CASREC = {}; } return CASREC; }
+function casSave(o) { CASREC = o; try { localStorage.setItem(CASK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } }
+function casCash(o, n) { if (o.day !== casDay()) { o.day = casDay(); o.won = 0; } o.won = (o.won || 0) + n; casSave(o); addCash(n); }   /* every casino dollar goes through here (the escrow is saved first) */
+function casCtOk(q) { return Array.isArray(q) && q.length === 7 && q.slice(0, 6).every(v => Number.isInteger(v) && v >= 0) && q[3] <= 3 && q[4] <= 30 && Array.isArray(q[6]) && q[6].length === 5 && q[6].every(w => w === 0 || (typeof w === 'string' && w.length <= 64)); }
+function casCsOk(c) { return !!c && typeof c === 'object' && typeof c.t === 'string' && CASL.some(L => L.id === c.t) && Number.isInteger(c.s) && c.s >= 0 && c.s < 5 && Number.isInteger(c.r) && c.r >= 0 && Number.isInteger(c.b) && c.b >= 0 && c.b <= 1000 && typeof c.a === 'string' && /^[hsd]{0,10}$/.test(c.a); }
+function casPeers() {
+  const out = []; if (!CAS.rm) return out; let list = []; try { list = CAS.rm.peers(); } catch (e) { return out; }
+  for (const pr of list) { if (pr.sameTab || pr.kind !== 'viewer') continue; const s = pr.presence; if (!s || s.v !== 1 || typeof s.id !== 'string' || !s.id || s.id.length > 64 || s.id === myId()) continue;
+    out.push({ id: s.id, cs: casCsOk(s.cs) ? s.cs : null, ct: s.ct && typeof s.ct === 'object' && !Array.isArray(s.ct) ? s.ct : null }); }
+  return out;
+}
+function casRoom(now) {                                   /* join near the casino, leave once well away */
+  const near = inMall(P.x) && P.z < MALLP.cas.z1 + 20 && !inBunk(P.x, P.z);
+  if (near && NET.room && !CAS.rm && !CAS.joining && CAS.rmErr !== 'not_permitted' && now - CAS.lastTry > 15000 && typeof NET.room.join === 'function') {
+    CAS.joining = true; CAS.lastTry = now; NET.room.join('driftless-casino').then(r => { CAS.joining = false; if (NET.room) { CAS.rm = r; CAS.rmT = NET.now(); } else r.leave().catch(() => {}); }, e => { CAS.joining = false; CAS.rmErr = (e && e.code) || 'error'; });
+  }
+  if (CAS.rm && (!NET.room || (!near && !CAS.want))) { const r = CAS.rm; CAS.rm = null; CAS.pub = ''; for (const T of CAS.T) { T.rh.clear(); if (T.host !== 'me') T.host = 'local'; } try { r.leave().catch(() => {}); } catch (e) { /* gone */ } }
+}
+function casPub(now) {
+  if (!CAS.rm || now - CAS.pubT < 100) return; const ct = {}; let n = 0;
+  for (const T of CAS.T) if (T.host === 'me') { const s = T.s; ct[T.L.id] = [s.e, s.hb, s.r, s.ph, Math.max(0, Math.ceil(s.tl)), s.ph >= 1 ? s.seed : 0, s.who.slice()]; n++; }
+  const q = casLoad().open, L = CAS.last, id = CAS.want && CAS.want.id, h = q && q.t === id ? q : L && L.t === id ? L : null, cs = id ? { t: id, s: CAS.seat, r: h ? h.r : 0, b: h ? h.b : CAS.bet, a: h ? h.a : '' } : null;   /* the hand stays up after it is paid, so the others can see it */
+  const o = { v: 1, id: myId(), cs, ct: n ? ct : null }, j = JSON.stringify(o); if (j === CAS.pub) return; CAS.pub = j; CAS.pubT = now; CAS.rm.presence(o).catch(() => {});
+}
+const casSolo = () => !CAS.rm && !CAS.joining && (!NET.room || !!CAS.rmErr || typeof NET.room.join !== 'function');   /* no casino room is coming: tables are ours alone */
+function casRun(T, dt, peers, now) {                      /* this machine runs the table: as its host, or alone (AI only) */
+  const s = T.s, me = myId(), id = T.L.id; s.tl -= dt; if (now - T.hbT > 1000) { T.hbT = now; s.hb = (s.hb + 1) % 1e6; }
+  const ask = new Map(), add = (who, c) => { if (c.t !== id) return; const l = ask.get(c.s) || []; l.push(who); ask.set(c.s, l); };
+  if (T.host === 'me') for (const p of peers) if (p.cs) add(p.id, p.cs); if (CAS.want === T.L && (T.host === 'me' || casSolo())) add(me, { t: id, s: CAS.seat });   /* with the room on its way, wait for it rather than play a table nobody else sees */
+  for (let i = 0; i < 5; i++) { const w = s.who[i], l = ask.get(i) || []; if (w && !l.includes(w)) s.who[i] = s.ph === 0 ? 0 : '';   /* they got up: the AI comes back between hands */
+    if (!s.who[i] && s.ph === 0 && l.length) s.who[i] = l.sort()[0]; }
+  const real = s.who.filter(w => w); let fin = s.ph === 1;
+  if (fin) for (let i = 0; i < 5; i++) { const w = s.who[i]; if (!w) continue; if (w === me) { const q = casLoad().open; if (q && q.r === s.r && q.t === id && !bjHand(s.seed, i, q.a).done) fin = false; continue; }
+    const p = peers.find(x => x.id === w); if (!(p && p.cs && p.cs.t === id && p.cs.r === s.r)) { if (now - T.p1 < 3000) fin = false; continue; } if (p.cs.b > 0 && !bjHand(s.seed, i, p.cs.a).done) fin = false; }   /* a player whose hand has not reached us yet gets 3 s before counting as sitting out */
+  if (fin && s.tl > 0.8) s.tl = 0.8;                       /* everyone has finished: no need to wait out the clock */
+  if (s.tl > 0) return;
+  if (s.ph === 0) { s.ph = 1; s.seed = 1 + Math.floor(Math.random() * 2147483646); s.tl = real.length ? 15 : 2; T.p1 = now; }
+  else if (s.ph === 1) { s.ph = 2; s.tl = 3; }
+  else if (s.ph === 2) { s.ph = 3; s.tl = 5; }
+  else { s.ph = 0; s.r++; s.seed = 0; s.tl = real.length ? 12 : 4; for (let i = 0; i < 5; i++) if (s.who[i] === '') s.who[i] = 0; }
+}
+function casTable(T, dt, peers, now) {                    /* who runs this table: the live host with the highest epoch (ties: lowest id), else us */
+  const id = T.L.id, me = myId(); let best = null;
+  for (const p of peers) { const q = p.ct && p.ct[id]; if (!casCtOk(q)) continue; let h = T.rh.get(p.id); if (!h || h.hb !== q[1] || h.e !== q[0]) { h = { e: q[0], hb: q[1], at: now }; T.rh.set(p.id, h); }
+    T.maxE = Math.max(T.maxE, q[0]); if (now - h.at < 3000 && (!best || q[0] > best.e || (q[0] === best.e && p.id < best.id))) best = { id: p.id, e: q[0], q }; }   /* a host whose heartbeat stopped (hidden tab, gone) is not live */
+  const mine = CAS.want === T.L;
+  if (T.host === 'me' && best && (best.e > T.s.e || (best.e === T.s.e && best.id < me))) T.host = null;   /* someone newer runs it: hand over */
+  if (T.host !== 'me' && best) { const s = T.s, q = best.q; if (q[2] !== s.r || q[3] !== s.ph || T.host !== best.id) s.tl = q[4]; else s.tl = Math.max(0, s.tl - dt);
+    T.host = best.id; s.e = q[0]; s.hb = q[1]; s.r = q[2]; s.ph = q[3]; s.seed = q[5]; s.who = q[6].slice(); return; }
+  if (T.host !== 'me') { if (mine && CAS.rm && NET.now() - CAS.rmT > 2500) { T.host = 'me'; T.s.e = Math.max(T.maxE, T.s.e) + 1; T.maxE = T.s.e; } else T.host = 'local'; }
+  else if (!mine || !CAS.rm) T.host = 'local';
+  casRun(T, dt, peers, now);
+}
+function casHandOf(T, i, peers) {                          /* [bet, actions] for seat i this round, or null */
+  const s = T.s, w = s.who[i]; if (s.ph === 0 || !s.seed) return null;
+  if (w === 0) return [10 * (1 + (Math.imul(s.r * 7 + i, 2654435761) >>> 0) % 10), bjAIacts(s.seed, i)];
+  if (!w) return null; if (w === myId()) { const q = casLoad().open; return q && q.t === T.L.id && q.r === s.r ? [q.b, q.a] : CAS.last && CAS.last.k === T.L.id + ':' + s.r + ':' + s.seed ? [CAS.last.b, CAS.last.a] : null; }
+  const p = peers.find(x => x.id === w); return p && p.cs && p.cs.t === T.L.id && p.cs.r === s.r && p.cs.b > 0 ? [p.cs.b, p.cs.a] : null;
+}
+function casSettle(quiet) {                               /* pay your open hand once: what you have done stands */
+  const o = casLoad(), q = o.open; if (!q) return; o.open = null; const k = q.t + ':' + q.r + ':' + q.seed; o.paid = (o.paid || []).filter(x => x !== k).slice(-30);
+  if (!Number.isInteger(q.seed) || !Number.isInteger(q.s) || !(q.b > 0)) { casSave(o); return; }
+  const h = bjHand(q.seed, q.s, String(q.a || '')), dc = bjDealer(q.seed), back = bjPay(q.b, h, dc), staked = q.b * (h.dbl ? 2 : 1); o.paid.push(k); CAS.last = { k, t: q.t, r: q.r, b: q.b, a: q.a, back, staked };
+  casCash(o, back); if (!quiet) toast(h.bj && back > staked ? 'Blackjack! +$' + (back - staked) : back > staked ? 'You win $' + (back - staked) : back === staked ? 'Push · $' + back + ' back' : h.bust ? 'Bust · -$' + staked : 'Dealer wins · -$' + staked);
+}
+function casMine(now) {                                   /* your seat: lock the bet when the cards come, settle once the dealer plays */
+  const T = CAS.T.find(q => q.L === CAS.want); if (!T) return; const s = T.s, me = myId(), o = casLoad(), q = o.open;
+  if (s.who[CAS.seat] !== me) { const w = s.who[CAS.seat]; if (s.ph !== 0 && !(w && w !== me)) CAS.wantT = now; else if (now - CAS.wantT > 12000) casLeave('That seat is taken'); return; } CAS.wantT = now;   /* seats are only given while bets are open: waiting for the next hand is not a refusal */
+  if (q && (q.t !== T.L.id || q.r !== s.r || q.seed !== s.seed || s.ph >= 2)) casSettle();
+  if (!casLoad().open && s.ph === 1 && s.seed && CAS.lockK !== T.L.id + ':' + s.r + ':' + s.seed) { CAS.lockK = T.L.id + ':' + s.r + ':' + s.seed;
+    const o2 = casLoad(); if (o2.day === casDay() && (o2.won || 0) >= CASCAP) { casNote('Daily limit reached: bets close until tomorrow'); return; }
+    const b = CAS.bet; if (b < 10 || MONEY.v < b) { casNote('Sitting out: not enough cash for $' + b); return; }
+    o2.open = { t: T.L.id, s: CAS.seat, r: s.r, seed: s.seed, b, a: '' }; CAS.acts = ''; casCash(o2, -b); }
+}
+function casNote(t) { CAS.note = t; CAS.noteT = performance.now() + 4000; casDraw(true); }
+function casAct(a) {
+  const T = CAS.T.find(q => q.L === CAS.want), o = casLoad(), q = o.open; if (!T || !q || T.s.ph !== 1 || q.r !== T.s.r || q.t !== T.L.id) return;
+  const h = bjHand(q.seed, q.s, q.a); if (h.done) return; if (a === 'd') { if (h.cards.length !== 2) return; if (MONEY.v < q.b) { casNote('Not enough cash to double'); return; } q.a += 'd'; casCash(o, -q.b); }
+  else { q.a += a; casSave(o); } CAS.acts = q.a; personSound(P.x, P.z, 0.07, 2600); casDraw(true);
+}
+function casBet(k) { const s = CAS.T.find(q => q.L === CAS.want); if (!s || s.s.ph !== 0) return; const i = clamp(CASBETS.indexOf(CAS.bet) + k, 0, CASBETS.length - 1); CAS.bet = CASBETS[i]; try { localStorage.setItem('dd-casbet', String(CAS.bet)); } catch (e) { /* optional */ } casDraw(true); }
+function casSit(T, i) {
+  if (CAS.on || !CAR.foot || RIDE || HP.dead > 0) return; const w = T.s.who[i]; if (w && w !== myId()) { toast('That seat is taken'); return; }
+  CAS.want = T.L; CAS.seat = i; CAS.wantT = NET.now(); CAS.on = true; document.documentElement.classList.add('casOn'); CAS.warned = false; try { const b = +localStorage.getItem('dd-casbet'); if (CASBETS.includes(b)) CAS.bet = b; } catch (e) { /* optional */ }
+  for (const k in keys) keys[k] = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ }
+  const p = casSeat(T.L, i); P.x = p[0]; P.z = p[1]; P.heading = p[2]; AIM.yaw = p[2]; AIM.pitch = -0.35; POSE.v = 1; $('cas').hidden = false; casDraw(true);
+  toast(T.s.ph === 0 ? 'Blackjack · $10–$500 · place your bet' : 'Blackjack · you are in from the next hand');
+}
+function casLeave(why) {                                  /* the one way out: the button, getting shot, the doors, a respawn */
+  if (!CAS.want && !CAS.on) return; casSettle(); const T = CAS.T.find(q => q.L === CAS.want);
+  if (T && CAS.on && HP.dead <= 0 && inMall(P.x)) { const p = casSeat(T.L, CAS.seat); P.x = p[0] - Math.sin(p[2]) * -0.9; P.z = p[1] - Math.cos(p[2]) * -0.9; }
+  CAS.want = null; CAS.seat = -1; CAS.on = false; POSE.v = 0; $('cas').hidden = true; document.documentElement.classList.remove('casOn'); if (why) toast(why);
+}
+function casBuild() {                                     /* the AI players and the dealers: one still mesh each */
+  CAS.built = true; const y = MALLI.y;
+  const fig = (sd, seated, dealer) => { const L = lookOf(sd), b = new GB(), shirt = dealer ? C('#16171a') : L.sh, pants = dealer ? C('#16171a') : L.pa, sk = L.sk;
+    if (seated) { for (const e of [-1, 1]) { b.box(e * 0.03, e * 0.17, 0, 0.47, -0.52, -0.36, pants); b.box(e * 0.03, e * 0.17, 0.45, 0.62, -0.52, 0.04, pants); b.box(e * 0.2, e * 0.3, 0.92, 1.04, -0.5, -0.02, shirt); b.box(e * 0.2, e * 0.29, 0.92, 1.02, -0.62, -0.5, sk); }
+      b.box(-0.2, 0.2, 0.6, 1.12, -0.12, 0.12, shirt); b.box(-0.05, 0.05, 1.11, 1.18, -0.05, 0.05, sk); b.box(-0.11, 0.11, 1.17, 1.42, -0.11, 0.11, sk); b.box(-0.12, 0.12, 1.36, 1.46, -0.12, 0.13, L.ha); }
+    else { for (const e of [-1, 1]) { b.box(e * 0.03, e * 0.17, 0, 0.86, -0.08, 0.08, pants); b.box(e * 0.2, e * 0.3, 1.2, 1.32, -0.45, 0.02, C('#f4f1ea')); b.box(e * 0.2, e * 0.29, 1.2, 1.3, -0.57, -0.45, sk); }
+      b.box(-0.2, 0.2, 0.84, 1.47, -0.115, 0.115, shirt); b.box(-0.06, 0.06, 1.2, 1.44, -0.12, -0.11, C('#b3122a')); b.box(-0.05, 0.05, 1.46, 1.54, -0.05, 0.05, sk); b.box(-0.11, 0.11, 1.52, 1.77, -0.11, 0.11, sk); b.box(-0.12, 0.12, 1.7, 1.8, -0.12, 0.13, C('#1c1410')); }
+    const m = new T.Mesh(b.geo(), carMat); m.castShadow = false; scene.add(m); return m; };
+  CAS.T.forEach((T, ti) => { const L = T.L; T.dl = fig(9100 + ti, false, true); T.dl.position.set(L.x, y, L.z - 1.55); T.dl.rotation.y = Math.PI;
+    for (let i = 0; i < 5; i++) { const m = fig(9200 + ti * 5 + i, true, false), p = casSeat(L, i); m.position.set(p[0], y, p[1]); m.rotation.y = p[2]; T.aiM.push(m); } });
+}
+function casDraw(force) {                                 /* the table panel */
+  if (!CAS.on) return; const now = performance.now(); if (!force && now - CAS.uiT < 120) return; CAS.uiT = now;
+  const T = CAS.T.find(q => q.L === CAS.want); if (!T) return; const s = T.s, me = myId(), peers = CAS.peers || [], q = casLoad().open, mine = q && q.t === T.L.id && q.r === s.r ? q : null;
+  $('cmN').textContent = T.L.name; $('cmCash').textContent = '$' + MONEY.v.toLocaleString('en-US');
+  const seated = s.who[CAS.seat] === me; $('cmPh').textContent = CAS.note && now < CAS.noteT ? CAS.note : !seated ? 'Waiting for a seat · next hand' : CASPH[s.ph] + (s.ph === 1 && mine && bjHand(mine.seed, mine.s, mine.a).done ? ' · you are done' : '');
+  $('cmT').textContent = (CAS.rm ? 'Online' : 'AI table') + (s.ph === 0 || s.ph === 1 ? ' · ' + Math.max(0, Math.ceil(s.tl)) + ' s' : '');
+  const dc = s.seed && s.ph >= 1 ? bjDealer(s.seed) : null, show = dc ? (s.ph >= 2 ? dc : [dc[0]]) : [];
+  $('cmDc').textContent = show.map(cardTxt).join(' ') + (dc && s.ph === 1 ? ' 🂠' : ''); $('cmDt').textContent = dc && s.ph >= 2 ? String(bjTotal(dc).t) : dc ? String(bjVal(dc[0])) : '';
+  const ol = $('cmSeats'); ol.textContent = '';
+  for (let i = 0; i < 5; i++) { const w = s.who[i], li = document.createElement('li'), nm = document.createElement('b'), cd = document.createElement('span'), rs = document.createElement('small'); if (i === CAS.seat) li.className = 'me';
+    nm.textContent = w === 0 ? CASAI[(CAS.T.indexOf(T) * 5 + i) % CASAI.length] : !w ? 'Empty' : w === me ? NET.name + ' (you)' : (NET.rem.get(w) && NET.rem.get(w).name) || 'Player';
+    const hd = casHandOf(T, i, peers); if (hd) { const h = bjHand(s.seed, i, hd[1]); cd.textContent = h.cards.map(cardTxt).join(' ') + '  ' + (h.bj ? 'BJ' : h.t);
+      if (s.ph >= 2 && dc) { const back = bjPay(hd[0], h, dc), st = hd[0] * (h.dbl ? 2 : 1); rs.textContent = back > st ? '+$' + (back - st) : back === st ? 'push' : '-$' + st; rs.className = back > st ? 'up' : back === st ? '' : 'dn'; } else if (h.bust) { rs.textContent = 'BUST'; rs.className = 'dn'; } else rs.textContent = '$' + hd[0] * (h.dbl ? 2 : 1); }
+    else { cd.textContent = s.ph === 0 && w === me ? 'bet $' + CAS.bet : '–'; }
+    li.append(nm, cd, rs); ol.appendChild(li); }
+  const h = mine ? bjHand(mine.seed, mine.s, mine.a) : null, can = !!(h && s.ph === 1 && !h.done);
+  $('cmH').disabled = $('cmSt').disabled = !can; $('cmDb').disabled = !(can && h.cards.length === 2 && MONEY.v >= mine.b); $('cmM').disabled = $('cmP').disabled = s.ph !== 0; $('cmBetV').textContent = '$' + CAS.bet;
+  $('cmK').textContent = touchMode ? 'Tap a button' : GP.pad ? 'A hit · Y stand · X double · ◀ ▶ bet · B leave' : 'H hit · S stand · D double · ← → bet · Esc leave';
+}
+function casinoFrame(dt) {
+  const now = NET.now(); casRoom(now); const inC = inMall(P.x) && P.z < MALLP.cas.z1 + 2 && P.z > MALLP.cas.z0 - 2 && !inBunk(P.x, P.z);
+  if (!inC && !CAS.want) { CAS.near = null; $('casP').hidden = true; if (CAS.built) for (const T of CAS.T) { T.dl.visible = false; for (const m of T.aiM) m.visible = false; } return; }
+  if (!CAS.built) casBuild(); const peers = casPeers(); CAS.peers = peers;
+  for (const T of CAS.T) { casTable(T, dt, peers, now); T.dl.visible = true; T.aiM.forEach((m, i) => { m.visible = T.s.who[i] === 0; }); }
+  if (CAS.want) { if (HP.dead > 0) casLeave('You are down: your hand stands'); else if (!inC || !CAR.foot || RIDE) casLeave(); else casMine(now); }
+  casPub(now); casDraw(false);
+  CAS.near = null; if (!CAS.on && !mapOpen && CAR.foot && !RIDE && HP.dead <= 0 && started && !SHOP.on && !HACK.on && !SIT.on) for (const T of CAS.T) for (let i = 0; i < 5; i++) { const p = casSeat(T.L, i); if (Math.hypot(P.x - p[0], P.z - p[1]) < 1.3) { const w = T.s.who[i]; if (!w || w === 0) { CAS.near = { T, i }; break; } } }
+  const bp = $('casP'); bp.hidden = !CAS.near; if (CAS.near) { const t = 'Sit at ' + CAS.near.T.L.name + ' · $10–$500'; if (bp.dataset.t !== t + touchMode + GP.pad) { bp.dataset.t = t + touchMode + GP.pad; bp.textContent = t; if (!touchMode) { const k = document.createElement('kbd'); k.textContent = GP.pad ? 'D-pad up' : 'F'; bp.appendChild(k); } } }
+}
+function casKey(e) {                                      /* keys while seated */
+  if (e.repeat) return; const c = e.code;
+  if (c === 'KeyH' || c === 'Space') casAct('h'); else if (c === 'KeyS' || c === 'Enter' || c === 'NumpadEnter') casAct('s'); else if (c === 'KeyD') casAct('d');
+  else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'Minus') casBet(-1); else if (c === 'ArrowRight' || c === 'Equal') casBet(1); else if (c === 'Escape' || c === 'Backspace' || c === 'KeyF') casLeave();
+}
+function casPad(ed) { if (mapOpen) { if (ed(1) || ed(8)) toggleMap(false); return; } if ($('tools').classList.contains('open')) { if (ed(1)) menuOpen(false); return; } if (ed(0)) casAct('h'); if (ed(3)) casAct('s'); if (ed(2)) casAct('d'); if (ed(14)) casBet(-1); if (ed(15)) casBet(1); if (ed(1)) casLeave(); }
+for (const [id, f] of [['cmH', () => casAct('h')], ['cmSt', () => casAct('s')], ['cmDb', () => casAct('d')], ['cmM', () => casBet(-1)], ['cmP', () => casBet(1)], ['cmX', () => casLeave()]]) $(id).addEventListener('click', e => { e.stopPropagation(); f(); e.currentTarget.blur(); });
+$('casP').addEventListener('click', e => { e.stopPropagation(); if (CAS.near) casSit(CAS.near.T, CAS.near.i); e.currentTarget.blur(); });
+if (casLoad().open) casSettle(true);                       /* the page closed with a hand on the table: it stands as it was, and pays once */
 
 /* ───────────── what the shops sell ─────────────
    Clothes and shoes change the on-foot character (everyone in the room sees them). Attachments go on the gun in your hands.
@@ -4476,7 +4715,7 @@ function homeFrame(dt) {
   for (const h of HOUSES) if (HOME.own.has(h.id) && !h.built) buildHome(h);
   HOMEACT = null; FAIM = null; const bp = $('homeP');
   if (PLACE.on) { placeFrame(dt); bp.hidden = true; return; }
-  if (CAR.foot && !RIDE && HP.dead <= 0 && started && !SHOP.on && !HACK.on && !SIT.on && !MINE.game) {
+  if (CAR.foot && !RIDE && HP.dead <= 0 && started && !SHOP.on && !HACK.on && !SIT.on && !CAS.on && !MINE.game) {
     for (const h of HOUSES) {
       if (Math.hypot(P.x - h.ring[0], P.z - h.ring[1]) < 2 && Math.abs(P.y - h.ringY) < 2.5) { HOMEACT = { k: HOME.own.has(h.id) ? 'mine' : 'buy', h }; break; }
       if (h.lobby && Math.hypot(P.x - h.lobby[0], P.z - h.lobby[1]) < 2 && Math.abs(P.y - h.ringY) < 3) { if (HOME.own.has(h.id)) homeGo(h, true); else if (!h.lobbyT || NET.now() - h.lobbyT > 4000) { h.lobbyT = NET.now(); toast('Private residence. Buy the penthouse at the green ring'); } }
@@ -5288,6 +5527,7 @@ addEventListener('keydown', e => {
   if (SIT.on && !e.repeat && tvKey(e)) { e.preventDefault(); return; }
   if (VCH.on && VCH.on.id === 'club') { const m = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowDown: 2, KeyS: 2, ArrowRight: 3, KeyD: 3 }[e.code]; if (m !== undefined) { e.preventDefault(); if (!e.repeat) venArrow(m); return; } if (e.code === 'Escape') { venEnd(false); return; } }
   if (ORB.on) { e.preventDefault(); if (e.code === 'Escape') orbClose(); else if (!e.repeat && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyF')) orbFire(); else keys[e.code] = true; return; }
+  if (CAS.on) { e.preventDefault(); if (mapOpen) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyM')) toggleMap(false); return; } if ($('tools').classList.contains('open')) { if (!e.repeat && e.code === 'Escape') menuOpen(false); return; } casKey(e); return; }   /* the map over a table: Esc/M close it, nothing plays behind it */
   if (SHOP.on) { e.preventDefault(); if (e.repeat) return; if (e.code === 'ArrowUp' || e.code === 'KeyW') shopMove(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') shopMove(1); else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') shopPick(); else if (e.code === 'Backspace' || e.code === 'Escape' || e.code === 'KeyF') shopBack(); return; }   // the shop menu has the keyboard while it is open
   if (HACK.on) { e.preventDefault(); if (e.repeat) return; const m = /^(?:Digit|Numpad)(\d)$/.exec(e.code); if (m) hackKey(m[1]); else if (e.code === 'Backspace') hackKey('del'); else if (e.code === 'Enter' || e.code === 'NumpadEnter') hackKey('ok'); else if (e.code === 'Escape') closeHack('You walked away from the ATM'); return; }   // the keypad has the keyboard while it is open
   if (e.repeat) return;
@@ -5296,7 +5536,7 @@ addEventListener('keydown', e => {
   if (DRIVE_KEYS.includes(e.code) || e.code === 'Enter') e.preventDefault();
   if (!started) { if (e.code === 'Enter' || DRIVE_KEYS.includes(e.code)) begin(); return; }
   if (DRIVE_KEYS.includes(e.code) && auto) setAuto(false);
-  if (e.code === 'KeyF') { if (CAR.foot && (homeKey() || moonKey() || atkKey() || venKey())) {} else if (CAR.foot && GS.camNear) coverCam(); else if (CAR.foot && GS.near) crackSafe(); else if (CAR.foot && GATENEAR) hackGate(); else if (CAR.foot && SHOPNEAR) openShop(SHOPNEAR); else if (CAR.foot && ATMNEAR) tryRob(); else setAuto(!auto); }
+  if (e.code === 'KeyF') { if (CAR.foot && (homeKey() || moonKey() || atkKey() || venKey())) {} else if (CAR.foot && GS.camNear) coverCam(); else if (CAR.foot && GS.near) crackSafe(); else if (CAR.foot && GATENEAR) hackGate(); else if (CAR.foot && CAS.near) casSit(CAS.near.T, CAS.near.i); else if (CAR.foot && SHOPNEAR) openShop(SHOPNEAR); else if (CAR.foot && ATMNEAR) tryRob(); else setAuto(!auto); }
   if (e.code === 'KeyC') nextCam();
   if (e.code === 'KeyT') skipTime();
   if (e.code === 'KeyR') { if (CAR.foot) reloadGun(); else respawn(); }
@@ -5392,7 +5632,7 @@ for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev
 document.addEventListener('contextmenu', e => { if (touchMode) e.preventDefault(); });
 document.addEventListener('visibilitychange', touchReset); addEventListener('blur', touchReset);
 /* touch top bar: the tools live behind one Menu button */
-function menuOpen(v) { $('tools').classList.toggle('open', v); $('bMenu').setAttribute('aria-expanded', v); }
+function menuOpen(v) { $('tools').classList.toggle('open', v); document.documentElement.classList.toggle('menuOn', !!v); $('bMenu').setAttribute('aria-expanded', v); }
 $('bMenu').addEventListener('click', e => { menuOpen(!$('tools').classList.contains('open')); e.currentTarget.blur(); });
 $('tMenu').addEventListener('click', () => menuOpen(false));
 addEventListener('pointerdown', e => { if (!$('tools').contains(e.target)) menuOpen(false); }, true);
@@ -5417,6 +5657,7 @@ function readInput(dt) {
   let steer = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + touch.sx;
   let thr = keys.KeyW || keys.ArrowUp || touch.g ? 1 : 0, brk = keys.KeyS || keys.ArrowDown || touch.b ? 1 : 0, hb = (keys.KeyE || touch.e || (keys.Space && !CAR.jet && !CAR.plane)) && !CAR.ufo && !CAR.heli && !CAR.foot ? 1 : 0;
   const gp = GP.pad = gpPick();
+  if (CAS.on) { if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !gpPrev[i]; casPad(ed); gpPrev = gp.buttons.map((q, i) => B(i)); } inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (gp && SHOP.on) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !gpPrev[i]; if (ed(12)) shopMove(-1); if (ed(13)) shopMove(1); if (ed(0)) shopPick(); if (ed(1)) shopBack(); gpPrev = gp.buttons.map((q, i) => B(i)); }
   if (SIT.on || MINE.game || ATK.game) { if (gp) (ATK.game ? atkPad : MINE.game ? minePad : tvPad)(gp); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (ORB.on) { if (gp) orbPad(gp); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
@@ -5447,7 +5688,7 @@ function readInput(dt) {
       if (CAR.foot && !PLACE.on) { if (edge(4) || edge(14)) cycleGun(-1); if (edge(5) || edge(15)) cycleGun(1); if (edge(11)) reloadGun(); }
       else gpRoll = (B(4) ? 1 : 0) - (B(5) ? 1 : 0);
       if (VCH.on && VCH.on.id === 'club') { if (edge(14)) venArrow(0); if (edge(12)) venArrow(1); if (edge(13)) venArrow(2); if (edge(15)) venArrow(3); } else
-      if (edge(8)) toggleMap(); if (edge(9)) toggleTravel(); if (edge(13) && CAR.foot && !PLACE.on) drillToggle(); if (edge(12) && CAR.foot && (homeKey() || moonKey() || atkKey() || venKey())) {} else if (edge(12) && CAR.foot && GS.camNear) coverCam(); else if (edge(12) && CAR.foot && GS.near) crackSafe(); else if (edge(12) && CAR.foot && GATENEAR) hackGate(); else if (edge(12) && CAR.foot && SHOPNEAR) openShop(SHOPNEAR); else if (edge(12) && CAR.foot && ATMNEAR) tryRob(); else if (edge(12) && !CAR.plane) setAuto(!auto); if (edge(13) && !CAR.plane && !CAR.foot) respawn(); if (CAR.foot) { if (edge(13)) poseKey(true); else if (!B(13) && gpPrev[13]) poseKey(false); }
+      if (edge(8)) toggleMap(); if (edge(9)) toggleTravel(); if (edge(13) && CAR.foot && !PLACE.on) drillToggle(); if (edge(12) && CAR.foot && (homeKey() || moonKey() || atkKey() || venKey())) {} else if (edge(12) && CAR.foot && GS.camNear) coverCam(); else if (edge(12) && CAR.foot && GS.near) crackSafe(); else if (edge(12) && CAR.foot && GATENEAR) hackGate(); else if (edge(12) && CAR.foot && CAS.near) casSit(CAS.near.T, CAS.near.i); else if (edge(12) && CAR.foot && SHOPNEAR) openShop(SHOPNEAR); else if (edge(12) && CAR.foot && ATMNEAR) tryRob(); else if (edge(12) && !CAR.plane) setAuto(!auto); if (edge(13) && !CAR.plane && !CAR.foot) respawn(); if (CAR.foot) { if (edge(13)) poseKey(true); else if (!B(13) && gpPrev[13]) poseKey(false); }
       if (rx || ry) { const k = GUN.scoped ? 0.22 : GUN.ads ? 0.65 : 1; AIM.yaw -= rx * 2.9 * dt * k; AIM.pitch = clamp(AIM.pitch - ry * 2.0 * dt * k, -0.95, 1.05); }
     }
     gpPrev = gp.buttons.map((q, i) => B(i));
@@ -5641,6 +5882,7 @@ function stepHeli(dt) {
 }
 function stepPlayer(dt) {
   if (SIT.on) { P.x = SIT.x; P.z = SIT.z; P.y = SIT.y; P.vx = P.vy = P.vz = 0; P.heading = SIT.yaw; P.grounded = true; P.gy = P.y; return; }   // sitting: stay put
+  if (CAS.on && CAS.want) { const q = casSeat(CAS.want, CAS.seat); P.x = q[0]; P.z = q[1]; P.y = MALLI.y; P.vx = P.vy = P.vz = 0; P.heading = q[2]; P.grounded = true; P.gy = P.y; POSE.v = 1; return; }   /* at a casino table */
   if (inSpace(P.x)) return stepSpace(dt);
   hcStep(dt);
   if (CAR.foot) return stepFoot(dt);
@@ -5805,6 +6047,7 @@ function spaceHop(to) {                             // cut between a surface wor
     P.grounded = false; camSnap = true; $('flash').style.opacity = 0; respawning = false; }, 420);
 }
 function respawn(turnBack) {
+  casLeave();
   if (inSpace(P.x)) { spaceHop('earth'); return; }
   removeParachute(); gpFireHeld = false;
   if (respawning) return; respawning = true; $('flash').style.opacity = 1;
@@ -5943,7 +6186,7 @@ function begin() {
   setTimeout(() => { if (NET.say) NET.say(); }, 1800);
 }
 $('go').addEventListener('click', begin);
-$('bCars').addEventListener('click', e => { started = false; auto = true; $('bAuto').setAttribute('aria-pressed', true); $('start').classList.remove('gone'); $('hud').hidden = true; e.currentTarget.blur(); });
+$('bCars').addEventListener('click', e => { casLeave(); started = false; auto = true; $('bAuto').setAttribute('aria-pressed', true); $('start').classList.remove('gone'); $('hud').hidden = true; e.currentTarget.blur(); });
 $('bAuto').addEventListener('click', e => { setAuto(!auto); e.currentTarget.blur(); });
 $('bCam').addEventListener('click', e => { nextCam(); e.currentTarget.blur(); });
 $('bTime').addEventListener('click', e => { skipTime(); e.currentTarget.blur(); });
@@ -7320,10 +7563,10 @@ function wbarDecor() {                                // dress the ported bar wi
     const [txt, empty] = wbarAmmo(i); if (sp.textContent !== txt) sp.textContent = txt; b.classList.toggle('empty', empty);
     const g = GUNS[i]; if (g.exp) { b.classList.add('xexp'); b.style.setProperty('--vc', XVCOL[g.ven] || '#7fe8ff'); b.classList.toggle('xfirst', first); first = false; } }
 }
-function wbarGuard() { if (WBAR.cur !== GUN.i) { if (WBAR.cur !== undefined && GUNS[WBAR.cur]) WBAR.prev = WBAR.cur; WBAR.cur = GUN.i; } if (WBAR.open && (HP.dead > 0 || SHOP.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on || (VCH.on && VCH.on.id === 'club'))) { WBAR.open = false; WBAR.sig = ''; } }
+function wbarGuard() { if (WBAR.cur !== GUN.i) { if (WBAR.cur !== undefined && GUNS[WBAR.cur]) WBAR.prev = WBAR.cur; WBAR.cur = GUN.i; } if (WBAR.open && (HP.dead > 0 || SHOP.on || CAS.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on || (VCH.on && VCH.on.id === 'club'))) { WBAR.open = false; WBAR.sig = ''; } }
 function exitBtn() {                                 // touch: Get out / Get in sits just above the button pad
   if (!CAR.foot) FV.y = FV.yaw = null;                // fresh eased height and facing every time you step out
-  const b = $('tExit'), show = touchMode && started && HP.dead <= 0 && !mapOpen && !SHOP.on && !HACK.on && !PLACE.on && !$('tools').classList.contains('open'); if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const b = $('tExit'), show = touchMode && started && HP.dead <= 0 && !mapOpen && !SHOP.on && !CAS.on && !HACK.on && !PLACE.on && !$('tools').classList.contains('open'); if (b.hidden === show) b.hidden = !show; if (!show) return;
   const t = CAR.foot ? 'Get in' : 'Get out'; if (b.textContent !== t) b.textContent = t;
   const k = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.veh || ''); if (b.dataset.k === k) return; b.dataset.k = k;
   const pad = [...document.querySelectorAll('#pad button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width);
@@ -7344,7 +7587,7 @@ function qsFill() { let ch = false; for (let k = 0; k < 3; k++) if (QS.s[k] !== 
   if (ch) qsSave(); }
 function qsAssign(i) { if (!OWN.has(i) || QS.s.includes(i)) return; qsFill(); let k = QS.s.indexOf(null); if (k < 0) k = QS.s.indexOf(GUN.i); if (k < 0) k = 2; QS.s[k] = i; QS.sig = ''; qsSave(); }   // a gun picked from the Bag takes the slot of the gun in your hands
 function qsUpdate() {
-  const el = $('qbar'); if (!el) return; const show = touchMode && CAR.foot && document.documentElement.dataset.veh === 'foot' && started && !(HP.dead > 0 || SHOP.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on) && !$('tools').classList.contains('open') && !document.querySelector('#map:not([hidden]),#travel:not([hidden]),#servers:not([hidden]),#impBox:not([hidden]),#orb:not([hidden]),#tvRemote:not([hidden]),#mineUI:not([hidden])');
+  const el = $('qbar'); if (!el) return; const show = touchMode && CAR.foot && document.documentElement.dataset.veh === 'foot' && started && !(HP.dead > 0 || SHOP.on || CAS.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on) && !$('tools').classList.contains('open') && !document.querySelector('#map:not([hidden]),#travel:not([hidden]),#servers:not([hidden]),#impBox:not([hidden]),#orb:not([hidden]),#tvRemote:not([hidden]),#mineUI:not([hidden])');
   if (el.hidden === show) el.hidden = !show; if (!show) return; qsFill();
   { const k = innerWidth + 'x' + innerHeight, tl = $('tools'); if (QS.fit !== k && tl) { QS.fit = k; const bt = [...tl.querySelectorAll(':scope > button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect().bottom); el.style.top = Math.round((bt.length ? Math.max(...bt) : 48) + 6) + 'px'; $('wbar').dataset.fit = ''; } }
   const sig = QS.s.map(i => i === null ? '-' : i + ':' + wbarAmmo(i).join()).join('|') + '|' + (MINE.tool ? -1 : GUN.i) + '|' + WBAR.open; if (sig === QS.sig) return; QS.sig = sig;
@@ -7419,7 +7662,7 @@ function reloadGun() { const gn = GUNS[GUN.i]; if (gn.exp) { return; } if (gn.ro
 function footFrame(dt) {
   laserFrame();
   if (GUN.cool > 0) GUN.cool -= dt; if (GUN.punch > 0) GUN.punch = Math.max(0, GUN.punch - dt);
-  const trig = CAR.foot && started && !PLACE.on && !MINE.tool && !SIT.on && (keys.KeyX || touch.f || mfire || gpFireHeld);
+  const trig = CAR.foot && started && !PLACE.on && !MINE.tool && !SIT.on && !CAS.on && (keys.KeyX || touch.f || mfire || gpFireHeld);
   if (GUNS[GUN.i].exp) xTrig(trig && !xNoFire(), dt); else if (trig && !xNoFire() && (GUNS[GUN.i].auto || !GUN.trig || GUN.i >= 2)) fireGun(); GUN.trig = !!trig;                    // the pistol fires once per press; the SMG sprays; shotgun and rifle cycle as fast as they can
   if (GUN.rl > 0 && !GUNS[GUN.i].exp) { GUN.rl -= dt; if (GUN.rl <= 0) { GUN.rl = 0; if (GUNS[GUN.i].rocket) { if (ROCK.v > 0) { ROCK.v--; GUN.ammo[GUN.i] = 1; saveKit(); } } else GUN.ammo[GUN.i] = magOf(GUN.i); } }
   { const r = GUN.rec * (1 - Math.exp(-7 * dt)); AIM.pitch -= r; GUN.rec -= r; GUN.bloom *= Math.exp(-5 * dt); }
@@ -7558,7 +7801,7 @@ function runFrame(now, dt, last0, draw) {
   }
 
   if (!inSpace(P.x)) { planChunks(P.x, P.z, false); pumpChunks(5); } updateRoads(P.z, false);
-  lodFrame(); if (GRASS) GRASS.frame(dt); footFrame(dt); peopleFrame(dt); moneyFrame(dt); shopFrame(dt); heistFrame(dt); gasFrame(dt); policeFrame(dt); homeFrame(dt); bunkFrame(dt); strikeFrame(dt); moonFrame(dt); tvFrame(dt); atkFrame(dt); xFrame(dt); bloodFrame(dt); stepRockets(dt); remoteBooms(); wantedHud(); updateSmoke(dt); updatePlaces(dt); updateBeam(); bleedTick(dt); updateMissiles(dt); netUpdate(dt); netSend();
+  lodFrame(); if (GRASS) GRASS.frame(dt); footFrame(dt); peopleFrame(dt); moneyFrame(dt); shopFrame(dt); casinoFrame(dt); heistFrame(dt); gasFrame(dt); policeFrame(dt); homeFrame(dt); bunkFrame(dt); strikeFrame(dt); moonFrame(dt); tvFrame(dt); atkFrame(dt); xFrame(dt); bloodFrame(dt); stepRockets(dt); remoteBooms(); wantedHud(); updateSmoke(dt); updatePlaces(dt); updateBeam(); bleedTick(dt); updateMissiles(dt); netUpdate(dt); netSend();
   if (playerModel.userData.ice) playerModel.userData.ice.visible = P.frozenT > 0; else if (P.frozenT > 0) { const ft = CAR.foot, im = new T.Mesh(ft ? new T.BoxGeometry(1.15, 2.15, 1.15) : new T.BoxGeometry(2.6, 2, 5.2), iceMat); im.position.y = ft ? 1.05 : 1; im.renderOrder = 2; playerModel.add(im); playerModel.userData.ice = im; }
   if (!respawning) {
     if (auto && Math.abs(P.z) > REND - 45) respawn(true);                                   // auto-drive turns round at the harbours
@@ -7595,7 +7838,7 @@ function runFrame(now, dt, last0, draw) {
     $('odo').textContent = (P.odo / 1000).toFixed(1) + ' km';
   }
 }
-window.__drive = { MALLP, MALLI, mallNext, mallNav, mallClear, mallGo, SHOPDEF, SHOPS, openShop, closeShop, shopPick, mallAlarm, shopNear: () => SHOPNEAR, boardStep, unloadCar, stepPcar, worldHit, rend: () => renderer, atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
+window.__drive = { MALLP, MALLI, mallNext, mallNav, mallClear, mallGo, SHOPDEF, CAS, CASL, casSit, casLeave, casAct, casBet, casSeat, casLoad, bjHand, bjDealer, bjPay, SHOPS, openShop, closeShop, shopPick, mallAlarm, shopNear: () => SHOPNEAR, boardStep, unloadCar, stepPcar, worldHit, rend: () => renderer, atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, foot: () => CAR.foot, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
 requestAnimationFrame(frame);
 })();
 </script>
@@ -7605,6 +7848,9 @@ requestAnimationFrame(frame);
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), box = $('impBox'), txt = $('impTxt'), msg = $('impMsg'); if (!box || !txt) return;
+  /* dd-casino (the blackjack escrow: the open hand and the paid list) and dd-casbet are DEVICE-LOCAL on purpose: never exported,
+     imported or synced. The open hand is money already taken from dd-cash and paid back once on this device; carrying it to
+     another device (or back from an old save) would pay it twice. Keep them out of KEYS. */
   const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = { 'dd-cash': 1e9, 'dd-armour': 100, 'dd-rockets': 99, 'dd-xheists': 9999 }, KEYS = [...SETS, ...STATE, 'dd-unlock', ...Object.keys(NUM), 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -7699,6 +7945,9 @@ window.DD_FIREBASE = {
   if (!btn || !cfg || !cfg.apiKey) return;
   btn.hidden = false;
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/' + V + '/firebase-' + n + '-compat.js');
+  /* dd-casino (the blackjack escrow: the open hand and the paid list) and dd-casbet are DEVICE-LOCAL on purpose: never exported,
+     imported or synced. The open hand is money already taken from dd-cash and paid back once on this device; carrying it to
+     another device (or back from an old save) would pay it twice. Keep them out of KEYS. */
   const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = ['dd-cash', 'dd-armour', 'dd-rockets', 'dd-xheists'], KEYS = [...SETS, ...STATE, 'dd-unlock', ...NUM, 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } };
@@ -7875,6 +8124,8 @@ window.DD_ADS_CONFIG = {
   function busy() {                                          // never over the YouTube TV, a heist, the armored truck job or another timed screen
     if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel'].some(vis)) return true;
     let A = null; try { A = window.__drive && (window.__drive.ATK || (window.__drive.ATKx && window.__drive.ATKx())); } catch (e) { A = null; }
+    try { const C = window.__drive && window.__drive.CAS; if (vis('cas') || (C && (C.on || C.want))) return true;   // the casino panel is open or you hold a seat
+      const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // a blackjack hand is on the table
     return !!(vis('atkHud') && A && (A.stop || A.game));      // the armored truck job is on (not just the truck driving its route)
   }
   function prepare() {
