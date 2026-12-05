@@ -288,8 +288,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #cas button:disabled{opacity:.35;cursor:default}
 #cas #cmH{background:#2f7d4a}#cas #cmDb{background:#8a6a1a}#cas #cmX{background:#5a1e1e}
 #cmBetV{font:700 20px var(--display);min-width:4.5em;text-align:center;color:#ffd76a}
-.casOn #pad,.casOn #stick{display:none!important}#cas.g-bj .cmG,#cas.g-bj .cmNum,#cas.g-bj #cmClr,#cas.g-pk .cmG,#cas.g-pk .cmNum,#cas.g-pk #cmClr,#cas.g-rl #cmH,#cas.g-rl #cmSt,#cas.g-rl #cmDb,#cas.g-bc #cmH,#cas.g-bc #cmSt,#cas.g-bc #cmDb{display:none}#cas #cmSt[hidden],#cas #cmDb[hidden]{display:none}#cmSeats li.turn b{color:#ffd76a}
-#cas.g-bc .cmNum{display:none}   /* GitHub-only: baccarat has no number to pick */
+.casOn #pad,.casOn #stick{display:none!important}#cas.g-bj .cmG,#cas.g-bj .cmNum,#cas.g-bj #cmClr,#cas.g-pk .cmG,#cas.g-pk .cmNum,#cas.g-pk #cmClr,#cas.g-rl #cmH,#cas.g-rl #cmSt,#cas.g-rl #cmDb,#cas.g-bc #cmH,#cas.g-bc #cmSt,#cas.g-bc #cmDb,#cas.g-bc .cmNum{display:none}#cas #cmSt[hidden],#cas #cmDb[hidden]{display:none}#cmSeats li.turn b{color:#ffd76a}
 .cmNum{display:inline-flex;gap:4px;margin-left:8px}#cas #cmNv{min-width:5.2em}.cmG{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px;background:rgba(0,0,0,.86)}.g-bc .cmG{grid-template-columns:repeat(3,1fr)}
 #cas .cmG button{min-width:0;padding:4px 2px;font-size:13px;line-height:1.1}#cas .cmG button small{display:block;min-height:1.1em;color:#ffd76a;font-size:12px}#cas .cmG button[data-k=R]{background:#8a1620}#cas .cmG button[data-k=B]{background:#111}.g-bc .cmG button[data-k=B]{background:#1d3f6b!important}#cas button.f{outline:2px solid #ffd76a;outline-offset:1px}
 .g-rl #cmSeats li,.g-bc #cmSeats li{grid-template-columns:7.2em 1fr auto}.g-rl #cmSeats span,.g-bc #cmSeats span{font:500 13px var(--body,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mapOn #cas,.menuOn #cas{visibility:hidden}
@@ -4338,13 +4337,14 @@ function casRun(T, dt, peers, now) {                      /* this machine runs t
 }
 function casTable(T, dt, peers, now) {                    /* who runs this table: the live host with the highest epoch (ties: lowest id), else us */
   const id = T.L.id, me = myId(); let best = null;
+  if (T.lastNow && now - T.lastNow > 3000) { if (T.host === 'me') T.host = null; T.resumeT = now; } T.lastNow = now;   /* this machine stopped (frozen tab, blocked thread): its table is stale, listen before claiming (GitHub: a non-host too, since its view of the host's heartbeat is just as stale) */
   for (const p of peers) { const q = p.ct && p.ct[id]; if (!casCtOk(q)) continue; let h = T.rh.get(p.id); if (!h || h.hb !== q[1] || h.e !== q[0]) { h = { e: q[0], hb: q[1], at: now }; T.rh.set(p.id, h); }
-    T.maxE = Math.max(T.maxE, q[0]); if (now - h.at < 3000 && (!best || q[0] > best.e || (q[0] === best.e && p.id < best.id))) best = { id: p.id, e: q[0], q, pk: p.pk && p.pk[id] }; }   /* a host whose heartbeat stopped (hidden tab, gone) is not live */
+    T.maxE = Math.max(T.maxE, q[0]); if (now - h.at < 3000 && (!best || q[0] > best.e || (q[0] === best.e && (q[2] > best.q[2] || (q[2] === best.q[2] && p.id < best.id))))) best = { id: p.id, e: q[0], q, pk: p.pk && p.pk[id] }; }   /* a host whose heartbeat stopped (hidden tab, gone) is not live */
   const mine = CAS.want === T.L;
-  if (T.host === 'me' && best && (best.e > T.s.e || (best.e === T.s.e && best.id < me))) T.host = null;   /* someone newer runs it: hand over */
+  if (T.host === 'me' && best && (best.e > T.s.e || (best.e === T.s.e && (best.q[2] > T.s.r || (best.q[2] === T.s.r && best.id < me))))) T.host = null;   /* same epoch: the table further along wins */   /* someone newer runs it: hand over */
   if (T.host !== 'me' && best) { const s = T.s, q = best.q; if (q[2] !== s.r || q[3] !== s.ph || T.host !== best.id) s.tl = q[4]; else s.tl = Math.max(0, s.tl - dt);
     T.host = best.id; s.e = q[0]; s.hb = q[1]; s.r = q[2]; s.ph = q[3]; s.seed = q[5]; s.who = q[6].slice(); if (T.L.g === 'pk') { const S = pkUnpack(best.pk); if (S) T.pk = S; } return; }
-  if (T.host !== 'me') { if (mine && CAS.rm && NET.now() - CAS.rmT > 2500) { T.host = 'me'; T.s.e = Math.max(T.maxE, T.s.e) + 1; T.maxE = T.s.e; if (T.pk) pkResume(T); } else T.host = 'local'; }
+  if (T.host !== 'me') { if (mine && CAS.rm && NET.now() - CAS.rmT > 2500 && now - (T.resumeT || -1e9) > 4000) { T.host = 'me'; T.s.e = Math.max(T.maxE, T.s.e) + 1; T.maxE = T.s.e; if (T.pk) pkResume(T); } else T.host = 'local'; }
   else if (!mine || !CAS.rm) T.host = 'local';
   if (T.L.g === 'pk') pkRun(T, dt, peers, now, mine); else casRun(T, dt, peers, now);
 }
@@ -4362,7 +4362,8 @@ function pkRun(T, dt, peers, now, mine) {
   if (now - T.hbT > 1000) { T.hbT = now; s.hb = (s.hb + 1) % 1e6; }
   const ask = new Map(); for (const p of peers) if (p.cs && p.cs.t === id) { ask.set(p.id, p.cs); const k = T.seen.get(p.id); if (!k || k.h !== p.cs.h) T.seen.set(p.id, { h: p.cs.h, at: now }); }
   if (mine) { ask.set(me, { t: id, s: CAS.seat, r: CAS.pkA ? CAS.pkA.ai : 0, b: CAS.pkStage === 'buy' ? 0 : CAS.pkBuy, a: CAS.pkA ? CAS.pkA.a : '', w: CAS.pkStage === 'in' ? undefined : 1 }); T.seen.set(me, { h: 0, at: now }); }
-  const here = w => typeof w === 'string' && w && ask.has(w) && ask.get(w).s === s.who.indexOf(w) && !ask.get(w).w && now - (T.seen.get(w) || { at: 0 }).at < 3000;   /* seated, still asking for that seat, not asking afresh (w: a re-sit after leaving), and its heartbeat moves */
+  const gr = T.gr || (T.gr = new Map()); for (const [pid, c] of ask) if (!c.w) gr.delete(pid);   /* grants not yet confirmed by the player */
+  const here = w => typeof w === 'string' && w && ask.has(w) && ask.get(w).s === s.who.indexOf(w) && (!ask.get(w).w || (gr.has(w) && gr.get(w).i === s.who.indexOf(w) && now - gr.get(w).at < 5000)) && now - (T.seen.get(w) || { at: 0 }).at < 3000;   /* seated, still asking for that seat, not asking afresh (w) unless this host just granted it, and its heartbeat moves */
   S.tl -= dt;
   if (S.st <= 3) {
     const t = S.turn, w = s.who[t];
@@ -4374,7 +4375,7 @@ function pkRun(T, dt, peers, now, mine) {
     for (let i = 0; i < 5; i++) { const w = s.who[i];
       if (typeof w === 'string' && w && (!here(w) || S.P[i].s <= 0)) { S.co = (S.co || []).filter(e => e[0] !== w).slice(-5); S.co.push([w, S.P[i].s, S.h]); s.who[i] = 0; S.P[i].s = 1000; }   /* the cash-out list: what a player who vanished had left */
       if (w === 0 && S.P[i].s <= 0) S.P[i].s = 1000; }
-    for (const [pid, c] of ask) { const i = c.s; if (i < 0 || i > 4 || c.w !== 1 || !(c.b >= 400 && c.b <= 2000) || s.who.includes(pid) || s.who[i] !== 0 || now - (T.seen.get(pid) || { at: 0 }).at > 3000) continue; s.who[i] = pid; S.P[i].s = c.b; S.co = (S.co || []).filter(e => e[0] !== pid); }   /* only a fresh ask (w) is seated: a player coming back from a freeze is cashed out, never handed a new stack */
+    for (const [pid, c] of ask) { const i = c.s; if (i < 0 || i > 4 || c.w !== 1 || !(c.b >= 400 && c.b <= 2000) || s.who.includes(pid) || s.who[i] !== 0 || now - (T.seen.get(pid) || { at: 0 }).at > 3000) continue; s.who[i] = pid; S.P[i].s = c.b; gr.set(pid, { i, at: now }); S.co = (S.co || []).filter(e => e[0] !== pid); }   /* only a fresh ask (w) is seated: a player coming back from a freeze is cashed out, never handed a new stack */
     const real = s.who.some(w => typeof w === 'string' && w); if (S.tl <= 0 && real) { if (!pkStart(S, s.who.map(w => w !== ''), T.rng)) S.tl = 2; T.aiT = 0; }
   }
   s.r = S.h; s.ph = S.st <= 3 ? 1 : 0; s.tl = S.tl; s.seed = 0;
