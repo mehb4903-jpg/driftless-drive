@@ -710,3 +710,19 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - `pi/pksolo.js`: buy-in, hands, leave, reload mid-hand, phone fit;
   - `pi/pknet.js`: 3 clients, stale-action rejection, host change resume, frozen player cashed out once.
   - Regressions green; Classic 77–81 draw calls in the casino.
+- **Hole cards travel in presence.** Every seat's cards are in the host's snapshot, so the host can be replaced mid-hand. The panel shows only your own cards until a showdown where cards are shown (`pkrace.js` checked 136 panels mid-hand). A player reading raw presence could see them: the cards are hidden by the UI, not secret.
+- **Worst-case snapshot** (5 seats, full board, results, 6 cash-out entries): 669 B. `co` is capped at 6 entries.
+
+## V107: poker hardening
+- `casCsOk`: roulette and baccarat presence must have `b` ≤ 500 (the general limit rose to 2000 for poker). `casCsOk` is now exported for tests.
+- **New tests:**
+  - `pi/pkinput.js`:
+    - keyboard, touch and controller for buy-in, call, raise, fold and leave;
+    - the map and menu guards;
+    - F does not leave;
+    - after table hopping, the blackjack and roulette panels match a fresh page;
+    - the worst-case snapshot size.
+  - `pi/pkrace.js`:
+    - two players grab the same seat at the same moment: exactly one is seated and charged, and the other is never charged;
+    - no other seat's hole cards show mid-hand;
+    - presence limits per game.
