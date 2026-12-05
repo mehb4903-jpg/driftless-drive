@@ -171,7 +171,8 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 /* the control cluster is pinned to the bottom edge, so tall panels at the top (players, best laps) can never push it off the screen */
 .is-touch .bottom{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
 @media (orientation:landscape) and (max-height:520px){
-  .is-touch .lcol{max-height:calc(100vh - 175px);max-height:calc(100dvh - 175px);max-width:calc(100% - 250px);overflow:hidden}   /* keep the top-left panels above the stick and clear of the Fullscreen / Menu buttons */
+  .is-touch .lcol{max-height:calc(100vh - 175px);max-height:calc(100dvh - 175px);max-width:calc(100% - 90px);overflow:hidden}   /* keep the top-left panels above the stick; wide enough for the minimap beside the plate (V91), which stays clear of the Menu button and quick slots */
+  .is-touch #roadLabel{display:inline-block;max-width:118px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}   /* a long road name must not push the minimap under the plate */
   .is-touch #pl{max-height:56px;overflow:hidden}   /* compact players panel: names only, a few rows */
   .is-touch #pl li span{display:none}
   .is-touch #lb{display:none}   /* on a short landscape screen the best-laps panel gives way, so the players panel and its invite button stay reachable */
@@ -539,6 +540,11 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 #bagBtn[aria-expanded="true"]{border-color:#7fe8ff;background:rgba(20,60,72,.85)}
 .is-touch #wbar{--ws:var(--qs);box-sizing:border-box;background:rgba(10,14,20,.62);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px;justify-content:flex-start;align-content:flex-start}
 .is-touch #wbar::before{text-align:left;font-size:10px;margin:0 0 1px 2px}
+.bagopen #atkHud,.bagopen #venHud,.bagopen #tExit,.bagopen #fps{visibility:hidden}
+#map:not([hidden]) ~ #atkHud,#map:not([hidden]) ~ #venHud{visibility:hidden}   /* the open map hides the heist banners that would sit on top of it */   /* the open Bag covers the top right on phones: hide the banners and Get in under it until it closes */
+@media (orientation:landscape){.is-touch #mapNote{font-size:11px;background:rgba(10,14,20,.85);border-radius:6px;padding:3px 8px;width:fit-content;max-width:min(520px,calc(100vw - 340px));margin:6px auto 0}}   /* phone landscape: a small boxed note, clear of the pad and the speed readout */
+html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on foot: keep the key list above the weapon bar */
+@media (max-width:1500px){html:not(.is-touch)[data-veh="foot"] .keys{display:none}}   /* narrower windows: the weapon bar (up to 5 rows) would sit on the key list, so it gives way on foot */
 </style>
 </head>
 <body>
@@ -7122,7 +7128,7 @@ function cycleGun(dir) { const L = GUNSLOT.length; let k = GUNSLOT.indexOf(GUN.i
 const WBAR = { sig: '', open: false, wT: 0 };
 function wbarUpdate() {
   const box = $('wbar'); if (!box) return; if (!CAR.foot) WBAR.open = false;
-  box.hidden = !(CAR.foot && started && (!touchMode || WBAR.open)); const am = $('ammo'); if (am) am.classList.toggle('tap', touchMode && CAR.foot && started);
+  box.hidden = !(CAR.foot && started && (!touchMode || WBAR.open)); document.documentElement.classList.toggle('bagopen', touchMode && !box.hidden); const am = $('ammo'); if (am) am.classList.toggle('tap', touchMode && CAR.foot && started);
   if (box.hidden) return;
   const items = []; GUNSLOT.forEach((i, k) => { if (!OWN.has(i)) return; const g = GUNS[i]; const xc = XC[i]; items.push({ key: k < 10 ? String((k + 1) % 10) : '\u21E7' + (k - 9), name: g.name, ammo: g.exp ? (g.exp === 'duck' ? XAM.duck + '' : g.exp === 'zap' ? GUN.ammo[i] + '/8 \u00B7 ' + XAM.coil : g.exp === 'hole' ? XAM.globe + '' : xc ? xc.n + '/' + xc.max : '') : g.melee ? '' : g.rocket ? GUN.ammo[i] + '/1 \u00B7 ' + ROCK.v : GUN.ammo[i] + '/' + magOf(i), on: !MINE.tool && GUN.i === i, empty: !g.melee && !g.exp && GUN.ammo[i] <= 0 && !g.rocket, pick: () => setGun(i) }); });
   if (MINE.own) items.push({ key: 'Y', name: 'Drill', ammo: MINE.carry + ' ore', on: !!MINE.tool, empty: false, pick: () => drillToggle() });
@@ -7174,7 +7180,7 @@ function wbarFit(box) {                               // the Bag drops down unde
   const n = box.querySelectorAll('.wslot').length, key = innerWidth + 'x' + innerHeight + ':' + n; if (box.dataset.fit === key) return; box.dataset.fit = key;
   const qb = $('qbar'), q = qb && !qb.hidden ? qb.getBoundingClientRect() : { bottom: 100, right: innerWidth - 16 };
   const pad = [...document.querySelectorAll('#pad button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width);
-  const padT = pad.length ? Math.min(...pad.map(r => r.top)) : innerHeight, top = q.bottom + 6, sl = box.querySelector('.wslot'), ws = sl ? sl.getBoundingClientRect().width : 36, pitch = ws + 4;
+  const padT = pad.length ? Math.min(...pad.map(r => r.top)) : innerHeight, mi = $('mini'), mr = innerWidth > innerHeight && mi && mi.offsetParent !== null ? mi.getBoundingClientRect() : null, top = Math.max(q.bottom, mr && mr.width ? mr.bottom : 0) + 6, sl = box.querySelector('.wslot'), ws = sl ? sl.getBoundingClientRect().width : 36, pitch = ws + 4;
   const maxPer = Math.max(3, Math.floor((innerWidth - 32 - 10) / pitch)), fitRows = Math.max(1, Math.floor((padT - 6 - top - 18) / pitch));
   let per = Math.min(maxPer, Math.max(Math.min(6, maxPer), Math.ceil(n / fitRows))); per = Math.min(per, Math.ceil(n / Math.ceil(n / per)));   // even rows, no lone tile
   box.style.width = Math.ceil(per * pitch - 4 + 12) + 'px'; box.style.top = top + 'px'; box.style.right = (innerWidth - q.right) + 'px'; box.style.left = 'auto'; box.style.bottom = 'auto'; box.style.transform = 'none';
