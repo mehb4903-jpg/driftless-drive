@@ -617,3 +617,18 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - Touch: foot buttons tFF fire, tFJ jump, tFS run, tFA aim, tFW next gun, tFC crouch, tFR reload. Heli lock-on ignores targets behind
   buildings (`canSee` on the chosen one).
 - Parachute: `buildChute`, `openChute`, `CHUTE`. Controller: `gpPick`, `readInput` (pad mapping), `rumble`.
+
+## Casino V103: network hardening and input paths
+- `CASREC` keeps the escrow record in memory and writes it through to `dd-casino`. With storage blocked, bets still pay exactly once.
+- Joining a table: a seat request that is refused or unconfirmed times out after 12 s ("That seat is taken"). A seat being vacated mid-round counts as free.
+- The host gives remote seats 3 s of grace at the start of play (`T.p1`) before an early finish.
+- Claims need 2.5 s in the room (`CAS.rmT`), so a client doesn't host before it has heard the others.
+- Local AI tables seat you only when no room is coming (`casSolo()`). After a `not_permitted` join there's no retry (`CAS.rmErr`).
+- The panel status line reads "Online" or "AI table" plus the seconds left. Notes cover sitting out, the daily cap, and "can't double".
+- The map hides the table panel (`html.mapOn #cas`).
+- Input paths, tested in `pi/casinput.js`:
+  - **Keyboard:** F sits; H/Space hit, S/Enter stand, D double; ←/→ change the bet; Esc, Backspace or F leaves. W/A/S/D never move you while seated.
+  - **Touch:** the Sit button, then +/−, Hit/Stand/Double/Leave. The pad and stick are hidden while seated.
+  - **Controller:** D-pad up sits; A hit, Y stand, X double; D-pad ◀ ▶ bet; B leaves.
+  - **HUD while seated:** the map opens without unseating you; canvas clicks do nothing.
+- `__drive.foot()` was added for tests.
