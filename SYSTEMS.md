@@ -156,12 +156,24 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 
 ## Mall and shops
 
-- Mall interior at MALLI; doors via `mallGo(inside)`. Shops in `SHOPDEF` (units 0-3 west, 5-6 east), props via `shopProps`, keepers made
+- Mall interior at MALLI; doors via `mallGo(inside)`. V99 layout table `MALLP` (defined beside MALLI, so the builders can use it):
+  - two halls 16 m wide at x = X -/+ 26 (`MALLP.halls`), from `n0` (Z-81) to `s0` (Z+81);
+  - 24 units of 18 x 22 m in `MALLP.units` (`{n, r, k, hx, sd, z0, zm}`): rows r 0-1 on hall A's west/east side, 2-3 on hall B's, k 0-2 north of the atrium, 3-5 south;
+  - the atrium between the halls (x X-18..X+18, z Z-15..Z+15, roof 14 m, skylight): the fountain at `MALLP.fount` (the mall police rise from it), four food-court tables kept 7 m clear of the cops' 4.1 m rising ring;
+  - the casino across the north end, `MALLP.cas` (x X-52..X+52, z Z-141..Z-81), entered through an 8 m arch at each hall's north end; a carpeted shell with chandeliers and the cashier's cage, tables to come;
+  - a corridor along the south end joining both halls, the exit at `MALLP.door` (trigger radius 2.3), arrivals at `MALLP.entry` (5.9 m from it).
+  - Meshes: one per hall (with its units and their shop props), one for the atrium, corridor and casino, each with a glow mesh.
+- Shops in `SHOPDEF`, keyed by unit: guns 3, mods 4, clothes 9, shoes 10, decals 15, tune 16, furn 21 (V99 renumbering; the rest are TO LET). `shopProps(b, gl, n, def)` reads the unit from `MALLP.units[n]`; keepers made
   lazily in `shopBuild()`. Menu: `openShop`, `drawShop`, `shopStock(def, cat)` returning rows `{name, right, blurb, dim, buy}`.
   - Iron Works: guns, rockets, armour. Threads/Sole Search: `WEAR` list -> `FIT` outfit -> `rebuildWalker()`.
   - Tactical Bench: `MODS`, `FINS`, on the gun in hand. Wrap City: `DECAL` -> `DEC[carId]` -> `applyLook(model, car, look)`.
   - Torque Shop: `TUNE` -> `UPG[carId]` -> `applyUpg(car)` (accel, vmax, grip, brk, nos). Nitrous: `CAR.nos`, `P.nos`.
   - Shop items apply to `tgtCar()` = parked car or `LASTCAR`.
+- Mall police routing (V99): `copStep` in the mall, when the cop cannot see you, heads for the next waypoint from `mallNext(ax, az, tx, tz)`, recomputed every 0.4 s or on arrival.
+  - `mallNav()` (built on first use, after the mall exists): 63 nodes (each hall, 1.5 m inside each shopfront, the atrium, the corridor, the casino), linked where `mallClear` finds nothing in between.
+  - `mallClear(x0, z0, x1, z1, boxes)`: exact 2D segment test against the mall's tall BOXES plus round SOLIDS of radius >= 1, with 0.6 m clearance. `mallNav().walls` (walls only, 0.05 m) is used for sight.
+  - In the mall a cop's `sees` also needs `mallClear` on the walls: `canSee` samples every 1.5 m and saw through 0.5 m walls, so cops chased and shot through them.
+  - Playtest: the alarm raised from the far unit of each row and from the casino's far corner brings a cop to you in 15-22 s.
 - Saved in localStorage: dd-cash, dd-guns, dd-rockets, dd-armour, dd-fit, dd-ward, dd-att, dd-attown, dd-upg, dd-dec.
 
 ## Homes and furniture (V54)
