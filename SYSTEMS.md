@@ -510,6 +510,13 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - **`#atkHud`** is hidden while the map is open (`|| mapOpen`).
 - **Debug exports:** `__drive` adds `atkRay`.
 
+## Refunds pay once (V94)
+
+- **Refund flags:** `XAM` (saved as `dd-xam`) carries `pr` (the V89 standard-parts refund was paid) and `cr` (the V92 coil-pack refund was paid). There is no new dd-* key.
+- **Why:** import and the first account-sync merge take the max of numbers and the union of sets. They can bring back `coil > 0`, or `i:supp`-style keys in `dd-attown`, from an older save. Without the flags, each refund would pay again.
+- **Now:** the parts are still taken off and the coil count still cleared, but money is paid only while the flag is 0. Tested: first load pays; a reload, or a save that gets coil packs and parts back afterwards, pays nothing.
+- **Truck shots:** a gun ray that starts inside the truck body (`atkRay` < 0.3 m) keeps the sphere hit point.
+
 ## Multiplayer (room presence)
 
 - `netSend()` builds one presence object ~18 Hz; `netUpdate()` reads peers. Fields: v n col rd w hp dm g c m p q vel bo beam frz oil pre
