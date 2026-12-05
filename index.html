@@ -288,9 +288,13 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #cas button:disabled{opacity:.35;cursor:default}
 #cas #cmH{background:#2f7d4a}#cas #cmDb{background:#8a6a1a}#cas #cmX{background:#5a1e1e}
 #cmBetV{font:700 20px var(--display);min-width:4.5em;text-align:center;color:#ffd76a}
-.casOn #pad,.casOn #stick{display:none!important}.mapOn #cas,.menuOn #cas{visibility:hidden}
+.casOn #pad,.casOn #stick{display:none!important}#cas.g-bj .cmG,#cas.g-bj .cmNum,#cas.g-bj #cmClr,#cas:not(.g-bj) #cmH,#cas:not(.g-bj) #cmSt,#cas:not(.g-bj) #cmDb{display:none}
+#cas.g-bc .cmNum{display:none}   /* GitHub-only: baccarat has no number to pick */
+.cmNum{display:inline-flex;gap:4px;margin-left:8px}#cas #cmNv{min-width:5.2em}.cmG{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px;background:rgba(0,0,0,.86)}.g-bc .cmG{grid-template-columns:repeat(3,1fr)}
+#cas .cmG button{min-width:0;padding:4px 2px;font-size:13px;line-height:1.1}#cas .cmG button small{display:block;min-height:1.1em;color:#ffd76a;font-size:12px}#cas .cmG button[data-k=R]{background:#8a1620}#cas .cmG button[data-k=B]{background:#111}.g-bc .cmG button[data-k=B]{background:#1d3f6b!important}#cas button.f{outline:2px solid #ffd76a;outline-offset:1px}
+.g-rl #cmSeats li,.g-bc #cmSeats li{grid-template-columns:7.2em 1fr auto}.g-rl #cmSeats span,.g-bc #cmSeats span{font:500 13px var(--body,system-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mapOn #cas,.menuOn #cas{visibility:hidden}
 @media (max-height:440px){#cas{top:calc(6px + env(safe-area-inset-top,0px));max-height:calc(100vh - 12px)}.cmB{padding:3px 12px}.cmB b{font-size:19px}.cmB span{font-size:15px}.cmS{padding:2px 12px;font-size:12px}.cmD{padding:2px 12px;font-size:16px}
-  #cmSeats li{padding:1px 12px;font-size:13px}#cmSeats span{font-size:14px}.cmBet,.cmA{padding:3px 6px}#cas button{min-height:34px;font-size:14px;padding:3px 10px}#cmBetV{font-size:17px}.cmK{display:none}
+  #cmSeats li{padding:1px 12px;font-size:13px}#cmSeats span{font-size:14px}.cmBet,.cmA{padding:3px 6px}#cas button{min-height:34px;font-size:14px;padding:3px 10px}#cmBetV{font-size:17px}.cmK{display:none}.g-rl #cmSeats li:not(.me),.g-bc #cmSeats li:not(.me){display:none}#cas .cmG button{min-height:30px;padding:2px}.cmG{padding:3px 6px;gap:3px}#cas .cmG button small{min-height:0}#cas:not(.g-bj) .cmBet{flex-wrap:nowrap}#cas .cmNum{margin-left:4px}#cas .cmNum button{min-width:34px;padding:3px 6px}#cas #cmNv{min-width:4.6em}#cas:not(.g-bj) #cmBetV{min-width:3em}#cas:not(.g-bj) .cmBet,#cas:not(.g-bj) .cmA{display:flex;width:auto;justify-content:flex-start}
   #cas .cmBet,#cas .cmA{display:inline-flex;width:auto;vertical-align:top}}
 .cmK{background:rgba(0,0,0,.86);padding:3px 14px 8px;font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#8a8f98;border-radius:0 0 8px 8px;text-align:center}
 #shop{position:fixed;inset:0;pointer-events:none;z-index:40;padding:calc(70px + env(safe-area-inset-top,0px)) 16px 16px max(16px,env(safe-area-inset-left,0px))}
@@ -707,8 +711,9 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
   <div class="cmS"><span id="cmPh">Place your bets</span><span id="cmT"></span></div>
   <div class="cmD"><span class="cmL">Dealer</span><span id="cmDc"></span><span id="cmDt"></span></div>
   <ol id="cmSeats"></ol>
-  <div class="cmBet"><button id="cmM" type="button" aria-label="Lower bet">&minus;</button><span id="cmBetV">$10</span><button id="cmP" type="button" aria-label="Raise bet">+</button></div>
-  <div class="cmA"><button id="cmH" type="button">Hit</button><button id="cmSt" type="button">Stand</button><button id="cmDb" type="button">Double</button><button id="cmX" type="button">Leave</button></div>
+  <div class="cmBet"><button id="cmM" type="button" aria-label="Lower bet">&minus;</button><span id="cmBetV">$10</span><button id="cmP" type="button" aria-label="Raise bet">+</button><span class="cmNum"><button id="cmNm" type="button" aria-label="Lower number">&lsaquo;</button><button id="cmNv" type="button">#17</button><button id="cmNp" type="button" aria-label="Raise number">&rsaquo;</button></span></div>
+  <div class="cmG" id="cmG"></div>
+  <div class="cmA"><button id="cmH" type="button">Hit</button><button id="cmSt" type="button">Stand</button><button id="cmDb" type="button">Double</button><button id="cmClr" type="button">Clear</button><button id="cmX" type="button">Leave</button></div>
   <div class="cmK" id="cmK"></div>
 </div>
 <div id="shop" hidden><div class="sm" role="dialog" aria-label="Shop">
@@ -1116,7 +1121,7 @@ const MALLI = { x: -24000, z: 0, y: 60 }, inMall = x => x < -12000; let MALLDOOR
 const MALLP = (() => { const X = MALLI.x, Z = MALLI.z, halls = [X - 26, X + 26], zs = [Z - 81, Z - 59, Z - 37, Z + 15, Z + 37, Z + 59], units = [];
   for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) units.push({ n: r * 6 + k, r, k, hx: halls[r >> 1], sd: r & 1 ? 1 : -1, z0: zs[k], zm: zs[k] + 11 });
   return { halls, units, n0: Z - 81, s0: Z + 81, door: [X, Z + 91.4], entry: [X, Z + 85.5], fount: [X, Z], cas: { x0: X - 52, x1: X + 52, z0: Z - 141, z1: Z - 81 } }; })();
-const CASL = (() => { const X = MALLI.x, Z = MALLI.z; return [{ id: 'bj1', g: 'bj', name: 'Blackjack 1', x: X - 42, z: Z - 97 }, { id: 'bj2', g: 'bj', name: 'Blackjack 2', x: X - 12, z: Z - 97 }, { id: 'bj3', g: 'bj', name: 'Blackjack 3', x: X + 12, z: Z - 97 }]; })();   /* the casino's tables (more games come in the same list) */
+const CASL = (() => { const X = MALLI.x, Z = MALLI.z; return [{ id: 'bj1', g: 'bj', name: 'Blackjack 1', x: X - 42, z: Z - 97 }, { id: 'bj2', g: 'bj', name: 'Blackjack 2', x: X - 12, z: Z - 97 }, { id: 'bj3', g: 'bj', name: 'Blackjack 3', x: X + 12, z: Z - 97 }, { id: 'rl1', g: 'rl', name: 'Roulette 1', x: X - 30, z: Z - 117 }, { id: 'bc1', g: 'bc', name: 'Baccarat', x: X, z: Z - 117 }, { id: 'rl2', g: 'rl', name: 'Roulette 2', x: X + 30, z: Z - 117 }]; })();   /* the casino's tables (more games come in the same list) */
 const BUNKI = { x: -24000, z: -700, y: 60 }, inBunk = (x, z) => x < -12000 && z < -300;          // the waterfall bunker's rooms
 const SPC = { x: 48000, RE: 2500, RM: 1100, HOP: 260, ex: 48000, ey: -2500, ez: 0, mx: 48000, my: 5450, mz: -7380 };   // open space: the Earth and the Moon as real spheres, far apart
 const inSpace = x => x > 36000, onMoon = x => x > 12000 && x < 36000, gravAt = x => x > 12000 ? GRAV / 6 : GRAV, moonGrip = () => P.x > 12000 ? 0.55 : 1;
@@ -2502,7 +2507,7 @@ function buildMallInside() {                             // V99: two halls joine
       SOLIDS.push([bx, z - 0.9, 0.7, y + 1], [bx, z + 0.9, 0.7, y + 1], [bx, z + 7, 1.25, y + 2.3]); }
     for (const e of [-1, 1]) W(hb, hx + e * 6 - 2, hx + e * 6 + 2, y, top, n0 - 0.25, n0 + 0.25, cwall, true);         // the casino arch: an 8 m opening at the hall's north end
     hb.box(hx - 4, hx + 4, y + 6, top, n0 - 0.25, n0 + 0.25, cwall); hg.box(hx - 4, hx + 4, y + 5.92, y + 6, n0 - 0.3, n0 + 0.3, gold);
-    const cs = mallSign('CASINO  ·  BLACKJACK OPEN', 7.4, 1.0, '#5a0f1a', '#ffd76a'); cs.position.set(hx, y + 7.4, n0 + 0.32); grp.add(cs);
+    const cs = mallSign('CASINO  ·  CARDS & ROULETTE', 7.4, 1.0, '#5a0f1a', '#ffd76a'); cs.position.set(hx, y + 7.4, n0 + 0.32); grp.add(cs);
   }
   for (const U of M.units) {                              // the units: a 12 m shopfront between two piers, the fascia in the unit's colour, walls, a ceiling, a sign
     const h = U.r >> 1, ub = HB[h], ug = HG[h], sd = U.sd, n = U.n, z0 = U.z0, z1 = z0 + 22, zm = U.zm, xa = U.hx + sd * 8, xb = U.hx + sd * 26, x0 = Math.min(xa, xb), x1 = Math.max(xa, xb), tint = C(tints[n % 10]);
@@ -2546,10 +2551,15 @@ function buildMallInside() {                             // V99: two halls joine
   b.box(cz.x0, cz.x1, top + 1, top + 1.4, cz.z0, cz.z1, cceil);
   for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) { const lx = cz.x0 + 16 + i * 24, lz = cz.z0 + 18 + k * 24; gl.box(lx - 2, lx + 2, top + 0.6, top + 1, lz - 2, lz + 2, warm); b.box(lx - 0.05, lx + 0.05, top + 0.2, top + 1, lz - 0.05, lz + 0.05, gold); }   // chandeliers
   W(b, X - 9, X + 9, y, y + 1.1, cz.z0 + 5, cz.z0 + 6, wood, true); b.box(X - 9, X + 9, y + 1.1, y + 3.2, cz.z0 + 5.45, cz.z0 + 5.55, gold); b.box(X - 9.2, X + 9.2, y + 3.2, y + 3.4, cz.z0 + 4.8, cz.z0 + 6.2, cwall);   // the cashier's cage
-  for (const L of CASL) { const felt = C('#1f6b3a'), rim = C('#5a3a22'), stool = C('#7a1020');   /* blackjack: a felt top with a rounded front; the dealer stands on the north side */
+  for (const L of CASL) { const felt = C(L.g === 'bc' ? '#1d3f6b' : L.g === 'rl' ? '#1b5e3a' : '#1f6b3a'), rim = C('#5a3a22'), stool = C('#7a1020');   /* blackjack: a felt top with a rounded front; the dealer stands on the north side */
     b.box(L.x - 0.5, L.x + 0.5, y, y + 0.75, L.z - 0.5, L.z + 0.3, rim); b.box(L.x - 2.4, L.x + 2.4, y + 0.75, y + 0.9, L.z - 1.0, L.z + 0.3, rim); b.box(L.x - 2.3, L.x + 2.3, y + 0.9, y + 0.93, L.z - 0.9, L.z + 0.3, felt);
     for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.5, cx = L.x + Math.sin(a) * 1.35, cz2 = L.z + 0.2 + Math.cos(a) * 0.75; b.obox(cx, y + 0.75, y + 0.9, cz2, Math.cos(a), -Math.sin(a), 0.75, 0.5, rim); b.obox(cx, y + 0.9, y + 0.93, cz2, Math.cos(a), -Math.sin(a), 0.68, 0.43, felt);
       const p = casSeat(L, i); b.box(p[0] - 0.2, p[0] + 0.2, y, y + 0.55, p[1] - 0.2, p[1] + 0.2, stool); }
+    if (L.g === 'rl') { const wx = L.x - 1.55, wz = L.z - 0.45, wb = C('#3a2414'), gd = C('#c9a24a'), rd = C('#a5141e'), bk = C('#111111');   /* the wheel: a bowl, a ring of pockets and a spindle */
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 8; b.obox(wx, y + 0.9, y + 1.02, wz, Math.cos(a), Math.sin(a), 0.55, 0.23, wb); }
+      for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; b.obox(wx + Math.cos(a) * 0.36, y + 1.02, y + 1.04, wz + Math.sin(a) * 0.36, -Math.sin(a), Math.cos(a), 0.1, 0.07, k % 2 ? rd : bk); }
+      b.box(wx - 0.04, wx + 0.04, y + 1.02, y + 1.16, wz - 0.04, wz + 0.04, gd); }
+    if (L.g === 'bc') for (const [dx, cc] of [[-0.8, '#e8e2d0'], [0, '#d9c27a'], [0.8, '#e8e2d0']]) b.box(L.x + dx - 0.3, L.x + dx + 0.3, y + 0.93, y + 0.94, L.z - 0.35, L.z - 0.05, C(cc));   /* the Player, Tie and Banker boxes */
     BOXES.push([L.x - 2.5, L.x + 2.5, L.z - 1.1, L.z + 0.9, y + 0.95]); }
   const cc = mallSign('CASHIER', 4, 0.8, '#5a0f1a', '#ffd76a'); cc.position.set(X, y + 3.95, cz.z0 + 6.25); grp.add(cc);
   for (let h = 0; h < 2; h++) { const m = new T.Mesh(HB[h].geo(), propMat); m.receiveShadow = false; m.castShadow = false; grp.add(m); grp.add(new T.Mesh(HG[h].geo(), new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }))); }
@@ -3390,7 +3400,7 @@ function travelTo(p) {
   toggleTravel(false); toast(p.name);
 }
 let travelOpen = false;
-function toggleTravel(v) { travelOpen = v === undefined ? !travelOpen : v; $('travel').hidden = !travelOpen; if (travelOpen) rebuildTravel(); }
+function toggleTravel(v) { travelOpen = v === undefined ? !travelOpen : v; $('travel').hidden = !travelOpen; if (travelOpen) { rebuildTravel(); if (typeof CAS !== 'undefined' && CAS.on) casLeave(); } }
 function rebuildTravel() {                            // the list is made each time it opens, so it only shows the homes you own
   const lst = $('tvList'); lst.textContent = '';
   for (const p of POI) { if (HDEF[p.id] && !HOME.own.has(p.id)) continue; const el = document.createElement('button'); el.type = 'button'; el.textContent = p.name; el.addEventListener('click', e => { e.stopPropagation(); travelTo(p); }); lst.appendChild(el); }
@@ -4124,16 +4134,47 @@ function bjAI(cards, up) {                              /* basic strategy, no sp
 function bjAIacts(seed, seat) { const up = bjDealer(seed)[0]; let a = ''; for (let k = 0; k < 8; k++) { const h = bjHand(seed, seat, a); if (h.done) break; a += bjAI(h.cards, up); } return a; }
 const CARDR = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], CARDS = ['♠', '♥', '♦', '♣'];
 const cardTxt = c => CARDR[c % 13] + CARDS[Math.floor(c / 13) % 4];
+/* roulette (single zero) and baccarat (infinite deck, standard third-card rules): a seed decides the round on every client */
+const RLRED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const rlNum = seed => Math.floor(casRng((seed ^ 0x5BD1E995) >>> 0)() * 37);
+const RLSPOTS = ['R', 'B', 'O', 'E', 'L', 'H', 'D1', 'D2', 'D3', 'C1', 'C2', 'C3'], BCSPOTS = ['P', 'B', 'T'];
+const CASSPOT = { rl: { R: 'Red', B: 'Black', O: 'Odd', E: 'Even', L: '1–18', H: '19–36', D1: '1st 12', D2: '2nd 12', D3: '3rd 12', C1: 'Col 1', C2: 'Col 2', C3: 'Col 3' }, bc: { P: 'Player', B: 'Banker', T: 'Tie' } };
+function rlMul(k, n) {                                  /* what a $1 chip on spot k brings back when n comes up (stake included) */
+  if (/^\d+$/.test(k)) return +k === n ? 36 : 0; if (n === 0) return 0;
+  if (k === 'R') return RLRED.has(n) ? 2 : 0; if (k === 'B') return RLRED.has(n) ? 0 : 2; if (k === 'O') return n % 2 ? 2 : 0; if (k === 'E') return n % 2 ? 0 : 2;
+  if (k === 'L') return n <= 18 ? 2 : 0; if (k === 'H') return n > 18 ? 2 : 0; const j = +k[1];
+  if (k[0] === 'D') return Math.ceil(n / 12) === j ? 3 : 0; if (k[0] === 'C') return (n - 1) % 3 + 1 === j ? 3 : 0; return 0;
+}
+const bcVal = c => { const r = c % 13; return r >= 9 ? 0 : r + 1; }, bcTot = h => h.reduce((t, c) => t + bcVal(c), 0) % 10;
+function bcDeal(seed) {
+  const d = bjStream(seed, 7), p = [], b = []; p.push(d()); b.push(d()); p.push(d()); b.push(d());
+  const p0 = bcTot(p), b0 = bcTot(b);
+  if (p0 < 8 && b0 < 8) { let p3 = -1; if (p0 <= 5) { const c = d(); p.push(c); p3 = bcVal(c); }
+    if (p3 < 0) { if (b0 <= 5) b.push(d()); }
+    else if (b0 <= 2 || (b0 === 3 && p3 !== 8) || (b0 === 4 && p3 >= 2 && p3 <= 7) || (b0 === 5 && p3 >= 4 && p3 <= 7) || (b0 === 6 && p3 >= 6 && p3 <= 7)) b.push(d()); }
+  const pt = bcTot(p), bt = bcTot(b); return { p, b, pt, bt, w: pt > bt ? 'P' : bt > pt ? 'B' : 'T' };
+}
+function bcMul(k, w, v) { if (k === 'T') return w === 'T' ? 9 * v : 0; if (w === 'T') return v; if (k !== w) return 0; return k === 'B' ? v + Math.floor(v * 0.95) : 2 * v; }   /* banker's 5% commission rounds down to whole dollars */
+const CASRE = { rl: /^(?:[0-9]|[12][0-9]|3[0-6]|R|B|O|E|L|H|D[123]|C[123]):[1-9][0-9]{0,2}$/, bc: /^[PBT]:[1-9][0-9]{0,2}$/ };
+function casBetsOk(g, a) { if (a === '') return true; if (typeof a !== 'string' || a.length > 120) return false; const l = a.split(','); if (l.length > (g === 'bc' ? 3 : 12)) return false;
+  const seen = new Set(); let t = 0; for (const e of l) { if (!CASRE[g].test(e)) return false; const k = e.split(':')[0]; if (seen.has(k)) return false; seen.add(k); t += +e.split(':')[1]; } return t <= 500; }
+const casParse = a => a ? a.split(',').map(e => { const i = e.indexOf(':'); return [e.slice(0, i), +e.slice(i + 1)]; }) : [];
+const casSum = a => casParse(a).reduce((t, e) => t + e[1], 0);
+function casBack(g, seed, a) {                          /* the whole return for bets a on this round (stake included) */
+  if (g === 'rl') { const n = rlNum(seed); return casParse(a).reduce((t, [k, v]) => t + v * rlMul(k, n), 0); }
+  const w = bcDeal(seed).w; return casParse(a).reduce((t, [k, v]) => t + bcMul(k, w, v), 0);
+}
+const rlTxt = n => n + (n === 0 ? ' green' : RLRED.has(n) ? ' red' : ' black');
 /* ───────────── casino: the blackjack tables (seats, AI players, the casino room, your bets) ─────────────
    The tables run in a named room, 'driftless-casino', joined while you are near the casino; its presence is its own 4 KiB.
    - cs (anyone): the seat you sit in or ask for, your bet and your actions this round.
    - ct (the table's host): epoch, heartbeat, round, phase, seconds left, the round's seed (0 until bets lock) and who sits where.
    Every hand is worked out from the seed and the actions, so each player settles their own bets on their own machine:
    a host that leaves, lies or migrates can never move anyone's money. Without the room every table runs here, with AI only. */
-const CAS = { on: false, want: null, seat: -1, wantT: 0, bet: 10, acts: '', rm: null, joining: false, lastTry: -1e9, near: null, built: false, pub: '', pubT: 0, uiT: 0, warned: false, T: [] };
-const CASPH = ['Place your bets', 'Playing', 'Dealer plays', 'Payouts'], CASAI = ['Vinnie', 'Rosa', 'Dmitri', 'Kiko', 'Lou', 'Mags', 'Theo', 'Ines', 'Big Sal', 'Priya', 'Ox', 'June', 'Rocco', 'Nell', 'Gus'];
+const CAS = { on: false, want: null, seat: -1, wantT: 0, bet: 10, acts: '', pend: {}, focus: 0, num: 17, dlM: null, rm: null, joining: false, lastTry: -1e9, near: null, built: false, pub: '', pubT: 0, uiT: 0, warned: false, T: [] };
+const CASPH = ['Place your bets', 'Playing', 'Dealer plays', 'Payouts'], CASPHX = { rl: ['Place your bets', 'No more bets · spinning', 'The ball drops', 'Payouts'], bc: ['Place your bets', 'No more bets · dealing', 'Cards up', 'Payouts'] }, CASGN = { bj: 'Blackjack', rl: 'Roulette', bc: 'Baccarat' }, CASAI = ['Vinnie', 'Rosa', 'Dmitri', 'Kiko', 'Lou', 'Mags', 'Theo', 'Ines', 'Big Sal', 'Priya', 'Ox', 'June', 'Rocco', 'Nell', 'Gus'];
 const CASBETS = [10, 20, 50, 100, 200, 300, 500], CASCAP = 50000, CASK = 'dd-casino';
-for (const L of CASL) CAS.T.push({ L, s: { e: 0, hb: 0, r: 1, ph: 0, tl: 6, seed: 0, who: [0, 0, 0, 0, 0] }, host: 'local', rh: new Map(), maxE: 0, hbT: 0, p1: 0, aiM: [], dl: null });
+for (const L of CASL) CAS.T.push({ L, s: { e: 0, hb: 0, r: 1, ph: 0, tl: 6, seed: 0, who: [0, 0, 0, 0, 0] }, host: 'local', rh: new Map(), maxE: 0, hbT: 0, p1: 0, aiM: null, figs: null, mask: '' });
 function casSeat(L, i) { const a = (i - 2) * 0.5, x = L.x + Math.sin(a) * 2.35, z = L.z + 0.2 + Math.cos(a) * 2.0; return [x, z, Math.atan2(-(L.x - x), -(L.z - z))]; }
 const casDay = () => new Date().toISOString().slice(0, 10);
 let CASREC = null;   /* the record lives in memory and is written through, so blocked storage never loses a bet */
@@ -4141,7 +4182,7 @@ function casLoad() { if (CASREC) return CASREC; try { const o = JSON.parse(local
 function casSave(o) { CASREC = o; try { localStorage.setItem(CASK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } }
 function casCash(o, n) { if (o.day !== casDay()) { o.day = casDay(); o.won = 0; } o.won = (o.won || 0) + n; casSave(o); addCash(n); }   /* every casino dollar goes through here (the escrow is saved first) */
 function casCtOk(q) { return Array.isArray(q) && q.length === 7 && q.slice(0, 6).every(v => Number.isInteger(v) && v >= 0) && q[3] <= 3 && q[4] <= 30 && Array.isArray(q[6]) && q[6].length === 5 && q[6].every(w => w === 0 || (typeof w === 'string' && w.length <= 64)); }
-function casCsOk(c) { return !!c && typeof c === 'object' && typeof c.t === 'string' && CASL.some(L => L.id === c.t) && Number.isInteger(c.s) && c.s >= 0 && c.s < 5 && Number.isInteger(c.r) && c.r >= 0 && Number.isInteger(c.b) && c.b >= 0 && c.b <= 1000 && typeof c.a === 'string' && /^[hsd]{0,10}$/.test(c.a); }
+function casCsOk(c) { return !!c && typeof c === 'object' && typeof c.t === 'string' && CASL.some(L => L.id === c.t) && Number.isInteger(c.s) && c.s >= 0 && c.s < 5 && Number.isInteger(c.r) && c.r >= 0 && Number.isInteger(c.b) && c.b >= 0 && c.b <= 1000 && typeof c.a === 'string' && ((CASL.find(L => L.id === c.t) || {}).g === 'bj' ? /^[hsd]{0,10}$/.test(c.a) : casBetsOk(CASL.find(L => L.id === c.t).g, c.a)); }
 function casPeers() {
   const out = []; if (!CAS.rm) return out; let list = []; try { list = CAS.rm.peers(); } catch (e) { return out; }
   for (const pr of list) { if (pr.sameTab || pr.kind !== 'viewer') continue; const s = pr.presence; if (!s || s.v !== 1 || typeof s.id !== 'string' || !s.id || s.id.length > 64 || s.id === myId()) continue;
@@ -4158,7 +4199,8 @@ function casRoom(now) {                                   /* join near the casin
 function casPub(now) {
   if (!CAS.rm || now - CAS.pubT < 100) return; const ct = {}; let n = 0;
   for (const T of CAS.T) if (T.host === 'me') { const s = T.s; ct[T.L.id] = [s.e, s.hb, s.r, s.ph, Math.max(0, Math.ceil(s.tl)), s.ph >= 1 ? s.seed : 0, s.who.slice()]; n++; }
-  const q = casLoad().open, L = CAS.last, id = CAS.want && CAS.want.id, h = q && q.t === id ? q : L && L.t === id ? L : null, cs = id ? { t: id, s: CAS.seat, r: h ? h.r : 0, b: h ? h.b : CAS.bet, a: h ? h.a : '' } : null;   /* the hand stays up after it is paid, so the others can see it */
+  const q = casLoad().open, L = CAS.last, id = CAS.want && CAS.want.id, h = q && q.t === id ? q : L && L.t === id ? L : null, Tm = id && CAS.T.find(x => x.L === CAS.want), pend = Tm && Tm.L.g !== 'bj' && Tm.s.ph === 0 && !(q && q.t === id), pa = pend ? casEnc(CAS.pend) : '';
+  const cs = !id ? null : pend ? { t: id, s: CAS.seat, r: Tm.s.r, b: casSum(pa), a: pa } : { t: id, s: CAS.seat, r: h ? h.r : 0, b: h ? h.b : CAS.bet, a: h ? h.a : '' };   /* roulette and baccarat show the chips you are placing */   /* the hand stays up after it is paid, so the others can see it */
   const o = { v: 1, id: myId(), cs, ct: n ? ct : null }, j = JSON.stringify(o); if (j === CAS.pub) return; CAS.pub = j; CAS.pubT = now; CAS.rm.presence(o).catch(() => {});
 }
 const casSolo = () => !CAS.rm && !CAS.joining && (!NET.room || !!CAS.rmErr || typeof NET.room.join !== 'function');   /* no casino room is coming: tables are ours alone */
@@ -4168,15 +4210,15 @@ function casRun(T, dt, peers, now) {                      /* this machine runs t
   if (T.host === 'me') for (const p of peers) if (p.cs) add(p.id, p.cs); if (CAS.want === T.L && (T.host === 'me' || casSolo())) add(me, { t: id, s: CAS.seat });   /* with the room on its way, wait for it rather than play a table nobody else sees */
   for (let i = 0; i < 5; i++) { const w = s.who[i], l = ask.get(i) || []; if (w && !l.includes(w)) s.who[i] = s.ph === 0 ? 0 : '';   /* they got up: the AI comes back between hands */
     if (!s.who[i] && s.ph === 0 && l.length) s.who[i] = l.sort()[0]; }
-  const real = s.who.filter(w => w); let fin = s.ph === 1;
+  const real = s.who.filter(w => w), g = T.L.g; let fin = s.ph === 1 && g === 'bj';
   if (fin) for (let i = 0; i < 5; i++) { const w = s.who[i]; if (!w) continue; if (w === me) { const q = casLoad().open; if (q && q.r === s.r && q.t === id && !bjHand(s.seed, i, q.a).done) fin = false; continue; }
     const p = peers.find(x => x.id === w); if (!(p && p.cs && p.cs.t === id && p.cs.r === s.r)) { if (now - T.p1 < 3000) fin = false; continue; } if (p.cs.b > 0 && !bjHand(s.seed, i, p.cs.a).done) fin = false; }   /* a player whose hand has not reached us yet gets 3 s before counting as sitting out */
   if (fin && s.tl > 0.8) s.tl = 0.8;                       /* everyone has finished: no need to wait out the clock */
   if (s.tl > 0) return;
-  if (s.ph === 0) { s.ph = 1; s.seed = 1 + Math.floor(Math.random() * 2147483646); s.tl = real.length ? 15 : 2; T.p1 = now; }
-  else if (s.ph === 1) { s.ph = 2; s.tl = 3; }
+  if (s.ph === 0) { s.ph = 1; s.seed = 1 + Math.floor(Math.random() * 2147483646); s.tl = g !== 'bj' ? 4 : real.length ? 15 : 2; T.p1 = now; }   /* the seed exists only once bets are closed */
+  else if (s.ph === 1) { s.ph = 2; s.tl = g !== 'bj' ? 1.5 : 3; }
   else if (s.ph === 2) { s.ph = 3; s.tl = 5; }
-  else { s.ph = 0; s.r++; s.seed = 0; s.tl = real.length ? 12 : 4; for (let i = 0; i < 5; i++) if (s.who[i] === '') s.who[i] = 0; }
+  else { s.ph = 0; s.r++; s.seed = 0; s.tl = real.length ? (g !== 'bj' ? 15 : 12) : g !== 'bj' ? 5 : 4; for (let i = 0; i < 5; i++) if (s.who[i] === '') s.who[i] = 0; }
 }
 function casTable(T, dt, peers, now) {                    /* who runs this table: the live host with the highest epoch (ties: lowest id), else us */
   const id = T.L.id, me = myId(); let best = null;
@@ -4196,9 +4238,20 @@ function casHandOf(T, i, peers) {                          /* [bet, actions] for
   if (!w) return null; if (w === myId()) { const q = casLoad().open; return q && q.t === T.L.id && q.r === s.r ? [q.b, q.a] : CAS.last && CAS.last.k === T.L.id + ':' + s.r + ':' + s.seed ? [CAS.last.b, CAS.last.a] : null; }
   const p = peers.find(x => x.id === w); return p && p.cs && p.cs.t === T.L.id && p.cs.r === s.r && p.cs.b > 0 ? [p.cs.b, p.cs.a] : null;
 }
+function casAIbets(T, i) { const s = T.s, h = Math.imul(s.r * 31 + i * 7 + CAS.T.indexOf(T) * 101 + 1, 2654435761) >>> 0, v = 10 * (1 + h % 5), k = (h >>> 8) % 20;   /* from the round number: every panel agrees */
+  if (T.L.g === 'rl') return (k < 4 ? String((h >>> 13) % 37) : RLSPOTS[(h >>> 13) % 12]) + ':' + v; return (k < 2 ? 'T' : k < 12 ? 'B' : 'P') + ':' + v; }
+function casBetsOf(T, i, peers) {                         /* roulette/baccarat: the bets on seat i this round ('' none, null unknown) */
+  const s = T.s, w = s.who[i], id = T.L.id; if (w === 0) return casAIbets(T, i); if (!w) return null;
+  if (w === myId()) { const q = casLoad().open; if (q && q.t === id && q.r === s.r) return q.a; if (s.ph === 0) return casEnc(CAS.pend); return CAS.last && CAS.last.k === id + ':' + s.r + ':' + s.seed ? CAS.last.a : null; }
+  const p = peers.find(x => x.id === w); return p && p.cs && p.cs.t === id && p.cs.r === s.r ? p.cs.a : null;
+}
+const casEnc = m => Object.keys(m).filter(k => m[k] > 0).map(k => k + ':' + m[k]).join(',');
 function casSettle(quiet) {                               /* pay your open hand once: what you have done stands */
   const o = casLoad(), q = o.open; if (!q) return; o.open = null; const k = q.t + ':' + q.r + ':' + q.seed; o.paid = (o.paid || []).filter(x => x !== k).slice(-30);
   if (!Number.isInteger(q.seed) || !Number.isInteger(q.s) || !(q.b > 0)) { casSave(o); return; }
+  const g = (CASL.find(L => L.id === q.t) || {}).g || 'bj';
+  if (g !== 'bj') { const a = String(q.a || ''); if (!casBetsOk(g, a)) { casSave(o); return; } const back = casBack(g, q.seed, a), staked = casSum(a); o.paid.push(k); CAS.last = { k, t: q.t, r: q.r, b: staked, a, back, staked }; casCash(o, back);
+    if (!quiet) { const res = g === 'rl' ? rlTxt(rlNum(q.seed)) : { P: 'Player wins', B: 'Banker wins', T: 'Tie' }[bcDeal(q.seed).w]; toast(res + ' · ' + (back > staked ? 'you win $' + (back - staked) : back === staked ? '$' + back + ' back' : 'you lose $' + (staked - back))); } return; }
   const h = bjHand(q.seed, q.s, String(q.a || '')), dc = bjDealer(q.seed), back = bjPay(q.b, h, dc), staked = q.b * (h.dbl ? 2 : 1); o.paid.push(k); CAS.last = { k, t: q.t, r: q.r, b: q.b, a: q.a, back, staked };
   casCash(o, back); if (!quiet) toast(h.bj && back > staked ? 'Blackjack! +$' + (back - staked) : back > staked ? 'You win $' + (back - staked) : back === staked ? 'Push · $' + back + ' back' : h.bust ? 'Bust · -$' + staked : 'Dealer wins · -$' + staked);
 }
@@ -4208,22 +4261,34 @@ function casMine(now) {                                   /* your seat: lock the
   if (q && (q.t !== T.L.id || q.r !== s.r || q.seed !== s.seed || s.ph >= 2)) casSettle();
   if (!casLoad().open && s.ph === 1 && s.seed && CAS.lockK !== T.L.id + ':' + s.r + ':' + s.seed) { CAS.lockK = T.L.id + ':' + s.r + ':' + s.seed;
     const o2 = casLoad(); if (o2.day === casDay() && (o2.won || 0) >= CASCAP) { casNote('Daily limit reached: bets close until tomorrow'); return; }
+    if (T.L.g !== 'bj') { const a = casEnc(CAS.pend), b = casSum(a); if (!b) return; if (!casBetsOk(T.L.g, a)) { CAS.pend = {}; return; } if (MONEY.v < b) { casNote('Sitting out: not enough cash for $' + b); return; }
+      o2.open = { t: T.L.id, s: CAS.seat, r: s.r, seed: s.seed, b, a }; casCash(o2, -b); return; }   /* the chips you placed lock now, before anyone can see the result */
     const b = CAS.bet; if (b < 10 || MONEY.v < b) { casNote('Sitting out: not enough cash for $' + b); return; }
     o2.open = { t: T.L.id, s: CAS.seat, r: s.r, seed: s.seed, b, a: '' }; CAS.acts = ''; casCash(o2, -b); }
 }
 function casNote(t) { CAS.note = t; CAS.noteT = performance.now() + 4000; casDraw(true); }
 function casAct(a) {
-  const T = CAS.T.find(q => q.L === CAS.want), o = casLoad(), q = o.open; if (!T || !q || T.s.ph !== 1 || q.r !== T.s.r || q.t !== T.L.id) return;
+  const T = CAS.T.find(q => q.L === CAS.want), o = casLoad(), q = o.open; if (!T || T.L.g !== 'bj' || !q || T.s.ph !== 1 || q.r !== T.s.r || q.t !== T.L.id) return;
   const h = bjHand(q.seed, q.s, q.a); if (h.done) return; if (a === 'd') { if (h.cards.length !== 2) return; if (MONEY.v < q.b) { casNote('Not enough cash to double'); return; } q.a += 'd'; casCash(o, -q.b); }
   else { q.a += a; casSave(o); } CAS.acts = q.a; personSound(P.x, P.z, 0.07, 2600); casDraw(true);
 }
+const casSpots = T => T.L.g === 'rl' ? [...RLSPOTS, 'N'] : BCSPOTS;
+function casPlace(k) {                                    /* roulette/baccarat: a chip on a spot ('N' is the number you picked) */
+  const T = CAS.T.find(q => q.L === CAS.want); if (!T || T.L.g === 'bj') return; if (T.s.ph !== 0) { casNote('No more bets'); return; }
+  if (k === 'N') k = String(CAS.num); const m = Object.assign({}, CAS.pend); m[k] = (m[k] || 0) + CAS.bet; const a = casEnc(m), t = casSum(a);
+  if (!casBetsOk(T.L.g, a)) { casNote(t > 500 ? 'Table limit: $500 a round' : 'Too many spots'); return; } if (t > MONEY.v) { casNote('Not enough cash'); return; }
+  CAS.pend = m; personSound(P.x, P.z, 0.07, 2600); casDraw(true);
+}
+function casClear() { const T = CAS.T.find(q => q.L === CAS.want); if (!T || T.s.ph !== 0) return; CAS.pend = {}; casDraw(true); }
+function casFocus(k) { const T = CAS.T.find(q => q.L === CAS.want); if (!T || T.L.g === 'bj') return; const n = casSpots(T).length; CAS.focus = (CAS.focus + k + n) % n; casDraw(true); }
+function casNumStep(k) { CAS.num = (CAS.num + k + 37) % 37; casDraw(true); }
 function casBet(k) { const s = CAS.T.find(q => q.L === CAS.want); if (!s || s.s.ph !== 0) return; const i = clamp(CASBETS.indexOf(CAS.bet) + k, 0, CASBETS.length - 1); CAS.bet = CASBETS[i]; try { localStorage.setItem('dd-casbet', String(CAS.bet)); } catch (e) { /* optional */ } casDraw(true); }
 function casSit(T, i) {
   if (CAS.on || !CAR.foot || RIDE || HP.dead > 0) return; const w = T.s.who[i]; if (w && w !== myId()) { toast('That seat is taken'); return; }
-  CAS.want = T.L; CAS.seat = i; CAS.wantT = NET.now(); CAS.on = true; document.documentElement.classList.add('casOn'); CAS.warned = false; try { const b = +localStorage.getItem('dd-casbet'); if (CASBETS.includes(b)) CAS.bet = b; } catch (e) { /* optional */ }
+  CAS.want = T.L; CAS.seat = i; CAS.wantT = NET.now(); CAS.on = true; CAS.pend = {}; CAS.focus = 0; $('cas').className = 'g-' + T.L.g; $('cas').setAttribute('aria-label', T.L.name); document.documentElement.classList.add('casOn'); CAS.warned = false; try { const b = +localStorage.getItem('dd-casbet'); if (CASBETS.includes(b)) CAS.bet = b; } catch (e) { /* optional */ }
   for (const k in keys) keys[k] = false; try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ }
   const p = casSeat(T.L, i); P.x = p[0]; P.z = p[1]; P.heading = p[2]; AIM.yaw = p[2]; AIM.pitch = -0.35; POSE.v = 1; $('cas').hidden = false; casDraw(true);
-  toast(T.s.ph === 0 ? 'Blackjack · $10–$500 · place your bet' : 'Blackjack · you are in from the next hand');
+  const gn = CASGN[T.L.g]; toast(T.s.ph === 0 ? gn + ' · $10–$500 · place your ' + (T.L.g === 'bj' ? 'bet' : 'chips') : gn + ' · you are in from the next ' + (T.L.g === 'rl' ? 'spin' : 'hand'));
 }
 function casLeave(why) {                                  /* the one way out: the button, getting shot, the doors, a respawn */
   if (!CAS.want && !CAS.on) return; casSettle(); const T = CAS.T.find(q => q.L === CAS.want);
@@ -4237,9 +4302,16 @@ function casBuild() {                                     /* the AI players and 
       b.box(-0.2, 0.2, 0.6, 1.12, -0.12, 0.12, shirt); b.box(-0.05, 0.05, 1.11, 1.18, -0.05, 0.05, sk); b.box(-0.11, 0.11, 1.17, 1.42, -0.11, 0.11, sk); b.box(-0.12, 0.12, 1.36, 1.46, -0.12, 0.13, L.ha); }
     else { for (const e of [-1, 1]) { b.box(e * 0.03, e * 0.17, 0, 0.86, -0.08, 0.08, pants); b.box(e * 0.2, e * 0.3, 1.2, 1.32, -0.45, 0.02, C('#f4f1ea')); b.box(e * 0.2, e * 0.29, 1.2, 1.3, -0.57, -0.45, sk); }
       b.box(-0.2, 0.2, 0.84, 1.47, -0.115, 0.115, shirt); b.box(-0.06, 0.06, 1.2, 1.44, -0.12, -0.11, C('#b3122a')); b.box(-0.05, 0.05, 1.46, 1.54, -0.05, 0.05, sk); b.box(-0.11, 0.11, 1.52, 1.77, -0.11, 0.11, sk); b.box(-0.12, 0.12, 1.7, 1.8, -0.12, 0.13, C('#1c1410')); }
-    const m = new T.Mesh(b.geo(), carMat); m.castShadow = false; scene.add(m); return m; };
-  CAS.T.forEach((T, ti) => { const L = T.L; T.dl = fig(9100 + ti, false, true); T.dl.position.set(L.x, y, L.z - 1.55); T.dl.rotation.y = Math.PI;
-    for (let i = 0; i < 5; i++) { const m = fig(9200 + ti * 5 + i, true, false), p = casSeat(L, i); m.position.set(p[0], y, p[1]); m.rotation.y = p[2]; T.aiM.push(m); } });
+    return b; };
+  const dl = new GB(); CAS.T.forEach((tb, ti) => { const L = tb.L; gbPut(dl, fig(9100 + ti, false, true), L.x, y, L.z - 1.55, Math.PI); tb.figs = []; for (let i = 0; i < 5; i++) tb.figs.push(fig(9200 + ti * 5 + i, true, false)); });
+  CAS.dlM = new T.Mesh(dl.geo(), carMat); CAS.dlM.castShadow = false; scene.add(CAS.dlM);   /* every dealer in one mesh, and each table's AI players in one more */
+}
+function gbPut(dst, src, x, y, z, ry) { const c = Math.cos(ry), sn = Math.sin(ry), p = src.p; for (let i = 0; i < p.length; i += 3) dst.p.push(x + p[i] * c + p[i + 2] * sn, y + p[i + 1], z - p[i] * sn + p[i + 2] * c); for (const v of src.c) dst.c.push(v); }
+function casAIMesh(tb) {                                  /* rebuilt only when a real player takes or leaves a seat */
+  const mask = tb.s.who.map(w => w === 0 ? 1 : 0).join(''); if (mask === tb.mask) return; tb.mask = mask;
+  if (tb.aiM) { scene.remove(tb.aiM); tb.aiM.geometry.dispose(); tb.aiM = null; } const b = new GB();
+  for (let i = 0; i < 5; i++) if (tb.s.who[i] === 0) { const p = casSeat(tb.L, i); gbPut(b, tb.figs[i], p[0], MALLI.y, p[1], p[2]); }
+  if (b.p.length) { tb.aiM = new T.Mesh(b.geo(), carMat); tb.aiM.castShadow = false; scene.add(tb.aiM); }
 }
 function casDraw(force) {                                 /* the table panel */
   if (!CAS.on) return; const now = performance.now(); if (!force && now - CAS.uiT < 120) return; CAS.uiT = now;
@@ -4247,6 +4319,7 @@ function casDraw(force) {                                 /* the table panel */
   $('cmN').textContent = T.L.name; $('cmCash').textContent = '$' + MONEY.v.toLocaleString('en-US');
   const seated = s.who[CAS.seat] === me; $('cmPh').textContent = CAS.note && now < CAS.noteT ? CAS.note : !seated ? 'Waiting for a seat · next hand' : CASPH[s.ph] + (s.ph === 1 && mine && bjHand(mine.seed, mine.s, mine.a).done ? ' · you are done' : '');
   $('cmT').textContent = (CAS.rm ? 'Online' : 'AI table') + (s.ph === 0 || s.ph === 1 ? ' · ' + Math.max(0, Math.ceil(s.tl)) + ' s' : '');
+  if (T.L.g !== 'bj') { casDrawRB(T, s, me, peers, seated, now); return; }
   const dc = s.seed && s.ph >= 1 ? bjDealer(s.seed) : null, show = dc ? (s.ph >= 2 ? dc : [dc[0]]) : [];
   $('cmDc').textContent = show.map(cardTxt).join(' ') + (dc && s.ph === 1 ? ' 🂠' : ''); $('cmDt').textContent = dc && s.ph >= 2 ? String(bjTotal(dc).t) : dc ? String(bjVal(dc[0])) : '';
   const ol = $('cmSeats'); ol.textContent = '';
@@ -4260,23 +4333,47 @@ function casDraw(force) {                                 /* the table panel */
   $('cmH').disabled = $('cmSt').disabled = !can; $('cmDb').disabled = !(can && h.cards.length === 2 && MONEY.v >= mine.b); $('cmM').disabled = $('cmP').disabled = s.ph !== 0; $('cmBetV').textContent = '$' + CAS.bet;
   $('cmK').textContent = touchMode ? 'Tap a button' : GP.pad ? 'A hit · Y stand · X double · ◀ ▶ bet · B leave' : 'H hit · S stand · D double · ← → bet · Esc leave';
 }
+function casDrawRB(T, s, me, peers, seated, now) {      /* roulette and baccarat: the result row, everyone's chips, the betting grid */
+  const g = T.L.g, show = s.seed && s.ph >= 2, spots = casSpots(T), names = CASSPOT[g];
+  if (seated) $('cmPh').textContent = CAS.note && now < CAS.noteT ? CAS.note : CASPHX[g][s.ph];
+  if (g === 'rl') { const n = show ? rlNum(s.seed) : -1; $('cmDc').textContent = show ? rlTxt(n) : s.ph === 1 ? 'Spinning…' : CAS.lastN !== undefined ? 'Last: ' + rlTxt(CAS.lastN) : 'Wheel'; $('cmDt').textContent = ''; if (show) CAS.lastN = n; }
+  else { const d = show ? bcDeal(s.seed) : null; $('cmDc').textContent = d ? 'P ' + d.p.map(cardTxt).join(' ') + ' (' + d.pt + ')  B ' + d.b.map(cardTxt).join(' ') + ' (' + d.bt + ')' : s.ph === 1 ? 'Dealing…' : 'Player · Banker · Tie'; $('cmDt').textContent = d ? { P: 'PLAYER', B: 'BANKER', T: 'TIE' }[d.w] : ''; }
+  const ol = $('cmSeats'); ol.textContent = '';
+  for (let i = 0; i < 5; i++) { const w = s.who[i], li = document.createElement('li'), nm = document.createElement('b'), cd = document.createElement('span'), rs = document.createElement('small'); if (i === CAS.seat) li.className = 'me';
+    nm.textContent = w === 0 ? CASAI[(CAS.T.indexOf(T) * 5 + i) % CASAI.length] : !w ? 'Empty' : w === me ? NET.name + ' (you)' : (NET.rem.get(w) && NET.rem.get(w).name) || 'Player';
+    const a = casBetsOf(T, i, peers); cd.textContent = a ? casParse(a).map(([k, v]) => (names[k] || '#' + k) + ' $' + v).join(', ') : a === '' ? 'no bet' : '–';
+    if (a && show) { const back = casBack(g, s.seed, a), st = casSum(a); rs.textContent = back > st ? '+$' + (back - st) : back === st ? 'push' : '-$' + (st - back); rs.className = back > st ? 'up' : back === st ? '' : 'dn'; }
+    li.append(nm, cd, rs); ol.appendChild(li); }
+  const gr = $('cmG'); if (gr.dataset.g !== g) { gr.dataset.g = g; gr.textContent = ''; for (const k of spots) if (k !== 'N') { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.append(names[k], document.createElement('small')); gr.appendChild(b); } }
+  const open = s.ph === 0 && seated, q = casLoad().open, mine = q && q.t === T.L.id && q.r === s.r ? Object.fromEntries(casParse(q.a)) : s.ph === 0 ? CAS.pend : {};
+  for (const b of gr.children) { const k = b.dataset.k; b.disabled = !open; b.classList.toggle('f', spots[CAS.focus] === k); b.lastChild.textContent = mine[k] ? '$' + mine[k] : ''; }
+  const nb = $('cmNv'); nb.disabled = !open; nb.classList.toggle('f', spots[CAS.focus] === 'N'); nb.textContent = '#' + CAS.num + (mine[CAS.num] ? ' $' + mine[CAS.num] : ''); $('cmNm').disabled = $('cmNp').disabled = !open;
+  const tot = casSum(casEnc(mine)); $('cmClr').disabled = !open || !tot; $('cmM').disabled = $('cmP').disabled = !open; $('cmBetV').textContent = '$' + CAS.bet; $('cmClr').textContent = tot ? 'Clear $' + tot : 'Clear';
+  $('cmK').textContent = touchMode ? 'Tap a spot to place a chip' + (g === 'bc' ? ' · Banker pays 19 for 20' : '') : GP.pad ? '▲▼ spot · ◀▶ chip · A place · X clear' + (g === 'rl' ? ' · LB RB number' : '') + ' · B leave' : '↑↓ spot · ←→ chip · Enter place · C clear' + (g === 'rl' ? ' · Q E number' : '') + ' · Esc leave';
+}
 function casinoFrame(dt) {
   const now = NET.now(); casRoom(now); const inC = inMall(P.x) && P.z < MALLP.cas.z1 + 2 && P.z > MALLP.cas.z0 - 2 && !inBunk(P.x, P.z);
-  if (!inC && !CAS.want) { CAS.near = null; $('casP').hidden = true; if (CAS.built) for (const T of CAS.T) { T.dl.visible = false; for (const m of T.aiM) m.visible = false; } return; }
+  if (!inC && !CAS.want) { CAS.near = null; $('casP').hidden = true; if (CAS.built) { CAS.dlM.visible = false; for (const T of CAS.T) if (T.aiM) T.aiM.visible = false; } return; }
   if (!CAS.built) casBuild(); const peers = casPeers(); CAS.peers = peers;
-  for (const T of CAS.T) { casTable(T, dt, peers, now); T.dl.visible = true; T.aiM.forEach((m, i) => { m.visible = T.s.who[i] === 0; }); }
+  CAS.dlM.visible = true; for (const T of CAS.T) { casTable(T, dt, peers, now); casAIMesh(T); if (T.aiM) T.aiM.visible = true; }
   if (CAS.want) { if (HP.dead > 0) casLeave('You are down: your hand stands'); else if (!inC || !CAR.foot || RIDE) casLeave(); else casMine(now); }
   casPub(now); casDraw(false);
   CAS.near = null; if (!CAS.on && !mapOpen && CAR.foot && !RIDE && HP.dead <= 0 && started && !SHOP.on && !HACK.on && !SIT.on) for (const T of CAS.T) for (let i = 0; i < 5; i++) { const p = casSeat(T.L, i); if (Math.hypot(P.x - p[0], P.z - p[1]) < 1.3) { const w = T.s.who[i]; if (!w || w === 0) { CAS.near = { T, i }; break; } } }
-  const bp = $('casP'); bp.hidden = !CAS.near; if (CAS.near) { const t = 'Sit at ' + CAS.near.T.L.name + ' · $10–$500'; if (bp.dataset.t !== t + touchMode + GP.pad) { bp.dataset.t = t + touchMode + GP.pad; bp.textContent = t; if (!touchMode) { const k = document.createElement('kbd'); k.textContent = GP.pad ? 'D-pad up' : 'F'; bp.appendChild(k); } } }
+  const bp = $('casP'); bp.hidden = !CAS.near; if (CAS.near) { const t = 'Sit at ' + CAS.near.T.L.name + ' · $10–$500' + (CAS.near.T.L.g === 'bj' ? '' : ' a round'); if (bp.dataset.t !== t + touchMode + GP.pad) { bp.dataset.t = t + touchMode + GP.pad; bp.textContent = t; if (!touchMode) { const k = document.createElement('kbd'); k.textContent = GP.pad ? 'D-pad up' : 'F'; bp.appendChild(k); } } }
 }
 function casKey(e) {                                      /* keys while seated */
-  if (e.repeat) return; const c = e.code;
+  if (e.repeat) return; const c = e.code, tb = CAS.T.find(q => q.L === CAS.want);
+  if (tb && tb.L.g !== 'bj') { if (c === 'ArrowUp' || c === 'KeyW') casFocus(-1); else if (c === 'ArrowDown' || c === 'KeyS') casFocus(1); else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'Minus') casBet(-1); else if (c === 'ArrowRight' || c === 'KeyD' || c === 'Equal') casBet(1);
+    else if (c === 'KeyQ' || c === 'BracketLeft') casNumStep(-1); else if (c === 'KeyE' || c === 'BracketRight') casNumStep(1); else if (c === 'Enter' || c === 'Space' || c === 'NumpadEnter') casPlace(casSpots(tb)[CAS.focus]);
+    else if (c === 'KeyC' || c === 'Delete') casClear(); else if (c === 'Escape' || c === 'Backspace' || c === 'KeyF') casLeave(); return; }
   if (c === 'KeyH' || c === 'Space') casAct('h'); else if (c === 'KeyS' || c === 'Enter' || c === 'NumpadEnter') casAct('s'); else if (c === 'KeyD') casAct('d');
   else if (c === 'ArrowLeft' || c === 'KeyA' || c === 'Minus') casBet(-1); else if (c === 'ArrowRight' || c === 'Equal') casBet(1); else if (c === 'Escape' || c === 'Backspace' || c === 'KeyF') casLeave();
 }
-function casPad(ed) { if (mapOpen) { if (ed(1) || ed(8)) toggleMap(false); return; } if ($('tools').classList.contains('open')) { if (ed(1)) menuOpen(false); return; } if (ed(0)) casAct('h'); if (ed(3)) casAct('s'); if (ed(2)) casAct('d'); if (ed(14)) casBet(-1); if (ed(15)) casBet(1); if (ed(1)) casLeave(); }
-for (const [id, f] of [['cmH', () => casAct('h')], ['cmSt', () => casAct('s')], ['cmDb', () => casAct('d')], ['cmM', () => casBet(-1)], ['cmP', () => casBet(1)], ['cmX', () => casLeave()]]) $(id).addEventListener('click', e => { e.stopPropagation(); f(); e.currentTarget.blur(); });
+function casPad(ed) { if (mapOpen) { if (ed(1) || ed(8)) toggleMap(false); return; } if ($('tools').classList.contains('open')) { if (ed(1)) menuOpen(false); return; } const tb = CAS.T.find(q => q.L === CAS.want);
+  if (tb && tb.L.g !== 'bj') { if (ed(12)) casFocus(-1); if (ed(13)) casFocus(1); if (ed(14)) casBet(-1); if (ed(15)) casBet(1); if (ed(4)) casNumStep(-1); if (ed(5)) casNumStep(1); if (ed(0)) casPlace(casSpots(tb)[CAS.focus]); if (ed(2)) casClear(); if (ed(1)) casLeave(); return; }
+  if (ed(0)) casAct('h'); if (ed(3)) casAct('s'); if (ed(2)) casAct('d'); if (ed(14)) casBet(-1); if (ed(15)) casBet(1); if (ed(1)) casLeave(); }
+for (const [id, f] of [['cmH', () => casAct('h')], ['cmSt', () => casAct('s')], ['cmDb', () => casAct('d')], ['cmM', () => casBet(-1)], ['cmP', () => casBet(1)], ['cmX', () => casLeave()], ['cmClr', () => casClear()], ['cmNm', () => casNumStep(-1)], ['cmNp', () => casNumStep(1)], ['cmNv', () => { CAS.focus = 12; casPlace('N'); }]]) $(id).addEventListener('click', e => { e.stopPropagation(); f(); e.currentTarget.blur(); });
+$('cmG').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); const tb = CAS.T.find(q => q.L === CAS.want); if (tb) CAS.focus = Math.max(0, casSpots(tb).indexOf(b.dataset.k)); casPlace(b.dataset.k); b.blur(); });
 $('casP').addEventListener('click', e => { e.stopPropagation(); if (CAS.near) casSit(CAS.near.T, CAS.near.i); e.currentTarget.blur(); });
 if (casLoad().open) casSettle(true);                       /* the page closed with a hand on the table: it stands as it was, and pays once */
 
@@ -7838,7 +7935,7 @@ function runFrame(now, dt, last0, draw) {
     $('odo').textContent = (P.odo / 1000).toFixed(1) + ' km';
   }
 }
-window.__drive = { MALLP, MALLI, mallNext, mallNav, mallClear, mallGo, SHOPDEF, CAS, CASL, casSit, casLeave, casAct, casBet, casSeat, casLoad, bjHand, bjDealer, bjPay, SHOPS, openShop, closeShop, shopPick, mallAlarm, shopNear: () => SHOPNEAR, boardStep, unloadCar, stepPcar, worldHit, rend: () => renderer, atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, foot: () => CAR.foot, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
+window.__drive = { MALLP, MALLI, mallNext, mallNav, mallClear, mallGo, SHOPDEF, CAS, CASL, casSit, casLeave, casAct, casBet, casPlace, casClear, casFocus, casNumStep, casBack, casBetsOk, rlNum, bcDeal, casEnc, casSeat, casLoad, bjHand, bjDealer, bjPay, SHOPS, openShop, closeShop, shopPick, mallAlarm, shopNear: () => SHOPNEAR, boardStep, unloadCar, stepPcar, worldHit, rend: () => renderer, atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, foot: () => CAR.foot, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
 requestAnimationFrame(frame);
 })();
 </script>
@@ -8125,7 +8222,7 @@ window.DD_ADS_CONFIG = {
     if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel'].some(vis)) return true;
     let A = null; try { A = window.__drive && (window.__drive.ATK || (window.__drive.ATKx && window.__drive.ATKx())); } catch (e) { A = null; }
     try { const C = window.__drive && window.__drive.CAS; if (vis('cas') || (C && (C.on || C.want))) return true;   // the casino panel is open or you hold a seat
-      const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // a blackjack hand is on the table
+      const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // an open bet is on a table (a blackjack hand, or roulette/baccarat chips locked in escrow: all games keep it in dd-casino 'open')
     return !!(vis('atkHud') && A && (A.stop || A.game));      // the armored truck job is on (not just the truck driving its route)
   }
   function prepare() {
