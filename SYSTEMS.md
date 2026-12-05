@@ -646,3 +646,39 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - the HUD on desktop and phone;
   - map and menu guards, and no pointer lock while seated;
   - a double settled against `bjPay`, plus a double with too little cash (no deduction, with a note).
+
+## Casino V105: roulette and baccarat
+- **Tables** (`CASL`), in a row at Z−117 behind the blackjack tables:
+  - `rl1` Roulette 1 at X−30, with a wheel;
+  - `bc1` Baccarat at X, with blue felt and Player/Tie/Banker boxes;
+  - `rl2` Roulette 2 at X+30.
+  - The casino sign reads "CASINO · CARDS & ROULETTE".
+- **Engine** (`rlNum`, `rlMul`, `bcDeal`, `bcMul`, `casBack`). The seed decides each round on every client.
+  - **Roulette:** single zero. Spots are R/B/O/E/L/H, D1–3, C1–3 and numbers 0–36. The edge is 2.70% on every spot (exact check over 37 numbers).
+  - **Baccarat:** infinite deck (`bjStream(seed, 7)`) with the standard third-card rules, checked against a brute-force rule check. Banker pays 0.95, rounded down to whole dollars: $10 wins $9, so the banker edge is 3.3% at $10 and 1.0% at multiples of $20. The panel says "Banker pays 19 for 20". Simulated over 2e6 rounds: Player 1.27%, Banker 1.02%, Tie 13.8%.
+- **Bets:**
+  - Chips are UI only while betting (`CAS.pend`) and take no cash.
+  - On the first sight of the round's seed (phase 1), they lock into escrow as `open {b: total, a: 'R:20,17:10'}`.
+  - The seed is only published from phase 1. Tests confirm no client ever sees it during betting.
+  - Pending chips carry over to the next round (the same as blackjack's standing bet); Clear sits you out.
+  - Limits: $500 total per round; at most 12 spots on roulette and 3 on baccarat. `casBetsOk` validates both games and is reused by `casCsOk`.
+- **Presence:** while betting, `cs.a` carries your pending chips, so others see them. Measured worst case with 4 players: 222 B.
+- **AI bets** (`casAIbets`) come from the round number and seat, so every panel agrees.
+- **Timing (roulette/baccarat):**
+  - bets: 15 s with players, 5 s with AI only;
+  - spinning or dealing: 4 s;
+  - reveal: 1.5 s;
+  - payouts: 5 s.
+- **Figures:** all dealers share one mesh (`CAS.dlM`). Each table's AI players are one mesh (`casAIMesh`, rebuilt only when the seat mask changes), built with `gbPut`. The three new tables add about 1 draw call and +4k triangles (Classic 77–80 calls in the casino).
+- **Controls (roulette/baccarat):**
+  - keyboard: ↑↓ spot, ←→ chip, Enter/Space place, C clear, Q/E number, Esc leave;
+  - controller: D-pad ▲▼ spot, ◀▶ chip, A place, X clear, LB/RB number, B leave;
+  - touch: tap a spot, ‹ › to pick a number, tap #N to bet it.
+  - On a phone, only your own seat row shows.
+- **Travel** opening now leaves the table, as Garage does.
+- **Tests:**
+  - `pi/cas_engine2_test.js`: engine and edge checks;
+  - `pi/casrb.js`: 2 clients, locks, payouts, seed secrecy, leave and host change during betting;
+  - `pi/casrbin.js`: keyboard, touch and controller, reload mid-spin pays once, the phone panel fits;
+  - `pi/casrb4.js`: 4 players at one roulette table;
+  - `pi/casdc.js`: draw calls.
