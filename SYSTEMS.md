@@ -752,3 +752,18 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - `pi/pkjoin.js`: B joins between hands as first to act. On V108 at 60 ms, B was folded before any decision; V109 passes at 0, 60, 600 and 1200 ms, with no seat churn and no cash-out entries.
   - Latency sweep (`LAT=` env) at 0, 60, 250 and 600 ms: `pknet`, `pkresit` and `pkrace` pass.
   - Two test artifacts were made robust: `pknet` now reads the decision index from the host, and `pkresit` waits for a hand in a less fragile way.
+
+## V110: casino host takeover after a freeze
+- **Report (Export session, real PeerJS):** with a client's whole JS thread blocked for 30 s, the resumed client reclaimed the poker table and rolled the real host back to its stale hand. No money was created, but the hands played since were lost.
+- **Likely mechanism:** while reconnecting, the resumed client sees no live host, so it claims with epoch `maxE + 1`. That equals the real host's epoch, and the old tie-break (lowest id) can hand the table to the stale state.
+- **Fixes (`casTable`, all games):**
+  - **Tie-break.** Among equal epochs, the table further along (higher `ct[2]`: round, or hand number at poker) wins, then the lowest id. A host yields to a same-epoch peer that is further along.
+  - **Resume guard.** A host whose frames stopped for more than 3 s drops hosting (`T.host = null`, `T.resumeT`). It then must watch the room for 4 s before it may claim again, so it follows the live host instead.
+- **Test:** `pi/pkstall.js` freezes the host for 30 s; the resumed client runs frames before its queued messages. Options: `RECONNECT=6` (cut off for 6 s after resuming) and `ROOMDROP=1` (room link dropped). B and C's hand number never goes backwards, and A follows the room.
+  - The mock does **not** reproduce the original rollback, even on V109, so the real-PeerJS rerun (`STALL=js`) is the check that matters.
+- **Also:** the baccarat panel hides the roulette number picker (`#cas.g-bc .cmNum`), matching the GitHub-side fix.
+- **`pkjoin` strengthened:**
+  - six sentinel cash-out entries must survive B's grant;
+  - the button and timer are set inside the host's tick;
+  - the test asserts that seat 3 is first to act.
+  - V108 fails it at 60, 600 and 1200 ms (5 of 6 sentinels left); V109 and later pass.
