@@ -514,7 +514,7 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 #gpsCross::before{left:15px;top:-9px;width:2px;height:48px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
 #gpsCross::after{top:15px;left:-9px;height:2px;width:48px;clip-path:polygon(0 0,30% 0,30% 100%,0 100%,0 0,70% 0,100% 0,100% 100%,70% 100%,70% 0)}
 #gpsCross[hidden]{display:none}
-#gpsBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;z-index:2;max-width:calc(100% - 16px)}
+#gpsBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:max-content;z-index:2;max-width:calc(100% - 16px)}
 #gpsSet{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;background:rgba(150,100,230,.85);color:#fff;border:1px solid #d2b8ff;border-radius:6px;padding:8px 16px;cursor:pointer;white-space:nowrap}
 #gpsSet:disabled{background:rgba(40,40,50,.85);color:#aaa;border-color:#666;cursor:default}
 #gpsBar #gpsClear{background:rgba(14,22,30,.88);white-space:nowrap}
@@ -4258,7 +4258,7 @@ function gpsCentre() {                              // the world point under the
   return [(c.left + c.width / 2 - r.left) / r.width * MW * MS - MXW, (c.top + c.height / 2 - r.top) / r.height * MH * MS - MZ];
 }
 function gpsWaypoint() { if (!mapOpen) return; if (!gpsCanSet()) { toast('No GPS in here'); return; } const w = gpsCentre(); if (w) gpsSet(w[0], w[1]); gpsUi(); }
-function gpsUi() { const ok = gpsCanSet(), b = $('gpsSet'); b.disabled = !ok; b.textContent = !ok ? 'No GPS in here' : touchMode ? 'Set waypoint' : 'Set waypoint (Enter)'; $('gpsCross').hidden = !ok; $('gpsClear').hidden = !GPS.on; }
+function gpsUi() { const ok = gpsCanSet(), b = $('gpsSet'); b.disabled = !ok; b.textContent = !ok ? 'No GPS in here' : touchMode ? 'Set waypoint' : 'Set waypoint (Enter)'; $('gpsCross').hidden = !ok; const c = $('gpsClear'); c.hidden = !GPS.on; c.textContent = touchMode ? 'Clear GPS' : 'Clear GPS route'; }
 function gpsRoute() {
   const r = gpsPlan(P.x, P.z, GPS.dx, GPS.dz); if (!r) { if (!GPS.told) { GPS.told = true; toast('No road route found'); } GPS.pts = null; return; }
   GPS.pts = r.pts; GPS.cum = r.cum; GPS.len = r.len; GPS.end = r.end;
