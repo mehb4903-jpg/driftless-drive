@@ -4298,7 +4298,7 @@ function casLoad() { if (CASREC) return CASREC; try { const o = JSON.parse(local
 function casSave(o) { CASREC = o; try { localStorage.setItem(CASK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } }
 function casCash(o, n) { if (o.day !== casDay()) { o.day = casDay(); o.won = 0; } o.won = (o.won || 0) + n; casSave(o); addCash(n); }   /* every casino dollar goes through here (the escrow is saved first) */
 function casCtOk(q) { return Array.isArray(q) && q.length === 7 && q.slice(0, 6).every(v => Number.isInteger(v) && v >= 0) && q[3] <= 3 && q[4] <= 30 && Array.isArray(q[6]) && q[6].length === 5 && q[6].every(w => w === 0 || (typeof w === 'string' && w.length <= 64)); }
-function casCsOk(c) { return !!c && typeof c === 'object' && typeof c.t === 'string' && CASL.some(L => L.id === c.t) && Number.isInteger(c.s) && c.s >= 0 && c.s < 5 && Number.isInteger(c.r) && c.r >= 0 && Number.isInteger(c.b) && c.b >= 0 && c.b <= 2000 && (c.h === undefined || (Number.isInteger(c.h) && c.h >= 0)) && typeof c.a === 'string' && ((CASL.find(L => L.id === c.t) || {}).g === 'pk' ? /^(?:[fkc]|r[1-9][0-9]{0,6})?$/.test(c.a) && (c.b === 0 || (c.b >= 400 && c.b <= 2000)) : (CASL.find(L => L.id === c.t) || {}).g === 'bj' ? c.b <= 1000 && /^[hsd]{0,10}$/.test(c.a) : c.b <= 500 && casBetsOk(CASL.find(L => L.id === c.t).g, c.a)); }
+function casCsOk(c) { return !!c && typeof c === 'object' && typeof c.t === 'string' && CASL.some(L => L.id === c.t) && Number.isInteger(c.s) && c.s >= 0 && c.s < 5 && Number.isInteger(c.r) && c.r >= 0 && Number.isInteger(c.b) && c.b >= 0 && c.b <= 2000 && (c.h === undefined || (Number.isInteger(c.h) && c.h >= 0)) && (c.w === undefined || c.w === 1) && typeof c.a === 'string' && ((CASL.find(L => L.id === c.t) || {}).g === 'pk' ? /^(?:[fkc]|r[1-9][0-9]{0,6})?$/.test(c.a) && (c.b === 0 || (c.b >= 400 && c.b <= 2000)) : (CASL.find(L => L.id === c.t) || {}).g === 'bj' ? c.b <= 1000 && /^[hsd]{0,10}$/.test(c.a) : c.b <= 500 && casBetsOk(CASL.find(L => L.id === c.t).g, c.a)); }
 function casPeers() {
   const out = []; if (!CAS.rm) return out; let list = []; try { list = CAS.rm.peers(); } catch (e) { return out; }
   for (const pr of list) { if (pr.sameTab || pr.kind !== 'viewer') continue; const s = pr.presence; if (!s || s.v !== 1 || typeof s.id !== 'string' || !s.id || s.id.length > 64 || s.id === myId()) continue;
@@ -4316,7 +4316,7 @@ function casPub(now) {
   if (!CAS.rm || now - CAS.pubT < 100) return; const ct = {}; let n = 0;
   const pk = {}; let np = 0; for (const T of CAS.T) if (T.host === 'me') { const s = T.s; ct[T.L.id] = [s.e, s.hb, s.r, s.ph, Math.max(0, Math.min(30, Math.ceil(s.tl))), s.ph >= 1 ? s.seed : 0, s.who.slice()]; n++; if (T.pk) { pk[T.L.id] = pkPack(T.pk); np++; } }
   const q = casLoad().open, L = CAS.last, id = CAS.want && CAS.want.id, h = q && q.t === id ? q : L && L.t === id ? L : null, Tm = id && CAS.T.find(x => x.L === CAS.want), pend = Tm && Tm.L.g !== 'bj' && Tm.s.ph === 0 && !(q && q.t === id), pa = pend ? casEnc(CAS.pend) : '';
-  const cs = !id ? null : Tm.L.g === 'pk' ? { t: id, s: CAS.seat, r: CAS.pkA ? CAS.pkA.ai : 0, b: CAS.pkStage === 'buy' ? 0 : CAS.pkBuy, a: CAS.pkA ? CAS.pkA.a : '', h: CAS.pkHb } : pend ? { t: id, s: CAS.seat, r: Tm.s.r, b: casSum(pa), a: pa } : { t: id, s: CAS.seat, r: h ? h.r : 0, b: h ? h.b : CAS.bet, a: h ? h.a : '' };   /* roulette and baccarat show the chips you are placing */   /* the hand stays up after it is paid, so the others can see it */
+  const cs = !id ? null : Tm.L.g === 'pk' ? { t: id, s: CAS.seat, r: CAS.pkA ? CAS.pkA.ai : 0, b: CAS.pkStage === 'buy' ? 0 : CAS.pkBuy, a: CAS.pkA ? CAS.pkA.a : '', h: CAS.pkHb, ...(CAS.pkStage === 'in' ? {} : { w: 1 }) } : pend ? { t: id, s: CAS.seat, r: Tm.s.r, b: casSum(pa), a: pa } : { t: id, s: CAS.seat, r: h ? h.r : 0, b: h ? h.b : CAS.bet, a: h ? h.a : '' };   /* roulette and baccarat show the chips you are placing */   /* the hand stays up after it is paid, so the others can see it */
   const o = { v: 1, id: myId(), cs, ct: n ? ct : null, pk: np ? pk : null }, j = JSON.stringify(o); if (j === CAS.pub) return; CAS.pub = j; CAS.pubT = now; CAS.rm.presence(o).catch(() => {});
 }
 const casSolo = () => !CAS.rm && !CAS.joining && (!NET.room || !!CAS.rmErr || typeof NET.room.join !== 'function');   /* no casino room is coming: tables are ours alone */
@@ -4361,8 +4361,8 @@ function pkRun(T, dt, peers, now, mine) {
   if (!T.rng) T.rng = casRng(1 + Math.floor(Math.random() * 2147483646));
   if (now - T.hbT > 1000) { T.hbT = now; s.hb = (s.hb + 1) % 1e6; }
   const ask = new Map(); for (const p of peers) if (p.cs && p.cs.t === id) { ask.set(p.id, p.cs); const k = T.seen.get(p.id); if (!k || k.h !== p.cs.h) T.seen.set(p.id, { h: p.cs.h, at: now }); }
-  if (mine) { ask.set(me, { t: id, s: CAS.seat, r: CAS.pkA ? CAS.pkA.ai : 0, b: CAS.pkStage === 'buy' ? 0 : CAS.pkBuy, a: CAS.pkA ? CAS.pkA.a : '' }); T.seen.set(me, { h: 0, at: now }); }
-  const here = w => typeof w === 'string' && w && ask.has(w) && ask.get(w).s === s.who.indexOf(w) && now - (T.seen.get(w) || { at: 0 }).at < 3000;   /* seated, still asking for that seat, and its heartbeat moves */
+  if (mine) { ask.set(me, { t: id, s: CAS.seat, r: CAS.pkA ? CAS.pkA.ai : 0, b: CAS.pkStage === 'buy' ? 0 : CAS.pkBuy, a: CAS.pkA ? CAS.pkA.a : '', w: CAS.pkStage === 'in' ? undefined : 1 }); T.seen.set(me, { h: 0, at: now }); }
+  const here = w => typeof w === 'string' && w && ask.has(w) && ask.get(w).s === s.who.indexOf(w) && !ask.get(w).w && now - (T.seen.get(w) || { at: 0 }).at < 3000;   /* seated, still asking for that seat, not asking afresh (w: a re-sit after leaving), and its heartbeat moves */
   S.tl -= dt;
   if (S.st <= 3) {
     const t = S.turn, w = s.who[t];
@@ -4374,7 +4374,7 @@ function pkRun(T, dt, peers, now, mine) {
     for (let i = 0; i < 5; i++) { const w = s.who[i];
       if (typeof w === 'string' && w && (!here(w) || S.P[i].s <= 0)) { S.co = (S.co || []).filter(e => e[0] !== w).slice(-5); S.co.push([w, S.P[i].s, S.h]); s.who[i] = 0; S.P[i].s = 1000; }   /* the cash-out list: what a player who vanished had left */
       if (w === 0 && S.P[i].s <= 0) S.P[i].s = 1000; }
-    for (const [pid, c] of ask) { const i = c.s; if (i < 0 || i > 4 || !(c.b >= 400 && c.b <= 2000) || s.who.includes(pid) || s.who[i] !== 0 || now - (T.seen.get(pid) || { at: 0 }).at > 3000) continue; s.who[i] = pid; S.P[i].s = c.b; S.co = (S.co || []).filter(e => e[0] !== pid); }
+    for (const [pid, c] of ask) { const i = c.s; if (i < 0 || i > 4 || c.w !== 1 || !(c.b >= 400 && c.b <= 2000) || s.who.includes(pid) || s.who[i] !== 0 || now - (T.seen.get(pid) || { at: 0 }).at > 3000) continue; s.who[i] = pid; S.P[i].s = c.b; S.co = (S.co || []).filter(e => e[0] !== pid); }   /* only a fresh ask (w) is seated: a player coming back from a freeze is cashed out, never handed a new stack */
     const real = s.who.some(w => typeof w === 'string' && w); if (S.tl <= 0 && real) { if (!pkStart(S, s.who.map(w => w !== ''), T.rng)) S.tl = 2; T.aiT = 0; }
   }
   s.r = S.h; s.ph = S.st <= 3 ? 1 : 0; s.tl = S.tl; s.seed = 0;
@@ -4385,7 +4385,7 @@ function pkMine(now) {                                     /* my seat at the pok
   if (CAS.pkA && CAS.pkA.ai !== S.ai) { CAS.pkA = null; if (q && q.pend) { q.pend = 0; casSave(o); } }   /* the decision moved on: my answer was used, or it is too late */
   const mineSeat = s.who[CAS.seat] === me;
   if (CAS.pkStage === 'wait') {
-    if (mineSeat && !q && (S.P[CAS.seat].s === CAS.pkBuy || (!(S.P[CAS.seat].f & 4) && S.P[CAS.seat].ss === CAS.pkBuy))) {   /* seated (the blinds may already be in) */ const o2 = casLoad(); o2.open = { t: T.L.id, kind: 'pk', sid: Math.floor(Math.random() * 1e9), stack: S.P[CAS.seat].s, h: S.h, pend: 0, cap: 0 }; casCash(o2, -CAS.pkBuy); CAS.pkStage = 'in'; casNote('Bought in for $' + CAS.pkBuy); return; }
+    if (mineSeat && !q && ((S.st === 5 && S.P[CAS.seat].s === CAS.pkBuy) || (S.h > CAS.pkAskH && !(S.P[CAS.seat].f & 4) && S.P[CAS.seat].ss === CAS.pkBuy))) {   /* a grant made after I asked: an old seat of mine still in its hand does not count */   /* seated (the blinds may already be in) */ const o2 = casLoad(); o2.open = { t: T.L.id, kind: 'pk', sid: Math.floor(Math.random() * 1e9), stack: S.P[CAS.seat].s, h: S.h, pend: 0, cap: 0 }; casCash(o2, -CAS.pkBuy); CAS.pkStage = 'in'; casNote('Bought in for $' + CAS.pkBuy); return; }
     const w = s.who[CAS.seat]; if (typeof w === 'string' && w && w !== me) { if (now - CAS.wantT > 12000) casLeave('That seat is taken'); } else CAS.wantT = now;   /* an AI holding the seat mid-hand is not a refusal */
     return; }
   if (CAS.pkStage !== 'in' || !q) return;
@@ -4397,7 +4397,7 @@ function pkMine(now) {                                     /* my seat at the pok
 function pkPress(a) {                                      /* fold / check-call / raise from any input */
   const T = CAS.T.find(q => q.L === CAS.want); if (!T || T.L.g !== 'pk') return; const S = T.pk;
   if (CAS.pkStage === 'buy') { if (a !== 'c') return; const b = PKBUY[CAS.pkBi], o = casLoad(); if (o.day === casDay() && (o.won || 0) >= CASCAP) { casNote('Daily limit reached: bets close until tomorrow'); return; } if (MONEY.v < b) { casNote('Not enough cash for a $' + b + ' buy-in'); return; }
-    CAS.pkBuy = b; CAS.pkStage = 'wait'; CAS.wantT = NET.now(); casDraw(true); return; }
+    CAS.pkBuy = b; CAS.pkStage = 'wait'; CAS.pkAskH = S.h; CAS.wantT = NET.now(); casDraw(true); return; }
   if (CAS.pkStage !== 'in' || S.st > 3 || S.turn !== CAS.seat || T.s.who[CAS.seat] !== myId()) return;
   const L = pkLegal(S, CAS.seat), to = pkSizes(S, CAS.seat)[CAS.pkSz] || L.minTo; if (a === 'r' && !L.raise) return;
   const amt = a === 'c' ? L.call : a === 'r' ? to - S.P[CAS.seat].sb : 0, o = casLoad();
