@@ -471,6 +471,14 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - Placement: drum on the side, subwoofer on top, capacitors under the barrel, diamond teeth along `topAt` across the length, cell on top, bands round the globe, lens collar at the muzzle, and spring rings near the muzzle.
 - **Debug exports:** `__drive.modStock`, `gaKey`, `XCOOL`.
 
+## Armored truck ram fix (V91)
+- **The bug:** the ram check measured the distance to two points 1.9 m inside the truck (`ATK.sol`) and needed less than 4.2 m. The truck's solid rear stops a normal car at about 4.1 m, so a rear ram barely counted, and a longer car (the Hound stops at 4.4 m) never counted. Side rams reach about 3 m and always worked.
+- **Now:** the check measures the distance from your car's centre to the truck body. The body is the segment between the two `sol` points, minus the 1.5 m radius.
+  - Your reach is 1.05 m when side-on and your car's `halfLen` when nose-on, blended by how directly your car points at the truck, plus 0.5 m.
+  - A ram counts when the distance is within that reach at more than 5 m/s.
+  - A car passing alongside in the next lane does no damage.
+- **Shooting** the truck was already fine from every side. Bullets hit a 2.6 m sphere at its centre, with no wall check.
+
 ## Multiplayer (room presence)
 
 - `netSend()` builds one presence object ~18 Hz; `netUpdate()` reads peers. Fields: v n col rd w hp dm g c m p q vel bo beam frz oil pre
