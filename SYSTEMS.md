@@ -440,6 +440,37 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - Not worth doing (measured): sharing gun geometry (hidden guns draw nothing) and `matrixAutoUpdate` (0.5 ms for the whole scene).
   - Still open: the shadow pass, about 156 draws.
 
+## Custom parts for experimental guns (V89-V90)
+- **Shop:**
+  - Experimental guns (`GUNS[i].exp`) take no standard parts. The Tactical Bench has a new "Custom parts" category.
+  - On an experimental gun, the standard categories say "Does not fit". On a regular gun, Custom parts says "Nothing for the ...". Finishes work on every gun.
+- **Data:**
+  - `XPART[exp] = {name, cost, col, blurb}`, keyed by weapon type, not gun index.
+  - Stored as `ATT[i].xp` and the owned key `i:xp` in `dd-att` / `dd-attown`.
+  - `xpOn(i)` says whether a gun has its part fitted.
+- **Buffs (all local only):** other players' clients never see a shot or status they would reject. `XRANGE`, `XNEEDG`, the per-sender cooldowns and `XCAP` are all unchanged.
+
+  | Part | Gun | Buff |
+  |---|---|---|
+  | Duck Feeder | Quackzooka | `GUN.cool` 1.8 -> 1 |
+  | Bass Booster | Disco | recharge 30 -> 20 s |
+  | Capacitor Bank | Tesla | 12 per coil instead of 8 (refill, `reloadGun`, `xHud`, `wbarAmmo`) |
+  | Diamond Teeth | Sawmerang | x1.5 to traffic, police cars and the armored truck (`ATK.hp` is per-client); players unchanged |
+  | Quantum Cell | Swapshot | 5 charges instead of 3 |
+  | Cryo Chiller | Snowglobe | `XCOOL.hole` 20 -> 12 s |
+  | Turbo Lens | Shrinkinator | recharge 6 -> 3 s |
+  | Spring Coil | Yeet Beam | recharge 12 -> 7 s |
+
+  - `xApplyMods()` sets `XC` max and rt from the base values. It runs at load and after every fit or removal.
+- **Old saves:** standard parts on experimental guns are switched off at load. Their `ATTOWN` keys are dropped, the price is refunded with `addCash`, and a toast explains it 6 s later.
+- **Network:**
+  - `gaKey` adds `x`, and `remoteGunAtt` reads it. Older clients ignore the letter.
+  - `gunMesh` drops standard parts on experimental guns, because old clients may still send them.
+- **Models (`gunMesh`):**
+  - Parts are placed from the gun's own shape. `big` is the largest block by top area; `yb` is its centre and `yt` its top.
+  - Placement: drum on the side, subwoofer on top, capacitors under the barrel, diamond teeth along `topAt` across the length, cell on top, bands round the globe, lens collar at the muzzle, and spring rings near the muzzle.
+- **Debug exports:** `__drive.modStock`, `gaKey`, `XCOOL`.
+
 ## Multiplayer (room presence)
 
 - `netSend()` builds one presence object ~18 Hz; `netUpdate()` reads peers. Fields: v n col rd w hp dm g c m p q vel bo beam frz oil pre
