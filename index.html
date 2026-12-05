@@ -437,8 +437,9 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 #map{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,24,.72);cursor:pointer;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
 .mapin{max-width:1180px;width:100%;min-width:0}
-#mapCanvas{width:min(100%,calc(100vh - 110px));margin:0 auto;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
-#gpsClear{display:block;margin:8px auto 0;font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;background:rgba(150,100,230,.35);color:#f1e9ff;border:1px solid #b48cff;border-radius:6px;padding:8px 16px;cursor:pointer}
+.mapclip{width:min(100%,calc(100vh - 110px));margin:0 auto;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+#mapCanvas{width:100%;height:auto;display:block}
+#gpsClear{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;background:rgba(150,100,230,.35);color:#f1e9ff;border:1px solid #b48cff;border-radius:6px;padding:8px 16px;cursor:pointer}
 #gpsClear[hidden]{display:none}
 #mapNote{margin:10px 0 0;text-align:center;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim)}
 #flash{position:fixed;inset:0;background:#0b1118;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -448,6 +449,96 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   pointer-events:none;white-space:nowrap}
 #err{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:17px}
 @media (prefers-reduced-motion:reduce){#start,#flash,#toast,#go{transition:none}}
+/* ───── sleek touch controls: smaller, glassy, labels quiet; they dim while your thumbs are off the screen ───── */
+.is-touch #stick{width:116px;height:116px;background:radial-gradient(circle,rgba(10,14,20,.08),rgba(10,14,20,.28));border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:none;backdrop-filter:none}
+.is-touch #stick::before,.is-touch #stick::after{opacity:.25}
+.is-touch #knob{width:48px;height:48px;margin:-24px 0 0 -24px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.is-touch #pad{grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,54px);gap:5px}
+.is-touch #pad button{width:46px;height:46px;justify-self:center;align-self:center;background:rgba(10,14,20,.32);border:1px solid rgba(255,255,255,.16);
+  color:rgba(246,242,228,.82);font-size:9px;letter-spacing:.04em;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .08s,background .12s,opacity .25s}
+.is-touch #pad button.go{width:58px;height:58px;font-size:11px;color:#ffd27a;background:rgba(255,196,77,.14);border-color:rgba(255,196,77,.55)}
+.is-touch #pad button:active,.is-touch #pad button.on{transform:scale(.9);background:rgba(255,196,77,.3)}
+.is-touch #stick,.is-touch #pad button,.is-touch #thr{opacity:.6;transition:opacity .3s}
+html.touching #stick,html.touching #pad button,html.touching #thr{opacity:1}
+.is-touch[data-veh="foot"] .speed span,.is-touch[data-veh="foot"] .speed small{display:none}   /* nobody needs km/h on foot */
+.is-touch .speed span{font-size:40px}
+@media (orientation:portrait){
+  .is-touch #bFull{display:none}
+  .is-touch #odo,.is-touch #odo+i,.is-touch #cash+i,.is-touch #netStat{display:none}   /* portrait: the plate keeps place, time and cash so it clears the Menu button */
+  .is-touch .speed span{font-size:30px}
+  .is-touch #fps{top:calc(196px + env(safe-area-inset-top,0px))}
+}
+/* ───── mobile hotbar: Guns opens a row of small icon slots between the stick and the buttons; press, drag onto a slot and let go to pick it ───── */
+.is-touch #wbar{display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:4px;left:50%;transform:translateX(-50%);bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(470px,calc(100vw - 24px));max-width:none;max-height:none;overflow:visible;z-index:40;background:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;--ws:42px}
+.is-touch #wbar::before{content:attr(data-name);flex:0 0 100%;order:-1;text-align:center;font:600 12px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);margin-bottom:2px;pointer-events:none}
+.is-touch .wslot{position:relative;flex:0 0 var(--ws);width:var(--ws);height:var(--ws);min-width:0;min-height:0;padding:0;border-radius:9px;background:rgba(10,14,20,.88);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:none;backdrop-filter:none;justify-content:center;overflow:hidden}
+.is-touch .wslot i{display:none;position:absolute;left:4px;top:2px;font:600 8px var(--display);letter-spacing:.04em;color:rgba(255,255,255,.55);text-transform:uppercase}
+.is-touch .wslot b{display:none}
+.is-touch .wslot.noic b{display:block;font-size:9px;letter-spacing:.04em;color:#dfe6ee}
+.is-touch .wslot.noic i{display:none}
+.is-touch .wslot span{position:absolute;right:4px;bottom:2px;font-size:9px;line-height:1;min-height:0;color:#9fefff}
+.is-touch .wslot img.wic{display:block;position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
+.is-touch .wslot.on{border:2px solid var(--amber);background:rgba(60,44,10,.78);box-shadow:0 0 10px rgba(255,196,77,.45)}
+.is-touch .wslot.hot{border:2px solid #7fe8ff;background:rgba(20,60,72,.8)}
+.is-touch .wslot.empty{opacity:.45}
+.is-touch .wslot.empty span{color:#ff7a6a}
+.wslot.xexp{border-left:3px solid var(--vc)}
+.is-touch .wslot.xexp{border-left-width:1px;box-shadow:inset 0 -3px 0 var(--vc)}
+.is-touch .wslot.xexp.on{box-shadow:inset 0 -3px 0 var(--vc),0 0 10px rgba(255,196,77,.45)}
+.is-touch #ammo.tap{border:0;background:none}
+html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe-area-inset-bottom,0px))}   /* above the weapon bar on a desktop */
+@media (orientation:portrait){.is-touch #venP,.is-touch #atkP{bottom:auto;top:30%;max-width:78vw;font-size:15px} .is-touch #atkHud{top:calc(168px + env(safe-area-inset-top,0px))} .is-touch #venHud{top:calc(204px + env(safe-area-inset-top,0px))}}   /* portrait phones: clear of the button pad, the crosshair and the minimap */
+/* ───── touch HUD, Hypershot-style: slim top plate, health and ammo top left, three quick-swap slots and a Bag at the top right ───── */
+.is-touch{--qs:clamp(34px,9.5vmin,40px)}
+.is-touch .plate{font-size:12px;padding:5px 9px;gap:7px;letter-spacing:.06em}
+.is-touch .plate i{height:10px}
+.is-touch .tools button{min-height:34px;padding:6px 10px;font-size:12px}
+.is-touch #tFR{--c:2!important;--r:2!important;--pc:1!important;--pr:3!important}
+#vit{display:none}
+.is-touch #vit{display:block;width:140px;margin-top:6px;text-shadow:0 1px 3px #000}
+@media (orientation:landscape) and (max-height:520px){.is-touch .lcol{position:relative} .is-touch #vit{position:absolute;left:0;top:calc(var(--plh,28px) + 6px);margin:0}}   /* short landscape: minimap sits beside the plate, so health tucks under the plate */
+@media (orientation:landscape){.is-touch #fps{top:calc(84px + env(safe-area-inset-top,0px))}}
+@media (orientation:portrait){.is-touch #fps{left:auto;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px))}}
+@media (orientation:landscape) and (max-height:360px){.is-touch #bFull{display:none}}   /* tiny phones: one row of top buttons so the quick slots stay high */
+/* touch: get in / out on the main screen, the minimap opens the map, and the map pinches to zoom */
+#tExit{display:none}
+.is-touch #tExit{display:block;position:fixed;right:max(16px,env(safe-area-inset-right,0px));z-index:4;height:34px;padding:0 14px;border-radius:17px;background:rgba(10,14,20,.8);border:1px solid rgba(255,255,255,.2);color:#dfe6ee;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;touch-action:none;pointer-events:auto}
+.is-touch #tExit[hidden]{display:none}
+.is-touch #mini{pointer-events:auto;cursor:pointer}
+.mapin{position:relative}
+#mapCanvas{transform-origin:0 0;touch-action:none}
+.is-touch #mapCanvas{will-change:transform}
+.mapclip{position:relative}
+#gpsCross{position:absolute;box-sizing:border-box;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;border:2px solid #f1e9ff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.6)}
+#gpsCross::before,#gpsCross::after{content:"";position:absolute;background:#f1e9ff;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+#gpsCross::before{left:15px;top:-9px;width:2px;height:48px;clip-path:polygon(0 0,100% 0,100% 30%,0 30%,0 70%,100% 70%,100% 100%,0 100%)}
+#gpsCross::after{top:15px;left:-9px;height:2px;width:48px;clip-path:polygon(0 0,30% 0,30% 100%,0 100%,0 0,70% 0,100% 0,100% 100%,70% 100%,70% 0)}
+#gpsCross[hidden]{display:none}
+#gpsBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:8px;z-index:2;max-width:calc(100% - 16px)}
+#gpsSet{font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;background:rgba(150,100,230,.85);color:#fff;border:1px solid #d2b8ff;border-radius:6px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+#gpsSet:disabled{background:rgba(40,40,50,.85);color:#aaa;border-color:#666;cursor:default}
+#gpsBar #gpsClear{background:rgba(14,22,30,.88);white-space:nowrap}
+.is-touch #gpsSet,.is-touch #gpsBar #gpsClear{font-size:12px;padding:7px 11px}
+#mapX{display:none}
+.is-touch #mapX{display:block;position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:2;height:38px;padding:0 16px;border-radius:8px;background:rgba(10,14,20,.9);border:1px solid var(--line);font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.is-touch #vit #hp{width:140px;height:6px;margin:0}
+.is-touch #vit #arm{width:140px;margin:3px 0 0}
+.is-touch #vit #ammo{margin-top:4px;font-size:11px;letter-spacing:.1em;text-align:left;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(260px,50vw)}
+#qbar{display:none}
+.is-touch #qbar{display:flex;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));gap:5px;z-index:4;pointer-events:auto}
+.is-touch #qbar[hidden]{display:none}
+.qslot,#bagBtn{position:relative;width:var(--qs);height:var(--qs);padding:0;border-radius:8px;background:rgba(10,14,20,.8);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden;color:#dfe6ee;font:600 9px var(--display);letter-spacing:.04em;text-transform:uppercase}
+.qslot img{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
+.qslot i{display:none;position:absolute;left:3px;top:1px;font:600 7px var(--display);font-style:normal;color:rgba(255,255,255,.55)}
+.qslot span{position:absolute;right:3px;bottom:1px;font-size:8.5px;line-height:1;color:#9fefff}
+.qslot.on{border:2px solid var(--amber);background:rgba(60,44,10,.85)}
+.qslot.empty{opacity:.5}
+.qslot.empty span{color:#ff7a6a}
+.qslot.none{border-style:dashed;opacity:.5}
+#bagBtn svg{width:58%;height:58%}
+#bagBtn[aria-expanded="true"]{border-color:#7fe8ff;background:rgba(20,60,72,.85)}
+.is-touch #wbar{--ws:var(--qs);box-sizing:border-box;background:rgba(10,14,20,.62);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:5px;justify-content:flex-start;align-content:flex-start}
+.is-touch #wbar::before{text-align:left;font-size:10px;margin:0 0 1px 2px}
 </style>
 </head>
 <body>
@@ -460,7 +551,7 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 <div id="hud" hidden>
   <div class="top">
     <div class="lcol">
-      <div class="plate"><span id="roadLabel">Country road</span><i></i><span id="clock">07:00</span><i></i><span id="odo">0.0 km</span><i></i><span id="cash">$0</span><i></i><span id="netStat" class="wait">Connecting</span></div>
+      <div class="plate" id="mainPlate"><span id="roadLabel">Country road</span><i></i><span id="clock">07:00</span><i></i><span id="odo">0.0 km</span><i></i><span id="cash">$0</span><i></i><span id="netStat" class="wait">Connecting</span></div>
       <div class="plate" id="lap" hidden><span>Lap</span><i></i><span id="lapT"></span></div>
       <div id="lb" hidden><div class="ph">Best laps</div><ol id="lbList"></ol><div id="lbNote"></div></div>
       <canvas id="mini" width="150" height="150" aria-label="Minimap"></canvas>
@@ -469,7 +560,6 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
     <div class="tools" id="tools">
       <button id="bFull" type="button" aria-pressed="false">Fullscreen</button>
       <button id="bInstall" type="button" hidden>Install app</button>
-      <button id="tExit" type="button" class="touch-only">Get out / in</button>
       <button id="bMenu" type="button" class="touch-only" aria-expanded="false" aria-controls="tMenu">Menu</button>
       <div class="tmenu" id="tMenu">   <!-- display:contents on desktop, a drop-down panel in touch mode -->
       <button id="bMap" type="button">Map</button>
@@ -547,7 +637,6 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
       <button id="tFR" type="button" data-v="foot" aria-label="Reload" style="--c:1;--r:3;--pc:1;--pr:1">Reload</button>
       <button id="tFC" type="button" data-v="foot" aria-label="Crouch; hold to go prone" style="--c:2;--r:1;--pc:1;--pr:2">Crouch</button>
       <button id="tFA" type="button" data-v="foot" aria-pressed="false" aria-label="Aim, or the rifle scope" style="--c:3;--r:1;--pc:2;--pr:2">Aim</button>
-      <button id="tFW" type="button" data-v="foot" aria-label="Next gun" style="--c:2;--r:2;--pc:1;--pr:3">Gun</button>
       <button id="tHF" type="button" data-v="heli" aria-label="Fire freeze missile" style="--c:2;--r:2;--pc:1;--pr:3">Fire</button>
       <button id="tUL" type="button" data-v="ufo heli" aria-label="Slide left" style="--c:1;--r:3;--pc:1;--pr:4">Slide L</button>
       <button id="tUR" type="button" data-v="ufo heli" aria-label="Slide right" style="--c:2;--r:3;--pc:2;--pr:4">Slide R</button>
@@ -574,9 +663,11 @@ button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   <label id="impRep"><input type="checkbox" id="impReplace"> Replace my current save so it matches exactly (otherwise this is added to what you have)</label>
   <div class="impRow"><button id="impGo" type="button">Import</button><button id="impCopy" type="button">Copy my save</button><button id="impX" type="button">Close</button></div>
   <p id="impMsg"></p></div></div>
-<div id="map" hidden><div class="mapin"><canvas id="mapCanvas"></canvas><p id="mapNote"></p><button id="gpsClear" type="button" hidden>Clear GPS route</button></div></div>
+<div id="map" hidden><button id="mapX" type="button">Close</button><div class="mapin"><div class="mapclip"><canvas id="mapCanvas"></canvas><div id="gpsCross" aria-hidden="true"></div><div id="gpsBar"><button id="gpsSet" type="button">Set waypoint</button><button id="gpsClear" type="button" hidden>Clear GPS route</button></div></div><p id="mapNote"></p></div></div>
+<button id="tExit" type="button" hidden>Get out</button>
 <div id="xhair" hidden><i></i></div>
 <div id="wbar" hidden aria-label="Weapons"></div>
+<div id="qbar" hidden aria-label="Quick weapons"></div>
 <button id="shopP" type="button" hidden>Talk</button>
 <div id="shop" hidden><div class="sm" role="dialog" aria-label="Shop">
   <div class="smB" id="smB"><b id="smN">Shop</b><span id="smCash">$0</span></div>
@@ -1131,7 +1222,7 @@ function groundAt(x, z, y) {
     if (arr) for (let i = 0; i < arr.length; i++) { const q = arr[i]; if (x > q[0] && x < q[1] && z > q[2] && z < q[3] && y > q[4] - 1.2 && q[4] + 0.5 > g) g = q[4] + 0.5; }   // the highest surface you are on or just above   // rooftops are solid ground: anything coming down onto a building lands on it
   }
   for (let i = 0; i < BOXES.length; i++) { const q = BOXES[i]; if (x > q[0] && x < q[1] && z > q[2] && z < q[3] && y > q[4] - 1.2 && q[1] - q[0] > 2 && q[3] - q[2] > 2 && q[4] > g) { g = q[4]; break; } }   // the same for landmark buildings
-  if (SKYG && Math.abs(x - SKYG.x) < 4 && Math.abs(z - SKYG.z) < 4) for (const q of SKYG.steps) if (x > q[0] && x < q[1] && z > q[2] && z < q[3] && y > q[4] - 0.6 && q[4] > g) g = q[4];
+  if (SKYG && x > SKYG.x0 && x < SKYG.x1 && z > SKYG.z0 && z < SKYG.z1) for (const q of SKYG.steps) if (x > q[0] && x < q[1] && z > q[2] && z < q[3] && y > q[4] - 0.6 && q[4] > g) g = q[4];
   if (ROOFG.size) { const r = roofAt(x, z, y); if (r !== null && r > g) g = r; }                   // pitched roofs: land on the slope, not inside it
   if (y > HC.y - 1.6 && HC.y > g && onDeck(x, z)) g = HC.y;          // the carrier's flight deck
   for (let i = 0; i < DECKS.length; i++) {
@@ -1645,7 +1736,7 @@ function updateRoads(pz, all) {
 }
 
 /* ───────────── cars ───────────── */
-const cGlass = C('#1d2630'), cTyre = C('#17181a'), cChassis = C('#26292d'), cRim = C('#b9bec4');
+const cGlass = C('#1d2630'), cTyre = C('#17181a'), cChassis = C('#26292d'), cRim = C('#b9bec4'), cRimFar = C('#474a4d');   // far traffic: the dark wheel well and bright spokes, averaged
 function wheel(b, x, y, z, r, hw) {
   if (LIGHT) { b.cylX(x, y, z, r, hw, 14, cTyre); b.cylX(x + Math.sign(x) * 0.02, y, z, r * 0.58, hw, 10, cRim); return; }   // GitHub-only: Ultralight keeps the V67 wheel
   const sx = Math.sign(x) || 1; b.cylX(x, y, z, r, hw, 24, cTyre); b.cylX(x, y, z, r * 0.93, hw * 1.04, 24, C('#1e1f22'));             // tread and a rounded sidewall
@@ -1670,7 +1761,7 @@ function smoothCar(type, col, noW, sepGlass, cp, lo) {
   const cabK = z => pickup && z > c1 ? 0 : ss(c0 - 0.05, c0 + 0.25, z) * (1 - ss(c1 - 0.25, c1 + 0.05, z));
   const halfW = z => { const e = clamp((Math.max(zf + 0.6 - z, z - (zr - 0.6))) / 0.6, 0, 1); return W * (0.8 + 0.2 * Math.sqrt(1 - e * e)); };
   const bot = z => { let y = y00; for (const w of Wh) { const d = Math.abs(z - w[2]), ra = w[3] + 0.11; if (d < ra) y = Math.max(y, Math.min(belt - 0.2, w[1] + Math.sqrt(ra * ra - d * d) * 0.98)); } const e = Math.max(zf + 0.12 - z, z - (zr - 0.12)); return e > 0 ? y + e * 0.8 : y; };
-  const NZ0 = lo ? 10 : 30, zs = []; for (let i = 0; i <= NZ0; i++) { const t = i / NZ0, u = 0.5 - 0.5 * Math.cos(t * Math.PI); zs.push(zf + (zr - zf) * mix(t, u, 0.5)); }
+  const NZ0 = lo === 2 ? 18 : lo ? 10 : 30, zs = []; for (let i = 0; i <= NZ0; i++) { const t = i / NZ0, u = 0.5 - 0.5 * Math.cos(t * Math.PI); zs.push(zf + (zr - zf) * mix(t, u, 0.5)); }
   for (const w of Wh) for (const d of lo ? [-0.42, 0.42] : [-0.42, -0.28, -0.12, 0.12, 0.28, 0.42]) zs.push(w[2] + d * (w[3] + 0.11) / 0.42); zs.push(zf + 0.03, zf + 0.07, zr - 0.03, zr - 0.07); zs.sort((a, b) => a - b);
   const sect = z => {                                 // the right half of one cross-section, bottom outer edge to the top centre line
     const eN = clamp(Math.max(zf + 0.09 - z, z - (zr - 0.09)) / 0.09, 0, 1), w = halfW(z) * (1 - 0.07 * eN), y0 = bot(z) + 0.06 * eN, ty = topAt(z) - 0.07 * eN, k = cabK(z), bl = Math.min(belt, ty - 0.02), cw = w * (suv ? 0.84 : 0.78), cb = Math.min(ty - 0.02, bl + 0.04);
@@ -1705,7 +1796,7 @@ function smoothCar(type, col, noW, sepGlass, cp, lo) {
   if (pickup) { ex.box(-0.88, 0.88, belt - 0.32, belt - 0.3, c1 + 0.05, zr - 0.08, C('#2a2c30')); }                                                     // bed floor line
   if (suv) for (const g of [-1, 1]) ex.box(g * 0.6 - 0.03, g * 0.6 + 0.03, top + 0.05, top + 0.12, t0 + 0.1, t1 - 0.1, dark);                            // roof rails
   if (sepGlass) { ex.box(-0.8, 0.8, belt - 0.1, belt + 0.06, c0 + 0.15, c0 + 0.45, C('#1b1c1f')); for (const g of [-1, 1]) { ex.box(g * 0.42 - 0.24, g * 0.42 + 0.24, 0.5, 0.62, 0.1, 0.62, C('#202226')); ex.box(g * 0.42 - 0.24, g * 0.42 + 0.24, 0.6, 1.2, 0.56, 0.68, C('#202226')); } }   // dash and seats for the cockpit view
-  if (!noW) for (const w of Wh) { if (lo) { ex.cylX(w[0], w[1], w[2], w[3], w[4], 12, cTyre); ex.cylX(w[0] + Math.sign(w[0]) * 0.03, w[1], w[2], w[3] * 0.6, w[4], 8, cRim); } else wheel(ex, w[0], w[1], w[2], w[3], w[4]); }
+  if (!noW) for (const w of Wh) { if (lo) { ex.cylX(w[0], w[1], w[2], w[3], w[4], 12, cTyre); ex.cylX(w[0] + Math.sign(w[0]) * 0.03, w[1], w[2], w[3] * 0.6, w[4], 8, lo === 2 ? cRimFar : cRim); } else wheel(ex, w[0], w[1], w[2], w[3], w[4]); }
   const exG = ex.empty ? null : ex.geo(), mkGeo = (B, extra) => { const g = new T.BufferGeometry(); let p = B.p, c = B.c, n = B.n;
     if (extra) { p = p.concat(Array.from(extra.attributes.position.array)); c = c.concat(Array.from(extra.attributes.color.array)); n = n.concat(Array.from(extra.attributes.normal.array)); }
     g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return g; };
@@ -1859,6 +1950,16 @@ function makeCar(type, colHex, player, seeThrough, fit, att) {
   }
   const pool = new T.Mesh(new T.PlaneGeometry(8, 17).rotateX(-Math.PI / 2), beamPoolMat); pool.position.set(0, 0.09, -parts.halfLen - 8); pool.renderOrder = 2; if (type !== 'walker') g.add(pool);
   g.rotation.order = 'YXZ'; g.userData.halfLen = parts.halfLen; scene.add(g); return g;
+}
+function bakeCars(grp, cars) {                       // parked cars that never move: one mesh per material for the lot, instead of three or four draws per car
+  const by = new Map(), m4 = new T.Matrix4(); grp.updateMatrixWorld(true); const inv = new T.Matrix4().copy(grp.matrixWorld).invert();
+  for (const car of cars) { car.updateMatrixWorld(true);
+    car.traverse(o => { if (!o.isMesh || !o.visible) return; let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld));
+      const k = o.material.uuid + '|' + o.castShadow + o.receiveShadow + o.renderOrder + '|' + Object.keys(g.attributes).sort().join(); let e = by.get(k); if (!e) by.set(k, e = { o, gs: [] }); e.gs.push(g); });
+    grp.remove(car); car.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  for (const { o, gs } of by.values()) { const out = new T.BufferGeometry();
+    for (const nm of Object.keys(gs[0].attributes)) { const A = gs[0].attributes[nm], arr = new A.array.constructor(gs.reduce((a, g) => a + g.attributes[nm].array.length, 0)); let off = 0; for (const g of gs) { arr.set(g.attributes[nm].array, off); off += g.attributes[nm].array.length; } out.setAttribute(nm, new T.BufferAttribute(arr, A.itemSize, A.normalized)); }
+    gs.forEach(g => g.dispose()); const m = new T.Mesh(out, o.material); m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; grp.add(m); }
 }
 
 /* ───────────── places of interest, raceway, map ───────────── */
@@ -2150,7 +2251,7 @@ function bunkInside(p) {                               // inside (its own region
 const SHOPDEF = {
   0: { id: 'clothes', name: 'Threads', kind: 'Clothing', col: '#c8463a', seed: 9101, hi: 'Looking sharp. What are we trying on?', cats: ['Hats', 'Shirts', 'Jackets', 'Pants', 'Glasses', 'Chains'] },
   1: { id: 'guns', name: 'Iron Works', kind: 'Gun shop', col: '#3a3d44', seed: 9207, hi: 'Licensed and loaded. Take a look.', cats: ['Pistols', 'SMGs', 'Shotguns', 'Rifles', 'Heavy', 'Experimental', 'Ammo', 'Body armour'] },
-  2: { id: 'mods', name: 'Tactical Bench', kind: 'Gun attachments', col: '#5b4a8a', seed: 9311, hi: 'Bring me a gun, I will make it better.', cats: ['Scopes', 'Suppressors', 'Extended mags', 'Grips', 'Lasers', 'Finishes'] },
+  2: { id: 'mods', name: 'Tactical Bench', kind: 'Gun attachments', col: '#5b4a8a', seed: 9311, hi: 'Bring me a gun, I will make it better.', cats: ['Scopes', 'Suppressors', 'Extended mags', 'Grips', 'Lasers', 'Custom parts', 'Finishes'] },
   3: { id: 'shoes', name: 'Sole Search', kind: 'Shoes', col: '#d9783a', seed: 9419, hi: 'Fresh pairs just came in.', cats: ['Sneakers', 'Boots', 'Slides', 'Laces'] },
   5: { id: 'decals', name: 'Wrap City', kind: 'Car decals', col: '#5aa7c4', seed: 9523, hi: 'Pick a look, we wrap it while you wait.', cats: ['Stripes', 'Flames', 'Numbers', 'Liveries', 'Window tint', 'Full wraps'] },
   6: { id: 'tune', name: 'Torque Shop', kind: 'Car upgrades', col: '#a8382f', seed: 9631, hi: 'Faster, louder, harder to stop. Your call.', cats: ['Engine', 'Turbo', 'Brakes', 'Suspension', 'Tyres', 'Nitrous'] },
@@ -2495,10 +2596,10 @@ function bDealer(p, b, ln, gl) {                    // XJet showroom with the Je
   const car = makeCar('roadster', '#eef1f4', false); scene.remove(car); car.children.filter(c => c.material === beamPoolMat).forEach(c => car.remove(c));
   car.position.set(x, y + 0.78, z + 20); p.grp.add(car); p.turn = [car]; DEALSPOT = { x, y, z: z + 20 };
   /* stock on the forecourt: a row of roadsters for sale facing the street, and customers' cars by the chargers */
-  const park = (type, colr, px, pz, yaw) => { const m = makeCar(type, colr, false); scene.remove(m); m.children.filter(c => c.material === beamPoolMat).forEach(c => m.remove(c)); m.position.set(px, y + 0.07, pz); m.rotation.set(0, yaw, 0); p.grp.add(m);
+  const lot = [], park = (type, colr, px, pz, yaw) => { const m = makeCar(type, colr, false); lot.push(m); scene.remove(m); m.children.filter(c => c.material === beamPoolMat).forEach(c => m.remove(c)); m.position.set(px, y + 0.07, pz); m.rotation.set(0, yaw, 0); p.grp.add(m);
     const hl = m.userData.halfLen - 0.95, sx = Math.sin(yaw), cz2 = Math.cos(yaw); SOLIDS.push([px - sx * hl, pz - cz2 * hl, 1.1, y + 1.7], [px + sx * hl, pz + cz2 * hl, 1.1, y + 1.7]); };
   ['#eef1f4', '#2c2f36', '#3d6fb8', '#a8382f', '#8a8f98', '#eef1f4', '#c9a23a'].forEach((c2, k) => { if (k !== 3) park('roadster', c2, x - 21 + k * 7, z + 37, Math.PI); });
-  park('sedan', '#4f9a6a', x - 36, z + 16, 0); park('suv', '#5b4a8a', x - 31, z + 16, 0); park('sedan', '#d9783a', x + 34, z + 4, Math.PI / 2); park('suv', '#e9e6dc', x + 34, z + 12, Math.PI / 2);
+  park('sedan', '#4f9a6a', x - 36, z + 16, 0); park('suv', '#5b4a8a', x - 31, z + 16, 0); park('sedan', '#d9783a', x + 34, z + 4, Math.PI / 2); park('suv', '#e9e6dc', x + 34, z + 12, Math.PI / 2); bakeCars(p.grp, lot);
   for (let k = -3; k <= 4; k++) flatQ(ln, x - 24.5 + k * 7 - 0.07, x - 24.5 + k * 7 + 0.07, z + 33.5, z + 40, y + 0.1, cWhite);                       // bay lines
   for (const g of [-1, 1]) { b.box(x + g * 29 - 0.1, x + g * 29 + 0.1, y, y + 7, z + 42 - 0.1, z + 42 + 0.1, cDark); b.box(x + g * 29 - 0.05, x + g * 29 + 1.8, y + 5.6, y + 6.9, z + 42 - 0.04, z + 42 + 0.04, g < 0 ? C('#6fd3ff') : cHull); SOLIDS.push([x + g * 29, z + 42, 0.3, y + 7]); }   // flags
 }
@@ -2585,6 +2686,15 @@ function dressBlock(B, G, kind, x0, z0, ys) {
   }
 }
 /* the city itself: slab, markings, pavements, lamps and about 1,500 buildings, built in 16 districts so far ones are culled */
+const PARKED = { all: [], mesh: null, far: null, cx: 1e9, cz: 1e9 };   // parked cars: full cars with shadows near you, simple shadowless ones further out, none beyond the fog
+function lodFrame() {
+  const cx = camera.position.x, cz = camera.position.z, zk = Math.min(1, (camera.fov / 62) ** 2);   // traffic: the full body near you, the lighter one past ~80 m where the difference is a pixel or two; scopes count as closer
+  for (const n of npcs) { const L = n.mesh.userData.lod; if (!L || !n.mesh.visible) continue; const q = n.mesh.position, d = ((q.x - cx) * (q.x - cx) + (q.z - cz) * (q.z - cz)) * zk, w = d > (L.on ? 6400 : 8100) ? 1 : 0;
+    if (w !== L.on) { L.on = w; const G = w ? L.lo : L.hi, U = n.mesh.userData; U.body.geometry = G[0]; if (U.glass && G[1]) U.glass.geometry = G[1]; } }
+  const K = PARKED; if (K.mesh && Math.hypot(P.x - K.cx, P.z - K.cz) > 30) { K.cx = P.x; K.cz = P.z; let n = 0, f = 0; const c = new T.Color();
+    for (const q of K.all) { const d = Math.max(Math.abs(q.x - P.x), Math.abs(q.z - P.z)); if (d > 450) continue; const M = d < 200 ? K.mesh : K.far, i = d < 200 ? n++ : f++; M.setMatrixAt(i, q.m); M.setColorAt(i, c.set(q.c)); }
+    for (const [M, k] of [[K.mesh, n], [K.far, f]]) { M.count = k; M.visible = k > 0; M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true; } }
+}
 function bCity(p, b, ln, gl) {
   const CT = CITY, E = CT.E, PT = CT.P, y = CT.y, ys = y + 0.18;
   const slab = new GB(true); flatQ(slab, -E - 8, E + 8, -E - 8, E + 8, y, cAsph);
@@ -2666,11 +2776,12 @@ function bCity(p, b, ln, gl) {
     if (res.has(bi + ',' + bj) || Math.hypot(bi - 9.5, bj - 9.5) > 8.5) continue;
     const x0 = -E + bi * PT + 8, z0 = -E + bj * PT + 8, px = side === 0 ? x0 - 1.15 : side === 1 ? x0 + 105.15 : x0 + t, pz = side === 2 ? z0 - 1.15 : side === 3 ? z0 + 105.15 : z0 + t;
     if (Math.abs(px) < 9) continue;                                                              // keep the avenue clear
-    dm.position.set(px, y, pz); dm.rotation.set(0, side < 2 ? (side ? Math.PI : 0) : (side === 2 ? Math.PI / 2 : -Math.PI / 2), 0); dm.updateMatrix(); park.setMatrixAt(np, dm.matrix);
+    dm.position.set(px, y, pz); dm.rotation.set(0, side < 2 ? (side ? Math.PI : 0) : (side === 2 ? Math.PI / 2 : -Math.PI / 2), 0); dm.updateMatrix(); park.setMatrixAt(np, dm.matrix); PARKED.all.push({ x: px, z: pz, m: dm.matrix.clone(), c: PCOL[k % PCOL.length] });
     park.setColorAt(np, pc.set(PCOL[k % PCOL.length])); np++;
     const ax = side < 2 ? 0 : 1.1, az = side < 2 ? 1.1 : 0; SOLIDS.push([px - ax, pz - az, 1.15, y + 1.6], [px + ax, pz + az, 1.15, y + 1.6]);
   }
-  park.count = np; park.castShadow = true; park.frustumCulled = false; p.grp.add(park);
+  park.count = np; park.castShadow = true; park.frustumCulled = false; p.grp.add(park); PARKED.mesh = park;
+  { const far = new T.InstancedMesh(pg, park.material, NP); /* the same light body as the near ones: the old boxy one with full wheels cost more and changed shape at 200 m */ far.count = 0; far.castShadow = false; far.frustumCulled = false; p.grp.add(far); PARKED.far = far; }
   /* Downtown plaza: paving and a clock tower */
   const yp = p.h; flatQ(b, p.x - 46, p.x + 46, p.z - 46, p.z + 46, yp + 0.06, cConcD);
   b.box(p.x - 3, p.x + 3, yp, yp + 30, p.z - 3, p.z + 3, C('#b0694c')); gl.box(p.x - 3.1, p.x + 3.1, yp + 24, yp + 28, p.z - 3.1, p.z + 3.1, cWhite); cone(b, p.x, yp + 30, p.z, 5, 9, cRoofD, 0.5); SOLIDS.push([p.x, p.z, 3.6, yp + 30]);
@@ -3064,7 +3175,10 @@ function drawMap(g, k, labels) {                       // g is already scaled so
 const mini = $('mini'), miniG = mini.getContext('2d'), bigCv = $('mapCanvas'), bigG = bigCv.getContext('2d');
 const BK = 900 / MW; bigCv.width = 900; bigCv.height = Math.round(MH * BK);
 let mapOpen = false, placeT = 0;
-function toggleMap(v) { mapOpen = v === undefined ? !mapOpen : v; $('map').hidden = !mapOpen; if (mapOpen) drawBig(); }
+function toggleMap(v) { mapOpen = v === undefined ? !mapOpen : v; $('map').hidden = !mapOpen; if (mapOpen) { drawBig(); if (touchMode) { const n = $('mapNote'); n.textContent = n.textContent.replace(/M or Esc closes the map/, 'Pinch or double-tap to zoom'); } MZM.s = 1; MZM.x = MZM.y = 0; mapzApply(); gpsUi(); } }
+const MZM = { s: 1, x: 0, y: 0, pts: new Map(), d0: 0, s0: 1, tap: 0, moved: false };
+function mapzApply() { const c = bigCv, w = c.clientWidth, h = c.clientHeight; MZM.s = clamp(MZM.s, 1, 4); MZM.x = clamp(MZM.x, w / 2 - w * MZM.s, w / 2); MZM.y = clamp(MZM.y, h / 2 - h * MZM.s, h / 2); c.style.transform = MZM.s === 1 && !MZM.x && !MZM.y ? '' : 'translate(' + MZM.x + 'px,' + MZM.y + 'px) scale(' + MZM.s + ')'; }
+function mapzAt(cx, cy, ns) { const r = bigCv.parentNode.getBoundingClientRect(), ox = bigCv.offsetLeft, px = cx - r.left - ox, py = cy - r.top; const k = ns / MZM.s; MZM.x = px - (px - MZM.x) * k; MZM.y = py - (py - MZM.y) * k; MZM.s = ns; mapzApply(); }
 function drawBig() {
   bigG.setTransform(BK, 0, 0, BK, 0, 0);
   if (inBank(P.x, P.z)) { drawMap(bigG, BK, true); $('mapNote').textContent = 'Chaos Savings · M or Esc closes the map'; return; }
@@ -3073,9 +3187,20 @@ function drawBig() {
   if (inSpace(P.x)) { drawMap(bigG, BK, true); $('mapNote').textContent = 'Open space · Earth ' + (SP.dE / 1000).toFixed(1) + ' km · Moon ' + (SP.dM / 1000).toFixed(1) + ' km · M or Esc closes the map'; return; }
   if (onMoon(P.x)) { const sc = MXW / (MOON.R + 160); bigG.translate(MW / 2, MH / 2); bigG.scale(sc, sc); bigG.translate(-mpx(MOON.x), -mpy(MOON.z)); drawMap(bigG, BK * sc, true); $('mapNote').textContent = 'The Moon · Climb past ' + MOON.EXIT + ' m in the saucer to fly home · M or Esc closes the map'; return; }
   drawMap(bigG, BK, true);
-  $('mapNote').textContent = POI.filter(p => p.found).length + ' of ' + POI.length + ' places found · Best lap ' + fmtLap(lap.best) + ' · Click the map for a GPS route · M or Esc closes the map';
+  $('mapNote').textContent = POI.filter(p => p.found).length + ' of ' + POI.length + ' places found · Best lap ' + fmtLap(lap.best) + ' · ' + (touchMode ? 'Pinch or drag to aim the crosshair, then Set waypoint' : 'Scroll to zoom, drag to pan, Enter sets a waypoint at the crosshair · M or Esc closes the map');
 }
-$('map').addEventListener('click', e => { if (e.target === bigCv && gpsCanSet()) { gpsFromMap(e); return; } toggleMap(false); });
+$('map').addEventListener('click', e => { if (e.target.closest && e.target.closest('.mapclip,#mapNote')) return; toggleMap(false); });   // drag, zoom and the waypoint buttons live on the map: only a click outside it, Close, M or Esc shuts it
+$('mapX').addEventListener('click', e => { e.stopPropagation(); toggleMap(false); });
+bigCv.addEventListener('pointerdown', e => { e.preventDefault(); MZM.pts.set(e.pointerId, [e.clientX, e.clientY]); try { bigCv.setPointerCapture(e.pointerId); } catch (err) { /* optional */ } MZM.moved = false; if (MZM.pts.size === 1) { MZM.multi = false; MZM.sx = e.clientX; MZM.sy = e.clientY; } else MZM.multi = true;
+  if (MZM.pts.size === 2) { const [a, b] = [...MZM.pts.values()]; MZM.d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); MZM.s0 = MZM.s; } });
+bigCv.addEventListener('pointermove', e => { if (!MZM.pts.has(e.pointerId)) return; const old = MZM.pts.get(e.pointerId), nw = [e.clientX, e.clientY]; MZM.pts.set(e.pointerId, nw);
+  if (MZM.pts.size >= 2) { const [a, b] = [...MZM.pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (MZM.d0 > 10) mapzAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, clamp(MZM.s0 * d / MZM.d0, 1, 4)); MZM.moved = true; }   // pinch around the fingers
+  else { MZM.x += nw[0] - old[0]; MZM.y += nw[1] - old[1]; if (Math.abs(nw[0] - old[0]) + Math.abs(nw[1] - old[1]) > 1) MZM.moved = true; mapzApply(); } });   // one finger drags a zoomed map
+const mapzUp = e => { if (!MZM.pts.has(e.pointerId)) return; MZM.pts.delete(e.pointerId); if (MZM.pts.size === 1) { const [a] = MZM.pts.values(); MZM.d0 = 0; }
+  if (MZM.pts.size === 0 && !MZM.moved && !MZM.multi && e.type === 'pointerup' && Math.hypot(e.clientX - MZM.sx, e.clientY - MZM.sy) < 12) { const t = performance.now(); if (t - MZM.tap < 320) { mapzAt(e.clientX, e.clientY, MZM.s > 1.5 ? 1 : 2.5); MZM.tap = 0; } else MZM.tap = t; } };   /* double tap or double click zooms in, or back out */
+bigCv.addEventListener('wheel', e => { e.preventDefault(); if (e.deltaY) mapzAt(e.clientX, e.clientY, clamp(MZM.s * (e.deltaY < 0 ? 1.25 : 0.8), 1, 4)); }, { passive: false });   // desktop: the wheel zooms around the pointer, drag pans
+bigCv.addEventListener('pointerup', mapzUp); bigCv.addEventListener('pointercancel', mapzUp);
+$('mini').addEventListener('click', e => { if (!touchMode || !started) return; e.stopPropagation(); toggleMap(true); });
 $('bMap').addEventListener('click', e => { toggleMap(); e.currentTarget.blur(); });
 /* debug fast travel: drop the car next to any place */
 function teleport(x, z, heading) {
@@ -3092,7 +3217,8 @@ function travelTo(p) {
   else if (p.kind === 'abs') teleport(p.x + 26, p.z - 30, Math.PI / 2);
   else if (p.id === 'pier') teleport(p.x, 3190, Math.PI);                                // the shore end of the boardwalk, facing the pier
   else if (p.id === 'scrap' || p.id === 'ufo2' || p.id === 'volt') teleport(p.x - 40, p.z - (p.id === 'scrap' ? 30 : 0), -Math.PI / 2);   // just outside, on dry land
-  else if (p.id === 'sky' && SKY.full) teleport(SKY.full[0] - 11, SKY.cz + 3, -Math.PI / 2);   // the foot of the crane
+  else if (p.id === 'sky' && VEN.pk && VEN.pk.start) teleport(VEN.pk.start[0], VEN.pk.start[2], 0);   // the parkour start, at the foot of the first fire escape
+  else if (p.id === 'club') { const v = XVEN.find(q => q.id === 'club'); if (v) teleport(v.x - 6, v.z, -Math.PI / 2); else teleport(p.x - 40, p.z, 0); }   // the pavement outside the door
   else teleport(p.x + 30, p.z + 60 - 3.5, Math.PI / 2);          // the street along the south side of its block, heading west
   toggleTravel(false); toast(p.name);
 }
@@ -3140,6 +3266,7 @@ const START_Z = -500;
 const P = { x: 0, y: 0, z: START_Z, vx: 0, vy: 0, vz: 0, heading: 0, steer: 0, pitch: 0, roll: 0, grounded: true, waterT: 0, vf: 0, gPitch: 0, odo: 0, drift: 0, slip: 0, gy: 0,
   yawR: 0, oilT: 0, oilDir: 1, burn: false, frozenT: 0, throttle: 0, fwd: 0, rev: 0, gear: 1, fuel: 100, air: false, q: new T.Quaternion(), wx: 0, wy: 0, wz: 0, boosting: false, hover: false, jumpHeld: false };
 const playerMesh = new T.Group(); playerMesh.rotation.order = 'YXZ'; scene.add(playerMesh);
+const FV = { y: null, yaw: null, aimT: 0 };            // on foot, what you see: steps eased, the body turned toward where you walk
 const CARS = [
   { id: 'hatch', name: 'Hatchback', type: 'sedan', color: '#3d8fb8', accel: 10, vmax: 44, grip: 9, driftGrip: 1.7, offDrag: 0.5, mass: 1, blurb: 'Easy and predictable.' },
   { id: 'coupe', name: 'Coupe', type: 'sport', color: '#e2483a', accel: 13, vmax: 58, grip: 9.5, driftGrip: 1.1, offDrag: 0.5, mass: 1, blurb: 'Quick all-rounder.' },
@@ -3260,7 +3387,7 @@ placeOnRoad(START_Z, 1);
 
 /* traffic */
 const NPC_COLS = ['#3d6fb8', '#e9e6dc', '#2c2f36', '#c9a23a', '#4f9a6a', '#a8382f', '#8a8f98', '#5b4a8a', '#d9783a', '#5aa7c4'];
-const npcs = [];
+const npcs = [], NPCLO = new Map();
 const angryGeo = new T.OctahedronGeometry(0.42), angryMat = new T.MeshBasicMaterial({ color: 0xff3020 });
 /* A car you rammed leaves its lane, hunts you down, rams you once, then drives back to the road. mode: 0 lane, 1 chase, 2 return */
 function aggro(n) {
@@ -3305,6 +3432,8 @@ function updateFree(n, dt) {
 }
 function makeNpc(type, ci) {
   const mesh = makeCar(type, NPC_COLS[ci], false, true); mesh.visible = false;
+  if (SMOOTH[type]) { const k = type + ci; let lo = NPCLO.get(k); if (!lo) { const q = carParts(type, C(NPC_COLS[ci]), false, true, 2); NPCLO.set(k, lo = [q.body.geo(), q.glass ? q.glass.geo() : null]); }   // a lighter body for when it is far off
+    const U = mesh.userData; U.lod = { hi: [U.body.geometry, U.glass ? U.glass.geometry : null], lo, on: 0 }; }
   const marker = new T.Mesh(angryGeo, angryMat); marker.position.y = type === 'truck' ? 4.3 : 2.6; marker.visible = false; mesh.add(marker);
   const L = lookOf(ci * 31 + 7), dg = new GB(); sitMan(dg, 0, 0, 0, 0, -1, L.sh, L.pa, L.sk, L.ha, false, {});                    // someone at the wheel
   const dgeo = dg.geo(); dgeo.scale(0.36, 0.36, 0.36); const drv = new T.Mesh(dgeo, carMat); drv.position.set(-0.42, type === 'truck' ? 1.62 : type === 'suv' ? 1.12 : 0.98, type === 'truck' ? -mesh.userData.halfLen + 1.9 : 0.32); mesh.userData.chassis.add(drv);
@@ -3836,9 +3965,26 @@ function rebuildWalker() {                            // put the new outfit on
 const MODS = { Scopes: [['dot', 'Red dot sight', 250, 'Aiming zooms in a little and tightens your shots by 30%.'], ['long', 'Long scope', 600, 'Aiming looks down a proper scope, like the rifle.']], Suppressors: [['supp', 'Suppressor', 300, 'Much quieter, no muzzle flash, and people barely notice. 5% less damage.']],
   'Extended mags': [['ext', 'Extended magazine', 300, 'Half as many rounds again in every magazine.']], Grips: [['grip', 'Foregrip', 250, 'Recoil down by a third and a steadier spread.']], Lasers: [['laser', 'Laser sight', 200, 'A red beam shows where you are aiming, and hip-fire is 25% tighter.']] };
 const FINS = [['', 'Factory', 0], ['camo', 'Camo', 400], ['pink', 'Pink', 300], ['chrome', 'Chrome', 800], ['gold', 'Gold', 2000]];
+/* experimental guns take one custom part each instead of standard parts. Buffs are local only (charges, recharge, ammo, cooldown, damage to AI),
+   so other players' clients never see a shot they would reject */
+const XPART = {
+  duck: { name: 'Duck Feeder', cost: 450, col: '#f2c230', blurb: 'A drum of spare ducks clipped to the side. Fire again after 1 second instead of 1.8.' },
+  disco: { name: 'Bass Booster', cost: 600, col: '#c04de0', blurb: 'A subwoofer bolted on top. Each disc comes back in 20 seconds instead of 30.' },
+  zap: { name: 'Capacitor Bank', cost: 550, col: '#38c8ff', blurb: 'Twin capacitors under the barrel. 12 zaps from every coil pack instead of 8.' },
+  saw: { name: 'Diamond Teeth', cost: 500, col: '#dff6ff', blurb: 'A diamond edge for the blade. Cuts traffic, police cars and the armored truck 50% harder.' },
+  swap: { name: 'Quantum Cell', cost: 650, col: '#8a5cff', blurb: 'A spare cell on top. Holds 5 swaps instead of 3.' },
+  hole: { name: 'Cryo Chiller', cost: 800, col: '#9fe6ff', blurb: 'Cooling fins round the globe. Throw the next one after 12 seconds instead of 20.' },
+  shrink: { name: 'Turbo Lens', cost: 700, col: '#5fe08a', blurb: 'A wide lens on the muzzle. Recharges in 3 seconds instead of 6.' },
+  yeet: { name: 'Spring Coil', cost: 700, col: '#ff8a2a', blurb: 'A heavy spring along the barrel. Each charge comes back in 7 seconds instead of 12.' } };
+const xpOn = i => !!(ATT[i] && ATT[i].xp && GUNS[i] && XPART[GUNS[i].exp]);
 function modStock(cat) {
   const i = GUN.i, g = GUNS[i]; if (g.melee || g.rocket) return [{ name: 'Hold a gun first', right: '', dim: true, blurb: 'Parts go on the gun in your hands. Switch to one with the number keys or the Gun button.' }];
-  const at = ATT[i] || (ATT[i] = {});
+  const at = ATT[i] || (ATT[i] = {}), xp = g.exp && XPART[g.exp];
+  if (cat === 'Custom parts') { if (!xp) return [{ name: 'Nothing for the ' + g.name, right: '', dim: true, blurb: 'Custom parts are made for the experimental guns. Hold one of those to see its part.' }];
+    const key = i + ':xp', own = ATTOWN.has(key), on = !!at.xp;
+    return [{ name: xp.name, right: on ? 'Fitted' : own ? 'Owned' : $$(xp.cost), blurb: xp.blurb + (on ? ' Select to take it off.' : own ? ' Select to fit it again.' : ''),
+      buy: () => { if (!own) { if (!pay(xp.cost, xp.name)) return; ATTOWN.add(key); } at.xp = !on; xApplyMods(); saveLooks(); refreshGuns(); toast(xp.name + (at.xp ? ' fitted to the ' : ' taken off the ') + g.name); } }]; }
+  if (g.exp && cat !== 'Finishes') return [{ name: 'Does not fit the ' + g.name, right: '', dim: true, blurb: 'Standard parts do not fit experimental guns. Look under Custom parts for the one made for it.' }];
   if (cat === 'Finishes') return FINS.map(f => { const own = !f[2] || ATTOWN.has(i + ':fin:' + f[0]), on = (at.fin || '') === f[0]; return { name: f[1], right: on ? 'Applied' : own ? 'Owned' : $$(f[2]), blurb: f[0] ? 'A ' + f[1].toLowerCase() + ' finish on your ' + g.name + '.' : 'Back to the plain finish.',
     buy: () => { if (on) return; if (!own) { if (!pay(f[2], f[1] + ' finish')) return; ATTOWN.add(i + ':fin:' + f[0]); } at.fin = f[0]; saveLooks(); refreshGuns(); toast(f[1] + ' finish on the ' + g.name); } }; });
   return (MODS[cat] || []).filter(m => !(m[0] === 'long' && i === 3)).map(m => { const key = i + ':' + m[0], own = ATTOWN.has(key), on = !!at[m[0]];
@@ -4001,12 +4147,12 @@ function stepPcar(c, dt) {
     const rel = (P.vx + Math.sin(c.yaw) * c.sp) * nx + (P.vz + Math.cos(c.yaw) * c.sp) * nz; if (rel < -2) { P.vx -= nx * rel * 0.8; P.vz -= nz * rel * 0.8; hit(-rel); if (CAR.foot && Math.abs(c.sp) > 5) damage(Math.min(40, Math.abs(c.sp) * 2)); c.sp *= 0.5; } } }
   c.y = groundAt(c.x, c.z, c.y + 2); c.m.position.set(c.x, c.y, c.z); c.m.rotation.y = c.yaw;
 }
-function dispatch() {                                  // send the next unit
+function dispatch(near) {                              // send the next unit (near: the backup that comes in from just out of sight)
   const crew = WANTED.lv >= 2 ? 2 : 1, dS = Math.hypot(P.x - PSTN.x, P.z - PSTN.z);
   const car = dS < 320 ? PCARS.find(c => !c.patrol && c.st === 'parked') : null, offs = PSTN.offs.filter(o => !o.out && !nzIn(o.x, o.z)).slice(0, crew);
-  if (car && offs.length) { car.st = 'board'; for (const o of offs) { const a = activateOfficer(o); if (a) { a.task = 'board'; a.car = car; } } return; }
-  if (PCARS.filter(c => c.patrol && c.st !== 'gone' && c.st !== 'wreck').length >= WANTED.lv + 2) return;
-  for (let k = 0; k < 16; k++) { const ang = Math.random() * 6.283, r = 150 + Math.random() * 60; let x = P.x + Math.cos(ang) * r, z = P.z + Math.sin(ang) * r;   // a unit coming in off the roads, out of sight
+  if (car && offs.length && !near) { car.st = 'board'; for (const o of offs) { const a = activateOfficer(o); if (a) { a.task = 'board'; a.car = car; } } return; }
+  if (!near && PCARS.filter(c => c.patrol && c.st !== 'gone' && c.st !== 'wreck').length >= WANTED.lv + 2) return;
+  for (let k = 0; k < 16; k++) { const ang = Math.random() * 6.283, r = near ? 55 + Math.random() * 25 : 100 + Math.random() * 40; let x = P.x + Math.cos(ang) * r, z = P.z + Math.sin(ang) * r;   // a unit coming in off the roads, out of sight
     if (inCity(x, z, -10)) { if (Math.random() < 0.5) x = roadLine(x); else z = roadLine(z); } else { x = roadX(z); }
     const y = groundAt(x, z, 60); if (y < 0 || camHits(x, y + 1, z) || canSee(x, y + 1.5, z, P.x, P.y + 1.2, P.z) && k < 12) continue;
     const c = newPcar('pp' + (++WANTED.seq), x, z, Math.atan2(-(P.x - x), -(P.z - z)), true); c.crew = crew; c.st = 'drive'; return; }
@@ -4019,6 +4165,7 @@ function policeFrame(dt) {
   for (const o of PSTN.offs) if (o.m) { o.m.visible = !o.out && !PEOPLE.HID.has('so' + o.k) && !nzIn(o.x, o.z); if (o.m.visible && Math.hypot(P.x - o.x, P.z - o.z) < 10) o.m.rotation.y += wrapPi(Math.atan2(-(P.x - o.x), -(P.z - o.z)) - o.m.rotation.y) * (1 - Math.exp(-4 * dt)); }
   /* stars: escalate, search, lose them */
   if (WANTED.lv > 0) {
+    if (now - WANTED.crimeT > 10000 && WANTED.backupFor !== WANTED.crimeT && !PCARS.some(c => c.st !== 'parked' && c.st !== 'gone' && c.st !== 'wreck' && Math.hypot(c.x - WANTED.last.x, c.z - WANTED.last.z) < 45) && !ACT.some(a => a.police && a.st !== 2 && Math.hypot(a.x - WANTED.last.x, a.z - WANTED.last.z) < 45)) { WANTED.backupFor = WANTED.crimeT; dispatch(true); }   // nobody there after 10 s: backup from close by
     if (now - WANTED.dispT > 2500) { const live = PCARS.filter(c => c.st === 'board' || c.st === 'drive' || c.st === 'stop' && ACT.some(a => a.car === c && a.st !== 2)).length; if (live < WANTED.lv) { WANTED.dispT = now; dispatch(); } }
     for (const a of ACT) if (a.police && a.st !== 2) { const d = Math.hypot(P.x - a.x, P.z - a.z); if (d < CB[WANTED.lv]) { wantedSeen(); break; } }   // every officer has a bubble: inside it they find you, walls or not
     const unseen = (now - WANTED.seenT) / 1000, grace = (now - WANTED.crimeT) / 1000 < 15 + 5 * WANTED.lv;
@@ -4106,11 +4253,12 @@ function gpsSet(x, z) {
   GPS.on = true; GPS.dx = x; GPS.dz = z; GPS.t = 0; GPS.pts = null; GPS.told = false; $('gpsClear').hidden = false; gpsRoute(); if (mapOpen) drawBig(); toast('GPS route set');
 }
 function gpsClear(msg) { GPS.on = false; GPS.pts = null; if (GPS.inst) GPS.inst.visible = false; if (GPS.pin) GPS.pin.visible = false; $('gpsClear').hidden = true; if (mapOpen) drawBig(); if (msg) toast(msg); }
-function gpsFromMap(e) {
-  const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * MW * MS - MXW, z = (e.clientY - r.top) / r.height * MH * MS - MZ;
-  if (GPS.on && GPS.end && Math.hypot(x - GPS.end[0], z - GPS.end[1]) < 70) { gpsClear('GPS route cleared'); return; }       // click the pin again to take it away
-  gpsSet(x, z);
+function gpsCentre() {                              // the world point under the crosshair in the middle of the visible map, through the zoom and pan
+  const c = bigCv.parentNode.getBoundingClientRect(), r = bigCv.getBoundingClientRect(); if (!r.width || !r.height) return null;
+  return [(c.left + c.width / 2 - r.left) / r.width * MW * MS - MXW, (c.top + c.height / 2 - r.top) / r.height * MH * MS - MZ];
 }
+function gpsWaypoint() { if (!mapOpen) return; if (!gpsCanSet()) { toast('No GPS in here'); return; } const w = gpsCentre(); if (w) gpsSet(w[0], w[1]); gpsUi(); }
+function gpsUi() { const ok = gpsCanSet(), b = $('gpsSet'); b.disabled = !ok; b.textContent = !ok ? 'No GPS in here' : touchMode ? 'Set waypoint' : 'Set waypoint (Enter)'; $('gpsCross').hidden = !ok; $('gpsClear').hidden = !GPS.on; }
 function gpsRoute() {
   const r = gpsPlan(P.x, P.z, GPS.dx, GPS.dz); if (!r) { if (!GPS.told) { GPS.told = true; toast('No road route found'); } GPS.pts = null; return; }
   GPS.pts = r.pts; GPS.cum = r.cum; GPS.len = r.len; GPS.end = r.end;
@@ -4142,7 +4290,8 @@ function gpsBlips(g, k) {                              // the route and its pin 
   const ex = GPS.end ? GPS.end[0] : GPS.dx, ez = GPS.end ? GPS.end[1] : GPS.dz; g.beginPath(); g.arc(mpx(ex), mpy(ez), 5 / k, 0, TAU); g.fillStyle = '#b48cff'; g.fill(); g.lineWidth = 1.4 / k; g.strokeStyle = '#fff'; g.stroke(); g.restore();
 }
 $('gpsClear').addEventListener('click', e => { e.stopPropagation(); gpsClear('GPS route cleared'); });
-window.__gps = { GPS, gpsPlan, gpsSet, gpsClear };
+$('gpsSet').addEventListener('click', e => { e.stopPropagation(); gpsWaypoint(); e.currentTarget.blur(); });
+window.__gps = { GPS, gpsPlan, gpsSet, gpsClear, gpsCentre, gpsWaypoint, MZM, mapzAt, mapzApply };
 
 /* ───────────── homes and furniture ─────────────
    Stand in a home's green ring to buy it. Inside: an empty home and a storage crate. Furniture bought at Home & Co goes to the crate
@@ -4465,7 +4614,7 @@ function moonFrame(dt) {
   for (const r of NET.rem.values()) if (r.om) for (const q of r.om) if (Array.isArray(q) && num(q[0]) && num(q[1]) && ORES[q[0]] && q[1] > ORES[q[0]].minedT && q[1] <= now + 5000) { ORES[q[0]].minedT = q[1]; ORES[q[0]].mine = false; }
   const here = onMoon(P.x); if (LSTN.blink && here) LSTN.blink.visible = (now / 600 | 0) % 2 === 0;
   for (const o of ORES) { const up = now - o.minedT > ORE_BACK; if (o.g.visible !== up) { o.g.visible = up; o.sol[2] = up ? 1.0 : 0; } if (up && here && Math.abs(o.x - P.x) < 300) o.g.children[1].rotation.y += dt; }
-  $('drillB').hidden = !(MINE.own && CAR.foot && started && !RIDE); $('drillB').classList.toggle('on', MINE.tool); if (!CAR.foot && MINE.tool) MINE.tool = false;
+  $('drillB').hidden = !(MINE.own && CAR.foot && started && !RIDE && (!touchMode || onMoon(P.x)));   // on a phone the drill lives in the weapon tray, except on the Moon $('drillB').classList.toggle('on', MINE.tool); if (!CAR.foot && MINE.tool) MINE.tool = false;
   const g = MINE.game;
   if (g) { g.t += dt; g.n += g.dir * g.sp * dt; if (g.n > 1) { g.n = 1; g.dir = -1; } if (g.n < 0) { g.n = 0; g.dir = 1; } if (Math.random() < dt * 12) puffAt(g.o.x + (Math.random() - 0.5), g.o.y + 0.6, g.o.z + (Math.random() - 0.5), 0x8a8d92);
     if (Math.random() < dt * 9) personSound(P.x, P.z, 0.08, 160 + Math.random() * 60);
@@ -4700,7 +4849,7 @@ function atkFrame(dt) {
     if (ATK.stop && (ATK.hp <= 0 || ATK.fx === 'dmg' || ATK.stop.by !== 'me') && Math.random() < dt * 5) puffAt(ATK.x - Math.sin(yaw) * 2.6, ATK.y + 2.2, ATK.z - Math.cos(yaw) * 2.6);
     for (const d of ATK.doors) d.rotation.y += ((ATK.open ? d.userData.sd * 1.9 : 0) - d.rotation.y) * (1 - Math.exp(-4 * dt));
     const fx = -Math.sin(ATK.yaw), fz = -Math.cos(ATK.yaw); ATK.sol[0][0] = ATK.x + fx * 1.9; ATK.sol[0][1] = ATK.z + fz * 1.9; ATK.sol[1][0] = ATK.x - fx * 1.9; ATK.sol[1][1] = ATK.z - fz * 1.9; for (const q of ATK.sol) q[3] = ATK.y + 3.3;
-    const spNow = Math.hypot(P.vx, P.vz), spWas = ATK.pv || 0; ATK.pv = spNow; if (!CAR.foot && !ATK.stop && (ATK.ramT -= dt) <= 0) { const d = Math.min(...ATK.sol.map(q => Math.hypot(P.x - q[0], P.z - q[1]))), sp = Math.max(spNow, spWas); if (d < 4.2 && sp > 5) { ATK.ramT = 0.7; atkHit(Math.min(90, sp * 3), 'ram'); } }
+    const spNow = Math.hypot(P.vx, P.vz), spWas = ATK.pv || 0; ATK.pv = spNow; if (!CAR.foot && !ATK.stop && (ATK.ramT -= dt) <= 0) { const ux = ATK.sol[0][0] - ATK.sol[1][0], uz = ATK.sol[0][1] - ATK.sol[1][1], uu = ux * ux + uz * uz || 1, k = Math.max(0, Math.min(1, ((P.x - ATK.sol[1][0]) * ux + (P.z - ATK.sol[1][1]) * uz) / uu)), cx = ATK.sol[1][0] + ux * k - P.x, cz = ATK.sol[1][1] + uz * k - P.z, cl = Math.hypot(cx, cz) || 1, d = cl - ATK.sol[0][2], hl = (playerModel && playerModel.userData.halfLen) || 2.2, nose = Math.abs((-Math.sin(P.heading) * cx - Math.cos(P.heading) * cz) / cl), reach = 1.05 + (hl - 1.05) * nose, sp = Math.max(spNow, spWas); /* distance from the truck's body (not two points inside it), so a long car hitting the back counts as well as the sides */ if (d < reach + 0.5 && sp > 5) { ATK.ramT = 0.7; atkHit(Math.min(90, sp * 3), 'ram'); } }
   } else for (const q of ATK.sol) q[0] = q[1] = 1e6;
   /* guards: the game of whoever stopped it puts them out */
   if (ATK.stop && ATK.stop.by === 'me' && !ATK.guards) { ATK.guards = true; const fx = -Math.sin(ATK.stop.yaw), fz = -Math.cos(ATK.stop.yaw), rx = Math.cos(ATK.stop.yaw), rz = -Math.sin(ATK.stop.yaw);
@@ -5012,6 +5161,7 @@ addEventListener('keydown', e => {
   if (e.target && e.target.tagName === 'INPUT') return;
   if (ATK.game) { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') atkCancel(); else if (['KeyF', 'Space', 'Enter', 'KeyX'].includes(e.code)) atkPress(); return; }
   if (MINE.game) { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') mineCancel(); else if (['KeyF', 'Space', 'Enter', 'KeyX'].includes(e.code)) mineStrike(); return; }
+  if (mapOpen && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) { e.preventDefault(); if (!e.repeat) gpsWaypoint(); return; }   // map open: Enter or Space drops a waypoint at the crosshair
   if (SIT.on && !e.repeat && tvKey(e)) { e.preventDefault(); return; }
   if (VCH.on && VCH.on.id === 'club') { const m = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowDown: 2, KeyS: 2, ArrowRight: 3, KeyD: 3 }[e.code]; if (m !== undefined) { e.preventDefault(); if (!e.repeat) venArrow(m); return; } if (e.code === 'Escape') { venEnd(false); return; } }
   if (ORB.on) { e.preventDefault(); if (e.code === 'Escape') orbClose(); else if (!e.repeat && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyF')) orbFire(); else keys[e.code] = true; return; }
@@ -5067,12 +5217,11 @@ for (const [id, k] of [['tG', 'g'], ['tB', 'b'], ['tE', 'e'], ['tJ', 'j'], ['tS'
   ['tUC', 'j'], ['tUD', 's'], ['tUL', 'ql'], ['tUR', 'qr']]) bindTouch(id, k);                                                   // saucer
 $('tHF').addEventListener('pointerdown', e => { e.preventDefault(); fireMissile(); });
 let runOn = false;                                   // on foot, Run and Aim stay on until tapped again, so a thumb is free for steering and shooting
-bindTouch('tN', 's'); bindTouch('tFF', 'f'); bindTouch('tFJ', 'j'); $('tFS').addEventListener('pointerdown', e => { e.preventDefault(); runOn = !runOn; touch.s = runOn ? 1 : 0; e.currentTarget.setAttribute('aria-pressed', runOn); }); $('tFW').addEventListener('pointerdown', e => { e.preventDefault(); cycleGun(1); });
+bindTouch('tN', 's'); bindTouch('tFF', 'f'); bindTouch('tFJ', 'j'); $('tFS').addEventListener('pointerdown', e => { e.preventDefault(); runOn = !runOn; touch.s = runOn ? 1 : 0; e.currentTarget.setAttribute('aria-pressed', runOn); });
 { const b = $('tFC'); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture && b.setPointerCapture(e.pointerId); poseKey(true); }); for (const ev of ['pointerup', 'pointercancel']) b.addEventListener(ev, () => poseKey(false)); }
 $('tFR').addEventListener('pointerdown', e => { e.preventDefault(); reloadGun(); });
 $('tFA').addEventListener('pointerdown', e => { e.preventDefault(); GUN.ads = !GUN.ads; e.currentTarget.setAttribute('aria-pressed', GUN.ads); });
 $('bExit').addEventListener('click', e => { toggleFoot(); e.currentTarget.blur(); });
-$('tExit').addEventListener('click', e => { toggleFoot(); e.currentTarget.blur(); });
 $('c').addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) mfire = true; });
 { const cvs = $('c'); let lookId = null, lx = 0, ly = 0;                                         // look around: captured mouse where the browser allows it, otherwise drag (mouse or finger)
   const lookBy = (mx, my) => { const k = GUN.scoped ? 0.22 : GUN.ads ? 0.7 : 1; AIM.yaw -= mx * 0.0026 * k; AIM.pitch = clamp(AIM.pitch - my * 0.0022 * k, -0.95, 1.05); };
@@ -5107,6 +5256,8 @@ function setTouchMode(v, quiet) {
   if (!quiet) toast(v ? 'Touch controls' : 'Keyboard controls');
 }
 addEventListener('touchstart', () => { lastTouchT = performance.now(); setTouchMode(true); }, { passive: true, capture: true });
+{ let tt = 0; const on = () => { clearTimeout(tt); root.classList.add('touching'); }, off = e => { if (!e.touches || !e.touches.length) { clearTimeout(tt); tt = setTimeout(() => root.classList.remove('touching'), 1400); } };   // controls brighten under the thumbs, then fade back
+  addEventListener('touchstart', on, { passive: true, capture: true }); addEventListener('touchend', off, { passive: true, capture: true }); addEventListener('touchcancel', off, { passive: true, capture: true }); }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { lastTouchT = performance.now(); setTouchMode(true); } }, true);
 addEventListener('keydown', e => { if (!e.repeat && !['Unidentified', 'Process', ''].includes(e.code)) setTouchMode(false); }, true);
 addEventListener('pointermove', e => {              // touches also send compatibility mouse events: ignore the mouse for a second after one
@@ -5611,7 +5762,7 @@ function updateSky(dt, brake) {
   water.material.color.copy(K.wN).lerp(K.wD, day).lerp(skyU.uHor.value, 0.25 + 0.2 * dusk);
   glowMat.color.copy(K.lampOff).lerp(K.lampOn, night); headMat.color.copy(K.hOff).lerp(K.hOn, night); tailMat.color.copy(K.tOff).lerp(K.tOn, night * 0.7);
   brakeMat.color.copy(K.tOff).lerp(K.tOn, Math.max(night * 0.7, brake ? 1 : 0));
-  lampPoolMat.opacity = night * 0.42; beamPoolMat.opacity = night * 0.3; headSpot.intensity = night * 1.5;
+  lampPoolMat.opacity = night * 0.42; beamPoolMat.opacity = night * 0.3; lampPoolMat.visible = beamPoolMat.visible = night > 0.004; /* nothing to draw by day */ headSpot.intensity = night * 1.5;
 }
 
 /* ───────────── audio ───────────── */
@@ -5720,10 +5871,10 @@ function updateCamera(dt, time) {
   } else if (CAR.foot && started) {                        // on foot: over-the-shoulder camera that follows the mouse, like a third-person shooter
     const cp = Math.cos(AIM.pitch), dx = -Math.sin(AIM.yaw) * cp, dy = Math.sin(AIM.pitch), dz = -Math.cos(AIM.yaw) * cp, sx = Math.cos(AIM.yaw), sz = -Math.sin(AIM.yaw);
     if (camMode === 2 && RIDE) want.set(RIDE.pos.x - RIDE.fz * 0.42 - RIDE.fx * 0.3, RIDE.pos.y + 1.27, RIDE.pos.z + RIDE.fx * 0.42 - RIDE.fz * 0.3);   // the passenger seat of their car
-    else if (camMode === 2 || GUN.scoped) want.set(P.x + dx * (POSE.v === 2 ? 0.6 : 0.12), P.y + (POSE.v === 2 ? 0.42 : POSE.v === 1 ? 1.15 : 1.7), P.z + dz * (POSE.v === 2 ? 0.6 : 0.12));
+    else if (camMode === 2 || GUN.scoped) want.set(P.x + dx * (POSE.v === 2 ? 0.6 : 0.12), (FV.y === null ? P.y : FV.y) + (POSE.v === 2 ? 0.42 : POSE.v === 1 ? 1.15 : 1.7), P.z + dz * (POSE.v === 2 ? 0.6 : 0.12));
     else { const d = RIDE ? 8.5 : CHUTE ? 15 : camMode ? 6.5 : 3.4, sc = RIDE || CHUTE ? 1 : d / 3.4, sh = RIDE || CHUTE ? 0 : 0.62 * sc, hb = RIDE ? 2.3 : CHUTE ? 4.6 : POSE.v === 2 ? 0.75 : POSE.v === 1 ? 1.25 : 1.72, bc = POSE.v === 2 ? 0.3 : POSE.v === 1 ? 0.65 : 0.9;
       // the shoulder offset and camera height grow with the distance, so the character stays at the same spot on screen when the camera mode changes
-      want.set(P.x - dx * d + sx * sh, P.y + (RIDE || CHUTE ? hb : bc + (hb - bc) * sc) - dy * d, P.z - dz * d + sz * sh); }
+      want.set(P.x - dx * d + sx * sh, (FV.y === null || RIDE || CHUTE ? P.y : FV.y) + (RIDE || CHUTE ? hb : bc + (hb - bc) * sc) - dy * d, P.z - dz * d + sz * sh); }
     look.set(want.x + dx * 30, want.y + dy * 30, want.z + dz * 30);
   } else if (!started) {                            // attract mode: slow orbit
     const a = P.heading + 2.5 + Math.sin(time * 0.07) * 0.7;
@@ -5975,26 +6126,59 @@ const OWN = new Set([0, 1, 2, 3, 4]); try { for (const i of JSON.parse(localStor
 const ROCK = { v: 0 }, ARM = { v: 0 }; try { ROCK.v = Math.max(0, parseInt(localStorage.getItem('dd-rockets') || '0', 10) || 0); ARM.v = clamp(parseInt(localStorage.getItem('dd-armour') || '0', 10) || 0, 0, 100); } catch (e) { /* storage unavailable */ }
 function saveKit() { try { localStorage.setItem('dd-guns', JSON.stringify([...OWN])); localStorage.setItem('dd-rockets', String(ROCK.v)); localStorage.setItem('dd-armour', String(Math.round(ARM.v))); } catch (e) { /* storage unavailable */ } }   // fists are slot 4, and what you start with
 /* gun shapes as boxes in "hand space": the barrel runs along -y and the top of the gun faces -z. The same list builds the model in the hand and the one in first person */
-const GM = (() => { const d = '#16171a', d2 = '#2a2d31', st = '#8a9098', wd = '#7a5433', gl = '#3f6f8f'; return [
-  [[-0.02, 0.02, -0.6, -0.34, -0.108, -0.06, d], [-0.021, 0.021, -0.42, -0.33, -0.06, 0.035, d2], [-0.012, 0.012, -0.61, -0.6, -0.118, -0.108, st], [-0.016, 0.016, -0.36, -0.34, -0.12, -0.108, st]],
-  [[-0.024, 0.024, -0.6, -0.3, -0.125, -0.055, d], [-0.012, 0.012, -0.73, -0.6, -0.105, -0.08, d2], [-0.016, 0.016, -0.5, -0.44, -0.055, 0.11, d2], [-0.02, 0.02, -0.36, -0.3, -0.055, 0.03, d2], [-0.014, 0.014, -0.3, -0.16, -0.115, -0.09, st], [-0.012, 0.012, -0.5, -0.4, -0.14, -0.125, st]],
-  [[-0.018, 0.018, -0.96, -0.3, -0.115, -0.08, st], [-0.016, 0.016, -0.9, -0.5, -0.078, -0.05, d2], [-0.03, 0.03, -0.72, -0.54, -0.085, -0.035, wd], [-0.024, 0.024, -0.34, -0.26, -0.12, -0.03, d], [-0.022, 0.022, -0.26, -0.04, -0.105, -0.025, wd]],
-  [[-0.013, 0.013, -1.06, -0.52, -0.103, -0.077, d2], [-0.024, 0.024, -0.56, -0.28, -0.122, -0.05, d], [-0.017, 0.017, -0.52, -0.3, -0.165, -0.128, d2], [-0.02, 0.02, -0.535, -0.52, -0.168, -0.125, gl], [-0.016, 0.016, -0.46, -0.4, -0.05, 0.06, d2], [-0.022, 0.022, -0.28, -0.03, -0.11, -0.03, wd], [-0.026, 0.026, -0.7, -0.56, -0.095, -0.06, wd]],
+const GM = (() => { const d = '#16171a', d2 = '#2a2d31', st = '#8a9098', wd = '#7a5433', wd2 = '#5a3c22', gl = '#3f6f8f';   // d, d2 and st are the colours a paint finish replaces
+  const B = (w, y0, y1, z0, z1, c) => [-w, w, y0, y1, z0, z1, c];
+  const G = (yF, yB, zT, c = d) => [B(0.005, yF - 0.012, yF, zT, zT + 0.04, c), B(0.005, yF - 0.012, yB, zT + 0.032, zT + 0.04, c), B(0.003, (yF + yB) / 2 - 0.006, (yF + yB) / 2 + 0.004, zT, zT + 0.026, st)];   // trigger guard and trigger
+  return [
+  [B(0.021, -0.6, -0.33, -0.112, -0.068, d2), B(0.0215, -0.385, -0.345, -0.108, -0.072, d), B(0.019, -0.58, -0.34, -0.068, -0.046, d), B(0.009, -0.61, -0.6, -0.098, -0.08, st),       // pistol: slide, serrations, frame, barrel
+    B(0.02, -0.41, -0.33, -0.046, 0.015, d), B(0.02, -0.425, -0.345, 0.015, 0.045, d), B(0.021, -0.43, -0.35, 0.045, 0.055, st), ...G(-0.5, -0.41, -0.046),
+    B(0.004, -0.595, -0.585, -0.122, -0.112, st), B(0.012, -0.35, -0.335, -0.122, -0.112, st)],
+  [B(0.024, -0.6, -0.3, -0.125, -0.06, d2), B(0.012, -0.58, -0.34, -0.137, -0.125, d), B(0.026, -0.66, -0.58, -0.12, -0.065, d), B(0.009, -0.72, -0.66, -0.1, -0.085, st), B(0.013, -0.73, -0.715, -0.104, -0.081, d),   // SMG
+    B(0.0245, -0.5, -0.44, -0.115, -0.09, st), B(0.015, -0.5, -0.45, -0.06, 0.05, d), B(0.015, -0.515, -0.465, 0.05, 0.11, d), B(0.019, -0.37, -0.3, -0.06, 0.02, d), B(0.019, -0.38, -0.31, 0.02, 0.04, d),
+    B(0.006, -0.3, -0.16, -0.115, -0.105, st), B(0.006, -0.3, -0.16, -0.075, -0.065, st), B(0.022, -0.17, -0.15, -0.12, -0.06, d), ...G(-0.43, -0.37, -0.06), B(0.004, -0.645, -0.635, -0.15, -0.12, st), B(0.01, -0.37, -0.35, -0.15, -0.137, st)],
+  [B(0.015, -0.96, -0.34, -0.118, -0.088, st), B(0.006, -0.95, -0.36, -0.124, -0.118, d), B(0.004, -0.955, -0.945, -0.13, -0.124, st), B(0.013, -0.9, -0.34, -0.085, -0.058, d2), B(0.015, -0.91, -0.895, -0.087, -0.056, st),   // shotgun
+    B(0.028, -0.72, -0.55, -0.09, -0.045, wd), B(0.029, -0.69, -0.68, -0.088, -0.047, wd2), B(0.029, -0.62, -0.61, -0.088, -0.047, wd2), B(0.025, -0.4, -0.26, -0.125, -0.045, d), B(0.0255, -0.37, -0.31, -0.115, -0.09, st),
+    ...G(-0.33, -0.27, -0.045), B(0.02, -0.27, -0.18, -0.1, -0.03, wd), B(0.023, -0.18, -0.05, -0.11, 0.0, wd), B(0.024, -0.05, -0.03, -0.115, 0.005, d)],
+  [B(0.012, -1.02, -0.6, -0.102, -0.078, d2), B(0.018, -1.06, -1.02, -0.106, -0.074, d), B(0.026, -0.75, -0.4, -0.1, -0.045, wd), B(0.022, -0.56, -0.3, -0.12, -0.06, d),   // rifle: barrel, brake, forend, receiver
+    B(0.015, -0.5, -0.33, -0.16, -0.135, d2), B(0.021, -0.54, -0.5, -0.168, -0.127, d2), B(0.019, -0.33, -0.29, -0.165, -0.13, d2), B(0.017, -0.545, -0.54, -0.164, -0.131, gl),   // scope
+    B(0.017, -0.47, -0.45, -0.135, -0.12, d), B(0.017, -0.37, -0.35, -0.135, -0.12, d), B(0.008, -0.42, -0.4, -0.175, -0.16, d2), [0.02, 0.05, -0.36, -0.34, -0.095, -0.08, st], [0.045, 0.06, -0.365, -0.335, -0.1, -0.075, d],
+    B(0.016, -0.46, -0.4, -0.06, 0.0, d), ...G(-0.38, -0.32, -0.045), B(0.02, -0.3, -0.2, -0.1, -0.02, wd), B(0.024, -0.2, -0.05, -0.11, 0.02, wd), B(0.02, -0.2, -0.1, -0.125, -0.11, wd), B(0.025, -0.05, -0.03, -0.115, 0.025, d)],
   [],                                                                                                       // fists
-  [[-0.022, 0.022, -0.68, -0.4, -0.1, -0.066, st], [-0.032, 0.032, -0.43, -0.32, -0.125, -0.05, d2], [-0.02, 0.02, -0.36, -0.3, -0.1, -0.04, d], [-0.021, 0.021, -0.36, -0.29, -0.04, 0.07, wd]],
-  [[-0.025, 0.025, -0.5, -0.27, -0.12, -0.05, d], [-0.011, 0.011, -0.58, -0.5, -0.1, -0.078, d2], [-0.016, 0.016, -0.36, -0.3, -0.05, 0.14, d2], [-0.012, 0.012, -0.28, -0.16, -0.11, -0.09, st]],
-  [[-0.032, 0.032, -0.7, -0.3, -0.112, -0.06, st], [-0.022, 0.022, -0.36, -0.1, -0.1, -0.03, wd], [-0.022, 0.022, -0.36, -0.3, -0.03, 0.06, wd]],
-  [[-0.024, 0.024, -0.6, -0.25, -0.12, -0.05, d], [-0.012, 0.012, -0.92, -0.6, -0.1, -0.08, d2], [-0.02, 0.02, -0.8, -0.6, -0.112, -0.062, d2], [-0.016, 0.016, -0.52, -0.44, -0.05, 0.11, d2], [-0.02, 0.02, -0.25, -0.02, -0.11, -0.04, d], [-0.01, 0.01, -0.5, -0.4, -0.142, -0.12, d], [-0.018, 0.018, -0.38, -0.32, -0.05, 0.05, d]],
-  [[-0.07, 0.07, -1.05, 0.35, -0.29, -0.15, '#4f5a3a'], [-0.08, 0.08, -1.12, -1.03, -0.3, -0.14, d], [-0.08, 0.08, 0.3, 0.38, -0.3, -0.14, d], [-0.02, 0.02, -0.4, -0.32, -0.15, -0.02, d], [-0.02, 0.02, -0.62, -0.55, -0.15, -0.05, d], [-0.015, 0.015, -0.72, -0.6, -0.33, -0.29, d]]]; })();
+  [B(0.014, -0.68, -0.43, -0.108, -0.078, st), B(0.012, -0.66, -0.43, -0.078, -0.062, st), B(0.004, -0.67, -0.65, -0.12, -0.108, st), B(0.03, -0.44, -0.33, -0.12, -0.055, d2), B(0.031, -0.42, -0.35, -0.105, -0.07, d),   // revolver
+    B(0.018, -0.33, -0.28, -0.12, -0.045, st), B(0.016, -0.44, -0.3, -0.125, -0.12, st), B(0.005, -0.3, -0.27, -0.135, -0.11, d), B(0.02, -0.33, -0.27, -0.045, 0.03, wd), B(0.021, -0.34, -0.27, 0.03, 0.075, wd), ...G(-0.38, -0.33, -0.055)],
+  [B(0.023, -0.5, -0.27, -0.12, -0.075, d2), B(0.021, -0.48, -0.28, -0.075, -0.05, d), B(0.008, -0.56, -0.5, -0.1, -0.085, st), B(0.012, -0.58, -0.555, -0.104, -0.081, d),   // micro SMG
+    B(0.017, -0.36, -0.3, -0.05, 0.04, d), B(0.014, -0.355, -0.305, 0.04, 0.14, d2), B(0.016, -0.36, -0.3, 0.14, 0.15, st), ...G(-0.42, -0.36, -0.05),
+    B(0.006, -0.28, -0.16, -0.115, -0.105, st), B(0.006, -0.28, -0.16, -0.07, -0.06, st), B(0.02, -0.17, -0.155, -0.115, -0.06, st), B(0.004, -0.49, -0.48, -0.13, -0.12, st), B(0.01, -0.3, -0.285, -0.13, -0.12, st), [0.023, 0.035, -0.44, -0.42, -0.11, -0.095, st]],
+  [[-0.032, -0.002, -0.7, -0.34, -0.115, -0.085, st], [0.002, 0.032, -0.7, -0.34, -0.115, -0.085, st], B(0.004, -0.7, -0.34, -0.12, -0.112, d), [-0.024, -0.01, -0.702, -0.698, -0.106, -0.094, d], [0.01, 0.024, -0.702, -0.698, -0.106, -0.094, d],   // sawed-off
+    B(0.028, -0.6, -0.42, -0.085, -0.06, wd), B(0.026, -0.36, -0.26, -0.115, -0.055, st), [-0.02, -0.012, -0.28, -0.255, -0.13, -0.11, d], [0.012, 0.02, -0.28, -0.255, -0.13, -0.11, d], ...G(-0.34, -0.28, -0.055),
+    B(0.021, -0.27, -0.18, -0.105, -0.04, wd), B(0.022, -0.22, -0.14, -0.04, 0.06, wd), B(0.023, -0.225, -0.135, 0.06, 0.07, d)],
+  [B(0.024, -0.6, -0.3, -0.125, -0.08, d2), B(0.022, -0.56, -0.3, -0.08, -0.05, d), B(0.012, -0.8, -0.32, -0.137, -0.125, d), B(0.026, -0.8, -0.6, -0.123, -0.06, d), B(0.0265, -0.77, -0.74, -0.11, -0.08, d2), B(0.0265, -0.7, -0.67, -0.11, -0.08, d2),   // assault rifle
+    B(0.009, -0.89, -0.8, -0.1, -0.085, st), B(0.013, -0.92, -0.89, -0.104, -0.081, d), B(0.005, -0.79, -0.77, -0.16, -0.137, d), B(0.012, -0.36, -0.33, -0.152, -0.137, d), B(0.0245, -0.47, -0.4, -0.115, -0.09, st),
+    B(0.016, -0.52, -0.45, -0.05, 0.04, d2), B(0.016, -0.54, -0.47, 0.04, 0.11, d2), B(0.019, -0.39, -0.32, -0.05, 0.03, d), B(0.019, -0.4, -0.33, 0.03, 0.055, d), ...G(-0.44, -0.39, -0.05),
+    B(0.012, -0.3, -0.12, -0.11, -0.085, d), B(0.022, -0.2, -0.03, -0.12, -0.04, d2), B(0.023, -0.03, -0.015, -0.122, -0.035, d)],
+  [B(0.07, -1.05, 0.33, -0.29, -0.15, '#4f5a3a'), B(0.082, -1.12, -1.04, -0.302, -0.138, d), B(0.08, 0.3, 0.38, -0.3, -0.14, d), B(0.071, -0.85, -0.81, -0.291, -0.149, '#c9a23a'), B(0.071, 0.05, 0.09, -0.291, -0.149, '#c9a23a'),   // bazooka
+    [-0.088, -0.07, -0.5, -0.4, -0.3, -0.24, d], [-0.092, -0.088, -0.49, -0.47, -0.285, -0.255, gl], B(0.015, -0.6, -0.2, -0.31, -0.29, d), B(0.02, -0.62, -0.55, -0.15, -0.04, d), B(0.02, -0.4, -0.32, -0.15, -0.01, d), ...G(-0.47, -0.41, -0.15),
+    B(0.072, -0.05, 0.15, -0.15, -0.12, d), B(0.045, -1.125, -1.1, -0.265, -0.175, '#8a3a2a')]]; })();
+{ const B2 = (w, y0, y1, z0, z1, c) => [-w, w, y0, y1, z0, z1, c], G2 = (yF, yB, zT) => [B2(0.005, yF - 0.012, yF, zT, zT + 0.04, '#16171a'), B2(0.005, yF - 0.012, yB, zT + 0.032, zT + 0.04, '#16171a'), B2(0.003, (yF + yB) / 2 - 0.006, (yF + yB) / 2 + 0.004, zT, zT + 0.026, '#8a9098')];
 GM.push(
-  [[-0.07, 0.07, -0.95, 0.2, -0.28, -0.14, '#ff6fb0'], [-0.085, 0.085, -1.0, -0.92, -0.29, -0.13, '#ffd23a'], [-0.02, 0.02, -0.36, -0.28, -0.14, -0.02, '#16171a'], [-0.03, 0.03, -0.62, -0.5, -0.32, -0.28, '#ffd23a']],
-  [[-0.06, 0.06, -0.52, -0.38, -0.17, -0.04, '#dfe6ee'], [-0.025, 0.025, -0.38, -0.2, -0.12, -0.06, '#2a2d31'], [-0.02, 0.02, -0.3, -0.24, -0.06, 0.06, '#ff3ea5']],
-  [[-0.024, 0.024, -0.72, -0.25, -0.12, -0.05, '#2a2d31'], [-0.042, 0.042, -0.56, -0.36, -0.17, -0.1, '#c47a2c'], [-0.03, 0.03, -0.8, -0.72, -0.11, -0.06, '#7fe8ff'], [-0.022, 0.022, -0.25, -0.02, -0.11, -0.04, '#7a5433'], [-0.02, 0.02, -0.4, -0.34, -0.05, 0.07, '#16171a']],
-  [[-0.012, 0.012, -0.5, -0.16, -0.27, 0.06, '#b9bec4'], [-0.025, 0.025, -0.38, -0.26, -0.08, 0.05, '#ff6a2a'], [-0.03, 0.03, -0.36, -0.3, -0.12, -0.08, '#16171a']],
-  [[-0.022, 0.022, -0.5, -0.28, -0.12, -0.05, '#eef1f4'], [-0.04, 0.04, -0.57, -0.5, -0.16, -0.01, '#ff4fd0'], [-0.02, 0.02, -0.36, -0.3, -0.05, 0.07, '#3ee8c8']],
-  [[-0.065, 0.065, -0.47, -0.33, -0.18, -0.04, '#bfe9ff'], [-0.05, 0.05, -0.34, -0.3, -0.16, -0.06, '#7a5433'], [-0.02, 0.02, -0.3, -0.24, -0.06, 0.05, '#2a2d31']],
-  [[-0.03, 0.03, -0.68, -0.28, -0.13, -0.05, '#6a3fb0'], [-0.05, 0.05, -0.62, -0.58, -0.15, -0.03, '#ffa02a'], [-0.05, 0.05, -0.52, -0.48, -0.15, -0.03, '#ffa02a'], [-0.02, 0.02, -0.36, -0.3, -0.05, 0.07, '#16171a'], [-0.025, 0.025, -0.74, -0.68, -0.11, -0.07, '#6dff5a']],
-  [[-0.035, 0.035, -0.86, -0.25, -0.14, -0.05, '#8f4fe0'], [-0.06, 0.06, -0.9, -0.84, -0.16, -0.03, '#2a2d31'], [-0.008, 0.008, -0.7, -0.4, -0.2, -0.14, '#eef1f4'], [-0.02, 0.02, -0.38, -0.32, -0.05, 0.07, '#16171a']]);
+  [B2(0.07, -0.95, 0.18, -0.28, -0.14, '#ff6fb0'), B2(0.085, -1.0, -0.92, -0.29, -0.13, '#ffd23a'), B2(0.06, -1.03, -0.99, -0.25, -0.2, '#ff9d1a'), B2(0.075, 0.14, 0.2, -0.285, -0.135, '#ffd23a'), B2(0.071, -0.6, -0.56, -0.281, -0.139, '#fff3a8'),   // Quackzooka
+    B2(0.035, -0.45, -0.38, -0.36, -0.28, '#ffd23a'), B2(0.015, -0.48, -0.45, -0.34, -0.32, '#ff9d1a'), [-0.036, 0.036, -0.43, -0.42, -0.345, -0.335, '#16171a'], B2(0.02, -0.36, -0.28, -0.14, -0.02, '#16171a'), ...G2(-0.42, -0.36, -0.14), B2(0.02, -0.7, -0.63, -0.14, -0.05, '#2a2d31')],
+  [B2(0.05, -0.5, -0.36, -0.16, -0.05, '#dfe6ee'), B2(0.051, -0.48, -0.45, -0.15, -0.12, '#9fb4c8'), B2(0.051, -0.45, -0.42, -0.12, -0.09, '#ffffff'), B2(0.051, -0.42, -0.39, -0.09, -0.06, '#9fb4c8'), B2(0.051, -0.39, -0.37, -0.15, -0.12, '#ffffff'),   // Disco Detonator
+    B2(0.055, -0.53, -0.5, -0.17, -0.04, '#ff3ea5'), B2(0.03, -0.54, -0.53, -0.135, -0.075, '#ffe14d'), B2(0.025, -0.36, -0.2, -0.12, -0.06, '#2a2d31'), B2(0.02, -0.3, -0.24, -0.06, 0.06, '#ff3ea5'), ...G2(-0.35, -0.3, -0.06),
+    B2(0.004, -0.44, -0.43, -0.22, -0.16, '#ff3ea5'), B2(0.01, -0.445, -0.425, -0.235, -0.215, '#ffe14d')],
+  [B2(0.024, -0.66, -0.25, -0.12, -0.06, '#2a2d31'), B2(0.02, -0.62, -0.38, -0.16, -0.11, '#7a4a2a'), B2(0.044, -0.6, -0.57, -0.175, -0.095, '#c47a2c'), B2(0.044, -0.54, -0.51, -0.175, -0.095, '#c47a2c'), B2(0.044, -0.48, -0.45, -0.175, -0.095, '#c47a2c'), B2(0.044, -0.42, -0.39, -0.175, -0.095, '#c47a2c'),   // Tesla Tickler
+    [-0.026, -0.016, -0.78, -0.66, -0.1, -0.088, '#b9bec4'], [0.016, 0.026, -0.78, -0.66, -0.1, -0.088, '#b9bec4'], B2(0.022, -0.8, -0.76, -0.115, -0.07, '#7fe8ff'), B2(0.012, -0.62, -0.36, -0.19, -0.175, '#7fe8ff'),
+    B2(0.022, -0.25, -0.04, -0.11, -0.035, '#7a5433'), B2(0.02, -0.4, -0.34, -0.06, 0.06, '#16171a'), ...G2(-0.45, -0.4, -0.06)],
+  [B2(0.01, -0.5, -0.16, -0.21, -0.01, '#b9bec4'), B2(0.01, -0.45, -0.21, -0.27, 0.05, '#b9bec4'), B2(0.008, -0.49, -0.45, -0.26, -0.21, '#e6e9ec'), B2(0.008, -0.21, -0.17, -0.26, -0.21, '#e6e9ec'),   // Sawmerang
+    B2(0.008, -0.49, -0.45, -0.01, 0.04, '#e6e9ec'), B2(0.008, -0.21, -0.17, -0.01, 0.04, '#e6e9ec'), B2(0.016, -0.36, -0.3, -0.14, -0.08, '#ff6a2a'), B2(0.025, -0.38, -0.26, -0.08, 0.05, '#ff6a2a'), B2(0.027, -0.37, -0.27, -0.03, -0.01, '#16171a')],
+  [B2(0.022, -0.5, -0.28, -0.12, -0.055, '#eef1f4'), B2(0.006, -0.48, -0.32, -0.15, -0.12, '#3ee8c8'), B2(0.04, -0.555, -0.5, -0.16, -0.015, '#ff4fd0'), B2(0.022, -0.57, -0.555, -0.12, -0.055, '#16171a'),   // Swapshot
+    B2(0.023, -0.46, -0.42, -0.11, -0.1, '#ff4fd0'), B2(0.023, -0.38, -0.34, -0.075, -0.065, '#3ee8c8'), B2(0.02, -0.36, -0.3, -0.055, 0.07, '#3ee8c8'), ...G2(-0.41, -0.36, -0.055), B2(0.024, -0.29, -0.27, -0.125, -0.05, '#3ee8c8')],
+  [B2(0.06, -0.46, -0.34, -0.17, -0.05, '#bfe9ff'), B2(0.045, -0.47, -0.33, -0.155, -0.065, '#d8f3ff'), B2(0.061, -0.43, -0.42, -0.13, -0.12, '#ffffff'), B2(0.061, -0.39, -0.38, -0.1, -0.09, '#ffffff'),   // Snowglobe Singularity
+    B2(0.055, -0.35, -0.3, -0.165, -0.055, '#7a5433'), B2(0.058, -0.355, -0.345, -0.17, -0.05, '#d9a23a'), B2(0.022, -0.3, -0.22, -0.12, -0.06, '#2a2d31'), B2(0.02, -0.3, -0.24, -0.06, 0.05, '#2a2d31'), ...G2(-0.33, -0.3, -0.06)],
+  [B2(0.028, -0.66, -0.28, -0.13, -0.06, '#6a3fb0'), B2(0.048, -0.62, -0.58, -0.15, -0.035, '#ffa02a'), B2(0.044, -0.53, -0.5, -0.145, -0.04, '#ffa02a'), B2(0.04, -0.45, -0.42, -0.14, -0.045, '#ffa02a'),   // Shrinkinator
+    B2(0.02, -0.7, -0.66, -0.115, -0.075, '#6a3fb0'), B2(0.012, -0.74, -0.7, -0.105, -0.085, '#6dff5a'), B2(0.014, -0.4, -0.3, -0.16, -0.13, '#6dff5a'), B2(0.02, -0.36, -0.3, -0.06, 0.07, '#16171a'), ...G2(-0.41, -0.36, -0.06)],
+  [B2(0.032, -0.8, -0.26, -0.13, -0.06, '#8f4fe0'), B2(0.055, -0.88, -0.8, -0.155, -0.035, '#2a2d31'), B2(0.035, -0.9, -0.88, -0.135, -0.055, '#c9a6ff'), B2(0.033, -0.75, -0.3, -0.1, -0.09, '#c9a6ff'),   // Yeet Beam
+    B2(0.008, -0.72, -0.4, -0.185, -0.172, '#eef1f4'), B2(0.006, -0.7, -0.68, -0.172, -0.13, '#eef1f4'), B2(0.006, -0.44, -0.42, -0.172, -0.13, '#eef1f4'), B2(0.026, -0.26, -0.08, -0.12, -0.05, '#2a2d31'), B2(0.02, -0.38, -0.32, -0.06, 0.07, '#16171a'), ...G2(-0.43, -0.38, -0.06)]); }
 /* ───────────── experimental weapons: the Energy Weapons Update (GUNS 10-17) ─────────────
    One presence key per player, xw = { f: [...events], s: [...statuses] }, both pruned after 6 s.
    f: cosmetic events every client replays itself, [type, seq, t0, ...numbers, targetId?]. Types: 1 yeet, 2 hole, 3 zap, 4 duck, 5 swap, 6 disco, 7 shrink, 8 saw.
@@ -6010,6 +6194,11 @@ function xSave() { try { localStorage.setItem('dd-xam', JSON.stringify(XAM)); lo
 const XC = {};                                      // charges that come back on their own: gun index -> { n, max, rt, t }
 const xCharge = (i, max, rt) => { XC[i] = { n: max, max, rt, t: 0 }; };
 xCharge(XG.disco, 2, 30); xCharge(XG.swap, 3, 4); xCharge(XG.yeet, 3, 12); xCharge(XG.saw, 1, 0); xCharge(XG.shrink, 1, 6);
+function xApplyMods() { const set = (i, max, rt) => { const c = XC[i]; if (!c) return; c.max = max; c.rt = rt; c.n = Math.min(c.n, max); };
+  set(XG.disco, 2, xpOn(XG.disco) ? 20 : 30); set(XG.swap, xpOn(XG.swap) ? 5 : 3, 4); set(XG.yeet, 3, xpOn(XG.yeet) ? 7 : 12); set(XG.shrink, 1, xpOn(XG.shrink) ? 3 : 6); }
+{ let back = 0; GUNS.forEach((g, i) => { if (!g.exp) return; const a = ATT[i]; for (const cat in MODS) for (const m of MODS[cat]) { if (ATTOWN.has(i + ':' + m[0])) { ATTOWN.delete(i + ':' + m[0]); back += m[2]; } if (a && a[m[0]]) a[m[0]] = false; } });   /* standard parts bought for experimental guns before V89: off, and the money back */
+  if (back) { addCash(back); saveLooks(); setTimeout(() => toast('Standard parts do not fit experimental guns. ' + $$(back) + ' refunded; see Custom parts at the Tactical Bench'), 6000); } }
+xApplyMods();
 const XCOOL = { hole: 0 };                          // the snowglobe's 20 s between throws
 function xUnlock(id, quiet) { if (XUN[id]) return; XUN[id] = 1; xSave(); if (!quiet) { const g = XGUNS.find(q => q.ven === id); toast((g ? g.name : 'Weapon') + ' unlocked. Iron Works has it under Experimental'); alarmSound(); } }
 const XGUNS = GUNS.slice(10), VEN = {};
@@ -6075,9 +6264,11 @@ function xSelfFrame(dt) {
     else { const ty = f.y0 + 1.2 + 2 * (f.t0 = (f.t0 || 0) + dt); P.y += (ty - P.y) * (1 - Math.exp(-4 * dt)); P.vy = 0; P.vx = 0; P.vz = 0; P.grounded = false; P.air = !CAR.foot; if (f.car && playerModel.userData.wheels) for (const w of playerModel.userData.wheels) w.m.rotation.x -= dt * 14; }
   }
   if (XS.dance && CAR.foot && playerModel) playerModel.rotation.y = Math.sin(time * 9) * 0.6;
+  const df = XS.duckFall; if (df) { if (!P.grounded) df.vy = Math.min(df.vy, P.vy); else { const v = -df.vy; delete XS.duckFall; if (v > 14 && CAR.foot) { damage(Math.min(40, (v - 12) * 3)); toast('That was a long way down'); } } }
   const y = XS.yeet; if (y) { y.flying += dt; if (y.flying > 0.35 && (CAR.foot ? P.grounded : !P.air)) { const sp = Math.abs(P.vy) + 8; delete XS.yeet; damage(y.car ? HP.max * 0.35 : Math.min(40, sp * 2)); toast('You landed hard'); } }
 }
 function xEnd(k, s) {
+  if (k === 'float' && !s.car && HP.dead <= 0) { chuteCut = true; XS.duckFall = { t: 12, vy: 0 }; toast('The ducks let go. Jump to pull your parachute'); }
   if (k === 'float' && s.car && HP.dead <= 0) { XS.dropDmg = { t: 4, d: HP.max * 0.2 }; }
   if (k === 'dance' && playerModel) playerModel.rotation.y = 0;
 }
@@ -6189,7 +6380,7 @@ function xNeed(i, msg) { const c = XC[i]; if (c && c.n < 1) { toast(msg || (GUNS
 /* Quackzooka: an arcing rubber duck. No blast; whatever it hits gets a duck balloon */
 function xFireDuck() {
   if (GUN.cool > 0 || GUN.rl > 0) return; if (XAM.duck <= 0) { toast('Out of ducks. Iron Works sells them under Experimental'); GUN.cool = 0.5; return; }
-  XAM.duck--; xSave(); GUN.cool = 1.8; GUN.shots++; const a = xAim(), sp = 35;
+  XAM.duck--; xSave(); GUN.cool = xpOn(XG.duck) ? 1 : 1.8; GUN.shots++; const a = xAim(), sp = 35;
   const m = new T.Mesh(duckGeo, duckMat); m.scale.setScalar(0.7); scene.add(m);
   XP.push({ x: a.mx, y: a.my, z: a.mz, vx: a.fx * sp, vy: a.fy * sp + 3, vz: a.fz * sp, t: 0, m });
   AIM.pitch = Math.min(1.05, AIM.pitch + 0.06); personSound(P.x, P.z, 0.4, 900); xCrimeShot();
@@ -6320,9 +6511,10 @@ const XPIECE = [];
 function xSawHit(t, p) {
   for (let k = 0; k < 6; k++) puffAt(p[0], p[1], p[2], 0xffa040); personSound(p[0], p[2], 0.5, 2000); MYHIT = performance.now(); xCrime(t);
   if (t.r) { NET.dm.set(t.r.id, (NET.dm.get(t.r.id) || 0) + (t.r.car.foot ? 35 : 25)); if (!t.r.car.foot) xSt(t.r.id, 'saw', 1); return; }
-  if (t.atk) { atkHit(40, 'saw'); return; }
-  if (t.pc) { dmgPoliceCar(t.pc, 20); t.pc.xst = Math.max(t.pc.xst || 0, 3); return; }
-  if (t.n) { dmgNpc(t.n, (t.n.type === 'truck' ? 180 : 100) * 0.2); if (t.n.live && t.n.mode !== 6) { xNpc(t.n, 'zap'); if (Math.random() < 0.25) xRoof(t.n); } return; }
+  const dk = xpOn(XG.saw) ? 1.5 : 1;   /* Diamond Teeth: AI only */
+  if (t.atk) { atkHit(40 * dk, 'saw'); return; }
+  if (t.pc) { dmgPoliceCar(t.pc, 20 * dk); t.pc.xst = Math.max(t.pc.xst || 0, 3); return; }
+  if (t.n) { dmgNpc(t.n, (t.n.type === 'truck' ? 180 : 100) * 0.2 * dk); if (t.n.live && t.n.mode !== 6) { xNpc(t.n, 'zap'); if (Math.random() < 0.25) xRoof(t.n); } return; }
   if (t.pp) hitPerson(t, 35, p[0], p[2]);
 }
 function xRoof(n) {                                   // the roof comes off and tumbles away
@@ -6350,7 +6542,7 @@ function xPortal(x, y, z) { const g = new T.Group(); g.position.set(x, y - 0.8, 
 const HOLE_R = 14, HOLE_T = 6, HOLE_FUSE = 1.8;
 XWEAP.hole = press => { if (!press || GUN.cool > 0) return; if (XCOOL.hole > 0) { toast('Next globe in ' + Math.ceil(XCOOL.hole) + ' s'); return; } if (XAM.globe <= 0) { toast('No snowglobes. Iron Works sells them under Experimental'); return; }
   if (XFX.some(f => f.hole && f.mine)) { toast('Your black hole is still open'); return; }
-  XAM.globe--; xSave(); XCOOL.hole = 20; GUN.cool = 1; const a = xAim(), r = xRay(30); let px = P.x + a.fx * 18, pz = P.z + a.fz * 18; if (r.d < 30) { px = r.x; pz = r.z; } xFx(2, [px, groundAt(px, pz, P.y + 4) + 1.6, pz, P.x, P.y + 1.4, P.z]); xCrimeShot(); };
+  XAM.globe--; xSave(); XCOOL.hole = xpOn(XG.hole) ? 12 : 20; GUN.cool = 1; const a = xAim(), r = xRay(30); let px = P.x + a.fx * 18, pz = P.z + a.fz * 18; if (r.d < 30) { px = r.x; pz = r.z; } xFx(2, [px, groundAt(px, pz, P.y + 4) + 1.6, pz, P.x, P.y + 1.4, P.z]); xCrimeShot(); };
 const holeCoreMat = new T.MeshBasicMaterial({ color: 0x000000 }), holeRingGeo = new T.TorusGeometry(2.2, 0.08, 6, 36).rotateX(Math.PI / 2 - 0.3);
 XPLAY[2] = (v, t0, id, r, mine) => {
   if (XFX.filter(f => f.hole).length >= 3) return;                                   // three holes at most in the room
@@ -6506,37 +6698,73 @@ function xVenDefsC() {
   let best = null, bk = 0; for (let i = 0; i < 400; i++) for (const q of CITY.boxes[i] || []) if (!best || q[4] > best[4]) { best = q; bk = i; }
   if (best) { const arr = CITY.boxes[bk], full = arr.filter(q => q !== best && q[0] <= best[0] && q[1] >= best[1] && q[2] <= best[2] && q[3] >= best[3]).sort((a, b) => b[4] - a[4])[0] || best;
     Object.assign(SKY, { top: best, full, bk, cx: (best[0] + best[1]) / 2, cz: (best[2] + best[3]) / 2 });
-    XVEN.push({ id: 'sky', gun: XG.swap, col: 0x3ee8c8, x: SKY.cx, y: best[4] + 0.5 + 0.6, z: SKY.cz, what: 'Take the Swapshot (you climbed up here on foot)' }); const pq = POI.find(q => q.id === 'sky'); if (pq) { pq.x = SKY.cx; pq.z = SKY.cz; } }
+    XVEN.push({ id: 'sky', gun: XG.swap, col: 0x3ee8c8, x: SKY.cx, y: best[4] + 0.5 + 0.6, z: SKY.cz, what: 'Take the Swapshot (you made it up on foot)' }); const pq = POI.find(q => q.id === 'sky'); if (pq) { pq.x = SKY.cx; pq.z = SKY.cz; } }
   const L = LSTN; if (L && L.x) { const lx = L.x + 70, lz = L.z, ly = groundAt(lx, lz, 999); VEN.lab = { x: lx, y: ly, z: lz, tx: lx + 34, tz: lz + 22 }; VEN.lab.ty = groundAt(VEN.lab.tx, VEN.lab.tz, 999); XVEN.push({ id: 'grav', gun: XG.yeet, col: 0xb05aff, x: lx - 14, y: ly + 0.6, z: lz, what: 'Low-g car test: fling 3 cars into the red cube in 90 s' }); }
   const bk2 = POI.find(q => q.id === 'bank'); if (bk2) { const fx = bk2.x + 24, fz = bk2.z + 48; XVEN.push({ id: 'frost', gun: XG.hole, col: 0xff4fd0, x: fx, y: CITY.y + 0.18 + 0.6, z: fz, what: 'Complete 3 heists at the bank' }); VEN.frost = { x: fx, z: fz }; }
   const uf = POI.find(q => q.id === 'ufo2'); if (uf) { XVEN.push({ id: 'ufo', gun: XG.shrink, col: 0xffa02a, x: uf.x - 25, y: uf.h + 0.6, z: uf.z, what: 'Search the wreck (midnight to 4 am, no stars)' }); VEN.ufo = uf; }
   const sc = POI.find(q => q.id === 'scrap'); if (sc) { XVEN.push({ id: 'scrap', gun: XG.saw, col: 0xff6a2a, x: sc.x - 25, y: sc.h + 0.6, z: sc.z + 15, what: 'Sawmill job: shove 10 wrecks into the saw in 3 min' }); VEN.scrap = sc; }
 }
 function xVenInitC() {
-  if (SKY.top) {                                      // a tower crane beside the tallest tower: climb the mast, step onto the hanging platform, cross the plank over the 6 m gap
-    const t = SKY.top, f = SKY.full, b = new GB(), pink = C('#ff4fd0'), yel = C('#e8a92a'), grey = C('#8c949c'), y0 = CITY.y + 0.18, yTop = t[4] + 0.5, ledge = f[4] + 0.5;
-    const mx = f[0] - 7.5, mz = SKY.cz, mh = 0.75, yJ = yTop + 7;                                                    // mast centre, half width, jib height
-    for (const [ax, az] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(mx + ax * mh - 0.09, mx + ax * mh + 0.09, y0, yJ + 2.5, mz + az * mh - 0.09, mz + az * mh + 0.09, yel);   // lattice mast
-    for (let yy = y0 + 1.5; yy < yJ; yy += 3) { for (const az of [-1, 1]) b.obox(mx, yy, yy + 0.12, mz + az * mh, 1, 0, mh, 0.05, yel); for (const ax of [-1, 1]) b.obox(mx + ax * mh, yy, yy + 0.12, mz, 0, 1, 0.05, mh, yel);
-      for (const az of [-1, 1]) b.hex([[mx - mh, yy, mz + az * mh - 0.04], [mx - mh, yy, mz + az * mh + 0.04], [mx - mh + 0.1, yy, mz + az * mh + 0.04], [mx - mh + 0.1, yy, mz + az * mh - 0.04], [mx + mh - 0.1, yy + 3, mz + az * mh - 0.04], [mx + mh - 0.1, yy + 3, mz + az * mh + 0.04], [mx + mh, yy + 3, mz + az * mh + 0.04], [mx + mh, yy + 3, mz + az * mh - 0.04]], yel); }
-    SOLIDS.push([mx, mz, 1.0, yJ + 2.5]);
-    SKYG = { x: mx, z: mz, steps: [] }; const sides = [[1.25, 0], [0, 1.25], [-1.25, 0], [0, -1.25]], n = Math.ceil((yTop + 0.6 - y0) / 0.95);   // grey rungs bolted round the mast, one face higher each time
-    for (let k = 1; k <= n; k++) { const sd = sides[k % 4], sx = mx + sd[0], sz = mz + sd[1], sy = Math.min(yTop + 0.6, y0 + k * 0.95), hx = sd[0] ? 0.5 : 0.75, hz = sd[1] ? 0.5 : 0.75;
-      b.box(sx - hx, sx + hx, sy - 0.14, sy, sz - hz, sz + hz, grey); SKYG.steps.push([sx - hx - 0.15, sx + hx + 0.15, sz - hz - 0.15, sz + hz + 0.15, sy]);
-      if (k % 6 === 0) b.box(sx - 0.15, sx + 0.15, sy, sy + 0.3, sz - 0.15, sz + 0.15, pink); }                       // small pink cubes mark the way up
-    b.box(mx - 3, mx + 26, yJ, yJ + 0.9, mz - 0.6, mz + 0.6, yel); b.box(mx - 10, mx - 3, yJ, yJ + 0.7, mz - 0.6, mz + 0.6, yel);                      // the jib and the counter-jib
-    b.box(mx - 10, mx - 6.5, yJ - 1.6, yJ, mz - 1.0, mz + 1.0, C('#55606a')); b.box(mx - 1.1, mx + 1.1, yJ - 2.2, yJ, mz - 1.2, mz + 1.2, C('#d9dde2')); b.box(mx - 1.0, mx + 1.0, yJ - 1.6, yJ - 0.8, mz - 1.25, mz - 1.2, C('#3f6f8f'));   // counterweight, operator cab
-    b.box(mx - 0.5, mx + 0.5, yJ + 0.9, yJ + 3.4, mz - 0.5, mz + 0.5, yel); b.obox((mx - 9 + mx) / 2, yJ + 2.2, yJ + 2.25, mz, 1, 0, 4.5, 0.03, grey); b.obox((mx + 22 + mx) / 2, yJ + 2.2, yJ + 2.25, mz, 1, 0, 11, 0.03, grey);   // tower top and tie bars
-    const px = f[0] - 3.2, py = yTop + 0.75; b.box(px - 1.4, px + 1.4, py - 0.18, py, mz - 1.4, mz + 1.4, C('#55606a')); DECKS.push({ x0: px - 1.4, x1: px + 1.4, z0: mz - 1.4, z1: mz + 1.4, y: py });   // the hanging platform
-    for (const [ax, az] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) b.obox(px + ax * 0.5, py, yJ, mz + az * 0.5, 1, 0, 0.015, 0.015, grey);    // its cables
-    b.box(px - 0.12, px + 0.12, py, py + 0.25, mz + 1.0, mz + 1.25, pink);
-    const k0 = px + 1.4, k1 = t[0] + 0.6; b.hex([[k0, py - 0.08, mz - 0.4], [k1, yTop - 0.08, mz - 0.4], [k1, yTop - 0.08, mz + 0.4], [k0, py - 0.08, mz + 0.4], [k0, py + 0.02, mz - 0.4], [k1, yTop + 0.02, mz - 0.4], [k1, yTop + 0.02, mz + 0.4], [k0, py + 0.02, mz + 0.4]], C('#a8784a'));   // the plank over the gap
-    for (let q = 0; q < 4; q++) { const a = k0 + (k1 - k0) * q / 4, c2 = k0 + (k1 - k0) * (q + 1) / 4; DECKS.push({ x0: a, x1: c2, z0: mz - 0.45, z1: mz + 0.45, y: py + (yTop - py) * (q + 0.5) / 4 }); }
-    { const lx0 = f[0] + 0.4, lx1 = t[0] - 0.4; for (let k = 0; k < 4; k++) { const hz = f[2] + 3 + k * ((f[3] - f[2] - 6) / 3); b.box(lx0 + 0.1, lx1 - 0.1, ledge, ledge + 1.1, hz - 1.0, hz + 1.0, C('#9aa0a6')); b.box(lx0 + 0.6, lx1 - 0.6, ledge + 1.1, ledge + 1.2, hz - 0.6, hz + 0.6, C('#4a4f55')); }   // air-con units on the lower roof
-      b.box(lx0 + 0.6, lx0 + 0.9, ledge, ledge + 0.3, mz + 3, mz + 3.3, pink); }
+  if (SKY.top) {                                      // the Skyhook rooftop course: fire escapes, short hops and crates across the rooftops of the tower's own block, up to the pedestal
+    const t = SKY.top, f = SKY.full, b = new GB(), pink = C('#ff4fd0'), grey = C('#8c949c'), dk = C('#4a4f55'), crate = C('#a8784a'), yel = C('#e8a92a'), y0 = CITY.y + 0.18, yTop = t[4] + 0.5;
+    const bi = Math.floor(SKY.bk / 20), bj = SKY.bk % 20, bx0 = -CITY.E + bi * CITY.P + 8, bz0 = -CITY.E + bj * CITY.P + 8, arr = CITY.boxes[SKY.bk];
+    const lotOf = q => [((q[0] + q[1]) / 2 - bx0) < 52 ? 0 : 1, ((q[2] + q[3]) / 2 - bz0) < 52 ? 0 : 1];
+    const lots = {}; for (const q of arr) { if (q[1] - q[0] < 10 || q[3] - q[2] < 10) continue; const k = lotOf(q).join(','); (lots[k] = lots[k] || []).push(q); }
+    for (const k in lots) lots[k].sort((a, b) => (b[1] - b[0]) * (b[3] - b[2]) - (a[1] - a[0]) * (a[3] - a[2]));   // outer footprint first, then the tiers on top of it
+    const [ti, tj] = lotOf(t), T0 = lots[ti + ',' + tj] || [f], O = (i, j) => (lots[i + ',' + j] && lots[i + ',' + j][0]) || null, N1 = O(1 - ti, tj), N2 = O(ti, 1 - tj), D = O(1 - ti, 1 - tj);
+    const path = N1 && D && N2 ? [N2, D, N1] : N1 && D ? [D, N1] : N2 && D ? [D, N2] : N1 ? [N1] : N2 ? [N2] : [];
+    const steps = [], WP = [], CP = []; SKYG = { x0: bx0 - 12, x1: bx0 + 116, z0: bz0 - 12, z1: bz0 + 116, steps }; VEN.pk = { wp: WP, cp: CP, last: -1, downT: 0 };
+    const deck = (ax, w, a0, a1, s0, s1, y, col, th) => { const x0 = ax === 'x' ? Math.min(a0, a1) : Math.min(s0, s1), x1 = ax === 'x' ? Math.max(a0, a1) : Math.max(s0, s1), z0 = ax === 'x' ? Math.min(s0, s1) : Math.min(a0, a1), z1 = ax === 'x' ? Math.max(s0, s1) : Math.max(a0, a1);
+      b.box(x0, x1, y - (th || 0.12), y, z0, z1, col || grey); steps.push([x0, x1, z0, z1, y]); };
+    const pt = (ax, a, s, y) => ax === 'x' ? [a, y, s] : [s, y, a];
+    function escape(ax, wall, dir, s0, ya, yb, gap) {      // a fire escape: two lanes beside the wall, flights of 8 steps (0.5 m up, 0.7 m along), landings spanning both lanes
+      const lane = k => [wall + dir * (0.15 + k * 1.1), wall + dir * (0.15 + (k + 1) * 1.1)], out = wall + dir * 2.35, nf = Math.max(1, Math.ceil((yb - ya) / 4 - 1e-6)), rise = (yb - ya) / nf, n = 8, run = 0.7;
+      const land = (sv, y) => { deck(ax, 0, wall + dir * 0.05, out, sv, sv + 1.4, y, dk); if (ax === 'x') b.box(Math.min(out, out + dir * 0.06), Math.max(out, out + dir * 0.06), y, y + 1.0, sv, sv + 1.4, grey); else b.box(sv, sv + 1.4, y, y + 1.0, Math.min(out, out + dir * 0.06), Math.max(out, out + dir * 0.06), grey); };
+      land(s0, ya); WP.push({ p: pt(ax, wall + dir * 1.2, s0 + 0.7, ya) });
+      let y = ya; for (let k = 0; k < nf; k++) { const up = k % 2 === 0, [l0, l1] = lane(k % 2), lm = (l0 + l1) / 2, sStart = up ? s0 + 1.4 : s0 + 1.4 + n * run;
+        for (let q = 1; q <= n; q++) { const sa = up ? sStart + (q - 1) * run : sStart - q * run; deck(ax, 0, l0, l1, sa, sa + run, y + rise * q / n, grey); }
+        y += rise; const ls = up ? s0 + 1.4 + n * run : s0; land(ls, y); WP.push({ p: pt(ax, lm, up ? s0 + 1.6 : s0 + 1.2 + n * run, y - rise + 0.3) }); WP.push({ p: pt(ax, lm, ls + 0.7, y) });
+        if (k % 2 === 1) { if (ax === 'x') b.box(out - 0.15, out + 0.15, y + 1.0, y + 1.3, ls + 0.55, ls + 0.85, pink); else b.box(ls + 0.55, ls + 0.85, y + 1.0, y + 1.3, out - 0.15, out + 0.15, pink); } }
+      const lend = nf % 2 === 1 ? s0 + 1.4 + n * run : s0; deck(ax, 0, wall + dir * 0.05, wall - dir * 0.8, lend, lend + 1.4, yb, dk); WP.push({ p: pt(ax, wall - dir * 1.8, lend + 0.7, yb) });   // the top landing steps onto the roof
+      return pt(ax, wall - dir * 1.8, lend + 0.7, yb);
+    }
+    function ring(r, a, e, y) {                       // walk round a roof 1.8 m in from its edge, from a to e (both near that line)
+      const d = 1.8, x0 = r[0] + d, x1 = r[1] - d, z0 = r[2] + d, z1 = r[3] - d, W = x1 - x0, H = z1 - z0, per = 2 * (W + H);
+      const u = p => { const px = clamp(p[0], x0, x1), pz = clamp(p[2], z0, z1), dd = [pz - z0, x1 - px, z1 - pz, px - x0], m = Math.min(...dd); return m === dd[0] ? px - x0 : m === dd[1] ? W + (pz - z0) : m === dd[2] ? W + H + (x1 - px) : 2 * W + H + (z1 - pz); };
+      const at = v => { v = ((v % per) + per) % per; return v < W ? [x0 + v, y, z0] : v < W + H ? [x1, y, z0 + v - W] : v < 2 * W + H ? [x1 - (v - W - H), y, z1] : [x0, y, z1 - (v - 2 * W - H)]; };
+      let ua = u(a), ue = u(e), fwd = ((ue - ua) % per + per) % per; const dirn = fwd <= per / 2 ? 1 : -1, len = dirn > 0 ? fwd : per - fwd, corners = [0, W, W + H, 2 * W + H];
+      WP.push({ p: at(ua) }); const cs = corners.map(c => { const dd = dirn > 0 ? ((c - ua) % per + per) % per : ((ua - c) % per + per) % per; return [dd, c]; }).filter(q => q[0] > 0.01 && q[0] < len).sort((p1, p2) => p1[0] - p2[0]); for (const [, c] of cs) WP.push({ p: at(c) }); WP.push({ p: at(ue) });
+    }
+    const side = (box, p) => { const cx = (box[0] + box[1]) / 2, cz = (box[2] + box[3]) / 2, dx = (p[0] - cx) / (box[1] - box[0]), dz = (p[2] - cz) / (box[3] - box[2]); return Math.abs(dx) > Math.abs(dz) ? ['x', dx > 0 ? 1 : -1] : ['z', dz > 0 ? 1 : -1]; };
+    const seq = path.concat([T0[0]]); let prev = null, here = null;
+    for (let i = 0; i < seq.length; i++) { const q = seq[i];
+      if (!prev) {                                    // from the street: a fire escape on the building's street-facing side
+        const [li] = lotOf(q), ax = 'x', wall = li === 0 ? q[0] : q[1], dir = li === 0 ? -1 : 1, s0 = (q[2] + q[3]) / 2 - 5;
+        const st = pt(ax, wall + dir * 4, s0 + 0.7, y0); VEN.pk.start = st; WP.push({ p: st }); here = escape(ax, wall, dir, s0, y0, q[4] + 0.5, null); }
+      else {                                          // between neighbours: a fire escape on the taller wall, in the 3 m alley between them
+        const ax = Math.abs((prev[0] + prev[1]) - (q[0] + q[1])) > Math.abs((prev[2] + prev[3]) - (q[2] + q[3])) ? 'x' : 'z', up = prev[4] <= q[4], lo = up ? prev : q, hi = up ? q : prev;
+        const c = ax === 'x' ? 0 : 2, dir = (lo[c] + lo[c + 1]) > (hi[c] + hi[c + 1]) ? 1 : -1, wall = dir > 0 ? hi[c + 1] : hi[c], loEdge = dir > 0 ? lo[c] : lo[c + 1];
+        const o = ax === 'x' ? 2 : 0, sA = Math.max(prev[o], q[o]) + 3, sB = Math.min(prev[o + 1], q[o + 1]) - 3, s0 = Math.max(sA, Math.min(sB - 10, (sA + sB) / 2 - 5));
+        const loIn = pt(ax, loEdge + dir * 1.8, s0 + 0.7, lo[4] + 0.5), hiIn = pt(ax, wall - dir * 1.8, s0 + 0.7, hi[4] + 0.5);
+        ring(prev, here, up ? loIn : hiIn, prev[4] + 0.5); if (up) WP[WP.length - 1].jump = true;
+        const w0 = WP.length; escape(ax, wall, dir, s0, lo[4] + 0.5, hi[4] + 0.5, loEdge);
+        if (up) here = hiIn; else { const seg = WP.splice(w0).reverse(); WP.push(...seg); WP[WP.length - 1].jump = true; WP.push({ p: loIn }); here = loIn; } }
+      CP.push({ x: here[0], y: here[1], z: here[2] }); b.box(here[0] - 0.35, here[0] + 0.35, here[1], here[1] + 0.12, here[2] - 0.35, here[2] + 0.35, pink); prev = q; }
+    for (let k = 1; k < T0.length; k++) { const lo = T0[k - 1], hi = T0[k]; if (hi[4] <= lo[4]) continue;   // the tower's own tiers, one short climb each, on the ledge beside each wall
+      const [ax, sg] = side(hi, here), c = ax === 'x' ? 0 : 2, o = ax === 'x' ? 2 : 0, wall = sg > 0 ? hi[c + 1] : hi[c], s0 = (hi[o] + hi[o + 1]) / 2 - 5, entry = pt(ax, wall + sg * 1.2, s0 + 0.7, lo[4] + 0.5);
+      if (wall + sg * 2.4 - (sg > 0 ? lo[c + 1] : lo[c]) > -0.01 === (sg > 0)) { /* ledge too narrow: still try */ }
+      ring(lo, here, entry, lo[4] + 0.5); WP.pop(); here = escape(ax, wall, sg, s0, lo[4] + 0.5, hi[4] + 0.5, null); CP.push({ x: here[0], y: here[1], z: here[2] }); }
+    WP.push({ p: [SKY.cx + (here[0] - SKY.cx) * 0.25, here[1], SKY.cz + (here[2] - SKY.cz) * 0.25] });
+    { const s = VEN.pk.start; b.box(s[0] - 1.2, s[0] + 1.2, y0, y0 + 0.08, s[2] - 1.2, s[2] + 1.2, pink); }   // the start pad at street level
     for (const [ax, az] of [[3, 3], [-3, 3], [3, -3], [-3, -3]]) b.box(SKY.cx + ax - 0.05, SKY.cx + ax + 0.05, yTop, yTop + 6, SKY.cz + az - 0.05, SKY.cz + az + 0.05, C('#c9ced6'));   // antennas keep helicopters off
     b.box(SKY.cx - 1.1, SKY.cx + 1.1, yTop, yTop + 0.6, SKY.cz - 1.1, SKY.cz + 1.1, C('#22252b'));
+    { const mx = f[0] - 7.5, mz = SKY.cz - 14, mh = 0.75, yJ = yTop + 7;                                            // the tower crane, scenery only
+      if (lotOf(f)[0] === 0) { for (const [ax2, az2] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.box(mx + ax2 * mh - 0.09, mx + ax2 * mh + 0.09, y0, yJ + 2.5, mz + az2 * mh - 0.09, mz + az2 * mh + 0.09, yel);
+        for (let yy = y0 + 1.5; yy < yJ; yy += 3) for (const az2 of [-1, 1]) b.obox(mx, yy, yy + 0.12, mz + az2 * mh, 1, 0, mh, 0.05, yel);
+        b.box(mx - 3, mx + 26, yJ, yJ + 0.9, mz - 0.6, mz + 0.6, yel); b.box(mx - 10, mx - 3, yJ, yJ + 0.7, mz - 0.6, mz + 0.6, yel); b.box(mx - 10, mx - 6.5, yJ - 1.6, yJ, mz - 1.0, mz + 1.0, C('#55606a')); b.box(mx - 1.1, mx + 1.1, yJ - 2.2, yJ, mz - 1.2, mz + 1.2, C('#d9dde2'));
+        b.obox(mx + 18, yJ - 9, yJ, mz, 1, 0, 0.02, 0.02, grey); b.box(mx + 17.4, mx + 18.6, yJ - 9.6, yJ - 9, mz - 0.6, mz + 0.6, C('#55606a')); SOLIDS.push([mx, mz, 1.0, yJ + 2.5]); } }
     const m = new T.Mesh(b.geo(), propMat); m.castShadow = true; scene.add(m);
+    const pstart = VEN.pk.start, pring = new T.Mesh(pillarGeo, new T.MeshBasicMaterial({ color: 0xff4fd0, transparent: true, opacity: 0.12, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); pring.scale.set(1.3, 9, 1.3); pring.position.set(pstart[0], y0, pstart[2]); scene.add(pring); VEN.pk.ring = pring;
     const dome = new T.Mesh(new T.SphereGeometry(1.5, 20, 12, 0, TAU, 0, Math.PI / 2), new T.MeshBasicMaterial({ color: 0x3ee8c8, transparent: true, opacity: 0.18, depthWrite: false, side: T.DoubleSide })); dome.position.set(SKY.cx, yTop + 0.6, SKY.cz); scene.add(dome); }
   if (VEN.lab) { const L = VEN.lab, dome = new T.Mesh(new T.SphereGeometry(13, 24, 12, 0, TAU, 0, Math.PI / 2), new T.MeshLambertMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.22, depthWrite: false, side: T.DoubleSide })); dome.position.set(L.x, L.y, L.z); scene.add(dome);
     const col = new T.Mesh(new T.CylinderGeometry(2.4, 2.4, 22, 16, 1, true), xMat(0xb05aff, true)); col.material.opacity = 0.1; col.material.side = T.DoubleSide; col.position.set(L.x, L.y + 11, L.z); scene.add(col);
@@ -6560,6 +6788,12 @@ function xVenTgC(tg, c) {
   if (c.id === 'grav' && VEN.lab) for (const car of VEN.lab.cars) if (!car.v) tg.push({ ven: { hit() {}, lab: car }, x: car.x, y: car.y + 0.8, z: car.z, R: 1.8 });
 }
 function xVenFrameC(dt) {
+  const K = VEN.pk; if (K && CAR.foot && !RIDE && HP.dead <= 0 && P.x > SKYG.x0 - 40 && P.x < SKYG.x1 + 40 && P.z > SKYG.z0 - 40 && P.z < SKYG.z1 + 40) {
+    if (K.start && Math.hypot(P.x - K.start[0], P.z - K.start[2]) < 2 && P.y < K.start[1] + 2 && K.last < 0 && !K.told) { K.told = true; toast('Parkour start: up the fire escape, across the rooftops, to the top of the tower'); }
+    for (let i = K.last + 1; i < K.cp.length; i++) { const c = K.cp[i]; if (Math.hypot(P.x - c.x, P.z - c.z) < 14 && Math.abs(P.y - c.y) < 1.2 && P.grounded) { K.last = i; toast(i === K.cp.length - 1 ? 'Top of the Skyhook' : 'Checkpoint ' + (i + 1) + ' of ' + (K.cp.length - 1)); break; } }
+    if (K.last >= 0 && P.grounded && P.y < CITY.y + 3 && K.last < K.cp.length - 1) { K.downT += dt; if (K.downT > 1.2) { K.downT = 0; const c = K.cp[K.last]; teleport(c.x, c.z, AIM.yaw); P.y = c.y + 0.3; toast('Back to checkpoint ' + (K.last + 1)); } } else K.downT = 0;
+  }
+  if (K && K.ring) K.ring.material.opacity = 0.08 + 0.05 * Math.sin(time * 2);
   if (CAR.heli || CAR.plane || CAR.ufo || (CAR.jet && P.air)) xAirT = performance.now();
   if (VEN.bigSaw) VEN.bigSaw.rotation.x += dt * (VCH.on && VCH.on.id === 'scrap' ? 6 : 1.5);
   if (VEN.ufoCop) VEN.ufoCop.rotation.y = -Math.PI / 2 + Math.sin(time * 0.5) * 0.8;
@@ -6624,31 +6858,44 @@ VEN.frame = dt => {
 /* ── per frame ── */
 function xFrame(dt) {
   for (const k in XC) { const c = XC[k]; if (c.n < c.max && c.rt > 0) { c.t += dt; if (c.t >= c.rt) { c.t = 0; c.n++; } } }
-  if (GUN.rl > 0 && xIsX(GUN.i) && GUNS[GUN.i].exp === 'zap') { GUN.rl -= dt; if (GUN.rl <= 0) { GUN.rl = 0; if (XAM.coil > 0) { XAM.coil--; xSave(); GUN.ammo[GUN.i] = 8; toast('Coil charged'); } } }
+  if (GUN.rl > 0 && xIsX(GUN.i) && GUNS[GUN.i].exp === 'zap') { GUN.rl -= dt; if (GUN.rl <= 0) { GUN.rl = 0; if (XAM.coil > 0) { XAM.coil--; xSave(); GUN.ammo[GUN.i] = xpOn(XG.zap) ? 12 : 8; toast('Coil charged'); } } }
   if (ATK.duckT > 0) { ATK.duckT -= dt; ATK.lift = Math.min(3, (ATK.lift || 0) + dt * 1.5); if (ATK.duckT <= 0) { ATK.duckT = 0; ATK.ducks = 0; ATK.lift = 0; atkHit(100, 'duck'); toast('The armored truck dropped'); } }
   for (const c of PCARS) if (c.xl && !(c.xst > 0)) c.xl = 0;
   if (XCOOL.hole > 0) XCOOL.hole -= dt; xShrinkFrame(dt);
   for (const c of PCARS) if (c.xf) { const f = c.xf; f.v[1] -= GRAV * dt; c.x += f.v[0] * dt; c.y += f.v[1] * dt; c.z += f.v[2] * dt; c.xst = 0.2; const g = groundAt(c.x, c.z, c.y + 1); if (c.y <= g && f.v[1] < 0) { c.y = g; c.xf = null; MYHIT = performance.now(); dmgPoliceCar(c, 60); xYeetRing(c.x, g, c.z); } }
+  if (typeof wbarGuard === 'function') { wbarGuard(); wbarDecor(); vitSync(); qsUpdate(); exitBtn(); }
   xStepDucks(dt); xSelfFrame(dt); xLanded(); xFxFrame(dt); if (VEN.frame) VEN.frame(dt);
 }
 function xHud() { const g = GUNS[GUN.i], c = XC[GUN.i];
   if (g.exp === 'duck') return 'Quackzooka · ' + XAM.duck + ' ducks';
-  if (g.exp === 'zap') return 'Tesla Tickler ' + (GUN.rl > 0 ? 'charging' : GUN.ammo[GUN.i] + '/8') + ' · ' + XAM.coil + ' packs';
+  if (g.exp === 'zap') return 'Tesla Tickler ' + (GUN.rl > 0 ? 'charging' : GUN.ammo[GUN.i] + '/' + (xpOn(XG.zap) ? 12 : 8)) + ' · ' + XAM.coil + ' packs';
   if (g.exp === 'hole') return g.name + ' · ' + XAM.globe + (XCOOL.hole > 0 ? ' · ' + Math.ceil(XCOOL.hole) + ' s' : '');
   return g.name + (c ? ' · ' + c.n + '/' + c.max + (c.n < c.max && c.rt ? ' (' + Math.ceil(c.rt - c.t) + ' s)' : '') : ''); }
 
 const FINISH = { camo: ['#4f5a3a', '#6b6a4a', '#8a7a5a'], pink: ['#d0569a', '#ff6fd0', '#ffd0ea'], chrome: ['#9aa3ad', '#c9ced6', '#eef1f4'], gold: ['#b8902a', '#e2b33c', '#f2d27a'] };
-const gunMesh = (i, view, at) => { if (!GM[i] || !GM[i].length) return new T.Group(); const gb = new GB(), fin = at && FINISH[at.fin], map = { '#16171a': 0, '#2a2d31': 1, '#8a9098': 2 };
+const gunMesh = (i, view, at) => { if (!GM[i] || !GM[i].length) return new T.Group(); if (at && GUNS[i] && GUNS[i].exp) at = { fin: at.fin, xp: at.xp }; const gb = new GB(), fin = at && FINISH[at.fin], map = { '#16171a': 0, '#2a2d31': 1, '#8a9098': 2 };
   const put = (x0, x1, y0, y1, z0, z1, col) => { if (view) gb.box(x0, x1, -z1, -z0, y0, y1, col); else gb.box(x0, x1, y0, y1, z0, z1, col); };
   for (const q of GM[i]) put(q[0], q[1], q[2], q[3], q[4], q[5], C(fin && map[q[6]] !== undefined ? fin[map[q[6]]] : q[6]));
-  if (at) { let yMin = 0, zTop = 0, zBot = -1, bz = 0, magY = -0.36; for (const q of GM[i]) { if (q[2] < yMin) { yMin = q[2]; bz = (q[4] + q[5]) / 2; } zTop = Math.min(zTop, q[4]); if (q[5] > zBot) { zBot = q[5]; magY = (q[2] + q[3]) / 2; } }
+  if (at) { let yMin = 0, zBot = -1, bz = 0, magY = -0.36; for (const q of GM[i]) { if (q[2] < yMin) { yMin = q[2]; bz = (q[4] + q[5]) / 2; } if (q[3] <= -0.3 && q[5] > zBot) { zBot = q[5]; magY = (q[2] + q[3]) / 2; } }   // the magazine: lowest part ahead of the grip
+    const span = y => GM[i].filter(q => q[2] <= y && y <= q[3] && q[1] - q[0] > 0.016), topAt = y => { const L = span(y); return L.length ? Math.min(...L.map(q => q[4])) : -0.12; }, botAt = y => { const L = span(y); return L.length ? Math.max(...L.map(q => q[5])) : bz + 0.02; };
+    const zTop = topAt(yMin * 0.45), zTopL = topAt(yMin * 0.55);   // sights sit on the body under them, not on a sight post
     const dk = C('#141518');                                                                                     // attachments, placed from the gun's own shape
     if (at.supp) put(-0.024, 0.024, yMin - 0.2, yMin + 0.01, bz - 0.024, bz + 0.024, dk);
     if (at.dot) { put(-0.02, 0.02, yMin * 0.45 - 0.04, yMin * 0.45 + 0.04, zTop - 0.05, zTop, dk); put(-0.012, 0.012, yMin * 0.45 - 0.044, yMin * 0.45 - 0.04, zTop - 0.04, zTop - 0.02, C('#e2483a')); }
-    if (at.long) { put(-0.022, 0.022, yMin * 0.55 - 0.13, yMin * 0.55 + 0.13, zTop - 0.065, zTop - 0.02, dk); put(-0.012, 0.012, yMin * 0.55 - 0.05, yMin * 0.55 + 0.05, zTop - 0.02, zTop, dk); }
+    if (at.long) { put(-0.022, 0.022, yMin * 0.55 - 0.13, yMin * 0.55 + 0.13, zTopL - 0.065, zTopL - 0.02, dk); put(-0.012, 0.012, yMin * 0.55 - 0.05, yMin * 0.55 + 0.05, zTopL - 0.02, zTopL, dk); }
     if (at.ext) put(-0.017, 0.017, magY - 0.045, magY + 0.045, zBot - 0.01, zBot + 0.1, dk);
-    if (at.grip) put(-0.016, 0.016, yMin * 0.75 - 0.02, yMin * 0.75 + 0.02, bz + 0.02, bz + 0.12, dk);
-    if (at.laser) { put(-0.014, 0.014, yMin * 0.88 - 0.04, yMin * 0.88 + 0.04, bz + 0.02, bz + 0.05, dk); put(-0.006, 0.006, yMin * 0.88 - 0.044, yMin * 0.88 - 0.04, bz + 0.028, bz + 0.042, C('#ff2020')); } }
+    if (at.grip) { const zb = botAt(yMin * 0.75); put(-0.016, 0.016, yMin * 0.75 - 0.02, yMin * 0.75 + 0.02, zb, zb + 0.1, dk); }
+    if (at.laser) { const zl = botAt(yMin * 0.88); put(-0.014, 0.014, yMin * 0.88 - 0.04, yMin * 0.88 + 0.04, zl, zl + 0.03, dk); put(-0.006, 0.006, yMin * 0.88 - 0.044, yMin * 0.88 - 0.04, zl + 0.008, zl + 0.022, C('#ff2020')); }
+    const xe = at.xp && GUNS[i] && XPART[GUNS[i].exp] ? GUNS[i].exp : ''; if (xe) { const pc = C(XPART[xe].col), k2 = C('#1c1d21'), ym = yMin * 0.5, col = (r, y0, y1, c) => put(-r, r, y0, y1, bz - r, bz + r, c);
+      const big = GM[i].reduce((a, q) => (q[1] - q[0]) * (q[3] - q[2]) > (a[1] - a[0]) * (a[3] - a[2]) ? q : a), yb = (big[2] + big[3]) / 2, yt = big[4], hl = Math.min(0.05, (big[3] - big[2]) / 2 - 0.004);
+      if (xe === 'duck') { put(0.03, 0.095, ym - 0.065, ym + 0.065, bz - 0.065, bz + 0.065, pc); put(0.095, 0.1, ym - 0.03, ym + 0.03, bz - 0.03, bz + 0.03, k2); put(0.018, 0.03, ym - 0.02, ym + 0.02, bz - 0.015, bz + 0.015, k2); }   /* side drum */
+      else if (xe === 'disco') { put(-0.045, 0.045, yb - hl, yb + hl, yt - 0.07, yt, k2); put(-0.034, 0.034, yb - hl - 0.005, yb - hl, yt - 0.062, yt - 0.008, pc); put(-0.013, 0.013, yb - hl - 0.009, yb - hl - 0.005, yt - 0.048, yt - 0.022, k2); }   /* subwoofer on top */
+      else if (xe === 'zap') { const zb = botAt(yMin * 0.7); for (const sx of [-1, 1]) { put(sx * 0.016 - 0.013, sx * 0.016 + 0.013, yMin * 0.7 - 0.08, yMin * 0.7 + 0.08, zb, zb + 0.032, pc); put(sx * 0.016 - 0.009, sx * 0.016 + 0.009, yMin * 0.7 + 0.08, yMin * 0.7 + 0.09, zb + 0.004, zb + 0.028, k2); } }   /* capacitors underneath */
+      else if (xe === 'saw') { const yM = Math.max(...GM[i].map(q => q[3])); for (let k = 0; k < 7; k++) { const y = yMin + (yM - yMin) * (k + 0.5) / 7, t = topAt(y); put(-0.012, 0.012, y - 0.012, y + 0.012, t - 0.022, t + 0.004, pc); } }   /* diamond teeth along the top edge */
+      else if (xe === 'swap') { put(-0.02, 0.02, yb - hl + 0.006, yb + hl - 0.006, yt - 0.045, yt, pc); put(-0.024, 0.024, yb - hl, yb - hl + 0.006, yt - 0.049, yt, k2); put(-0.024, 0.024, yb + hl - 0.006, yb + hl, yt - 0.049, yt, k2); }   /* glowing cell on top */
+      else if (xe === 'hole') { const hx = (big[1] - big[0]) / 2 + 0.01, cx = (big[0] + big[1]) / 2; for (let k = 0; k < 3; k++) { const y = big[2] + (big[3] - big[2]) * (0.25 + k * 0.25); put(cx - hx, cx + hx, y - 0.005, y + 0.005, big[4] - 0.01, big[5] + 0.01, pc); } }   /* cooling bands round the globe */
+      else if (xe === 'shrink') { col(0.05, yMin - 0.022, yMin + 0.004, k2); col(0.04, yMin - 0.026, yMin - 0.022, pc); }   /* wide lens */
+      else if (xe === 'yeet') { for (let k = 0; k < 5; k++) col(0.034, yMin * 0.85 + k * 0.035, yMin * 0.85 + k * 0.035 + 0.01, pc); } } }   /* spring along the barrel */
   const m = new T.Mesh(gb.geo(), carMat); m.castShadow = !view; return m; };
 function showGun(model, i) { const G = model.userData.guns; if (G) for (let k = 0; k < G.length; k++) G[k].visible = k === i; }
 const cockpitFor = c => !c.heli && !c.plane && !c.ufo && !c.foot && c.id !== 'hound';
@@ -6726,10 +6973,10 @@ function poseKey(down) {                               // tap: crouch or stand; 
   if (!POSE.held) return; const long = POSE.prone; POSE.held = 0; if (long) return; POSE.v = POSE.v === 0 ? 1 : 0;
 }
 function poseTick() { if (POSE.held && !POSE.prone && performance.now() - POSE.held > 450) { POSE.prone = true; POSE.v = 2; } if (!CAR.foot || RIDE || HP.dead > 0) POSE.v = 0; const b = $('tFC'); if (b) b.setAttribute('aria-pressed', POSE.v > 0); }
-function gaKey(i) { const a = ATT[i]; if (!a) return ''; return (a.dot ? 'd' : '') + (a.long ? 'l' : '') + (a.supp ? 's' : '') + (a.ext ? 'e' : '') + (a.grip ? 'g' : '') + (a.laser ? 'z' : '') + (a.fin ? '|' + a.fin : ''); }
+function gaKey(i) { const a = ATT[i]; if (!a) return ''; return (a.dot ? 'd' : '') + (a.long ? 'l' : '') + (a.supp ? 's' : '') + (a.ext ? 'e' : '') + (a.grip ? 'g' : '') + (a.laser ? 'z' : '') + (a.xp ? 'x' : '') + (a.fin ? '|' + a.fin : ''); }
 function remoteGunAtt(r, s) {                         // rebuild the gun in another player's hand when its attachments change
   const g = num(s.g) ? s.g : 0, key = typeof s.ga === 'string' && s.ga.length < 24 ? s.ga : '', k = g + ':' + key; if (r.gaKey === k || !r.mesh || !r.mesh.userData.guns || !GM[g]) return; r.gaKey = k;
-  const [f, fin] = key.split('|'), at = { dot: f.includes('d'), long: f.includes('l'), supp: f.includes('s'), ext: f.includes('e'), grip: f.includes('g'), laser: f.includes('z'), fin: FINISH[fin] ? fin : '' };
+  const [f, fin] = key.split('|'), at = { dot: f.includes('d'), long: f.includes('l'), supp: f.includes('s'), ext: f.includes('e'), grip: f.includes('g'), laser: f.includes('z'), xp: f.includes('x'), fin: FINISH[fin] ? fin : '' };
   const arr = r.mesh.userData.guns, hold = r.mesh.userData.gun, old = arr[g]; if (!old || !hold) return; hold.remove(old); old.traverse(o => { if (o.geometry) o.geometry.dispose(); }); const m = gunMesh(g, false, at); hold.add(m); arr[g] = m;
 }
 function fistPose(model, p) {                         // fists up; p = how far the right is thrown, 0 to 1
@@ -6817,7 +7064,7 @@ function stepFoot(dt) {
   AIM.yaw += inp.roll * 2.6 * dt; if (!frz) P.heading = AIM.yaw;                                  // the character faces where the camera looks; Q and E turn without a mouse
   const fx = -Math.sin(P.heading), fz = -Math.cos(P.heading), rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
   let mv = frz ? 0 : inp.thr - inp.brk, st = frz ? 0 : inp.steer; const ml = Math.hypot(mv, st); if (ml > 1) { mv /= ml; st /= ml; }
-  poseTick(dt); const sp = (inp.boost && !POSE.v && !P.bleed ? 9.6 : 5.4) * (mv < -0.1 ? 0.75 : 1) * (POSE.v === 2 ? 0.22 : POSE.v === 1 ? 0.45 : 1) * (P.bleed ? BLEED_SLOW : 1), k = 1 - Math.exp(-(P.grounded ? 18 : 3.5) * dt);          // quick to start and stop, some steering in the air
+  poseTick(dt); const sp = (inp.boost && !POSE.v && !P.bleed ? 9.6 : 5.4) * (mv < -0.1 ? 0.75 : 1) * (POSE.v === 2 ? 0.22 : POSE.v === 1 ? 0.45 : 1) * (P.bleed ? BLEED_SLOW : 1), k = 1 - Math.exp(-(P.grounded ? (Math.hypot(mv, st) * sp > Math.hypot(P.vx, P.vz) + 0.3 ? 8.5 : 12) : 3.5) * dt);          // eases up to speed, settles a little quicker, some steering in the air
   if (CHUTE && !P.grounded) {                        // under canopy: it flies forward on its own, A and D turn it, S flares, W dives
     const c = CHUTE, e = c.open * c.open * (3 - 2 * c.open); c.t += dt; c.open = Math.min(1, c.open + dt / 0.7);
     AIM.yaw -= st * 1.25 * dt * e; c.bank += (-st * 0.42 - c.bank) * (1 - Math.exp(-3 * dt));
@@ -6884,12 +7131,107 @@ function wbarUpdate() {
     b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); q.pick(); WBAR.open = false; WBAR.sig = ''; wbarUpdate(); }); box.appendChild(b); }
 }
 { const am = $('ammo'); if (am) am.addEventListener('pointerdown', e => { if (!(touchMode && CAR.foot && started)) return; e.preventDefault(); e.stopPropagation(); WBAR.open = !WBAR.open; WBAR.sig = ''; wbarUpdate(); }); }
-addEventListener('pointerdown', e => { if (WBAR.open && !(e.target.closest && e.target.closest('#wbar,#ammo'))) { WBAR.open = false; wbarUpdate(); } }, true);
+addEventListener('pointerdown', e => { if (WBAR.open && !(e.target.closest && e.target.closest('#wbar,#ammo,#stick,#qbar'))) { WBAR.open = false; wbarUpdate(); } }, true);
 addEventListener('wheel', e => {                  // the mouse wheel flicks through your weapons
   if (!CAR.foot || !started || PLACE.on || HP.dead > 0 || !e.deltaY || document.querySelector('#shop:not([hidden]),#hack:not([hidden]),#map:not([hidden]),#travel:not([hidden]),#servers:not([hidden]),#impBox:not([hidden]),#orb:not([hidden]),#tvRemote:not([hidden]),#mineUI:not([hidden])')) return;
   const t = performance.now(); if (t - WBAR.wT < 140) return; WBAR.wT = t; cycleGun(e.deltaY > 0 ? 1 : -1);
 }, { passive: true });
-function setGun(i) { if (!CAR.foot) return; if (XHOLD.on) XHOLD.release(); i = (i + GUNS.length) % GUNS.length; if (!OWN.has(i)) return; if (MINE.tool && started) MINE.tool = false; GUN.i = i; GUN.cool = Math.max(GUN.cool, 0.25); GUN.rl = 0; GUN.bloom = 0; toast(GUNS[GUN.i].name); }
+/* mobile hotbar: Guns opens the weapon bar; press, drag onto a gun and let go picks it in one motion; it shuts itself when anything else takes over */
+const XVCOL = { pier: '#ffd23a', club: '#ff3ea5', volt: '#5fe8ff', scrap: '#ff6a2a', sky: '#3ee8c8', frost: '#ff4fd0', ufo: '#ffa02a', grav: '#b05aff' };
+function wbarAmmo(i) {                                // plain words for what a gun has left, and whether it is empty
+  const g = GUNS[i], c = XC[i], a = GUN.ammo[i];
+  if (g.melee) return ['', false];
+  if (g.rocket) return [touchMode ? (a + ROCK.v) + '' : a + ' loaded \u00B7 ' + ROCK.v + ' rockets', a <= 0 && ROCK.v <= 0];
+  if (!g.exp) return [touchMode ? a + '' : a + '/' + magOf(i), a <= 0];
+  if (g.exp === 'duck') return [XAM.duck + (touchMode ? '' : ' ducks'), XAM.duck <= 0];
+  if (g.exp === 'zap') { const zm = xpOn(XG.zap) ? 12 : 8; return [touchMode ? (a + XAM.coil * zm) + '' : a + '/' + zm + ' \u00B7 ' + XAM.coil + ' packs', a <= 0 && XAM.coil <= 0]; }
+  if (g.exp === 'hole') return [touchMode ? XAM.globe + '' : XAM.globe + (XAM.globe === 1 ? ' globe' : ' globes') + (XCOOL.hole > 0 ? ' \u00B7 ' + Math.ceil(XCOOL.hole) + ' s' : ''), XAM.globe <= 0];
+  return c ? [touchMode ? c.n + '' : c.n + '/' + c.max + (c.n < c.max && c.rt ? ' \u00B7 ' + Math.ceil(c.rt - c.t) + ' s' : ''), c.n < 1] : ['', false];
+}
+const WICON = {};
+function iconCanvas() { const R = Math.max(1, Math.min(3, window.devicePixelRatio || 1)), S = Math.round(48 * R), cv = document.createElement('canvas'); cv.width = cv.height = S; return [cv, cv.getContext('2d'), S, R]; }
+function iconShade(hex, k) { const c = new T.Color(hex); c.lerp(new T.Color(k > 0 ? '#ffffff' : '#000000'), Math.abs(k)); return '#' + c.getHexString(); }
+function iconDraw(g, S, R, rects, ang) {             // rects: [u0, u1, v0, v1, colour], drawn back to front with a dark outline and a lit top edge, rotated to fill the square
+  const ca = Math.cos(ang), sa = Math.sin(ang); let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9;
+  for (const r of rects) for (const u of [r[0], r[1]]) for (const v of [r[2], r[3]]) { const x = u * ca - v * sa, y = u * sa + v * ca; a0 = Math.min(a0, x); a1 = Math.max(a1, x); b0 = Math.min(b0, y); b1 = Math.max(b1, y); }
+  const k = Math.min(S * 0.86 / (a1 - a0), S * 0.86 / (b1 - b0)); g.translate(S / 2, S / 2); g.scale(k, k); g.rotate(ang); const cx = (a0 + a1) / 2, cy = (b0 + b1) / 2; g.translate(-(cx * ca + cy * sa), -(-cx * sa + cy * ca));
+  const o = 1.6 * R / k; g.fillStyle = 'rgba(0,0,0,.92)'; for (const r of rects) g.fillRect(r[0] - o, r[2] - o, r[1] - r[0] + 2 * o, r[3] - r[2] + 2 * o);
+  for (const r of rects) { g.fillStyle = r[4]; g.fillRect(r[0], r[2], r[1] - r[0], r[3] - r[2]); const h = Math.min((r[3] - r[2]) * 0.3, 1.2 * R / k); g.fillStyle = iconShade(r[4], 0.35); g.fillRect(r[0], r[2], r[1] - r[0], h); g.fillStyle = iconShade(r[4], -0.3); g.fillRect(r[0], r[3] - h * 0.8, r[1] - r[0], h * 0.8); }
+}
+function wIcon(i) {                                    // a crisp picture of the gun, drawn from the same boxes as its 3D model
+  if (WICON[i] !== undefined) return WICON[i]; const gn = GUNS[i]; if (!gn) return (WICON[i] = '');
+  const [cv, g, S, R] = iconCanvas(), skin = '#d9a57a';
+  if (gn.melee) { iconDraw(g, S, R, [[0, 10, 4, 14, skin], [0, 2.6, 1, 5, skin], [2.6, 5.1, 0, 5, skin], [5.1, 7.6, 0.4, 5, skin], [7.6, 10, 1.4, 5, skin], [-1.4, 4.5, 8, 11, iconShade(skin, -0.12)], [1, 9, 14, 17, '#2f7fd0']], -0.25); return (WICON[i] = cv.toDataURL()); }
+  const M = GM[i]; if (!M || !M.length) return (WICON[i] = '');
+  let len = 0, hi = 0; for (const q of M) { len = Math.max(len, -q[2]); hi = Math.max(hi, q[5]); }
+  const rects = [...M].sort((p, q) => p[1] - q[1]).map(q => { const c = new T.Color(q[6]), lum = 0.3 * c.r + 0.59 * c.g + 0.11 * c.b; return [-q[3], -q[2], q[4], q[5], lum < 0.3 ? iconShade(q[6], 0.42) : q[6]]; });
+  iconDraw(g, S, R, rects, gn.len > 0.75 || len > 0.75 ? -0.62 : -0.3); return (WICON[i] = cv.toDataURL());
+}
+function wIconDrill() { if (WICON.drill !== undefined) return WICON.drill; const [cv, g, S, R] = iconCanvas();
+  iconDraw(g, S, R, [[0, 9, 0, 5, '#e2b33c'], [1.5, 4.5, 5, 12, '#2a2d31'], [9, 11, 1, 4, '#8a9098'], [11, 16, 1.8, 3.2, '#b9bec4'], [16, 18, 2.2, 2.8, '#b9bec4'], [0.5, 8.5, 0.6, 1.4, '#ffd27a']], -0.45); return (WICON.drill = cv.toDataURL()); }
+const WTAG = { 'Pistol': 'PST', 'SMG': 'SMG', 'Shotgun': 'SG', 'Rifle': 'RFL', 'Revolver': 'REV', 'Micro SMG': 'MIC', 'Sawed-off': 'SAW', 'Assault Rifle': 'AR', 'Bazooka': 'RPG', 'Quackzooka': 'QZK', 'Disco Detonator': 'DSC', 'Tesla Tickler': 'TSL', 'Sawmerang': 'SWM', 'Swapshot': 'SWP', 'Snowglobe Singularity': 'GLB', 'Shrinkinator': 'SHR', 'Yeet Beam': 'YT' };   // tiny corner tags so lookalike guns can be told apart
+function wbarFit(box) {                               // the Bag drops down under the quick slots at the top right, as wide as it needs to stay clear of the buttons
+  const n = box.querySelectorAll('.wslot').length, key = innerWidth + 'x' + innerHeight + ':' + n; if (box.dataset.fit === key) return; box.dataset.fit = key;
+  const qb = $('qbar'), q = qb && !qb.hidden ? qb.getBoundingClientRect() : { bottom: 100, right: innerWidth - 16 };
+  const pad = [...document.querySelectorAll('#pad button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const padT = pad.length ? Math.min(...pad.map(r => r.top)) : innerHeight, top = q.bottom + 6, sl = box.querySelector('.wslot'), ws = sl ? sl.getBoundingClientRect().width : 36, pitch = ws + 4;
+  const maxPer = Math.max(3, Math.floor((innerWidth - 32 - 10) / pitch)), fitRows = Math.max(1, Math.floor((padT - 6 - top - 18) / pitch));
+  let per = Math.min(maxPer, Math.max(Math.min(6, maxPer), Math.ceil(n / fitRows))); per = Math.min(per, Math.ceil(n / Math.ceil(n / per)));   // even rows, no lone tile
+  box.style.width = Math.ceil(per * pitch - 4 + 12) + 'px'; box.style.top = top + 'px'; box.style.right = (innerWidth - q.right) + 'px'; box.style.left = 'auto'; box.style.bottom = 'auto'; box.style.transform = 'none';
+}
+function wbarDecor() {                                // dress the ported bar without touching its code: venue colours on the experimental guns, short ammo, empties dimmed, icons and a name label on phones
+  const box = $('wbar'); if (!box || box.hidden) return; let first = true;
+  if (touchMode) { const hot = box.querySelector('.wslot.hot'), on = box.querySelector('.wslot.on'), t = hot || on, nm = t ? t.title || (t.querySelector('b') || {}).textContent || '' : ''; if (box.dataset.name !== nm) box.dataset.name = nm; wbarFit(box); }
+  for (const b of box.querySelectorAll('.wslot')) { const nm = b.querySelector('b'), sp = b.querySelector('span'); if (!nm || !sp) continue;
+    if (touchMode && nm.textContent === 'Drill') { if (!b.title) { b.title = 'Mining drill'; const kk = b.querySelector('i'); if (kk) kk.textContent = ''; const im = document.createElement('img'); im.className = 'wic'; im.src = wIconDrill(); im.alt = ''; b.insertBefore(im, nm); } if (sp.textContent.endsWith(' ore')) sp.textContent = sp.textContent.slice(0, -4); continue; }
+    let i = b.dataset.gi !== undefined ? +b.dataset.gi : GUNS.findIndex(g => g.name === nm.textContent); if (i < 0 || !GUNS[i]) continue; b.dataset.gi = i;
+    if (touchMode && !b.title) { b.title = GUNS[i].name; const k = b.querySelector('i'); if (k) k.textContent = WTAG[GUNS[i].name] || ''; }
+    if (touchMode && !b.querySelector('img.wic') && !b.classList.contains('noic')) { const src = wIcon(i); if (src) { const im = document.createElement('img'); im.className = 'wic'; im.src = src; im.alt = ''; b.insertBefore(im, nm); } else b.classList.add('noic'); }
+    const [txt, empty] = wbarAmmo(i); if (sp.textContent !== txt) sp.textContent = txt; b.classList.toggle('empty', empty);
+    const g = GUNS[i]; if (g.exp) { b.classList.add('xexp'); b.style.setProperty('--vc', XVCOL[g.ven] || '#7fe8ff'); b.classList.toggle('xfirst', first); first = false; } }
+}
+function wbarGuard() { if (WBAR.cur !== GUN.i) { if (WBAR.cur !== undefined && GUNS[WBAR.cur]) WBAR.prev = WBAR.cur; WBAR.cur = GUN.i; } if (WBAR.open && (HP.dead > 0 || SHOP.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on || (VCH.on && VCH.on.id === 'club'))) { WBAR.open = false; WBAR.sig = ''; } }
+function exitBtn() {                                 // touch: Get out / Get in sits just above the button pad
+  if (!CAR.foot) FV.y = FV.yaw = null;                // fresh eased height and facing every time you step out
+  const b = $('tExit'), show = touchMode && started && HP.dead <= 0 && !mapOpen && !SHOP.on && !HACK.on && !PLACE.on && !$('tools').classList.contains('open'); if (b.hidden === show) b.hidden = !show; if (!show) return;
+  const t = CAR.foot ? 'Get in' : 'Get out'; if (b.textContent !== t) b.textContent = t;
+  const k = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.veh || ''); if (b.dataset.k === k) return; b.dataset.k = k;
+  const pad = [...document.querySelectorAll('#pad button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const top = pad.length ? Math.min(...pad.map(r => r.top)) : innerHeight - 220; b.style.top = Math.round(top - 34 - 10) + 'px';
+}
+$('tExit').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); toggleFoot(); });
+function vitSync() {                                 // touch: health, armour and ammo live in a small block under the top plate (in cars too, so health never jumps)
+  const want = touchMode, hp = $('hp'), sp = document.querySelector('.speed'); let v = $('vit');
+  if (want && !v) { v = document.createElement('div'); v.id = 'vit'; $('mainPlate').after(v); }
+  if (want && hp.parentNode !== v) v.append(hp, $('arm'), $('ammo')); else if (!want && v && hp.parentNode === v) sp.append(hp, $('arm'), $('ammo'));
+}
+const QS = { s: [null, null, null], sig: '' };
+const BAGSVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 5.2V4a2.5 2.5 0 0 1 5 0v1.2"/><path d="M7 21h10a2 2 0 0 0 2-2v-8a6 6 0 0 0-6-6h-2a6 6 0 0 0-6 6v8a2 2 0 0 0 2 2z"/><path d="M8.5 21v-5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5v5"/><path d="M8.5 17.5h7"/><path d="M5 13H3.5M19 13h1.5"/></svg>';   // a backpack
+try { const v = JSON.parse(localStorage.getItem('dd-qs') || 'null'); if (Array.isArray(v) && v.length === 3) QS.s = v.map(i => Number.isInteger(i) && GUNS[i] ? i : null); } catch (e) { /* no saved slots */ }
+function qsSave() { try { localStorage.setItem('dd-qs', JSON.stringify(QS.s)); } catch (e) { /* storage blocked */ } }
+function qsFill() { let ch = false; for (let k = 0; k < 3; k++) if (QS.s[k] !== null && !OWN.has(QS.s[k])) { QS.s[k] = null; ch = true; }   // guns first; fists only when fewer than three guns are owned
+  for (const melee of [false, true]) for (let k = 0; k < 3; k++) if (QS.s[k] === null) { const c = GUNSLOT.find(i => OWN.has(i) && !QS.s.includes(i) && !!GUNS[i].melee === melee); if (c !== undefined) { QS.s[k] = c; ch = true; } }
+  if (ch) qsSave(); }
+function qsAssign(i) { if (!OWN.has(i) || QS.s.includes(i)) return; qsFill(); let k = QS.s.indexOf(null); if (k < 0) k = QS.s.indexOf(GUN.i); if (k < 0) k = 2; QS.s[k] = i; QS.sig = ''; qsSave(); }   // a gun picked from the Bag takes the slot of the gun in your hands
+function qsUpdate() {
+  const el = $('qbar'); if (!el) return; const show = touchMode && CAR.foot && document.documentElement.dataset.veh === 'foot' && started && !(HP.dead > 0 || SHOP.on || ORB.on || SIT.on || MINE.game || ATK.game || HACK.on || PLACE.on) && !$('tools').classList.contains('open') && !document.querySelector('#map:not([hidden]),#travel:not([hidden]),#servers:not([hidden]),#impBox:not([hidden]),#orb:not([hidden]),#tvRemote:not([hidden]),#mineUI:not([hidden])');
+  if (el.hidden === show) el.hidden = !show; if (!show) return; qsFill();
+  { const k = innerWidth + 'x' + innerHeight, tl = $('tools'); if (QS.fit !== k && tl) { QS.fit = k; const bt = [...tl.querySelectorAll(':scope > button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect().bottom); el.style.top = Math.round((bt.length ? Math.max(...bt) : 48) + 6) + 'px'; $('wbar').dataset.fit = ''; } }
+  const sig = QS.s.map(i => i === null ? '-' : i + ':' + wbarAmmo(i).join()).join('|') + '|' + (MINE.tool ? -1 : GUN.i) + '|' + WBAR.open; if (sig === QS.sig) return; QS.sig = sig;
+  if (!el.firstChild) { for (let k = 0; k < 3; k++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'qslot'; b.dataset.k = k; el.appendChild(b);
+      b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const i = QS.s[k]; if (i === null) { bagToggle(); return; } if (WBAR.open) { WBAR.open = false; WBAR.sig = ''; wbarUpdate(); } setGun(i); QS.sig = ''; }); }
+    const bg = document.createElement('button'); bg.type = 'button'; bg.id = 'bagBtn'; bg.setAttribute('aria-label', 'Backpack: all your weapons'); bg.innerHTML = BAGSVG; el.appendChild(bg);
+    bg.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); bagToggle(); }); }
+  const bs = el.querySelectorAll('.qslot'); for (let k = 0; k < 3; k++) { const b = bs[k], i = QS.s[k]; b.textContent = ''; b.className = 'qslot' + (i === null ? ' none' : '') + (i !== null && !MINE.tool && GUN.i === i ? ' on' : '');
+    if (i === null) { b.setAttribute('aria-label', 'Empty slot: open the Bag'); continue; } const g = GUNS[i]; b.setAttribute('aria-label', g.name); b.title = g.name;
+    const src = wIcon(i); if (src) { const im = document.createElement('img'); im.src = src; im.alt = ''; b.appendChild(im); } else b.textContent = g.melee ? 'Fists' : g.name.slice(0, 5);
+    const t = document.createElement('i'); t.textContent = src ? WTAG[g.name] || '' : ''; const [txt, empty] = wbarAmmo(i), a = document.createElement('span'); a.textContent = txt; b.append(t, a); if (empty) b.classList.add('empty');
+    if (g.exp) b.style.boxShadow = 'inset 0 -3px 0 ' + (XVCOL[g.ven] || '#7fe8ff'); else b.style.boxShadow = ''; }
+  $('bagBtn').setAttribute('aria-expanded', WBAR.open ? 'true' : 'false');
+}
+function bagToggle() { if (!CAR.foot || !started) return; WBAR.open = !WBAR.open; WBAR.sig = ''; wbarGuard(); wbarUpdate(); wbarDecor(); QS.sig = ''; }
+$('wbar').addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('.wslot'); if (t && t.dataset.gi !== undefined && touchMode) qsAssign(+t.dataset.gi); }, true);   // runs before the tile picks the gun
+function setGun(i) { if (!CAR.foot) return; if (XHOLD.on) XHOLD.release(); i = (i + GUNS.length) % GUNS.length; if (!OWN.has(i)) return; if (MINE.tool && started) MINE.tool = false; GUN.i = i; GUN.cool = Math.max(GUN.cool, 0.25); GUN.rl = 0; GUN.bloom = 0; if (!touchMode) toast(GUNS[GUN.i].name); }
 function fireGun() {
   if (!CAR.foot || GUN.cool > 0 || GUN.rl > 0 || !started || HP.dead > 0 || (P.frozenT > 0 && !RIDE)) return; const gn = GUNS[GUN.i];
   if (gn.melee) { if (!RIDE) punch(gn); return; }
@@ -6943,7 +7285,7 @@ const gunView = new T.Group(); gunView.visible = false; camera.add(gunView);
   gunView.userData.guns = GM.map((q, i) => { const m = gunMesh(i, true); m.position.set(0, 0, -0.02); m.visible = i === 0; gunView.add(m); return m; });   // barrel runs away from the eye
   gunView.scale.setScalar(1); gunView.position.set(0.17, -0.2, -0.08); }
 const flash = new T.Mesh(new T.OctahedronGeometry(0.16), new T.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false })); flash.visible = false; flash.userData.life = 0; scene.add(flash);
-function reloadGun() { const gn = GUNS[GUN.i]; if (gn.exp) { if (gn.exp === 'zap' && XAM.coil > 0 && GUN.ammo[GUN.i] < 8 && !(GUN.rl > 0) && CAR.foot) GUN.rl = 2.6; return; } if (gn.rocket && ROCK.v <= 0) return; if (gn.melee || !CAR.foot || GUN.rl > 0 || GUN.ammo[GUN.i] >= magOf(GUN.i)) return; GUN.rl = gn.rl; }
+function reloadGun() { const gn = GUNS[GUN.i]; if (gn.exp) { if (gn.exp === 'zap' && XAM.coil > 0 && GUN.ammo[GUN.i] < (xpOn(XG.zap) ? 12 : 8) && !(GUN.rl > 0) && CAR.foot) GUN.rl = 2.6; return; } if (gn.rocket && ROCK.v <= 0) return; if (gn.melee || !CAR.foot || GUN.rl > 0 || GUN.ammo[GUN.i] >= magOf(GUN.i)) return; GUN.rl = gn.rl; }
 function footFrame(dt) {
   laserFrame();
   if (GUN.cool > 0) GUN.cool -= dt; if (GUN.punch > 0) GUN.punch = Math.max(0, GUN.punch - dt);
@@ -7018,7 +7360,11 @@ function runFrame(now, dt, last0, draw) {
   updateNpcs(dt);
 
   if (CAR.foot) {
-    const down = HP.dead > 0 && HP.foot, pr = POSE.v === 2 && !down && !RIDE; playerMesh.position.set(P.x, P.y + (down ? 0.22 : pr ? 0.2 : 0), P.z); playerMesh.rotation.set(down || pr ? -1.5 : 0, P.heading, 0);   // knocked down: flat on his back
+    const down = HP.dead > 0 && HP.foot, pr = POSE.v === 2 && !down && !RIDE;
+    if (FV.y === null || !P.grounded || RIDE || Math.abs(P.y - FV.y) > 1.5) FV.y = P.y; else FV.y += (P.y - FV.y) * (1 - Math.exp(-14 * dt));   // kerbs and stairs ease instead of popping
+    if (GUN.ads || GUN.trig || GUN.scoped || GUN.punch > 0 || camMode === 2 || RIDE || pr || down || XS.dance || CHUTE || MINE.tool) FV.aimT = 0.6; else FV.aimT -= dt;
+    { const v = Math.hypot(P.vx, P.vz), tgt = FV.aimT <= 0 && v > 0.8 ? Math.atan2(-P.vx, -P.vz) : P.heading; if (FV.yaw === null) FV.yaw = P.heading; FV.yaw += wrapPi(tgt - FV.yaw) * (1 - Math.exp(-(FV.aimT > 0 ? 20 : 9) * dt)); }   // walk where you like; aim or shoot and you face the crosshair
+    playerMesh.position.set(P.x, FV.y + (down ? 0.22 : pr ? 0.2 : 0), P.z); playerMesh.rotation.set(down || pr ? -1.5 : 0, FV.yaw, 0);   // knocked down: flat on his back
     const sp = RIDE || down ? 0 : Math.hypot(P.vx, P.vz); P.walkT = (P.walkT || 0) + sp * dt * 1.9; walkPose(playerModel, P.walkT, sp <= 5.4 ? sp / 5.4 * 0.55 : 0.55 + Math.min(1, (sp - 5.4) / 4.2) * 0.45, !GUNS[GUN.i].melee, !P.grounded && !RIDE, AIM.pitch, time); if (GUNS[GUN.i].melee && !down) fistPose(playerModel, GUN.punch > 0 ? Math.sin((1 - GUN.punch / 0.3) * Math.PI) : 0); if (!down && !RIDE) stancePose(playerModel, POSE.v, P.walkT, AIM.pitch);
   } else if (CAR.heli) {
     const kk = 1 - Math.exp(-dt * 4), fl = P.grounded ? 0 : 1, sl = P.vx * Math.cos(P.heading) - P.vz * Math.sin(P.heading);
@@ -7075,7 +7421,7 @@ function runFrame(now, dt, last0, draw) {
   }
 
   if (!inSpace(P.x)) { planChunks(P.x, P.z, false); pumpChunks(5); } updateRoads(P.z, false);
-  if (GRASS) GRASS.frame(dt); footFrame(dt); peopleFrame(dt); moneyFrame(dt); shopFrame(dt); heistFrame(dt); gasFrame(dt); policeFrame(dt); homeFrame(dt); bunkFrame(dt); strikeFrame(dt); moonFrame(dt); tvFrame(dt); atkFrame(dt); xFrame(dt); bloodFrame(dt); stepRockets(dt); remoteBooms(); wantedHud(); updateSmoke(dt); updatePlaces(dt); updateBeam(); bleedTick(dt); updateMissiles(dt); netUpdate(dt); netSend();
+  lodFrame(); if (GRASS) GRASS.frame(dt); footFrame(dt); peopleFrame(dt); moneyFrame(dt); shopFrame(dt); heistFrame(dt); gasFrame(dt); policeFrame(dt); homeFrame(dt); bunkFrame(dt); strikeFrame(dt); moonFrame(dt); tvFrame(dt); atkFrame(dt); xFrame(dt); bloodFrame(dt); stepRockets(dt); remoteBooms(); wantedHud(); updateSmoke(dt); updatePlaces(dt); updateBeam(); bleedTick(dt); updateMissiles(dt); netUpdate(dt); netSend();
   if (playerModel.userData.ice) playerModel.userData.ice.visible = P.frozenT > 0; else if (P.frozenT > 0) { const ft = CAR.foot, im = new T.Mesh(ft ? new T.BoxGeometry(1.15, 2.15, 1.15) : new T.BoxGeometry(2.6, 2, 5.2), iceMat); im.position.y = ft ? 1.05 : 1; im.renderOrder = 2; playerModel.add(im); playerModel.userData.ice = im; }
   if (!respawning) {
     if (auto && Math.abs(P.z) > REND - 45) respawn(true);                                   // auto-drive turns round at the harbours
@@ -7111,7 +7457,7 @@ function runFrame(now, dt, last0, draw) {
     $('odo').textContent = (P.odo / 1000).toFixed(1) + ' km';
   }
 }
-window.__drive = { camera, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, prCap: () => prCap, keys, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
+window.__drive = { modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
 requestAnimationFrame(frame);
 })();
 </script>
@@ -7121,7 +7467,7 @@ requestAnimationFrame(frame);
 (() => {
   'use strict';
   const $ = id => document.getElementById(id), box = $('impBox'), txt = $('impTxt'), msg = $('impMsg'); if (!box || !txt) return;
-  const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = { 'dd-cash': 1e9, 'dd-armour': 100, 'dd-rockets': 99, 'dd-xheists': 9999 }, KEYS = [...SETS, ...STATE, 'dd-unlock', ...Object.keys(NUM), 'dd-car', 'dd-name', 'dd-lap', 'dd-laps'];
+  const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = { 'dd-cash': 1e9, 'dd-armour': 100, 'dd-rockets': 99, 'dd-xheists': 9999 }, KEYS = [...SETS, ...STATE, 'dd-unlock', ...Object.keys(NUM), 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const jp = (t, d) => { try { const v = JSON.parse(t); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
@@ -7136,6 +7482,7 @@ requestAnimationFrame(frame);
     if ('dd-unlock' in src) { const u = {}; for (const [id, v] of Object.entries(obj(asJson(src['dd-unlock'])))) if (/^[a-z0-9_-]{1,24}$/.test(id) && v) u[id] = 1; o['dd-unlock'] = JSON.stringify(u); }
     if ('dd-laps' in src) o['dd-laps'] = JSON.stringify(arr(asJson(src['dd-laps'])).filter(q => q && typeof q.t === 'number' && q.t > 0 && q.t < 3600).map(q => ({ t: Math.round(q.t * 1000) / 1000, c: String(q.c || '').replace(/[^\w .-]/g, '').slice(0, 24), at: Number.isFinite(q.at) ? q.at : 0 })).slice(0, 10));
     if ('dd-lap' in src) { const n = parseFloat(src['dd-lap']); if (n > 0 && n < 3600) o['dd-lap'] = n.toFixed(3); }
+    { const q = asJson(src['dd-qs']); if (Array.isArray(q) && q.length === 3 && q.every(v => v === null || (Number.isInteger(v) && v >= 0 && v < 40))) o['dd-qs'] = JSON.stringify(q); }   // phone quick slots: a preference, the newest one wins
     if (typeof src['dd-car'] === 'string' && /^[a-z0-9_-]{1,24}$/.test(src['dd-car'])) o['dd-car'] = src['dd-car'];
     if (typeof src['dd-name'] === 'string') { const n = src['dd-name'].replace(/[^\w .\-]/g, '').slice(0, 16); if (n) o['dd-name'] = n; }
     return o;
@@ -7154,6 +7501,7 @@ requestAnimationFrame(frame);
     for (const k of Object.keys(NUM)) { const a = parseInt(L[k], 10), b = parseInt(I[k], 10), v = Math.max(Number.isFinite(a) ? a : 0, Number.isFinite(b) ? b : 0); if (k in L || k in I) out[k] = String(v); }
     { const seen = new Set(), all = [...arr(jp(L['dd-laps'], [])), ...arr(jp(I['dd-laps'], []))].filter(q => q && q.t > 0 && !seen.has(q.t + ':' + q.at) && seen.add(q.t + ':' + q.at)).sort((x, y) => x.t - y.t).slice(0, 10); if (all.length) out['dd-laps'] = JSON.stringify(all); }
     { const v = [parseFloat(L['dd-lap']), parseFloat(I['dd-lap'])].filter(n => n > 0).sort((x, y) => x - y)[0]; if (v) out['dd-lap'] = v.toFixed(3); }
+    if (I['dd-qs'] || L['dd-qs']) out['dd-qs'] = I['dd-qs'] || L['dd-qs'];
     if (I['dd-car'] || L['dd-car']) out['dd-car'] = I['dd-car'] || L['dd-car'];
     if (I['dd-name'] || L['dd-name']) out['dd-name'] = I['dd-name'] || L['dd-name'];
     return out;
@@ -7208,7 +7556,7 @@ window.DD_FIREBASE = {
   if (!btn || !cfg || !cfg.apiKey) return;
   btn.hidden = false;
   const V = '10.12.2', SDK = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/' + V + '/firebase-' + n + '-compat.js');
-  const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = ['dd-cash', 'dd-armour', 'dd-rockets', 'dd-xheists'], KEYS = [...SETS, ...STATE, 'dd-unlock', ...NUM, 'dd-car', 'dd-name', 'dd-lap', 'dd-laps'];
+  const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = ['dd-cash', 'dd-armour', 'dd-rockets', 'dd-xheists'], KEYS = [...SETS, ...STATE, 'dd-unlock', ...NUM, 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } };
   const jp = (t, d) => { try { const v = JSON.parse(t); return v === null || v === undefined ? d : v; } catch (e) { return d; } };
@@ -7236,6 +7584,7 @@ window.DD_FIREBASE = {
     { const seen = new Set(), all = [...arr(jp(L['dd-laps'], [])), ...arr(jp(C['dd-laps'], []))].filter(q => q && typeof q.t === 'number' && q.t > 0 && !seen.has(q.t + ':' + q.at) && seen.add(q.t + ':' + q.at)).sort((x, y) => x.t - y.t).slice(0, 10);
       if (all.length) out['dd-laps'] = JSON.stringify(all); }
     { const a = parseFloat(L['dd-lap']), b = parseFloat(C['dd-lap']), v = [a, b].filter(n => n > 0).sort((x, y) => x - y)[0]; if (v) out['dd-lap'] = v.toFixed(3); }
+    if (cloudNewer && C['dd-qs']) out['dd-qs'] = C['dd-qs']; else if (L['dd-qs'] || C['dd-qs']) out['dd-qs'] = L['dd-qs'] || C['dd-qs'];   // phone quick slots: a preference, never combined
     if (cloudNewer && C['dd-car']) out['dd-car'] = C['dd-car']; else if (L['dd-car'] || C['dd-car']) out['dd-car'] = L['dd-car'] || C['dd-car'];
     if (cloudNewer && C['dd-name']) out['dd-name'] = C['dd-name']; else if (L['dd-name'] || C['dd-name']) out['dd-name'] = L['dd-name'] || C['dd-name'];
     return out;
