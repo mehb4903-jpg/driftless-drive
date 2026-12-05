@@ -682,3 +682,31 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - `pi/casrbin.js`: keyboard, touch and controller, reload mid-spin pays once, the phone panel fits;
   - `pi/casrb4.js`: 4 players at one roulette table;
   - `pi/casdc.js`: draw calls.
+
+## Casino V106: Texas Hold'em poker
+
+- **Table:** `pk1` "Poker" at X−42, Z−129 with green felt. 5 seats; blinds $10/$20; AI players fill empty seats and a real player takes an AI seat between hands. The sign now reads "CASINO · POKER · CARDS · ROULETTE".
+- **Engine** (pure functions):
+  - `pkEval` scores a hand as category << 20 plus kickers; checked against all 2,598,960 five-card hands.
+  - `pkStart`, `pkLegal`, `pkAct`, `pkAdvance`, `pkPots`, `pkShowdown`. Side pots are supported. On a split pot, the odd chip goes to the first winner left of the button. After a short all-in, players who already acted cannot re-raise.
+  - `pkValid` checks a state; `pkPack`/`pkUnpack` serialise it in 13 fields, including the `co` cash-out list.
+  - AI (`pkAI`): Chen score preflop, Monte-Carlo equity after the flop, about 0.37 ms per decision; it thinks for about 1–2 s.
+- **Network:**
+  - The host runs the engine and publishes `pk[table]`. No deck seed is published, only cards already dealt.
+  - Each player's `cs` = `{t, s, r: decision index, b: buy-in, a: f|k|c|rN, h: heartbeat}`. The host applies an action only when `r` matches the current decision index exactly, so stale or replayed actions do nothing.
+  - On a host change, the new host resumes from the last snapshot (`pkResume`); it voids the hand only if `pkValid` fails.
+  - A seated player with a heartbeat older than 3 s, or who has gone, folds immediately. The seat is freed at hand end, with an entry `[id, stack, hand]` in `co` so the player is paid out once.
+  - Hands are dealt only while a real player sits at the table; an unhosted table voids the hand and returns the seats to the AI.
+- **Money:**
+  - Buy-in $400–$2000 (‹ › to choose, then confirm). Escrow `dd-casino` = `{kind:'pk', sid, stack, h, pend, cap}`.
+  - Cash-out = stack − pend, clamped to cap, paid once per `pk:sid`. A reload mid-hand pays the stack minus whatever is pending in the pot.
+  - At $0 between hands you leave automatically.
+- **Controls:**
+  - keyboard: C/Space/Enter check or call, X fold, R raise, ←→ size, Esc/Backspace leave. F does not leave at poker.
+  - controller: A call, Y fold, X raise, ◀▶ size, B leave;
+  - touch: on-screen buttons.
+- **Tests:**
+  - `pi/pk_test.js`: engine;
+  - `pi/pksolo.js`: buy-in, hands, leave, reload mid-hand, phone fit;
+  - `pi/pknet.js`: 3 clients, stale-action rejection, host change resume, frozen player cashed out once.
+  - Regressions green; Classic 77–81 draw calls in the casino.
