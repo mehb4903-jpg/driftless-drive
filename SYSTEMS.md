@@ -632,3 +632,17 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
   - **Controller:** D-pad up sits; A hit, Y stand, X double; D-pad ◀ ▶ bet; B leaves.
   - **HUD while seated:** the map opens without unseating you; canvas clicks do nothing.
 - `__drive.foot()` was added for tests.
+
+## Casino V104: map and menu over a table
+- While the map is open at a table:
+  - Esc or M closes the map, and you stay seated. Every other key is ignored, so nothing plays behind the hidden panel.
+  - On a controller, B or Select closes the map.
+  - The Sit prompt and the F key are disabled.
+- While the HUD menu is open: the table panel is hidden (`html.menuOn`), Esc or B closes the menu, and other keys are ignored.
+- Garage leaves the table (`casLeave`) before going back to the start screen. Back to Road also leaves, through respawn.
+- At a 900 px desktop width, Cars and Graphics wrap under the table panel. You leave the table first to reach them.
+- `pi/casinput.js` covers:
+  - keyboard, touch and controller;
+  - the HUD on desktop and phone;
+  - map and menu guards, and no pointer lock while seated;
+  - a double settled against `bjPay`, plus a double with too little cash (no deduction, with a note).
