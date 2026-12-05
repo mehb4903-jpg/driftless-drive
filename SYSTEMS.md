@@ -742,3 +742,13 @@ Fix:
 Room bounds (room.d.ts): presence is at most 4 KiB of JSON, 8 levels deep, 64 keys or entries per object or array. The worst case, a host running all 7 tables plus poker with 37-character ids, is about 2.5 KB. In tests, `casrb4` peaked at 234 B and `pknet` at 325 B.
 
 New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: charged exactly once, granted only after the old hand ends. `pkinput` now also checks on the phone that the chip buttons work at roulette, baccarat and blackjack after leaving poker, including from the buy-in step.
+
+## V109: poker joiner grace
+- **The gap V108 left.** A remote joiner keeps sending `w: 1` until the grant reaches them and their next presence gets back to the host. V108's host counted that as "not here", which caused two problems:
+  - if the next hand started at once with the joiner first to act, the host folded them;
+  - between hands, the host freed and re-granted the seat on every pass, which could evict other players' cash-out entries.
+- **Fix.** The host remembers its own grants (`T.gr`: pid → seat and time). A `w: 1` ask counts as seated for 5 s after a grant to that seat. The record is dropped as soon as that player's `cs` arrives without `w` (confirmed), so an old grant can never excuse a later re-sit. After a host change, a joiner caught mid-confirmation can still be folded once; this is rare and loses no money.
+- **Tests:**
+  - `pi/pkjoin.js`: B joins between hands as first to act. On V108 at 60 ms, B was folded before any decision; V109 passes at 0, 60, 600 and 1200 ms, with no seat churn and no cash-out entries.
+  - Latency sweep (`LAT=` env) at 0, 60, 250 and 600 ms: `pknet`, `pkresit` and `pkrace` pass.
+  - Two test artifacts were made robust: `pknet` now reads the decision index from the host, and `pkresit` waits for a hand in a less fragile way.
