@@ -726,3 +726,19 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
     - two players grab the same seat at the same moment: exactly one is seated and charged, and the other is never charged;
     - no other seat's hole cards show mid-hand;
     - presence limits per game.
+
+## V108: poker seat tenancy fixes
+Two money bugs were found by tests, and both reproduced on V107:
+- **Re-sit mid-hand** (leave, then sit straight back in the same seat before the hand ends). The client confirmed against its old seat and charged the full buy-in for an already-shrunk stack; with a different buy-in it waited forever.
+- **Return after a freeze.** The host freed the seat and, in the same pass, re-granted it to the returning player's stale `cs` (still asking for seat 0 at $1000). The player got a stack they never paid for and their cash-out entry was dropped. This was intermittent and depended on latency.
+
+Fix:
+- A poker `cs` carries `w: 1` while the player is choosing or waiting for a seat.
+- The host treats `w` as not seated (`here()` is false, so any old seat folds and is freed at hand end) and grants seats **only** to `w: 1` asks.
+- The client confirms a buy-in only between hands with stack = buy-in, or on a hand newer than the one it asked during (`CAS.pkAskH`).
+- `casCsOk` accepts an optional `w === 1`.
+- A V106/V107 client cannot be seated by a V108 host; reloading fixes it.
+
+Room bounds (room.d.ts): presence is at most 4 KiB of JSON, 8 levels deep, 64 keys or entries per object or array. The worst case, a host running all 7 tables plus poker with 37-character ids, is about 2.5 KB. In tests, `casrb4` peaked at 234 B and `pknet` at 325 B.
+
+New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: charged exactly once, granted only after the old hand ends. `pkinput` now also checks on the phone that the chip buttons work at roulette, baccarat and blackjack after leaving poker, including from the buy-in step.
