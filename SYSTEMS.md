@@ -549,6 +549,43 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - **Ultra and Classic:** static scene cost unchanged within noise (Ultra no-traffic draws: 445 in V94 before the port, 416 to 445 across runs since; Classic was not measured before the port, 318 to 330 since; differences under about 30 draws are run-to-run noise). The low-power code only runs when `LOWPC` is true. The two ported adaptive-resolution conditions do change Ultra and Classic at run time: they now match GitHub.
 - **Tested** in Classic and Ultralight (desktop): xt2, xt5, hud, atkram2, duckfix, arctest, no page errors; xpbuff2 in Classic only; a mixed Ultralight + Classic two-player room (xt2). The hud test sometimes crashes the harness under load and passes when rerun. Phone path (Pixel 7 emulation, no saved setting): Ultralight, touch UI, shadows and antialiasing on.
 
+## Casino: blackjack tables (V102)
+- Layout: `CASL` (beside MALLP) lists the casino's tables, `{id, g, name, x, z}`. V102 has three blackjack tables (`bj1` to `bj3`) at z = Z-97, x = X-42, X-12, X+12; more games are added to the same list.
+  - Each table: a felt top with a rounded front; the dealer is on the north side. It has a collision box 0.95 m high, under the 1.2 m nav cut-off, so the police routing is unchanged.
+  - Five seats on an arc: `casSeat(L, i)` returns `[x, z, yaw]`. Stools are visual only.
+  - AI players and dealers: one still mesh each, built on first entry by `casBuild()`. An AI figure is hidden while a real player has its seat.
+- Engine (pure; every client runs it):
+  - `bjStream(seed, k)` gives each seat its own card stream (an endless deck; the dealer is k 99). `bjHand(seed, seat, acts)` plays a hand from an action string ('h' hit, 's' stand, 'd' double).
+  - `bjDealer(seed)` stands on all 17s. `bjPay(bet, hand, dealer)` returns the total paid back: blackjack pays 3:2, a dealer blackjack wins, a bust loses.
+  - `bjAI` is basic strategy without splits. Over 1e6 Node rounds its house edge is 1.13% (no splits).
+- Network: the named room `driftless-casino`, joined within 20 m of the casino and left once away. Its presence has its own 4 KiB budget; the lobby presence measures about 660 B. The design is presence only, by choice.
+  - Everyone's `cs = {t, s, r, b, a}`: the seat they sit in or ask for, plus the round, bet and actions of their current (or just-settled) hand.
+  - Host's `ct[table] = [epoch, heartbeat, round, phase, secondsLeft, seed, who[5]]`. The seed is 0 until bets lock. In `who`, 0 is an AI, '' is a seat vacated mid-round, and a string is a player id.
+  - Host election (`casTable`): a host is live while its heartbeat changes within 3 s on our own clock. A hidden tab stops the frame loop, so its heartbeat stops.
+  - The live host with the highest epoch wins; ties go to the lowest id. A seated player claims only when no host is live, with epoch = max seen + 1. A host that sees a newer one yields.
+  - Without the room, or at a table where you don't sit, the table runs locally with AI.
+  - Seats change between hands only. The current occupant keeps a seat that someone else asks for, and the asker gives up after 12 s ("That seat is taken").
+  - Phases: bets 12 s, play 15 s, dealer 3 s, payouts 5 s. When every real hand is done, play ends early. AI-only tables run faster.
+- Money:
+  - Each client settles its own hand from the seed and its own actions, so no host ever moves anyone's cash.
+  - Every casino dollar goes through `casCash`, which saves the record (`dd-casino`) first.
+  - The bet is taken when the cards come (phase 1 with the seed); a double takes a second stake.
+  - `casSettle` pays once per `table:round:seed` (`paid`, the last 30 keys). A hand still open at page load is settled as it stands.
+  - Daily cap: once today's net winnings reach $50,000, new bets are refused; hands already dealt still pay.
+- The one exit is `casLeave(reason)`: the Leave button, Esc/F, controller B, getting shot, leaving the casino, a respawn. Your open hand stands and pays.
+- Controls while seated (`CAS.on`): H or Space hit, S or Enter stand, D double, arrow keys bet, Esc leave. Controller: A hit, Y stand, X double, D-pad left/right bet, B leave.
+  - Touch: the panel's buttons. The joystick and the action pad are hidden (`html.casOn`), and on screens under 440 px tall the panel is compact.
+  - Movement and firing are blocked and you stay at the seat, but you can still be shot.
+- Tests:
+  - `cas_engine_test.js`: totals, payouts, determinism, the dealer, the 1e6-round edge.
+  - `casplay.js`: walking up and pressing F; six rounds whose cash equals the engine's sum; a reload mid-hand pays exactly once.
+  - `casnet.js` (two lockstep clients, a stand-in room with named rooms, 60 ms):
+    - B takes an AI seat and both see the same round, seed and seats; A's hand reads the same on both panels;
+    - with A's tab hidden 6 s, B takes over with epoch 2, and A yields when it comes back;
+    - B can't take A's seat; each player's cash = 5000 + its own net;
+    - when A leaves, the AI returns.
+  - Known gap: a player whose tab stays hidden keeps their seat (their frozen presence still asks for it) until they come back or close the page. They place no bets meanwhile.
+
 ## Police and mall fixes (V100)
 - Station officers going to a patrol car (`boardStep`) walked straight into the front desk and stood there for good, so station cars never left. Inside `PSTN.box` they now go round the desk (x = -/+7.5 from the station centre), to (0, 0) and out the doors (0, 4), then to the car door.
 - Checked (V101): all six station officers board (three cars leave); a patrol car still unloads at 20 m in the normal way.
