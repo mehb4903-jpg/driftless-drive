@@ -510,6 +510,24 @@ Then copy it to the GitHub clone `/home/user/driftless-drive-repo` (branch `syst
 - **`#atkHud`** is hidden while the map is open (`|| mapOpen`).
 - **Debug exports:** `__drive` adds `atkRay`.
 
+## Ultralight and the low-power PC tier (V95)
+
+- **Ultralight port:** the artifact now has the GitHub build's Ultralight mode (`LIGHT`, `dd-gfx='light'`), the same code: 1x resolution, 1024 PCF shadows, V67 cars, wheels and facades, plain towers. The Graphics button cycles Classic, Ultralight, Ultra.
+- **Auto-select:** as on GitHub, with no saved `dd-gfx` it picks Ultralight on the app, touch screens, `deviceMemory` < 6 or <= 4 cores. A Raspberry Pi 4B (4 cores) gets it. A saved choice always wins.
+- **Low-power PC (`LOWPC = LIGHT && !coarse`):** Ultralight on a mouse-and-keyboard machine (Raspberry Pi, low-end Chromebook) also:
+  - turns off shadows (the shadow pass draws the scene a second time);
+  - renders at most 720 lines (`prCap = min(1, 720 / innerHeight)`);
+  - adaptive resolution: under about 28 fps (`ftAvg` > 36 ms) for 1.5 s, drops the resolution by 10%, down to half.
+  - Phones keep Ultralight as before.
+- **Measured** (1920x1080 window, downtown at noon, swiftshader, 4x CPU throttle; proxies, not a real Pi):
+
+  | Mode | Draw calls | Triangles | Pixels | Shadows | Frame ms | JS tick ms |
+  |---|---|---|---|---|---|---|
+  | Classic | 355 | 606k | 1920x1080 | yes | 33.9 | 18.2 |
+  | Ultralight (low-power PC) | 396 | 532k | 1280x720 | no | 24.0 | 8.9 |
+
+  Ultralight's higher draw-call count comes from the V67 car models with separate wheels. Classic and Ultra are unchanged.
+
 ## Refunds pay once (V94)
 
 - **Refund flags:** `XAM` (saved as `dd-xam`) carries `pr` (the V89 standard-parts refund was paid) and `cr` (the V92 coil-pack refund was paid). There is no new dd-* key.
