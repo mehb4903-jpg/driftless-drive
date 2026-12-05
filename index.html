@@ -1254,9 +1254,6 @@ function groundAt(x, z, y) {
 let GFXQ = 'ultra'; try { if (localStorage.getItem('dd-gfx') === 'classic') GFXQ = 'classic'; } catch (e) { /* storage unavailable */ }
 const LIGHT = (() => { let s = null; try { s = localStorage.getItem('dd-gfx'); } catch (e) { /* no storage */ } const nav = navigator, mm = q => { try { return matchMedia(q).matches; } catch (e) { return false; } }; if (s === 'light' || (s !== 'ultra' && s !== 'classic' && (/DriftlessDriveApp/.test(nav.userAgent) || mm('(pointer:coarse)') || (nav.deviceMemory && nav.deviceMemory < 6) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4)))) GFXQ = 'light'; return GFXQ === 'light'; })();   /* GitHub-only: 'light' = Ultralight, the V67 look (old cars, wheels, facades, cheap shadows); the default on the app, phones/tablets and low-spec machines; a saved dd-gfx wins */
 const ULTRA = GFXQ === 'ultra'; let POST = null;
-let renderer;
-try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: !ULTRA, alpha: true, powerPreference: 'high-performance' }); }
-catch (e) { document.body.insertAdjacentHTML('beforeend', '<div id="err">This browser could not start WebGL, which the game needs.</div>'); return; }
 /* device detection, part 1 (part 2, the live switching on real input, is in the input section):
    touchMode = show the touch UI; starts from the media queries and navigator.maxTouchPoints, mirrored as <html class="is-touch">.
    coarse    = phone / tablet class hardware: cheaper rendering (pixel ratio cap, 1024 shadow map, adaptive resolution in frame()). */
@@ -1265,15 +1262,22 @@ const hasTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window
 let touchMode = mq('(pointer:coarse)') || (hasTouch && !mq('(hover:hover) and (pointer:fine)'));
 root.classList.toggle('is-touch', touchMode);
 const coarse = touchMode || (hasTouch && mq('(any-pointer:coarse)') && Math.min(screen.width, screen.height) < 820);
+const LOWPC = LIGHT && !touchMode;   /* Ultralight on a mouse-and-keyboard machine (touchscreen laptops included) (Raspberry Pi, low-end Chromebook): no antialiasing, no shadows, at most 720 lines rendered (down to half that when slow), far traffic not drawn */
+let renderer;
+try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: !ULTRA && !LOWPC, alpha: true, powerPreference: 'high-performance' }); }
+catch (e) { document.body.insertAdjacentHTML('beforeend', '<div id="err">This browser could not start WebGL, which the game needs.</div>'); return; }
 root.classList.toggle('lite', coarse || LIGHT);   // phones and Ultralight skip the blurred glass behind HUD panels (see html.lite in the style sheet)
 let prCap = coarse ? 1.25 : 1.5, slowT = 0, ftAvg = 16, shN = 0, gSlowT = 0, fpsN = 0, fpsT = 0;              // prCap steps down to 1 on devices that cannot hold the frame rate
 if (LIGHT) prCap = 1;   // GitHub-only (perf): Ultralight renders at 1x the CSS resolution
+let lowS = 1, lowWarm = 0, lowPrev = 0, lowDone = false;   /* low-power PC: the share of the 720-line cap kept by the step-down (1 to 0.5); time played since the step-down may act; frame time before the last drop; the step-down gave up */
+const lowCap = () => Math.min(1, 720 / Math.max(360, innerHeight || 720)) * lowS;
+if (LOWPC) prCap = lowCap();
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prCap));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 const scene = new T.Scene();
 scene.fog = new T.Fog(0xa9d3ee, 260, 1060);
 const camera = new T.PerspectiveCamera(62, 1, 0.5, 6000);
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (POST) POST.size(); }
+function resize() { const w = innerWidth, h = innerHeight; if (LOWPC && lowCap() !== prCap) { prCap = lowCap(); renderer.setPixelRatio(prCap); } renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (POST) POST.size(); }
 addEventListener('resize', resize); resize();
 
 const hemi = new T.HemisphereLight(0xffffff, 0x6b6a4e, 0.6); scene.add(hemi);
@@ -1283,6 +1287,7 @@ Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 95, bottom: -95, n
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
 if (ULTRA) sun.shadow.mapSize.set(2048, 2048);
 if (LIGHT) { sun.shadow.mapSize.set(1024, 1024); renderer.shadowMap.type = T.PCFShadowMap; }   // GitHub-only: Ultralight, cheap shadows
+if (LOWPC) { renderer.shadowMap.enabled = false; sun.castShadow = false; }   /* the shadow pass draws the scene a second time: too much for a Pi */
 scene.add(sun, sun.target);
 /* ultra: everything renders into an offscreen target, then a bloom chain and one composite pass (anti-aliasing, filmic tone curve, grade, vignette) */
 function makePost() {
@@ -1328,7 +1333,12 @@ function makePost() {
   P.size(); return P;
 }
 if (ULTRA) { try { POST = makePost(); } catch (e) { POST = null; } }
-function present() { if (POST) POST.render(); else renderer.render(scene, camera); }
+const LOWCULL = [], LOWR2 = 260 * 260;
+function present() {
+  if (LOWPC) { for (const n of npcs) if (n.mesh.visible && n !== held) { const dx = n.mesh.position.x - camera.position.x, dz = n.mesh.position.z - camera.position.z; if (dx * dx + dz * dz > LOWR2) { n.mesh.visible = false; LOWCULL.push(n); } } }   /* low-power PC: traffic more than 260 m from the camera is skipped for this frame */
+  if (POST) POST.render(); else renderer.render(scene, camera);
+  while (LOWCULL.length) LOWCULL.pop().mesh.visible = true;
+}
 
 /* ───────────── sky ───────────── */
 const skyU = {
@@ -7371,6 +7381,13 @@ function runFrame(now, dt, last0, draw) {
     slowT = ftAvg > 36 ? slowT + (now - last0) : 0;
     if (slowT > 1500) { slowT = 0; prCap = Math.max(1, prCap - 0.25); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prCap)); resize(); }
   }
+  if (LOWPC && started && !document.hidden && !lowDone && lowS > 0.5 && (lowWarm += Math.min(100, now - last0)) > 5000) {   /* low-power PC: after 5 s of play, under about 28 fps for 1.5 s drops 10% of the resolution, down to half of the 720-line cap */
+    if (ftAvg > 36) slowT += now - last0; else { slowT = 0; lowPrev = 0; }   /* fast again: the last drop worked, so a later slow spell starts afresh */
+    if (slowT > 1500) { slowT = 0;
+      if (lowPrev && ftAvg > lowPrev * 0.9) { lowS = Math.min(1, Math.round(lowS * 10 + 1) / 10); lowDone = true; }   /* the last drop gained under 10%: the pixels are not what is slow, so undo it and stop */
+      else { lowPrev = ftAvg; lowS = Math.max(0.5, Math.round(lowS * 10 - 1) / 10); }
+      resize(); }
+  }
   if (POST && started && !document.hidden && (prCap <= 1 || (devicePixelRatio || 1) <= 1)) {   // ultra still too slow at the lowest resolution: shed the expensive effects one at a time
     gSlowT = now - last0 > 40 && now - last0 < 500 ? gSlowT + (now - last0) : 0;
     if (gSlowT > 4000) { gSlowT = 0; POST.lvl++;
@@ -7378,7 +7395,7 @@ function runFrame(now, dt, last0, draw) {
       else if (POST.lvl === 2) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } toast('Graphics: lighter shadows to keep the frame rate up'); }
       else { POST = null; renderer.info.autoReset = true; toast('Graphics: effects off to keep the frame rate up. Classic graphics (Graphics button) are faster still'); } }
   }
-  fpsN++; fpsT += now - last0; if (fpsT > 600) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' FPS' + (ULTRA ? (POST ? (POST.lvl ? ' · Ultra-' + POST.lvl : ' · Ultra') : ' · Ultra-3') : LIGHT ? ' · Ultralight' : ' · Classic'); fpsN = 0; fpsT = 0; }
+  fpsN++; fpsT += now - last0; if (fpsT > 600) { $('fps').textContent = Math.round(fpsN * 1000 / fpsT) + ' FPS' + (ULTRA ? (POST ? (POST.lvl ? ' · Ultra-' + POST.lvl : ' · Ultra') : ' · Ultra-3') : LIGHT ? ' · Ultralight' + (LOWPC ? ' · ' + renderer.domElement.height + 'p' : '') : ' · Classic'); fpsN = 0; fpsT = 0; }
   acc += dt; while (acc >= H_STEP) { stepPlayer(H_STEP); acc -= H_STEP; }
   updateNpcs(dt);
 
@@ -7480,7 +7497,7 @@ function runFrame(now, dt, last0, draw) {
     $('odo').textContent = (P.odo / 1000).toFixed(1) + ' km';
   }
 }
-window.__drive = { atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
+window.__drive = { atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
 requestAnimationFrame(frame);
 })();
 </script>
