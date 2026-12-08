@@ -574,6 +574,32 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 @media (orientation:landscape){.is-touch #mapNote{font-size:11px;background:rgba(10,14,20,.85);border-radius:6px;padding:3px 8px;width:fit-content;max-width:min(520px,calc(100vw - 340px));margin:6px auto 0}}   /* phone landscape: a small boxed note, clear of the pad and the speed readout */
 html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on foot: keep the key list above the weapon bar */
 @media (max-width:1500px){html:not(.is-touch)[data-veh="foot"] .keys{display:none}}   /* narrower windows: the weapon bar (up to 5 rows) would sit on the key list, so it gives way on foot */
+/* the Copycat's shapeshift menu and its touch button */
+#tMorph{display:none}
+.is-touch #tMorph:not([hidden]){display:block;position:fixed;z-index:4;height:34px;padding:0 14px;border-radius:17px;background:rgba(36,22,58,.85);border:1px solid rgba(214,180,255,.6);color:#f1e6ff;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;touch-action:none;pointer-events:auto}
+#morph{position:fixed;inset:0;z-index:38;display:flex;align-items:center;justify-content:center;background:rgba(8,10,18,.45);padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));box-sizing:border-box;pointer-events:auto}
+#morph[hidden]{display:none}
+.mmIn{width:min(700px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;background:rgba(18,15,30,.95);border:1px solid rgba(214,180,255,.45);border-radius:12px;padding:0 12px 10px;color:#ebe6f6;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.mmHd{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:1;background:rgba(18,15,30,.97);padding:8px 0 6px}
+.mmHd b{font:700 18px var(--display);letter-spacing:.14em;text-transform:uppercase;color:#f3e8ff;text-shadow:0 0 12px rgba(200,160,255,.6)}
+#mmCd{flex:1;font:600 12px var(--display);letter-spacing:.06em;color:#ffc44d}
+#mmX{height:30px;padding:0 12px;border-radius:15px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);color:#e6e9ee;font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.mmSec{font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;color:#a99cc4;margin:6px 0 4px}
+.mmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.mmC{display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 3px 4px;border-radius:8px;background:linear-gradient(165deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);color:inherit;font:600 12px var(--display);letter-spacing:.04em;cursor:pointer;min-width:0}
+.mmC img{display:block;width:100%;aspect-ratio:8/5;object-fit:contain}
+.mmC img:not([src]),.mmC img[src=""]{background:radial-gradient(ellipse at 50% 70%,rgba(214,180,255,.25),transparent 70%)}
+.mmC span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mmC.on{border-color:#d6b4ff;background:linear-gradient(165deg,rgba(214,180,255,.28),rgba(140,200,255,.08))}
+.mmC.cool{opacity:.55}
+.mmC.hot,.mmS.hot{outline:2px solid #ffc44d;outline-offset:1px}
+.mmSw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
+.mmSw em{font:600 11px var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#a99cc4;margin-right:2px}
+.mmS{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}
+.mmS.on{border-color:#fff;box-shadow:0 0 0 2px rgba(214,180,255,.6)}
+.mmHelp{margin:8px 0 0;font-size:12px;color:#a7a0b8}
+.is-touch .mmHelp{display:none}
+@media (max-height:460px){.mmGrid{grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:5px}.mmC{font-size:11px}.mmHd{padding:6px 0 4px}.mmHd b{font-size:15px}.mmSec{margin:4px 0 3px}.mmHelp{display:none}}
 </style>
 </head>
 <body>
@@ -642,6 +668,7 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
       <b class="heli-only" hidden>X</b><span class="heli-only" hidden>Fire freeze missile (aim at a car to lock on)</span>
       <b class="blick-only" hidden>X</b><span class="blick-only" hidden>Fire El Blick, the oil gun (it sprays wide)</span>
       <b class="blick-only" hidden>W + S</b><span class="blick-only" hidden>Hold both when stopped for a burnout</span>
+      <b class="cc-only" hidden>V</b><span class="cc-only" hidden>Shapeshift: the Copycat's morph menu</span>
     </div>
     <div class="touch" id="stick" role="group" aria-label="Steering stick"><div id="knob"></div></div>
     <div class="speed"><span id="spd">0</span><small>km/h</small><div id="boost" class="jet-only" hidden><i id="boostFill"></i></div><div id="hp"><i id="hpFill"></i></div><div id="arm" hidden><i id="armFill"></i></div><div id="ammo" hidden></div></div>
@@ -700,6 +727,8 @@ html:not(.is-touch)[data-veh="foot"] .keys{margin-bottom:64px}   /* desktop on f
   <p id="impMsg"></p></div></div>
 <div id="map" hidden><button id="mapX" type="button">Close</button><div class="mapin"><div class="mapclip"><canvas id="mapCanvas"></canvas><div id="gpsCross" aria-hidden="true"></div><div id="gpsBar"><button id="gpsSet" type="button">Set waypoint</button><button id="gpsClear" type="button" hidden>Clear GPS route</button></div></div><p id="mapNote"></p></div></div>
 <button id="tExit" type="button" hidden>Get out</button>
+<button id="tMorph" type="button" hidden aria-label="Shapeshift">Morph</button>
+<div id="morph" hidden role="dialog" aria-label="Shapeshift"><div class="mmIn"><div class="mmHd"><b>Skin Deep</b><span id="mmCd"></span><button id="mmX" type="button">Close</button></div><div id="mmBody"></div><p class="mmHelp">Pick a shape: you become that vehicle, handling and all. Arrows and Enter, or the D-pad and A. Esc, V or B closes.</p></div></div>
 <div id="xhair" hidden><i></i></div>
 <div id="wbar" hidden aria-label="Weapons"></div>
 <div id="qbar" hidden aria-label="Quick weapons"></div>
@@ -1953,6 +1982,19 @@ function carPartsC(type, col, noW, sepGlass) {
     b.box(-1.3, 1.3, 0.5, 0.58, -1.56, -1.44, cSteelL); b.box(-1.3, 1.3, 0.5, 0.58, 0.64, 0.76, cSteelL);                                                                                          // spreader bars
     wh(-0.16, 0.3, -2.3, 0.3, 0.1); wh(0.16, 0.3, -2.3, 0.3, 0.1); wh(-1.3, 0.34, 0.2, 0.34, 0.12); wh(1.3, 0.34, 0.2, 0.34, 0.12);
     hd.box(-5.52, -5.3, 2.34, 2.46, -1.95, -1.88, cWhite); hd.box(5.3, 5.52, 2.34, 2.46, -1.95, -1.88, cWhite); tl.box(-0.1, 0.1, 3.3, 3.42, 3.5, 3.72, cWhite);
+  } else if (type === 'copycat') {                  // the Copycat: a round jelly bean loft; pearl paint as a hue sheen per facet (vertex colours, no shader)
+    halfLen = 2.15; const L = 2.15, M = 14, N = 18, pe = 2.4, sh = (u, th) => { const k = 0.1 * Math.cos(th * 2 + u * 3.2); return [clamp(col[0] + k + 0.05 * Math.sin(th + u * 5), 0, 1), clamp(col[1] + 0.1 * Math.cos(th * 2 + u * 3.2 + 2.1), 0, 1), clamp(col[2] + 0.1 * Math.cos(th * 2 + u * 3.2 + 4.2) + 0.04, 0, 1)]; };
+    const ring = u => { const s = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), pe)), 1 / pe), fr = u < -0.25 ? 0.7 + 0.3 * (u + 1) / 0.75 : 1, H = 0.56 * fr * (0.3 + 0.7 * s), cy = 0.34 + H, sx = Math.max(0.05, s), sy = Math.sqrt(sx), r = [];
+      for (let j = 0; j < N; j++) { const th = j / N * TAU, c = Math.cos(th), sn = Math.sin(th); r.push([Math.sign(c) * Math.pow(Math.abs(c), 0.7) * 0.93 * sx, Math.max(0.3, cy + Math.sign(sn) * Math.pow(Math.abs(sn), 0.8) * H * sy), u * L, th]); } return r; };
+    let prev = ring(-1), pu = -1;
+    for (let i = 1; i <= M; i++) { const u = -1 + 2 * i / M, cur = ring(u), um = (u + pu) / 2;
+      for (let j = 0; j < N; j++) { const k = (j + 1) % N, a1 = prev[j], b1 = prev[k], c1 = cur[k], d1 = cur[j], th = (a1[3] + (k ? b1[3] : TAU)) / 2, yc = (a1[1] + c1[1]) / 2;
+        const glass = Math.sin(th) > 0.32 && Math.abs(Math.cos(th)) > 0.18 && um > -0.42 && um < 0.5 || Math.sin(th) > 0.5 && um > -0.42 && um < -0.08;   // a wrap-around canopy, a pearl roof strip down the middle
+        const B = glass ? gs : b; B.o = [0, yc - 0.2, um * L]; B.quad(a1, b1, c1, d1, glass ? cGlass : sh(um, th)); B.o = null; }
+      prev = cur; pu = u; }
+    b.box(-0.7, 0.7, 0.3, 0.42, -L + 0.2, L - 0.2, cChassis);
+    for (const x of [-0.5, 0.5]) { hd.box(x - 0.2, x + 0.2, 0.62, 0.74, -L + 0.08, -L + 0.2, cWhite); tl.box(x - 0.2, x + 0.2, 0.68, 0.78, L - 0.22, L - 0.1, cWhite); }
+    for (const z of [-1.3, 1.3]) for (const x of [-0.86, 0.86]) wh(x, 0.36, z, 0.36, 0.14);
   } else if (type === 'truck') {
     halfLen = 3.9;
     b.box(-1.1, 1.1, 0.45, 0.95, -3.9, 3.9, cChassis);
@@ -3452,8 +3494,15 @@ const CARS = [
   { id: 'plane', name: 'Light Aircraft', type: 'plane', color: '#f1f1ec', accel: 6, vmax: 50, grip: 8, driftGrip: 2.2, offDrag: 0.25, mass: 0.8, plane: true, secret: true, blurb: 'Push the throttle up with the arrow keys. It flies itself off the runway at 95 km/h.' },
   { id: 'heli', name: 'Helicopter', type: 'heli', color: '#2f5f8f', accel: 13, vmax: 60, grip: 9, driftGrip: 2, offDrag: 0, mass: 1.2, heli: true, secret: true, blurb: 'Hovers and lands anywhere. Carries lock-on freeze missiles.' },
   { id: 'ufo', name: 'Saucer', type: 'ufo', color: '#aeb6bd', accel: 15, vmax: 72, grip: 10.5, driftGrip: 2, offDrag: 0, mass: 0.6, ufo: true, space: true, secret: true, blurb: 'Hovers over everything. Not from round here.' },
-  { id: 'jet', name: 'Jet Roadster', type: 'roadster', color: '#eef1f4', accel: 17, vmax: 72, grip: 10.5, driftGrip: 1.1, offDrag: 0.45, mass: 1, jet: true, secret: true, blurb: 'Rear jet, four corner jets, full control in the air.' }
+  { id: 'jet', name: 'Jet Roadster', type: 'roadster', color: '#eef1f4', accel: 17, vmax: 72, grip: 10.5, driftGrip: 1.1, offDrag: 0.45, mass: 1, jet: true, secret: true, blurb: 'Rear jet, four corner jets, full control in the air.' },
+  { id: 'copycat', name: 'Copycat', type: 'copycat', color: '#ece6f6', accel: 14, vmax: 62, grip: 10.6, driftGrip: 1.3, offDrag: 0.4, mass: 0.95, secret: true, blurb: 'Pearl jelly bean, the jackpot prize. Press V (R3 on a pad, Morph on touch) to shapeshift into the police, traffic or any vehicle.' },
+  /* Copycat shapes: hidden, never in the garage. They carry the police and traffic looks through setCar and the network like any car */
+  { id: 'cop', name: 'Police cruiser', type: 'sedan', color: '#f2f2ee', look: { liv: 'police', tint: 'dark' }, police: true, morph: true, accel: 12, vmax: 54, grip: 9.5, driftGrip: 1.4, offDrag: 0.5, mass: 1.15, secret: true, hidden: true, blurb: 'Police cruiser. The police take you for one of their own.' },
+  { id: 'tsedan', name: 'Sedan', type: 'sedan', color: '#3d6fb8', traffic: true, morph: true, accel: 10, vmax: 44, grip: 9, driftGrip: 1.6, offDrag: 0.5, mass: 1, secret: true, hidden: true, blurb: 'Everyday traffic. The police lose you faster.' },
+  { id: 'tsuv', name: 'SUV', type: 'suv', color: '#3d6fb8', traffic: true, morph: true, accel: 10, vmax: 44, grip: 8.5, driftGrip: 1.6, offDrag: 0.3, mass: 1.3, secret: true, hidden: true, blurb: 'Everyday traffic. The police lose you faster.' },
+  { id: 'ttruck', name: 'Box truck', type: 'truck', color: '#3d6fb8', traffic: true, morph: true, accel: 7, vmax: 36, grip: 8, driftGrip: 1.8, offDrag: 0.3, mass: 1.7, secret: true, hidden: true, blurb: 'Everyday traffic. The police lose you faster.' }
 ];
+const MORPH = { as: null, col: 0, busy: false, cool: 0, fx: 0, wreck: false };   // Copycat: `as` is the CARS id you are shaped as (null = true form); dd-car stays 'copycat'
 const gearMat = new T.MeshPhongMaterial({ color: 0x9aa3ab, specular: 0x333333, shininess: 30 });
 const GEAR = { ny: 1.15, nz: -2.3, nl: 0.85, hx: 0.55, hy: 0.9, mz: 0.2, ml: Math.hypot(0.75, 0.56), a0: Math.atan2(-0.56, 0.75) };
 const HULL = { c: [], own: [0], W: 0.95, L: 2.2, sum: 1.95, k2: 2, rot: false }, _hn = [0, 0, 0]; let _q = null, _c = [0, 0, 0];
@@ -3488,10 +3537,12 @@ const flameGeo = new T.ConeGeometry(0.2, 1, 6).rotateX(Math.PI).translate(0, -0.
 const flameMat = new T.MeshBasicMaterial({ color: 0x7fd8ff, transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false });
 function setCar(i) {
   if (PARK) { scene.remove(PARK.model); dropPark(); playerMesh.remove(playerModel); playerModel = PARK.model; PARK = null; } RIDE = null;   // switching car while on foot: the parked one goes away
+  if (!MORPH.busy) MORPH.as = null;                  // picking a car in the garage ends any Copycat shape
   CAR = CARS[i]; HP.max = Math.round(100 * clamp(CAR.mass, 0.7, 1.7)); HP.v = HP.max; HP.dead = 0;
   if (playerModel) { playerMesh.remove(playerModel); playerModel.traverse(o => { if (o.geometry && o.geometry !== flameGeo) o.geometry.dispose(); }); }
   if (!CAR.foot && !CAR.hidden) LASTCAR = CAR; applyUpg(CAR);
   playerModel = makeCar(CAR.type, carLook(CAR.id).wrap || CAR.color, true, CAR.plane || CAR.heli || CAR.ufo ? false : 2); scene.remove(playerModel); applyLook(playerModel, CAR); playerModel.rotation.set(0, 0, 0); playerMesh.add(playerModel);
+  if (CAR.police) policeDress(playerModel);
   flames.length = 0;
   if (CAR.jet) {
     for (const [x, z] of [[-1, -1.95], [1, -1.95], [-1, 1.95], [1, 1.95]]) { const f = new T.Mesh(flameGeo, flameMat); f.position.set(x, 0.34, z); f.visible = false; playerModel.userData.chassis.add(f); flames.push(f); }
@@ -3507,7 +3558,7 @@ function setCar(i) {
       L: leg(new T.BoxGeometry(GEAR.ml, 0.11, 0.2).translate(GEAR.ml / 2, 0, 0).rotateZ(Math.PI - GEAR.a0), -GEAR.hx, GEAR.hy, GEAR.mz)
     };
     P.throttle = P.fwd = P.rev = 0; P.gear = 1;
-    if (booted) teleport(1300, 240 + 104, 0);          // the aircraft only ever appears on the runway
+    if (booted && !MORPH.busy) teleport(1300, 240 + 104, 0);          // the aircraft only ever appears on the runway (a Copycat turns into one where it is)
   }
   for (const el of document.querySelectorAll('.jet-only')) el.hidden = !CAR.jet;
   for (const el of document.querySelectorAll('.plane-only')) el.hidden = !CAR.plane;
@@ -3531,7 +3582,7 @@ function setCar(i) {
   setBeam(false);
   if (CAR.ufo && booted) { P.y += 3; P.air = false; P.vy = 0; }
   for (const el of document.querySelectorAll('.car')) el.setAttribute('aria-checked', el.dataset.i == i);
-  try { localStorage.setItem('dd-car', CAR.id); } catch (e) { /* storage unavailable */ }
+  try { localStorage.setItem('dd-car', MORPH.as ? 'copycat' : CAR.id); } catch (e) { /* storage unavailable */ }
 }
 (() => {
   const box = $('cars'), bar = (label, v) => '<span class="stat">' + label + '<u><s style="width:' + (v === 0 ? 0 : Math.round(clamp(v, 0.08, 1) * 100)) + '%"></s></u></span>';
@@ -4664,7 +4715,7 @@ function tuneStock(cat) {
     const n = k + 1, on = lv === n, owned = (UPG[c.id] || {})['own_' + key] >= n; return { name: l[0], right: on ? 'Fitted' : owned ? 'Owned' : n > (((UPG[c.id] || {})['own_' + key]) || 0) + 1 ? 'Needs level ' + (n - 1) : $$(l[1]), dim: n > (((UPG[c.id] || {})['own_' + key]) || 0) + 1, blurb: info,
       buy: () => { if (on) return; const u = UPG[c.id] || (UPG[c.id] = {}); if (!owned) { if (n > (u['own_' + key] || 0) + 1) { toast('Fit ' + levels[n - 2][0] + ' first'); return; } if (!pay(l[1], l[0])) return; u['own_' + key] = n; } u[key] = n; saveLooks(); applyUpg(c); if (key === 'nitro') { P.nos = 1; rebuildCarLook(c); } vehUI(); toast(l[0] + ' fitted to the ' + c.name); } }; }));
 }
-function carLook(id) { return Object.assign({}, LOOK0, DEC[id] || {}); }
+function carLook(id) { const c = CARS.find(q => q.id === id), L = Object.assign({}, LOOK0, c && c.look || {}, DEC[id] || {}); if (c && c.traffic && MORPH.as === id) L.wrap = NPC_COLS[MORPH.col] || ''; return L; }   // a Copycat traffic shape wears the colour you picked
 function cleanLook(v) { const o = Object.assign({}, LOOK0); if (!v || typeof v !== 'object') return null; if (v.stripes === '' || hexOK(v.stripes)) o.stripes = v.stripes; if (['', 'classic', 'blue'].includes(v.flames)) o.flames = v.flames; if (num(v.num) && v.num >= 0 && v.num < 100) o.num = Math.round(v.num); if (v.liv === '' || LIVS[v.liv]) o.liv = v.liv; if (TINTS[v.tint]) o.tint = v.tint; if (v.wrap === '' || hexOK(v.wrap)) o.wrap = v.wrap; return o; }
 function carProfile(model) {                          // the body's height along the middle, and its width, in 25 cm slices
   if (model.userData.prof) return model.userData.prof; const pos = model.userData.body.geometry.attributes.position.array, bins = new Map();
@@ -4711,13 +4762,14 @@ function wantedAtLeast(n) {
   if (n > WANTED.lv) { const was = WANTED.lv; WANTED.lv = Math.min(3, n); toast('Wanted ' + '★'.repeat(WANTED.lv)); alarmSound(); if (!was) WANTED.dispT = -1e9; }
   WANTED.crimeT = NET.now(); wantedSeen();
 }
-function wantedSeen() { WANTED.last.x = P.x; WANTED.last.z = P.z; WANTED.seenT = NET.now(); }
+function wantedSeen() { if (CAR.police && NET.now() - WANTED.crimeT > 300) return; WANTED.last.x = P.x; WANTED.last.z = P.z; WANTED.seenT = NET.now(); }   // shaped as a cruiser: officers take you for one of their own
 function crimeKill(a) {
   if (a.atk) { atkFlag(4); wantedAtLeast(2); return; }   // a truck guard
   if (!a.police && performance.now() - RUNHIT.t < 60) { const now = NET.now(); WANTED.runs = WANTED.runs.filter(t => now - t < 15000); WANTED.runs.push(now); if (WANTED.runs.length >= 3) { WANTED.runs = []; wantedAtLeast(1); } return; }   // running people over: three inside 15 s
   if (a.police) wantedAtLeast(Math.min(3, Math.max(2, WANTED.lv + 1))); else if (!a.cop && !a.heist && !a.guard) wantedAtLeast(1); }
 function clearWanted(quiet) { if (!WANTED.lv) return; WANTED.lv = 0; WANTED.clearT = NET.now(); if (!quiet) toast('You lost the police'); }
 function witnessed(x, z) {                            // could an officer see or hear this?
+  if (CAR.police) return false;                        // the Copycat as a police cruiser: nobody reports a colleague
   for (const a of ACT) if (a.police && a.st !== 2 && Math.hypot(a.x - x, a.z - z) < 70 && canSee(a.x, a.y + 1.5, a.z, x, P.y + 1.2, z)) return true;
   for (const o of PSTN.offs) if (o.m && o.m.visible && Math.hypot(o.x - x, o.z - z) < 70 && canSee(o.x, PSTN.y + 1.5, o.z, x, P.y + 1.2, z)) return true;
   for (const c of PCARS) if (c.crew > 0 && c.st !== 'wreck' && Math.hypot(c.x - x, c.z - z) < 70) return true;
@@ -4730,12 +4782,15 @@ function activateOfficer(o) {                          // an officer at the stat
   return spawnActor('so' + o.k, o.x, PSTN.y, o.z, o.yaw, 7950 + o.k, policeOpts(Math.max(1, WANTED.lv), o.k));
 }
 function makePoliceCar() {
-  const m = makeCar('sedan', '#f2f2ee', false, 2); applyLook(m, { id: '_police', color: '#f2f2ee' }, { stripes: '', flames: '', num: 0, liv: 'police', tint: 'dark', wrap: '' });
+  const m = makeCar('sedan', '#f2f2ee', false, 2); policeDress(m); scene.add(m); return m;
+}
+function policeDress(m) {                              // livery, light bar and POLICE panels on a sedan model (patrol cars, and the Copycat's cop shape)
+  applyLook(m, { id: '_police', color: '#f2f2ee' }, { stripes: '', flames: '', num: 0, liv: 'police', tint: 'dark', wrap: '' });
   const prof = carProfile(m); let topY = 1.4, side = 0.9; for (const [k, bn] of prof) { if (Math.abs(k * 0.25 - 0.2) < 0.4) topY = Math.max(topY, bn.top); side = Math.max(side, bn.side); }
   const red = new T.MeshBasicMaterial({ color: 0x5a1010 }), blu = new T.MeshBasicMaterial({ color: 0x101a5a }), bar = new T.Group();
   const r = new T.Mesh(new T.BoxGeometry(0.55, 0.14, 0.3), red), bl = new T.Mesh(new T.BoxGeometry(0.55, 0.14, 0.3), blu); r.position.x = -0.3; bl.position.x = 0.3; bar.add(r, bl); bar.position.set(0, topY + 0.08, 0.2); m.userData.chassis.add(bar);
   for (const sd of [-1, 1]) { const t = sidePanel((g, w, h) => { g.fillStyle = '#1f3a7a'; g.font = '700 ' + Math.round(h * 0.78) + 'px "Barlow Condensed", Arial Narrow, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('POLICE', w / 2, h * 0.55); }, 1.6, 0.34, false); t.position.set(sd * (side + 0.02), 0.95, 0.1); t.rotation.y = sd * Math.PI / 2; m.userData.chassis.add(t); }
-  m.userData.lbar = { red, blu }; scene.add(m); return m;
+  m.userData.lbar = { red, blu };
 }
 function newPcar(id, x, z, yaw, patrol) { const c = { id, m: makePoliceCar(), x, z, y: groundAt(x, z, CITY.y + 3), yaw, sp: 0, home: [x, z, yaw], st: 'parked', crew: 0, hp: 160, patrol, stuck: 0, rev: 0, light: false }; c.m.position.set(c.x, c.y, c.z); c.m.rotation.y = yaw; PCARS.push(c); return c; }
 function dmgPoliceCar(c, d) {
@@ -5490,7 +5545,7 @@ function atkFrame(dt) {
   for (const r of NET.rem.values()) { const q = r.ak; if (!r.init || !q || q[0] !== R) { bagOn(r.mesh, 0); continue; }
     if (q[6] > 0 && (!st || q[6] < st.t || q[6] === st.t && String(r.id) < String(NET.me))) st = { x: q[3], z: q[4], yaw: q[5] / 100, t: q[6], by: r.id, k: [null, 'frz', 'oil', 'dmg'][q[7]] || null };
     if (q[1] & 2) open = true; if (q[1] & 16) done = true; taken |= q[2]; bagOn(r.mesh, q[1] & 16 ? 0 : bits(q[2])); }
-  if (el >= ATK_END) { ATK.vis = false; ATK.m.visible = false; ATK.dropM.visible = false; for (const m of ATK.bagM) m.visible = false; $('atkHud').hidden = true; $('atkP').hidden = true; bagOn(playerModel, 0); for (const q of ATK.sol) q[0] = q[1] = 1e6; return; }
+  if (el >= ATK_END) { if (ATK.game) { atkCancel(); toast("Time's up. The truck's been recovered"); } ATK.act = null; ATK.vis = false; ATK.m.visible = false; ATK.dropM.visible = false; for (const m of ATK.bagM) m.visible = false; $('atkHud').hidden = true; $('atkP').hidden = true; bagOn(playerModel, 0); for (const q of ATK.sol) q[0] = q[1] = 1e6; return; }
   if (st && !ATK.stop) { ATK.stop = st; if (st.by !== 'me') { toast('Someone stopped the armored truck'); if (st.k) { ATK.fx = st.k; ATK.fxT = Math.max(0, (NET.now() - st.t) / 1000); } } }
   else if (st && ATK.stop && st.t < ATK.stop.t) ATK.stop = st;
   if (open && !ATK.open) { ATK.open = true; if (!(ATK.flags & 2)) toast('The truck doors are open'); }
@@ -5824,6 +5879,7 @@ addEventListener('keydown', e => {
   if (mapOpen && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) { e.preventDefault(); if (!e.repeat) gpsWaypoint(); return; }   // map open: Enter or Space drops a waypoint at the crosshair
   if (SIT.on && !e.repeat && tvKey(e)) { e.preventDefault(); return; }
   if (VCH.on && VCH.on.id === 'club') { const m = { ArrowLeft: 0, KeyA: 0, ArrowUp: 1, KeyW: 1, ArrowDown: 2, KeyS: 2, ArrowRight: 3, KeyD: 3 }[e.code]; if (m !== undefined) { e.preventDefault(); if (!e.repeat) venArrow(m); return; } if (e.code === 'Escape') { venEnd(false); return; } }
+  if (MM.on) { e.preventDefault(); if (!e.repeat) morphKey(e); return; }   // the Copycat morph menu takes the keys while open
   if (ORB.on) { e.preventDefault(); if (e.code === 'Escape') orbClose(); else if (!e.repeat && (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyF')) orbFire(); else keys[e.code] = true; return; }
   if (CAS.on) { e.preventDefault(); if (mapOpen) { if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyM')) toggleMap(false); return; } if ($('tools').classList.contains('open')) { if (!e.repeat && e.code === 'Escape') menuOpen(false); return; } casKey(e); return; }   /* the map over a table: Esc/M close it, nothing plays behind it */
   if (SHOP.on) { e.preventDefault(); if (e.repeat) return; if (e.code === 'ArrowUp' || e.code === 'KeyW') shopMove(-1); else if (e.code === 'ArrowDown' || e.code === 'KeyS') shopMove(1); else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') shopPick(); else if (e.code === 'Backspace' || e.code === 'Escape' || e.code === 'KeyF') shopBack(); return; }   // the shop menu has the keyboard while it is open
@@ -5844,6 +5900,7 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyX' && (CAR.heli || CAR.blick)) fireMissile();
   if (e.code === 'KeyZ') toggleFoot();
   if (e.code === 'KeyV' && CAR.foot && !e.repeat) GUN.ads = true;       // hold V to aim, like the right mouse button
+  if (e.code === 'KeyV' && isCopycat()) morphOpen();
   if (CAR.foot && /^Digit\d$/.test(e.code)) { const d = +e.code.slice(5), i = (e.shiftKey && d >= 1 && d <= 8) ? 9 + d : GUNSLOT[(d + 9) % 10]; if (OWN.has(i)) setGun(i); else toast(GUNS[i].name + ': buy it at Iron Works in the mall'); }
   if (e.code === 'KeyB' && CAR.foot) homeStore();
   if (e.code === 'KeyY' && CAR.foot) drillToggle();
@@ -5958,6 +6015,7 @@ function readInput(dt) {
   if (CAS.on) { if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !gpPrev[i]; casPad(ed); gpPrev = gp.buttons.map((q, i) => B(i)); } inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (gp && SHOP.on) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !gpPrev[i]; if (ed(12)) shopMove(-1); if (ed(13)) shopMove(1); if (ed(0)) shopPick(); if (ed(1)) shopBack(); gpPrev = gp.buttons.map((q, i) => B(i)); }
   if (SIT.on || MINE.game || ATK.game) { if (gp) (ATK.game ? atkPad : MINE.game ? minePad : tvPad)(gp); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
+  if (MM.on) { if (gp) morphPad(gp); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (ORB.on) { if (gp) orbPad(gp); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (SHOP.on) { inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   if (gp && HACK.on) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)); hackPad(i => B(i) && !gpPrev[i]); gpPrev = gp.buttons.map((q, i) => B(i)); }
@@ -5977,6 +6035,7 @@ function readInput(dt) {
       if (PLACE.on && CAR.foot) { if (edge(0)) placeIt(); if (edge(4)) PLACE.yaw += 0.2618; if (edge(5)) PLACE.yaw -= 0.2618; }
       else if (B(0)) { if (CAR.foot || CAR.jet || CAR.plane || CAR.heli || CAR.ufo) gpJump = true; else hb = 1; }
       if (edge(1)) { if (PLACE.on) cancelPlace(); else toggleFoot(); }                                      // B: in and out
+      if (edge(11) && !CAR.foot && isCopycat()) morphOpen();                                              // R3 while driving the Copycat: shapeshift
       if (edge(3)) { if (PLACE.on) homeStore(); else nextCam(); }                                         // Y: camera
       if (edge(2)) { if (CAR.heli || CAR.blick) fireMissile(); else if (CAR.ufo) { setBeam(!beamOn); toast(beamOn ? 'Stasis beam on' : 'Beam off'); } }
       gpFire = CAR.foot && (B(2) || rt > 0.5); if (CAR.foot && rt > 0.5) thr = keys.KeyW || touch.g ? 1 : Math.max(0, -ly);          // on foot the right trigger shoots instead of walking
@@ -6065,7 +6124,7 @@ function setHull() {
   else if (CAR.ufo) { c.push([0, 0, 3.2]); HULL.W = 3.2; HULL.L = 3.2; }
   else if (CAR.heli) { c.push([0, 1.6, 1.2], [0, 0.2, 1.25], [0, -1.2, 1.2], [0, -3.3, 0.55], [0, -4.8, 0.55], [0, -6.3, 0.6]); HULL.W = 1.25; HULL.L = 2.8; }
   else if (CAR.plane) { for (const f of [3.2, 1.8, 0.4, -1.0, -2.4, -3.2]) c.push([0, f, 0.75]); for (const l of [1.5, 2.9, 4.3, 5.0]) c.push([l, 1.1, 0.8], [-l, 1.1, 0.8]); c.push([1.4, -3.3, 0.5], [-1.4, -3.3, 0.5]); HULL.W = 1.4; HULL.L = 3.9; HULL.own = [-2.4, 0, 2.4]; }
-  else { const W = t === 'muscle' ? 1.13 : t === 'suv' || t === 'pickup' ? 0.98 : 0.96, L = t === 'muscle' ? 2.55 : 2.25, e = L - W;
+  else { const W = t === 'muscle' ? 1.13 : t === 'truck' ? 1.25 : t === 'suv' || t === 'pickup' ? 0.98 : 0.96, L = t === 'muscle' ? 2.55 : t === 'truck' ? 3.9 : 2.25, e = L - W;
     for (let i = 0; i < 5; i++) c.push([0, -e + i * e / 2, W]); for (const a of [-1, 1]) for (const b of [-1, 1]) c.push([a * (W - 0.12), b * (L - 0.12), 0.12]);
     HULL.W = W; HULL.L = L; HULL.own = [-e, 0, e]; HULL.rot = true; HULL.k2 = (L * L + W * W) / 3; }
   HULL.sum = HULL.W + 1.0;
@@ -6606,9 +6665,11 @@ function netTag(r) {                                // name tag: text drawn to a
   g.fillStyle = r.color; g.fillText(r.name, 128, 28, 240); r.tag.material.map.needsUpdate = true;   // the name stays in the player's own colour
 }
 function netBuild(r, carId) {                       // (re)build the remote vehicle model when its owner changes car
+  ccRemote(r, carId);                                 // a Copycat changing shape: a puff where they are
   if (r.mesh) { scene.remove(r.mesh); r.mesh.traverse(o => { if (o.geometry && o.geometry !== flameGeo) o.geometry.dispose(); }); }
   const c = CARS.find(q => q.id === carId) || CARS[1]; r.carId = carId; r.car = c;
   const lk = !c.foot && r.cv ? r.cv : null; r.mesh = makeCar(c.type, c.foot ? r.color : lk && lk.wrap || c.color, false, lk ? 2 : false, c.foot ? Object.assign({}, r.fit, { egg: eggKey(r.name) }) : null); if (lk) applyLook(r.mesh, c, lk); r.hat = r.color; r.mesh.children.filter(m => m.material === beamPoolMat).forEach(m => r.mesh.remove(m));
+  if (c.police) policeDress(r.mesh);
   r.halfLen = r.mesh.userData.halfLen; r.mesh.rotation.order = 'XYZ'; r.ice = null;
   r.tgt = { player: true, r, mode: 0, type: c.type, halfLen: r.halfLen, get live() { return !!(r.pres && r.pres.rd !== 1 && r.pres.w !== 1); }, get foot() { return !!(r.car && r.car.foot); }, get x() { return r.pred.x; }, get y() { return r.pred.y; }, get wz() { return r.pred.z; } };   // lets freeze missiles lock on to this player
 }
@@ -7573,6 +7634,7 @@ const cockpitFor = c => !c.heli && !c.plane && !c.ufo && !c.foot && c.id !== 'ho
 const eyeOf = () => RIDE ? [0.42, 1.22, 0.28] : CAR.foot ? [0, 1.68, -0.16] : CAR.heli ? [0, 1.5, -2.8] : CAR.plane ? [0, 2.12, -2.6] : CAR.ufo ? [0, 2.05, 0] : CAR.type === 'suv' || CAR.type === 'pickup' ? [-0.42, 1.44, 0.2] : [-0.42, 1.27, 0.3];
 function vehUI() {
   for (const k of ['jet', 'plane', 'ufo', 'heli', 'blick', 'foot', 'nos']) for (const el of document.querySelectorAll('.' + k + '-only')) el.hidden = !CAR[k];
+  for (const el of document.querySelectorAll('.cc-only')) el.hidden = !isCopycat();
   root.dataset.veh = CAR.foot ? 'foot' : CAR.plane ? 'plane' : CAR.ufo ? 'ufo' : CAR.heli ? 'heli' : CAR.jet ? 'jet' : 'car';
   $('ammo').hidden = !(CAR.heli || CAR.blick || CAR.foot); setHull();
 }
@@ -8100,6 +8162,7 @@ function runFrame(now, dt, last0, draw) {
 
   if (!inSpace(P.x)) { planChunks(P.x, P.z, false); pumpChunks(5); } updateRoads(P.z, false);
   lodFrame(); if (GRASS) GRASS.frame(dt); footFrame(dt); peopleFrame(dt); moneyFrame(dt); shopFrame(dt); casinoFrame(dt); heistFrame(dt); gasFrame(dt); policeFrame(dt); homeFrame(dt); bunkFrame(dt); strikeFrame(dt); moonFrame(dt); tvFrame(dt); atkFrame(dt); xFrame(dt); bloodFrame(dt); stepRockets(dt); remoteBooms(); wantedHud(); updateSmoke(dt); updatePlaces(dt); updateBeam(); bleedTick(dt); updateMissiles(dt); netUpdate(dt); netSend();
+  morphFrame(dt);                                    // the Copycat: morph effect, menu, its touch button and the disguise perks
   if (playerModel.userData.ice) playerModel.userData.ice.visible = P.frozenT > 0; else if (P.frozenT > 0) { const ft = CAR.foot, im = new T.Mesh(ft ? new T.BoxGeometry(1.15, 2.15, 1.15) : new T.BoxGeometry(2.6, 2, 5.2), iceMat); im.position.y = ft ? 1.05 : 1; im.renderOrder = 2; playerModel.add(im); playerModel.userData.ice = im; }
   if (!respawning) {
     if (auto && Math.abs(P.z) > REND - 45) respawn(true);                                   // auto-drive turns round at the harbours
@@ -8137,6 +8200,136 @@ function runFrame(now, dt, last0, draw) {
   }
 }
 window.__drive = { MALLP, MALLI, mallNext, mallNav, mallClear, mallGo, SHOPDEF, CAS, CASL, pkPress, pkSize, casCsOk, pkEval, pkPack, pkUnpack, pkValid, casSit, casLeave, casAct, casBet, casPlace, casClear, casFocus, casNumStep, casBack, casBetsOk, rlNum, bcDeal, casEnc, casSeat, casLoad, bjHand, bjDealer, bjPay, SHOPS, openShop, closeShop, shopPick, mallAlarm, shopNear: () => SHOPNEAR, boardStep, unloadCar, stepPcar, worldHit, rend: () => renderer, atkRay, xNpc, dmgNpc, modStock, gaKey, XCOOL, GM, gunMesh, wIcon, QS, cycleGun, sun, chunks, teleport, keys, PK: () => VEN.pk, SKYG: () => SKYG, SKY, VSTART, XHEISTS: () => XHEISTS, xHeistDone, setTodRaw: v => { tod = v; }, LSTN, XVEN, VCH, venKey, venStart, venEnd, venArrow, POI, xTrig, XP, XG, XNET, XS, XUN, XAM, XC, XFX, xSelf, xFx, xSt, xTargets, xRay, xUnlock, xSave, VEN, xFrame, ATKx: () => ATK, roofAt, ROOFG, ri: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, tex: renderer.info.memory.textures, progs: renderer.info.programs.length }), wreckOut, getIn, getOut, actorHitBy, hurtActor, ATK, atkStartNow, atkHit, atkPress, atkKey, atkCancel, atkWin: () => atkDoorsDone(true), atkFail: () => atkDoorsDone(false), atkGrab, atkDeliver, atkPos, ATK_DROP, MINE, ORES, LSTN, SIT, TVP, moonKey, mineStart, mineStrike, sitDown, standUp, tvCmd, drillToggle, craterAt, crimeKill, RUNHIT, dispatch, STRIKES, ORB, SAT, BUNK, BUNKI, bunkGo, orbOpen, orbFire, addStrike, buySat, NZ, shopStock, closeShop, HOUSES, HOME, PLACE, FURN, homeKey, homeStore, placeIt, cancelPlace, startPlace, REMPC: () => REMPC, coverCam, camShot, cashierHit, camLive, WANTED, PSTN, PCARS, wantedAtLeast, clearWanted, GS, crackSafe, POSE, H, BNK, BANKI, bankZone: () => BANKZONE, bankDoor: () => BANKDOOR, drop: () => DROP, heistSnap, hackGate, gateNear: () => GATENEAR, openShop, FIT, ATT, UPG, DEC, WARD, applyUpg, carLook, tgtCar, rebuildWalker, mallAlarm, cops: () => ACT.filter(a => a.cop), OWN, ROCK, ARM, ROCKETS: () => ROCKETS, BOOMS: () => BOOMS, shopPick, shopMove, SHOPS, SHOP, openShop, shopNear: () => SHOPNEAR, REMCASHN: () => REMCASH.size, MONEY, CASH, ATMS, HACK, tryRob, hackKey, dropCash, addCash, atmNear: () => ATMNEAR, cam: () => camera, fovNow: () => camera.fov, ACT, PEOPLE, REMA, exitDriver, spawnActor, pedAt, MALLI, door: () => MALLDOOR, SP, SPC, MOON, TR, trSample, HULL, PH, mesh: () => playerMesh, AIM, HP, GUN, toggleFoot, fireGun, setGun, damage, park: () => PARK, ride: () => RIDE, LB, NET, DTMAX, tick: dt => runFrame(performance.now(), dt, performance.now() - dt * 1000, false), draw: () => { renderer.shadowMap.needsUpdate = true; present(); }, GFXQ: () => GFXQ, LOW: () => ({ LOWPC, LIGHT, coarse, touchMode, lowS, prCap, lowDone, lowWarm, pr: renderer.getPixelRatio(), h: renderer.domElement.height, aa: renderer.getContextAttributes().antialias, alpha: renderer.getContextAttributes().alpha, shadow: renderer.shadowMap.enabled, cast: sun.castShadow }), npcs, present, lowCull: () => LOWCULL, POST: () => POST, noPost: () => { POST = null; }, scene: () => scene, ENVQ, P, npcs, setTod: v => { todFix = v; }, warp: z => { placeOnRoad(z, 1); camSnap = true; lastCC = null; planChunks(P.x, P.z, true); updateRoads(P.z, true); }, bridgeAt, hwAt, begin, setCar, rampAt, rampSide, groundAt, POI, lap, toggleMap, terrainH, CITY, travelTo, inCity, SUS, RW, BOXES, SOLIDS, unlock, UNL, setAuto, inp, PL, MSL, fireMissile, HC, onDeck, hcLX, hcLZ, setBeam, held: () => held, sim: secs => { for (let i = 0; i < secs * 120; i++) stepPlayer(1 / 120); }, autoSt: () => autoSt, plane: () => AIRPLANE, ufo: () => UFOSPOT, trailDist, car: () => CAR.id, sig: () => [sigNS(), sigEW(), sigT],  roadX, roadY, trailDist, touch, isTouch: () => touchMode, setTouchMode, foot: () => CAR.foot, prCap: () => prCap, camera, lockCands, carIndex: id => CARS.findIndex(c => c.id === id), startBleed, bleedTick, bloods, drops, FREEZE_T, BLEED_T, fireBlick, updateMissiles };
+/* ───────────── the Copycat: the jackpot car that shapeshifts ("Skin Deep" style morph menu) ─────────────
+   V, R3 on a controller or the Morph button on touch opens a grid of shapes: the police cruiser, traffic (sedan, SUV, truck in any traffic
+   paint) and every vehicle in the game, secret ones too. Picking one makes you that vehicle: CAR becomes its CARS entry, so its model,
+   handling and abilities (flying, missiles, jets, El Blick) all come along, and the network shows it like any car. MORPH.as remembers that
+   you are really the Copycat: dd-car stays 'copycat'. Getting out and back in keeps the shape, a wreck turns you back at the respawn and a
+   garage pick ends it. 3 s between morphs. As the cruiser the police take you for one of their own; as traffic they lose you sooner. */
+const MM = { on: false, items: [], hot: 0, built: false, q: [], cdShown: -1, stk: 0, ew: 0, eh: 0, et: '' }, MORPH_COOL = 3;
+const MTH = { rt: null, sc: null, cam: null, buf: null, cv: null, img: null, cache: new Map(), W: 160, H: 100 };
+function isCopycat() { return !CAR.foot && (CAR.id === 'copycat' || !!MORPH.as); }
+function morphCanOpen() { return started && isCopycat() && HP.dead <= 0 && !mapOpen && !travelOpen && !$('tools').classList.contains('open') && !CAS.on && !SHOP.on && !HACK.on && !ORB.on && !SIT.on && !MINE.game && !ATK.game && !PLACE.on && !respawning; }
+function morphModel(id, ci) {                         // a stand-alone model of one shape (thumbnails; copycatModel for the prize wheel)
+  const c = CARS.find(q => q.id === id) || CARS.find(q => q.id === 'copycat'), m = makeCar(c.type, c.traffic ? NPC_COLS[ci | 0] || c.color : c.color, false, c.plane || c.heli || c.ufo ? false : 2); scene.remove(m);
+  m.children.filter(o => o.material === beamPoolMat).forEach(o => m.remove(o));
+  if (c.police) policeDress(m);
+  if (c.heli) { const rg = new GB(); for (let k = 0; k < 4; k++) { const a = k / 4 * TAU; rg.obox(Math.cos(a) * 2.9, -0.04, 0.04, Math.sin(a) * 2.9, Math.cos(a), Math.sin(a), 2.9, 0.17, cDark); } const rm = new T.Mesh(rg.geo(), carMat); rm.position.set(0, 3.08, 0); m.userData.chassis.add(rm); }
+  return m;
+}
+function copycatModel() { return morphModel('copycat'); }   // a fresh THREE.Group of the true form (not added to any scene)
+function mmThumb(id, ci) {                            // each shape is drawn once into a small picture, then kept as a data URL
+  const c = CARS.find(q => q.id === id), key = id + (c && c.traffic ? ':' + (ci | 0) : ''); if (MTH.cache.has(key)) return MTH.cache.get(key);
+  let url = '';
+  try {
+    const W = MTH.W, H = MTH.H;
+    if (!MTH.rt) { MTH.rt = new T.WebGLRenderTarget(W, H); MTH.rt.texture.encoding = renderer.outputEncoding; MTH.sc = new T.Scene(); MTH.sc.add(new T.HemisphereLight(0xffffff, 0x4a4660, 0.95)); const d = new T.DirectionalLight(0xffffff, 0.85); d.position.set(-5, 9, -4); MTH.sc.add(d);
+      MTH.cam = new T.PerspectiveCamera(26, W / H, 0.5, 60); MTH.cam.position.set(-7.2, 4.2, -8.4); MTH.cam.lookAt(0, -0.1, 0); MTH.buf = new Uint8Array(W * H * 4); MTH.cv = document.createElement('canvas'); MTH.cv.width = W; MTH.cv.height = H; MTH.img = MTH.cv.getContext('2d').createImageData(W, H); }
+    const m = morphModel(id, ci), box = new T.Box3().setFromObject(m), sz = box.getSize(new T.Vector3()), ctr = box.getCenter(new T.Vector3()), k = 4.4 / Math.max(sz.x, sz.z, sz.y * 1.6);
+    m.scale.setScalar(k); m.position.set(-ctr.x * k, -ctr.y * k, -ctr.z * k); MTH.sc.add(m);
+    const prevT = renderer.getRenderTarget(), pc = renderer.getClearColor(new T.Color()), pa = renderer.getClearAlpha();
+    renderer.setRenderTarget(MTH.rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(MTH.sc, MTH.cam); renderer.readRenderTargetPixels(MTH.rt, 0, 0, W, H, MTH.buf); renderer.setRenderTarget(prevT); renderer.setClearColor(pc, pa);
+    const d = MTH.img.data; for (let y = 0; y < H; y++) d.set(MTH.buf.subarray((H - 1 - y) * W * 4, (H - y) * W * 4), y * W * 4);   // the GPU's rows run bottom up
+    MTH.cv.getContext('2d').putImageData(MTH.img, 0, 0); url = MTH.cv.toDataURL('image/png');
+    MTH.sc.remove(m); m.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map) o.material.map.dispose(); });
+  } catch (e) { url = ''; }                           // no picture: the card still shows its name
+  MTH.cache.set(key, url); return url;
+}
+function mmBuild() {
+  const body = $('mmBody'); body.textContent = ''; MM.items = [];
+  const card = (g, id, label) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mmC'; const im = document.createElement('img'); im.alt = ''; const t = document.createElement('span'); t.textContent = label; b.append(im, t);
+    b.addEventListener('click', e => { e.preventDefault(); morphPick(id); }); g.appendChild(b); MM.items.push({ el: b, id, im, key: '' }); };
+  const sec = (title, list) => { const h = document.createElement('div'); h.className = 'mmSec'; h.textContent = title; const g = document.createElement('div'); g.className = 'mmGrid'; body.append(h, g); for (const [id, label] of list) card(g, id, label); };
+  sec('Street', [['copycat', 'True form'], ['cop', 'Police'], ['tsedan', 'Sedan'], ['tsuv', 'SUV'], ['ttruck', 'Truck']]);
+  const sw = document.createElement('div'); sw.className = 'mmSw'; const lb = document.createElement('em'); lb.textContent = 'Traffic paint'; sw.appendChild(lb); body.appendChild(sw);
+  NPC_COLS.forEach((col, k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mmS'; b.style.background = col; b.setAttribute('aria-label', 'Traffic paint ' + (k + 1)); b.addEventListener('click', e => { e.preventDefault(); morphPaint(k); }); sw.appendChild(b); MM.items.push({ el: b, sw: k }); });
+  sec('Every vehicle', CARS.filter(c => !c.hidden && !c.foot && c.id !== 'copycat').map(c => [c.id, c.name]));
+  MM.built = true;
+}
+function mmRefresh() {                                // which card is you, which is highlighted, and queue any missing pictures
+  const cur = MORPH.as || 'copycat';
+  MM.items.forEach((it, i) => { it.el.classList.toggle('hot', i === MM.hot);
+    if (it.sw !== undefined) { it.el.classList.toggle('on', it.sw === MORPH.col); return; }
+    const c = CARS.find(q => q.id === it.id), key = it.id + (c.traffic ? ':' + MORPH.col : ''); it.el.classList.toggle('on', it.id === cur && (!c.traffic || MORPH.asCol === MORPH.col)); it.el.classList.toggle('cool', MORPH.cool > 0 && it.id !== cur);
+    if (it.key !== key) { it.key = key; if (MTH.cache.has(key)) it.im.src = MTH.cache.get(key); else { it.im.removeAttribute('src'); if (!MM.q.includes(it)) MM.q.push(it); } } });
+}
+function morphOpen(v) {
+  if (v === false || (v === undefined && MM.on)) { if (!MM.on) return; MM.on = false; $('morph').hidden = true; return; }
+  if (!morphCanOpen()) return;
+  if (!MM.built) mmBuild();
+  const cur = MORPH.as || 'copycat'; MM.hot = Math.max(0, MM.items.findIndex(it => it.id === cur)); MM.cdShown = -1;
+  MM.on = true; $('morph').hidden = false; touchReset(); mmRefresh(); mmCd();
+  const h = MM.items[MM.hot]; if (h && h.el.scrollIntoView) h.el.scrollIntoView({ block: 'nearest' });
+}
+function mmCd() { const n = MORPH.cool > 0 ? Math.ceil(MORPH.cool) : 0; if (n === MM.cdShown) return; MM.cdShown = n; $('mmCd').textContent = n ? 'Recharging ' + n + ' s' : (MORPH.as ? 'You are: ' + CAR.name : 'True form'); if (MM.on) mmRefresh(); }
+function morphPaint(k) { MORPH.col = clamp(k | 0, 0, NPC_COLS.length - 1); const i = MM.items.findIndex(it => it.sw === MORPH.col); if (i >= 0) MM.hot = i; mmRefresh(); }
+function morphPick(id) {
+  const c = CARS.find(q => q.id === id); if (!c) return;
+  const cur = MORPH.as || 'copycat'; if (id === cur && (!c.traffic || MORPH.asCol === MORPH.col)) { morphOpen(false); return; }
+  if (MORPH.cool > 0) { toast('Shapeshift recharging: ' + Math.ceil(MORPH.cool) + ' s'); return; }
+  morphOpen(false); morphTo(id);
+}
+function morphTo(id, quiet) {                         // become CARS[id]; keeps your health share, place and speed
+  const i = CARS.findIndex(c => c.id === id); if (i < 0 || CAR.foot || !(CAR.id === 'copycat' || MORPH.as)) return false;
+  const ratio = HP.max ? clamp(HP.v / HP.max, 0.01, 1) : 1, vx = P.vx, vy = P.vy, vz = P.vz, air = P.air || P.y - P.gy > 3, sp = Math.hypot(vx, vz);
+  MORPH.busy = true; MORPH.as = id === 'copycat' ? null : id; MORPH.asCol = MORPH.col;
+  try { setCar(i); } finally { MORPH.busy = false; }
+  HP.v = Math.max(1, Math.round(HP.max * ratio)); P.vx = vx; P.vz = vz; if (!CAR.heli && !CAR.ufo) P.vy = vy;
+  if (CAR.plane && (air || sp > 15)) { P.throttle = 1; P.fwd = 1; }    // already moving: the aircraft keeps flying
+  if (!quiet) { MORPH.cool = MORPH_COOL; MORPH.fx = 1; morphPuff(P.x, P.y, P.z); morphSound(); toast(MORPH.as ? 'Shapeshift: ' + CAR.name : 'Copycat: true form'); }
+  return true;
+}
+function morphPuff(x, y, z) { for (let k = 0; k < 6; k++) puffAt(x, y + 0.5 + k * 0.25, z, k % 3 === 0 ? 0xf3dcff : k % 3 === 1 ? 0xcdeeff : 0xffffff); }
+function morphSound() {
+  if (!AC || !soundOn) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle';
+  o.frequency.setValueAtTime(200, t); o.frequency.exponentialRampToValueAtTime(1400, t + 0.26); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.11, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.4);
+}
+function ccRemote(r, carId) {                         // another player's Copycat changed shape: a puff where they are
+  const c = CARS.find(q => q.id === carId); if (c && (c.id === 'copycat' || c.morph)) r.cc = true;
+  if (r.cc && r.mesh && r.carId && r.carId !== carId && carId !== 'foot' && r.carId !== 'foot') { morphPuff(r.pos.x, r.pos.y, r.pos.z); r.morphs = (r.morphs || 0) + 1; }
+}
+function mmMove(dx, dy) {                             // spatial: the nearest card that way
+  const cur = MM.items[MM.hot]; if (!cur) return; const a = cur.el.getBoundingClientRect(), ax = a.left + a.width / 2, ay = a.top + a.height / 2; let best = -1, bs = 1e9;
+  MM.items.forEach((it, i) => { if (i === MM.hot) return; const r = it.el.getBoundingClientRect(), ex = r.left + r.width / 2 - ax, ey = r.top + r.height / 2 - ay, along = dx ? ex * dx : ey * dy, across = Math.abs(dx ? ey : ex);
+    if (along < 4) return; const sc = along + across * (dx ? 3 : 0.6); if (sc < bs) { bs = sc; best = i; } });
+  if (best < 0) return; MM.hot = best; mmRefresh(); const el = MM.items[best].el; if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+}
+function mmActivate() { const it = MM.items[MM.hot]; if (!it) return; if (it.sw !== undefined) morphPaint(it.sw); else morphPick(it.id); }
+function morphKey(e) {
+  const c = e.code;
+  if (c === 'Escape' || c === 'KeyV' || c === 'KeyM' || c === 'Backspace') morphOpen(false);
+  else if (c === 'ArrowLeft' || c === 'KeyA') mmMove(-1, 0); else if (c === 'ArrowRight' || c === 'KeyD') mmMove(1, 0);
+  else if (c === 'ArrowUp' || c === 'KeyW') mmMove(0, -1); else if (c === 'ArrowDown' || c === 'KeyS') mmMove(0, 1);
+  else if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') mmActivate();
+  else { const m = /^(?:Digit|Numpad)([1-9])$/.exec(c); if (m) { const cards = MM.items.filter(it => it.id); const it = cards[+m[1] - 1]; if (it) morphPick(it.id); } }   // 1-9: the first nine shapes
+}
+function morphPad(gp) {                               // D-pad (or a flick of the left stick) moves, A picks, B or R3 closes
+  const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !gpPrev[i];
+  if (ed(1) || ed(11) || ed(8)) morphOpen(false); else if (ed(0)) mmActivate();
+  else if (ed(14)) mmMove(-1, 0); else if (ed(15)) mmMove(1, 0); else if (ed(12)) mmMove(0, -1); else if (ed(13)) mmMove(0, 1);
+  else { const x = gp.axes[0] || 0, y = gp.axes[1] || 0, m = Math.max(Math.abs(x), Math.abs(y)); if (m < 0.3) MM.stk = 0; else if (m > 0.65 && !MM.stk) { MM.stk = 1; if (Math.abs(x) > Math.abs(y)) mmMove(Math.sign(x), 0); else mmMove(0, Math.sign(y)); } }
+  gpPrev = gp.buttons.map((q, i) => B(i));
+}
+function morphFrame(dt) {
+  if (MORPH.cool > 0) MORPH.cool = Math.max(0, MORPH.cool - dt);
+  if (MORPH.fx > 0) { MORPH.fx = Math.max(0, MORPH.fx - dt / 0.45); const q = MORPH.fx, w = q * Math.cos((1 - q) * 14); playerMesh.scale.set(1 + 0.3 * w, 1 - 0.45 * w, 1 + 0.3 * w); }   // squash, then wobble back
+  else if (playerMesh.scale.y !== 1) playerMesh.scale.set(1, 1, 1);
+  if (MORPH.as && HP.dead > 0 && !CAR.foot) MORPH.wreck = true;                       // wrecked in disguise: you come back as the Copycat
+  if (MORPH.wreck && HP.dead <= 0 && !CAR.foot) { MORPH.wreck = false; if (MORPH.as) morphTo('copycat', true); }
+  if (MM.on) { if (!morphCanOpen()) morphOpen(false); else { mmCd(); if (MM.q.length) { const it = MM.q.shift(), c = CARS.find(q => q.id === it.id), url = mmThumb(it.id, c.traffic ? MORPH.col : 0); if (it.key === it.id + (c.traffic ? ':' + MORPH.col : '')) { if (url) it.im.src = url; } } } }   // one new picture a frame
+  if (!CAR.foot && WANTED.lv > 0) { const now = NET.now(), unseen = (now - WANTED.seenT) / 1000, since = (now - WANTED.crimeT) / 1000;
+    if (CAR.police && unseen > 3 && since > 3) clearWanted(false);                              // the cruiser: pursuers lose you in a few seconds
+    else if (CAR.traffic && since > 6 && unseen > LOSE[WANTED.lv] * 0.4) clearWanted(false); }  // traffic: you blend in sooner
+  if (CAR.type === 'truck' && playerModel.userData.wheels.length > 5) { const W = playerModel.userData.wheels; W[4].m.rotation.x = W[2].m.rotation.x; W[5].m.rotation.x = W[3].m.rotation.x; }
+  const b = $('tMorph'), ex = $('tExit'), show = touchMode && isCopycat() && !MM.on && !ex.hidden && started && HP.dead <= 0;   // touch: Morph sits left of Get out
+  if (b.hidden === show) b.hidden = !show;
+  if (show && (MM.ew !== innerWidth || MM.eh !== innerHeight || MM.et !== ex.style.top)) { MM.ew = innerWidth; MM.eh = innerHeight; MM.et = ex.style.top; const r = ex.getBoundingClientRect(); b.style.top = Math.round(r.top) + 'px'; b.style.right = Math.round(innerWidth - r.left + 8) + 'px'; }
+}
+$('tMorph').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); morphOpen(); });
+$('mmX').addEventListener('click', e => { e.preventDefault(); morphOpen(false); });
+$('morph').addEventListener('click', e => { if (e.target === e.currentTarget) morphOpen(false); });
+Object.assign(window.__drive, { CARS, pm: () => playerModel, witnessed, MORPH, MM, MTH, morphOpen, morphTo, morphPick, morphPaint, isCopycat, copycatModel, morphModel, mmThumb });   // the Copycat (see below)
 requestAnimationFrame(frame);
 })();
 </script>
@@ -8420,7 +8613,7 @@ window.DD_ADS_CONFIG = {
   const note = t => { st.log.push(t); if (st.log.length > 30) st.log.shift(); };
   const vis = id => { const el = $(id); if (!el || el.hidden) return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
   function busy() {                                          // never over the YouTube TV, a heist, the armored truck job or another timed screen
-    if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel'].some(vis)) return true;
+    if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel', 'morph'].some(vis)) return true;   /* GitHub-only: 'morph' = the Copycat shapeshift menu */
     let A = null; try { A = window.__drive && (window.__drive.ATK || (window.__drive.ATKx && window.__drive.ATKx())); } catch (e) { A = null; }
     try { const C = window.__drive && window.__drive.CAS; if (vis('cas') || (C && (C.on || C.want))) return true;   // the casino panel is open or you hold a seat
       const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // an open bet is on a table (a blackjack hand, or roulette/baccarat chips locked in escrow: all games keep it in dd-casino 'open')

@@ -197,6 +197,15 @@ def main():
             cur['end'] = i; hunks.append(cur); cur = None
         elif cur:
             cur[cur['side']].append(s)
+    # the base side of each hunk (same hunks, diff3 style) to tell 'artifact edited a GitHub line' from 'artifact only added a
+    # line next to one' and from 'the two sides differ only in a comment'
+    m3, _ = merge(o, b, t, 'diff3'); bases = []; cur = None
+    for s in m3.split('\n'):
+        if s.startswith('<<<<<<< GITHUB(ours)'): cur = None
+        elif s.startswith('||||||| base'): cur = []
+        elif s == '=======' and cur is not None: bases.append(cur); cur = None
+        elif cur is not None: cur.append(s)
+    nocom = lambda L: [re.sub(r'\s*(//.*|/\*.*?\*/)\s*$', '', x).rstrip() for x in L]
     mk_all = cfg['markers']
     # the draft IS the artifact version main already merged (tools/last_merged_base.txt): its conflicts were resolved by hand on main
     already = False
@@ -214,9 +223,20 @@ def main():
         gh = [s.strip()[:100] for s in h['ours'] if 'GitHub-only' in s]
         msg = 'conflict %d at merged line %d-%d, in %s: %d GitHub line(s) vs %d artifact line(s)' % (
             n, h['start'] + 1, h['end'] + 1, enclosing(ml, h['start'] - 1), len(h['ours']), len(h['theirs']))
-        if hit or gh:
+        bs = bases[n - 1] if len(bases) == len(hunks) else None
+        th = h['theirs']; k = len(bs) if bs is not None else -1
+        it = iter(th); pure_add = bs is not None and len(th) > k and all(x in it for x in bs)   # base lines kept in order, only insertions
+        if bs is not None and nocom(h['ours']) == nocom(th):
+            msg += '\n      the two sides differ only in comments: keep the GitHub side (resolution: ours).'
+        elif pure_add:
+            msg += ('\n      the artifact did NOT edit these GitHub lines; it only ADDED %d new line(s) right next to them '
+                    '(resolution: keep both). To avoid the hunk, leave at least one unchanged line between your new lines and '
+                    "GitHub's." % (len(th) - k))
+        elif hit or gh:
             msg += ('\n      the GitHub side of this hunk holds GitHub-only code (' + '; '.join(hit + gh)[:300] + ').'
                     '\n      Leave this line as it was in the previous artifact version, or move your change to its own line.')
+        if (hit or gh) and (pure_add or (bs is not None and nocom(h['ours']) == nocom(th))):
+            msg += '\n      (GitHub-only code on the GitHub side: ' + '; '.join(hit + gh)[:300] + ')'
         (HARD if not a.allow_conflicts and not already else WARN).append(msg)
 
     # (2) markers must survive the merge (ours-side resolution); lost only in the theirs-side resolution = conflict risk

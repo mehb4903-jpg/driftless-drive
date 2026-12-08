@@ -26,7 +26,7 @@ if [ -z "${URL:-}" ]; then
 fi
 echo "compat tests on $URL (quick=$QUICK)"
 TESTS=("load.js" "tv.js" "gps.js desktop" "overlap.js")
-[ $QUICK = 0 ] && TESTS+=("gps.js phone" "weaponbar.js" "import_refund.js" "account_refund.js" "freeze.js" "casino_import.js" "lowpc.js" "chromebook")
+[ $QUICK = 0 ] && TESTS+=("gps.js phone" "weaponbar.js" "import_refund.js" "account_refund.js" "freeze.js" "casino_import.js" "lowpc.js" "copycat.js" "chromebook")
 fail=0; summary=""
 for t in "${TESTS[@]}"; do
   log="$WORK/$(echo "$t" | tr ' /' '__').log"; start=$(date +%s)
