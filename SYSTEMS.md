@@ -767,3 +767,16 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - the button and timer are set inside the host's tick;
   - the test asserts that seat 3 is first to act.
   - V108 fails it at 60, 600 and 1200 ms (5 of 6 sentinels left); V109 and later pass.
+
+## V111: Copycat core, poker freeze fix, armored truck timeout fix
+- **Copycat** (`CARS` id `copycat`, secret; model branch `type === 'copycat'` in `makeCar`): a pearl "jelly bean" car that morphs.
+  - `MORPH = { as, col, busy, cool, fx, wreck }`: `as` is the CARS id you are shaped as (null = true form).
+  - Morph menu: keyboard V, touch Morph button, controller R3 (D-pad/A/B inside the menu). Shapes: cop car, traffic sedan/SUV/truck with paint, every `CARS` vehicle, true form. 3 s cooldown.
+  - `dd-car` stays `'copycat'` while morphed; getting out and back in keeps the shape; a wreck reverts at respawn.
+  - Cop shape perk: police ignore you. Other players see your shape (with a puff on each change).
+  - Hidden CARS entries for the morph shapes (`cop`, `tsedan`, `tsuv`, `ttruck`) don't show in the garage.
+  - Exports: a separate `Object.assign(window.__drive, {...})` line, including `copycatModel()`.
+  - Not obtainable yet: it becomes the prize wheel jackpot when the wheel ships. Still coming: Supersonic Jet (VTOL, cannon, homing missiles, flares, sonic boom), conditional Submarine/Speedboat entries.
+  - Tests: `copycat.js` (inputs, every shape, phone viewports, cooldown, map guard, cop perk), `copycat2.js` (two clients see shapes).
+- **casTable freeze guard (from the Export session):** ANY client whose frames stopped for more than 3 s sets `T.resumeT` and must listen 4 s before claiming, not only a frozen host: `if (T.lastNow && now - T.lastNow > 3000) { if (T.host === 'me') T.host = null; T.resumeT = now; }`. Fixes the rollback when a frozen non-host came back.
+- **Armored truck:** when the job time ran out (`el >= ATK_END`) mid-crack, `atkFrame` returned early before the lock-game code, so `#atkUI` stayed on screen and ignored input. That branch now calls `atkCancel()` (toast "Time's up") and clears `ATK.act`. Test `pi/atkend.js` fails on V110 and passes on V111.
