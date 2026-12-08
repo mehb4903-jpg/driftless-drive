@@ -8329,6 +8329,9 @@ function morphFrame(dt) {
 $('tMorph').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); morphOpen(); });
 $('mmX').addEventListener('click', e => { e.preventDefault(); morphOpen(false); });
 $('morph').addEventListener('click', e => { if (e.target === e.currentTarget) morphOpen(false); });
+$('tMorph').addEventListener('pointerdown', () => { MM.ghostT = performance.now(); });   /* GitHub-only: the Morph tap's own click lands on the menu it just opened (a card under the finger morphed you or closed it) */
+$('morph').addEventListener('pointerdown', () => { MM.ghostT = 0; }, true);   /* GitHub-only: a real tap in the menu starts with its own pointerdown, so only that leftover click is dropped */
+$('morph').addEventListener('click', e => { if (MM.ghostT) { MM.ghostT = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   /* GitHub-only */
 Object.assign(window.__drive, { CARS, pm: () => playerModel, witnessed, MORPH, MM, MTH, morphOpen, morphTo, morphPick, morphPaint, isCopycat, copycatModel, morphModel, mmThumb });   // the Copycat (see below)
 requestAnimationFrame(frame);
 })();

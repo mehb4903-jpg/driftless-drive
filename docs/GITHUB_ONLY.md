@@ -165,11 +165,18 @@ weapon bar / quick slots / HUD CSS (`#wbar`, `#qbar`, `.is-touch ...` media bloc
 | 1-7 | `#knob` 1, `#gpsBar` 2, `.is-touch #mapX` 2, `.is-touch #tExit` 4 (GitHub), `.is-touch #qbar` 4, `#fps` 5 (GitHub), `.is-touch .tools` 5, `#venHud` 6, `#venGame` 7 |
 | 20 | `#atkHud`, `#wbar` (40 on touch) |
 | 30-31 | `#toast` 30 (touch), `#plBar` 30, `#atkUI` `#mineUI` `#tvRemote`(GitHub) 31 |
-| 35-45 | `#orb` 35, `#shop` `#hack` 40, `#cas` 41, `#nflash` 45 |
+| 35-45 | `#orb` 35, `#morph` 38 (Copycat menu, artifact V111; opens only in a car, closes for map/casino/shop), `#shop` `#hack` 40, `#cas` 41, `#nflash` 45 |
+| 4 | `.is-touch #tMorph` (Copycat Morph button, placed left of `#tExit` in JS) |
 
 GitHub-only buttons in the HUD tool rows: `#bInstall`, `#bFull`, `#bGfx`, `#tExit`, `#gpsSet`, `#gpsClear`, `#tvRemote`.
 A new panel: use a z in the band of its peers, make it `hidden` by default, test 568x320 / 667x375 / 851x393 landscape on touch
 (`.is-touch`), and keep it clear of `#mini`, `#mainPlate`, `#qbar`, `#tExit` and the stick (`tests/compat/overlap.js` checks).
+
+### Copycat (V111) GitHub-only additions
+- `DDADS` `busy()` list includes `'morph'` (no ad while the morph menu is open).
+- Touch ghost-click guard: three tagged lines after `$('morph').addEventListener('click', ...)` (`MM.ghostT`): the click that
+  follows the Morph tap landed on a menu card under the finger (instant morph, or closed the menu). Keep them; if you fix this
+  in the artifact, tell the GitHub side so one copy is kept. Tests: `tests/compat/copycat.js`, `tests/compat/copycat_touch.js`.
 
 ## New multiplayer messages
 - Ride presence (there is no other channel GitHub relays reliably; `emit/on` exist but are unused so far). <= 64 top-level keys,
