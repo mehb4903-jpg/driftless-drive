@@ -1142,7 +1142,7 @@ const HWL = 1400, RW0 = 1250, RW1 = 2150;
 const MOON = { x: 24000, z: 0, R: 1700, base: 40, ALT: 520, EXIT: 620 }, GRAV = 22;
 /* The mall is bigger on the inside: its interior is a third far-off region, to the west. Walking up to the doors swaps you between them. */
 const BANKI = { x: -24000, z: 600, y: 60 }, inBank = (x, z) => x < -12000 && z > 300; let BANKDOOR = null, BANKZONE = null, DROP = null;
-const MALLI = { x: -24000, z: 0, y: 60 }, inMall = x => x < -12000; let MALLDOOR = null;
+const MALLI = { x: -24000, z: 0, y: 60 }, inMall = x => x < -12000; let MALLDOOR = null, CASDOOR = null, MALLX = null;
 /* the mall's plan (V99): two halls (x = X -/+ 26, 16 m wide) joined by an atrium in the middle, 24 units of 18 x 22 m in four rows of six
    (rows 0-1 on hall A's west/east side, 2-3 on hall B's), the casino across the north end, a corridor with the doors at the south.
    unit n: hx = its hall's centre, sd = which side (-1 west, 1 east), z0 = its north end (z grows to the south), zm = its middle */
@@ -1174,6 +1174,7 @@ const PADS = [], DECKS = [], PAVED = [], SOLIDS = [], BOXES = [];
 const CITYH = 8, CF = 1530;
 const CITY = { ok: true, x: 0, z: 0, h: CITYH, y: CITYH + 0.04, E: 1200, P: 120, N: 21, NB: 20, boxes: [] };
 const CITY_RES = { hC1: [6, 6], hC2: [14, 11], hC3: [12, 14], pent: [9, 6], police: [11, 9], bank: [8, 12], mall: [12, 8], city: [10, 10], park: [9, 9], diner: [10, 5], dealer: [7, 10], barn: [13, 15], observatory: [15, 7], trap: [5, 14], lookout: [11, 12] };
+Object.assign(CITY_RES, { mallN: [12, 7], mallN2: [12, 6] });   /* V111: the mall takes the two blocks north of it too (its outside is now as big as its inside) */
 const blkC = q => [-CITY.E + q[0] * CITY.P + 60, -CITY.E + q[1] * CITY.P + 60];
 /* the helicarrier circles the island at altitude. Local frame: -z is its bow, +x its starboard side, y = 0 its flight deck */
 const HC = { a: -2.2, R: 2250, w: 15 / 2250, y: 190, hw: 36, hl: 240, x: 0, z: 0, yaw: 0, vx: 0, vz: 0,
@@ -1317,6 +1318,7 @@ function groundAt(x, z, y) {
   if (inCity(x, z, 8)) {                             // city ground: street level, or the raised pavement of a block
     const mx = ((x + CITY.E) % CITY.P + CITY.P) % CITY.P, mz = ((z + CITY.E) % CITY.P + CITY.P) % CITY.P, kd = Math.min(mx - 8, 112 - mx, mz - 8, 112 - mz), cg = CITY.y + 0.18 * sstep(-0.4, 3.0, kd);   // the kerb is a short ramp for the physics, so crossing it never launches the car
     if (cg > g) g = cg;
+    if (x > 240 && x < 360 && z > -480 && z < -120) g = Math.max(g, CITY.y + 0.18 * sstep(-0.4, 3.0, Math.min(x - 248, 352 - x, z + 472, -128 - z)));   /* V111: the mall's three blocks are one, the two streets between them paved over */
     const bi = Math.floor((x + CITY.E) / CITY.P), bj = Math.floor((z + CITY.E) / CITY.P), arr = bi >= 0 && bj >= 0 && bi < 20 && bj < 20 ? CITY.boxes[bi * 20 + bj] : null;
     if (arr) for (let i = 0; i < arr.length; i++) { const q = arr[i]; if (x > q[0] && x < q[1] && z > q[2] && z < q[3] && y > q[4] - 1.2 && q[4] + 0.5 > g) g = q[4] + 0.5; }   // the highest surface you are on or just above   // rooftops are solid ground: anything coming down onto a building lands on it
   }
@@ -2512,21 +2514,66 @@ function drawBankMap(g, labels) {                        // the bank's floor pla
   for (const r of NET.rem.values()) { if (!r.init || !inBank(r.pos.x, r.pos.z)) continue; g.beginPath(); g.arc(X(r.pos.x), Y(r.pos.z), 4.5, 0, TAU); g.fillStyle = r.color; g.fill(); }
   g.translate(X(P.x), Y(P.z)); g.rotate(-P.heading); g.beginPath(); g.moveTo(0, -8); g.lineTo(5, 5); g.lineTo(0, 2.5); g.lineTo(-5, 5); g.closePath(); g.fillStyle = NET.room ? NET.color : '#e2483a'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.stroke(); g.restore();
 }
-function bMall(p, b, ln, gl) {                           // the outside: a low, wide box store on its own block with a car park in front
-  const x = p.x, z = p.z, y = p.h, cW = C('#e8e2d4'), cB = C('#c8463a'), cG = C('#1d2630'), cD = C('#2b3038'), cA = C('#3c3e44'), cS = C('#b7b4aa'), cWh = C('#ecebe4');
-  b.box(x - 36, x + 36, y, y + 10, z - 30, z + 14, cW); b.box(x - 36.3, x + 36.3, y + 9.2, y + 10.4, z - 30.3, z + 14.3, cD);                     // main block and parapet
-  b.box(x - 9, x + 9, y, y + 12, z + 12, z + 16, cB); b.box(x - 4, x + 4, y, y + 4.2, z + 15.9, z + 16.1, cG); b.box(x - 0.08, x + 0.08, y, y + 4.2, z + 16.05, z + 16.15, cS);   // entrance tower and glass doors
-  b.box(x - 11, x + 11, y + 4.4, y + 4.9, z + 16, z + 20, cD); for (const g of [-1, 1]) b.box(x + g * 10.4 - 0.25, x + g * 10.4 + 0.25, y, y + 4.4, z + 19.3, z + 19.8, cS);       // canopy
-  for (let k = -3; k <= 3; k++) if (Math.abs(k) > 0) b.box(x + k * 9 - 3, x + k * 9 + 3, y + 1, y + 4, z + 13.95, z + 14.1, cG);                  // shop windows along the front
-  for (const q of [[-22, -12], [6, -18], [20, -4]]) b.box(x + q[0] - 3, x + q[0] + 3, y + 10, y + 11.6, z + q[1] - 2, z + q[1] + 2, cS);          // roof plant
-  flatQ(b, x - 44, x + 44, z + 20, z + 47, y + 0.07, cA); PAVED.push({ x0: x - 44, x1: x + 44, z0: z + 16, z1: z + 47 });
-  for (let k = -12; k <= 12; k++) { flatQ(ln, x + k * 3.4 - 0.07, x + k * 3.4 + 0.07, z + 24, z + 29.5, y + 0.09, cWh); flatQ(ln, x + k * 3.4 - 0.07, x + k * 3.4 + 0.07, z + 37, z + 42.5, y + 0.09, cWh); }
-  b.box(x + 40, x + 40.5, y, y + 11, z + 44, z + 44.5, cS); b.box(x + 37.2, x + 43.3, y + 7.4, y + 11.2, z + 44.05, z + 44.45, cB);                 // roadside pylon
-  BOXES.push([x - 36, x + 36, z - 30, z + 14, y + 10], [x - 9, x + 9, z + 12, z + 16, y + 12]); SOLIDS.push([x - 10.4, z + 19.55, 0.4, y + 4.4], [x + 10.4, z + 19.55, 0.4, y + 4.4], [x + 40.25, z + 44.25, 0.5, y + 11]);
-  const sg = mallSign('CHAOS MALL', 15, 2.4, '#c8463a', '#fff6e0'); sg.position.set(x, y + 9.2, z + 16.06); p.grp.add(sg);
-  const s2 = mallSign('MALL', 5.6, 3.2, '#c8463a', '#fff6e0'); s2.position.set(x + 40.25, y + 9.3, z + 44.47); p.grp.add(s2);
-  MALLDOOR = { x, z: z + 17, y };
-  buildMallInside();
+function bMall(p, b, ln, gl) {                           // V111: the outside at the inside's scale (1:1): the mall (two halls, the atrium), the casino wing across the north end, a car park in front
+  const x = p.x, z = p.z, y = p.h, cW = C('#e8e2d4'), cW2 = C('#d6cebd'), cB = C('#c8463a'), cG = C('#1d2630'), cD = C('#2b3038'), cA = C('#3c3e44'), cS = C('#b7b4aa'), cWh = C('#ecebe4'), cSky = C('#a9cfe4');
+  const cK = C('#15161c'), cK2 = C('#22283a'), gold = C('#c9a23a'), pink = C('#ff3fb4'), cyan = C('#3fe0ff'), amber = C('#ffd76a'), rug = C('#7a1020');
+  const S0 = z - 54, N0 = S0 - 232.5, CN = N0 + 60, xa = x - 51.6, xb = x + 51.6, H = y + 14, HC = y + 19, cx = x + 24;   /* interior x ±52; the door at Z+91.4 is S0, the casino's north wall at Z-141 is N0 */
+  MALLX = { xa, xb, s0: S0, n0: N0, cn: CN };
+  for (const zs of [-368, -248]) b.box(x - 52, x + 52, CITY.y - 0.3, y, zs, zs + 16, cConc);                                    // the two streets between the blocks, filled in
+  flatQ(b, x - 52, x + 52, N0 - 5.5, N0, y + 0.06, cConcD); flatQ(b, x - 52, x + 52, S0, S0 + 6, y + 0.06, cConcD);           // forecourts
+  /* the mall: cream walls, a red band, pilasters down the long sides, glass along the top */
+  b.box(xa, xb, y, H, CN, S0, cW); b.box(xa - 0.3, xb + 0.3, H - 0.8, H + 0.4, CN, S0 + 0.3, cD); b.box(xa - 0.15, xb + 0.15, y, y + 0.6, CN, S0 + 0.15, cS);
+  b.box(xa - 0.12, xb + 0.12, y + 9.6, y + 10.4, CN, S0 + 0.12, cB);
+  for (const sd of [-1, 1]) { const fx = sd > 0 ? xb : xa;
+    b.box(fx - 0.1, fx + 0.1, y + 10.9, y + 12.6, CN + 2, S0 - 2, cG);                                                       // clerestory glass
+    for (let zz = CN + 6; zz < S0 - 3; zz += 12) b.box(fx - 0.45, fx + 0.45, y, H - 0.8, zz - 0.7, zz + 0.7, cW2);
+    for (let k = 0; k < 3; k++) { const zz = S0 - 10 - k * 14; b.box(fx - 0.08, fx + 0.08, y + 1, y + 4.2, zz - 5, zz + 5, cG); } }   // shop windows near the front corners
+  for (let k = -5; k <= 5; k++) if (Math.abs(k) > 1) b.box(x + k * 9 - 3, x + k * 9 + 3, y + 1, y + 4.2, S0 - 0.05, S0 + 0.1, cG);   // shop windows along the front
+  b.box(x - 9, x + 9, y, y + 16, S0 - 1, S0 + 4, cB); b.box(x - 9.3, x + 9.3, y + 15.6, y + 16.4, S0 - 1.3, S0 + 4.3, cD);          // the entrance tower
+  b.box(x - 4, x + 4, y, y + 4.2, S0 + 3.9, S0 + 4.1, cG); b.box(x - 0.08, x + 0.08, y, y + 4.2, S0 + 4.05, S0 + 4.15, cS);       // glass doors
+  b.box(x - 11, x + 11, y + 4.4, y + 4.9, S0 + 4, S0 + 8, cD); for (const g of [-1, 1]) b.box(x + g * 10.4 - 0.25, x + g * 10.4 + 0.25, y, y + 4.4, S0 + 7.3, S0 + 7.8, cS);   // canopy
+  for (const hx of [-26, 26]) { b.box(x + hx - 5, x + hx + 5, H, H + 1, CN + 4, S0 - 10, cSky); b.box(x + hx - 5.3, x + hx + 5.3, H + 1, H + 1.2, CN + 4, S0 - 10, cD); }   // skylights over the halls
+  const am = (CN + S0) / 2 + 6; b.box(x - 16, x + 16, H, H + 3.5, am - 14, am + 14, cSky); b.box(x - 16.3, x + 16.3, H + 3.5, H + 3.8, am - 14.3, am + 14.3, cD);   // the atrium's glass roof
+  for (const q of [[-12, -60], [12, -60], [-40, 20], [40, 20], [-12, 60], [14, 70]]) b.box(x + q[0] - 3, x + q[0] + 3, H, H + 1.8, am + q[1] - 2, am + q[1] + 2, cS);   // roof plant
+  /* the casino wing: black glass under gold, neon round it, the name on three sides */
+  b.box(xa, xb, y, HC, N0, CN, cK); b.box(xa - 0.25, xb + 0.25, y, y + 0.8, N0 - 0.25, CN, gold); b.box(xa - 0.25, xb + 0.25, HC - 1.2, HC - 0.4, N0 - 0.25, CN + 0.25, gold);
+  b.box(x - 32, x + 32, HC, HC + 3.2, N0 + 8, CN - 8, cK2); b.box(x - 32.3, x + 32.3, HC + 3.2, HC + 3.6, N0 + 7.7, CN - 7.7, gold);   // the crown
+  for (let k = 0; k <= 17; k++) { const mx = xa + 0.6 + k * (xb - xa - 1.2) / 17; b.box(mx - 0.12, mx + 0.12, y + 0.8, HC - 1.2, N0 - 0.14, N0, gold); }
+  for (const fx of [xa, xb]) for (let k = 0; k <= 10; k++) { const mz = N0 + 0.6 + k * 5.88; b.box(fx - 0.14, fx + 0.14, y + 0.8, HC - 1.2, mz - 0.12, mz + 0.12, gold); }
+  for (const [yy, col] of [[y + 6.6, pink], [y + 12.4, cyan], [HC - 0.2, pink]]) {                                            // neon bands
+    gl.box(xa - 0.3, xb + 0.3, yy, yy + 0.22, N0 - 0.3, N0 - 0.18, col); for (const fx of [xa - 0.3, xb + 0.18]) gl.box(fx, fx + 0.12, yy, yy + 0.22, N0 - 0.3, CN, col); }
+  for (const fx of [xa - 0.35, xb + 0.2]) gl.box(fx, fx + 0.15, y + 0.8, HC - 1.2, N0 - 0.35, N0 - 0.2, amber);                 // the corners
+  gl.box(x - 32.4, x + 32.4, HC + 2.6, HC + 2.8, N0 + 7.6, N0 + 7.7, amber);
+  /* the casino's own doors: a gold canopy, a red carpet, rope posts */
+  b.box(cx - 7, cx + 7, y + 4.6, y + 5.2, N0 - 5, N0, gold); gl.box(cx - 6.6, cx + 6.6, y + 4.5, y + 4.6, N0 - 4.6, N0 - 0.2, amber);
+  for (const g of [-1, 1]) b.box(cx + g * 6.5 - 0.2, cx + g * 6.5 + 0.2, y, y + 4.6, N0 - 4.8, N0 - 4.4, gold);
+  b.box(cx - 4, cx + 4, y, y + 4.2, N0 - 0.12, N0 + 0.05, cG); b.box(cx - 0.08, cx + 0.08, y, y + 4.2, N0 - 0.2, N0 - 0.1, gold); gl.box(cx - 4.2, cx + 4.2, y + 4.2, y + 4.4, N0 - 0.2, N0 - 0.1, amber);
+  flatQ(b, cx - 2.6, cx + 2.6, N0 - 5.4, N0, y + 0.09, rug);
+  for (const g of [-1, 1]) for (let k = 0; k < 3; k++) b.box(cx + g * 3.1 - 0.08, cx + g * 3.1 + 0.08, y, y + 0.95, N0 - 1.2 - k * 1.6, N0 - 1.04 - k * 1.6, gold);
+  /* the car park, in front of the mall */
+  flatQ(b, x - 48, x + 48, S0 + 8, z + 50, y + 0.07, cA); PAVED.push({ x0: x - 48, x1: x + 48, z0: S0 + 4, z1: z + 50 });
+  for (const r0 of [S0 + 16, S0 + 37, S0 + 58, S0 + 79]) for (let k = -13; k <= 13; k++) if (Math.abs(k) > 1) flatQ(ln, x + k * 3.4 - 0.07, x + k * 3.4 + 0.07, r0, r0 + 5.5, y + 0.09, cWh);
+  b.box(x + 44, x + 44.5, y, y + 12, z + 46, z + 46.5, cS); b.box(x + 41.2, x + 47.3, y + 8.4, y + 12.2, z + 46.05, z + 46.45, cB);   // roadside pylon
+  BOXES.push([xa, xb, CN, S0, H], [xa, xb, N0, CN, HC], [x - 9, x + 9, S0 - 1, S0 + 4, y + 16]);
+  SOLIDS.push([x - 10.4, S0 + 7.55, 0.4, y + 4.4], [x + 10.4, S0 + 7.55, 0.4, y + 4.4], [x + 44.25, z + 46.25, 0.5, y + 12], [cx - 6.5, N0 - 4.6, 0.3, y + 4.6], [cx + 6.5, N0 - 4.6, 0.3, y + 4.6]);
+  const sign = (t, w, h, bg, fg, px, py, pz, ry) => { const s = mallSign(t, w, h, bg, fg); s.position.set(px, py, pz); s.rotation.y = ry; p.grp.add(s); };
+  sign('CHAOS MALL', 15, 2.4, '#c8463a', '#fff6e0', x, y + 12.2, S0 + 4.06, 0); sign('MALL  ·  CASINO', 5.8, 3.4, '#c8463a', '#fff6e0', x + 44.25, y + 10.3, z + 46.47, 0);
+  sign('CASINO', 30, 6, '#120a10', '#ffd76a', x, y + 13.2, N0 - 0.32, Math.PI); sign('ENTRANCE', 7, 1.1, '#120a10', '#ffd76a', cx, y + 5.9, N0 - 0.2, Math.PI);
+  sign('CHAOS CASINO', 40, 5, '#120a10', '#ffd76a', xb + 0.36, y + 13.4, (N0 + CN) / 2, Math.PI / 2); sign('CHAOS CASINO', 40, 5, '#120a10', '#ffd76a', xa - 0.36, y + 13.4, (N0 + CN) / 2, -Math.PI / 2);
+  sign('CHAOS CASINO', 36, 4, '#120a10', '#ff6fc8', x, H + 2.6, CN + 0.06, 0);                                                // over the mall roof, seen from the car park
+  MALLDOOR = { x, z: S0 + 5, y };
+  CASDOOR = { x: cx, z: N0 - 1, y, ix: MALLI.x + 24, iz: MALLP.cas.z0 + 0.8 };
+  buildMallInside(); buildCasDoorIn();
+}
+function buildCasDoorIn() {                               // V111: the casino's street doors, inside: in the north wall at X+24
+  const X = MALLI.x + 24, Z = MALLP.cas.z0, y = MALLI.y, b = new GB(), gl = new GB(), gold = C('#c9a23a'), glass = C('#1d2630'), mat = C('#3a1018');
+  for (const g of [-1, 1]) b.box(X + g * 2.6 - 0.2, X + g * 2.6 + 0.2, y, y + 4.8, Z, Z + 0.3, gold);
+  b.box(X - 2.8, X + 2.8, y + 4.4, y + 4.8, Z, Z + 0.3, gold); b.box(X - 2.4, X + 2.4, y, y + 4.4, Z, Z + 0.1, glass); b.box(X - 0.05, X + 0.05, y, y + 4.4, Z + 0.1, Z + 0.16, gold);
+  for (const g of [-1, 1]) b.box(X + g * 0.5 - 0.04, X + g * 0.5 + 0.04, y + 1.2, y + 2.2, Z + 0.1, Z + 0.2, gold);           // handles
+  flatQ(b, X - 2, X + 2, Z + 0.1, Z + 2.6, y + 0.08, mat); gl.box(X - 2.4, X + 2.4, y + 4.3, y + 4.4, Z + 0.1, Z + 0.2, C('#ffd76a'));
+  const grp = new T.Group(); grp.add(new T.Mesh(b.geo(), propMat)); grp.add(new T.Mesh(gl.geo(), new T.MeshBasicMaterial({ vertexColors: true })));
+  const s = mallSign('EXIT  ·  STREET', 4.4, 0.7, '#0e3a1c', '#7ee08a'); s.position.set(X, y + 5.3, Z + 0.32); grp.add(s);
+  scene.add(grp);
 }
 function buildMallInside() {                             // V99: two halls joined by an atrium, 24 units (MALLP), the casino across the north end, a corridor and the doors at the south
   const X = MALLI.x, Z = MALLI.z, y = MALLI.y, top = y + 9, R = y + 14, grp = new T.Group(), M = MALLP, n0 = M.n0, s0 = M.s0, cz = M.cas, F = M.fount;
@@ -2653,10 +2700,10 @@ function mallNext(ax, az, tx, tz) {                       // where a mall cop at
   return best;
 }
 let mallBusy = false;
-function mallGo(inside) {                                // through the doors
+function mallGo(inside, cas) {                           // through the doors (cas: the casino's own doors at the north end)
   if (mallBusy || respawning) return; mallBusy = true; $('flash').style.opacity = 1;
-  setTimeout(() => { if (inside) teleport(MALLP.entry[0], MALLP.entry[1], 0); else teleport(MALLDOOR.x, MALLDOOR.z + 5.5, Math.PI);
-    AIM.yaw = P.heading; AIM.pitch = 0; P.grounded = true; camSnap = true; $('flash').style.opacity = 0; mallBusy = false; toast(inside ? 'Chaos Mall · ' + Object.keys(SHOPDEF).length + ' shops' + (touchMode ? '' : ' · casino north') : 'Back outside'); }, 380);
+  setTimeout(() => { if (cas && CASDOOR) { if (inside) teleport(CASDOOR.ix, CASDOOR.iz + 3, Math.PI); else teleport(CASDOOR.x, CASDOOR.z - 3.6, 0); } else if (inside) teleport(MALLP.entry[0], MALLP.entry[1], 0); else teleport(MALLDOOR.x, MALLDOOR.z + 5.5, Math.PI);
+    AIM.yaw = P.heading; AIM.pitch = 0; P.grounded = true; camSnap = true; $('flash').style.opacity = 0; mallBusy = false; toast(cas ? (inside ? 'Chaos Casino' : 'Back outside · casino doors') : inside ? 'Chaos Mall · ' + Object.keys(SHOPDEF).length + ' shops' + (touchMode ? '' : ' · casino north') : 'Back outside'); }, 380);
 }
 function drawMallMap(g, labels) {                        // the mall's floor plan (V99: from MALLP)
   const M = MALLP, cz = M.cas, X0 = MALLI.x, Z0 = MALLI.z, cy = (cz.z0 + M.door[1]) / 2;
@@ -3370,6 +3417,7 @@ function drawMap(g, k, labels) {                       // g is already scaled so
     g.moveTo(mpx(RW.x0), mpy(RW.cz)); g.lineTo(mpx(RW.x1), mpy(RW.cz)); g.moveTo(mpx(E), mpy(240)); g.lineTo(mpx(1289), mpy(240)); g.stroke();
     g.fillStyle = 'rgba(95,156,68,.9)'; for (const q of Object.values(CITY_RES)) { const c = blkC(q); g.fillRect(mpx(c[0] - 50), mpy(c[1] - 50), 100 / MS, 100 / MS); }
     g.fillStyle = '#33353a'; g.fillRect(mpx(1289), mpy(120), 22 / MS, 240 / MS);
+    if (MALLX) { g.fillStyle = 'rgba(222,214,198,.95)'; g.fillRect(mpx(MALLX.xa), mpy(MALLX.cn), (MALLX.xb - MALLX.xa) / MS, (MALLX.s0 - MALLX.cn) / MS); g.fillStyle = 'rgba(60,18,30,.95)'; g.fillRect(mpx(MALLX.xa), mpy(MALLX.n0), (MALLX.xb - MALLX.xa) / MS, (MALLX.cn - MALLX.n0) / MS); }   /* V111: the mall and its casino wing */
   }
   for (const pass of [0, 1]) {
     for (let i = 1; i < mapRoad.length; i++) { const a = mapRoad[i - 1], c = mapRoad[i]; g.strokeStyle = pass ? (c[2] ? '#ffc44d' : '#f6f2e4') : '#1b2a38'; g.lineWidth = (pass ? (c[2] ? 2.4 : 1.6) : (c[2] ? 4.6 : 3.8)) / k; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
@@ -3455,6 +3503,7 @@ function updatePlaces(dt) {
   if (mapRow < MH) pumpMap(3);
   updateLap(dt);
   if (started && CAR.foot && !RIDE && HP.dead <= 0 && MALLDOOR) { if (inMall(P.x)) { if (!inBunk(P.x, P.z) && Math.hypot(P.x - MALLP.door[0], P.z - MALLP.door[1]) < 2.3) mallGo(false); } else if (Math.hypot(P.x - MALLDOOR.x, P.z - MALLDOOR.z) < 2.3 && Math.abs(P.y - MALLDOOR.y) < 3) mallGo(true); }
+  if (started && CAR.foot && !RIDE && HP.dead <= 0 && CASDOOR && !mallBusy) { if (inMall(P.x)) { if (Math.hypot(P.x - CASDOOR.ix, P.z - CASDOOR.iz) < 2.3) mallGo(false, true); } else if (Math.hypot(P.x - CASDOOR.x, P.z - CASDOOR.z) < 2.3 && Math.abs(P.y - CASDOOR.y) < 3) mallGo(true, true); }   /* V111: the casino's street doors */
   for (const p of POI) { if (p.kind === 'air') { p.x = HC.x; p.z = HC.z; p.h = 0; p.grp.position.set(HC.x, HC.y, HC.z); p.grp.rotation.y = HC.yaw; for (const m of p.fast) m.rotation.y += dt * 11; }
     if (p.spin) for (const m of p.spin) m.rotation.x += dt * 0.7; if (p.turn) for (const m of p.turn) m.rotation.y += dt * 0.45; }
   if (playerModel.userData.prop) playerModel.userData.prop.rotation.z += dt * (8 + Math.abs(P.vf));
@@ -3674,6 +3723,9 @@ function cityPose(n) {                              // city cars keep right on t
    steps from the start of a ten-minute epoch, with no input from any player, so every client computes the same cars in the same
    places. What you see near you is that simulation played back a moment late; a car that has to wait for a player just plays back
    later still and then catches up. Cars a player knocks off their line are driven by that player's game and shown to the others. */
+/* V111: the mall closed the two east-west streets (z lines 7 and 8) between x lines 12 and 13 */
+function trShut(axis, fi, idx, d) { return axis === 0 && (fi === 7 || fi === 8) && Math.min(idx, idx + d) === 12; }
+const trShutS = (axis, fi, s) => axis === 0 && (fi === 7 || fi === 8) && Math.abs(s - 300) < 122;   /* a slot that would start on (or run straight into) the closed piece */
 const TR = { cars: [], epoch: -1, n: 0, rel: 0, abs: 0, STEP: 0.2, LEN: 600, H: 128, NA: 88, NC: 132, DMAX: 24, S: { x: 0, z: 0, yaw: 0, sp: 0 } };
 function trInit(e) {
   const C = CITY, ZR = REND - 60, used = new Set(); TR.epoch = e; TR.n = 0;
@@ -3686,7 +3738,7 @@ function trInit(e) {
       c.cruise = type === 'truck' ? 15 + h(3) * 3 : 17 + h(3) * 8; c.speed = c.cruise;
     } else {                                         // the grid
       c.axis = h(1) < 0.5 ? 0 : 1; c.fi = Math.min(C.N - 1, Math.floor(h(2) * C.N)); if (c.axis === 1 && c.fi === 10) c.fi = 9; c.cd = h(4) < 0.5 ? 1 : -1;
-      let sl = Math.floor(h(3) * 96); while (used.has(c.axis * 1e6 + c.fi * 1e4 + c.cd * 500 + sl)) sl = (sl + 7) % 96; used.add(c.axis * 1e6 + c.fi * 1e4 + c.cd * 500 + sl);
+      let sl = Math.floor(h(3) * 96); while (used.has(c.axis * 1e6 + c.fi * 1e4 + c.cd * 500 + sl) || trShutS(c.axis, c.fi, -C.E + 24 + sl * 24.5)) sl = (sl + 7) % 96; used.add(c.axis * 1e6 + c.fi * 1e4 + c.cd * 500 + sl);
       c.s = -C.E + 24 + sl * 24.5; c.lastI = Math.round((c.s + C.E) / C.P); c.cruise = 8 + h(5) * 4; c.speed = c.cruise;
     }
   }
@@ -3711,11 +3763,11 @@ function trStep(pose) {
     const idx = clamp(Math.round((n.s + C.E) / C.P), 0, C.N - 1), c = idx * C.P - C.E;
     if (idx !== n.lastI && (n.cd > 0 ? n.s >= c : n.s <= c)) {                                    // at a junction: the way on is drawn from the car's own number, so everyone draws the same
       n.lastI = idx; const opts = [];
-      if (idx + n.cd >= 0 && idx + n.cd <= C.N - 1) opts.push(0, 0);
-      if (!(n.axis === 0 && idx === 10)) { if (n.fi + 1 <= C.N - 1) opts.push(1); if (n.fi - 1 >= 0) opts.push(-1); }   // never turn onto the avenue
-      if (!opts.length) opts.push(n.fi + 1 <= C.N - 1 ? 1 : -1);
+      if (idx + n.cd >= 0 && idx + n.cd <= C.N - 1 && !trShut(n.axis, n.fi, idx, n.cd)) opts.push(0, 0);
+      if (!(n.axis === 0 && idx === 10)) { if (n.fi + 1 <= C.N - 1 && !trShut(1 - n.axis, idx, n.fi, 1)) opts.push(1); if (n.fi - 1 >= 0 && !trShut(1 - n.axis, idx, n.fi, -1)) opts.push(-1); }   // never turn onto the avenue (nor into the mall)
+      if (!opts.length) opts.push(2);                 // nowhere open: turn round
       const pick = opts[Math.floor(rnd2(i * 131 + n.jc++, TR.epoch * 977 + 77) * opts.length)];
-      if (pick !== 0) { const s2 = n.fi * C.P - C.E; n.lastI = n.fi; n.fi = idx; n.axis = 1 - n.axis; n.cd = pick; n.s = s2; }
+      if (pick === 2) n.cd = -n.cd; else if (pick !== 0) { const s2 = n.fi * C.P - C.E; n.lastI = n.fi; n.fi = idx; n.axis = 1 - n.axis; n.cd = pick; n.s = s2; }
     }
     if (pose) { const q = cityPose(n), r = n.ring; n.px = r[ri] = q[0]; n.pz = r[ri + 1] = q[1]; r[ri + 2] = q[2]; r[ri + 3] = n.speed; }
   }
@@ -4809,7 +4861,10 @@ function navPoint(x, z, tx, tz) {                    // which way to drive: alon
   if (Math.hypot(tx - x, tz - z) < 45 || !inCity(x, z, 0) || !inCity(tx, tz, 40)) return [tx, tz];
   const rx = roadLine(x), rz = roadLine(z), onNS = Math.abs(x - rx) < 6.5, onEW = Math.abs(z - rz) < 6.5, gx = tx - x, gz = tz - z;
   if (!onNS && !onEW) return Math.abs(x - rx) < Math.abs(z - rz) ? [rx, z] : [x, rz];
-  if (onNS && onEW) return Math.abs(gx) > Math.abs(gz) ? [rx + Math.sign(gx) * CITY.P, rz] : [rx, rz + Math.sign(gz) * CITY.P];
+  if (onNS && (rx === 240 || rx === 360) && z > -474 && z < -126 && (rx === 240 ? tx > 300 : tx < 300)) { const zc = tz < -300 ? -480 : -120; if (Math.abs(z - zc) > 6.5) return [rx, zc]; }   /* V111: beside the mall, wanting the far side: to the open street at its north or south end */
+  if (onNS && onEW) { if (Math.abs(gx) <= Math.abs(gz)) return [rx, rz + Math.sign(gz) * CITY.P];
+    if (!trShut(0, Math.round((rz + CITY.E) / CITY.P), Math.round((rx + CITY.E) / CITY.P), Math.sign(gx))) return [rx + Math.sign(gx) * CITY.P, rz];
+    return [rx, rz + (rz < -300 ? -1 : 1) * CITY.P]; }   /* V111: round the mall, by the open street on its far side */
   if (onNS) return Math.abs(gz) > 60 ? [rx, z + Math.sign(gz) * 40] : [rx, roadLine(z)];
   return Math.abs(gx) > 60 ? [x + Math.sign(gx) * 40, rz] : [roadLine(x), rz];
 }
@@ -4920,7 +4975,7 @@ function gpsGraph() {
   const addNode = (x, z) => { nodes.push([x, z]); adj.push([]); return nodes.length - 1; };
   const addEdge = (a, b, road) => { const A = nodes[a], B = nodes[b], e = { a, b, road, len: Math.hypot(B[0] - A[0], B[1] - A[1]) }; if (road) { let l = 0, px = A[0], pz = A[1]; for (let k = 1; k <= 8; k++) { const z = A[1] + (B[1] - A[1]) * k / 8, x = roadX(z); l += Math.hypot(x - px, z - pz); px = x; pz = z; } e.len = l; } edges.push(e); adj[a].push([b, e]); adj[b].push([a, e]); };
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) addNode(-E + i * S0, -E + j * S0);
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if (i + 1 < N) addEdge(i * N + j, (i + 1) * N + j, false); if (j + 1 < N) addEdge(i * N + j, i * N + j + 1, false); }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if (i + 1 < N && !trShut(0, j, i, 1)) addEdge(i * N + j, (i + 1) * N + j, false); if (j + 1 < N && !trShut(1, i, j, 1)) addEdge(i * N + j, i * N + j + 1, false); }   /* GitHub-only: no route along a street piece the traffic has shut (V112: the mall's blocks); a waypoint there snaps to the nearest open road */
   for (const [start, dir] of [[10 * N + 0, -1], [10 * N + (N - 1), 1]]) { let prev = start, z = nodes[start][1]; while (Math.abs(z + dir * 100) <= REND + 0.1) { z += dir * 100; const n = addNode(roadX(z), z); addEdge(prev, n, true); prev = n; } }   // the avenue goes on out to each harbour
   GR.ready = true; return GR;
 }
@@ -5466,7 +5521,9 @@ const bits = v => { let n = 0; while (v) { n += v & 1; v >>= 1; } return n; };
 function atkFlag(f) { if (ATK.on) ATK.flags |= f; }
 function atkStartNow(k) { ATK.base = NET.now() % ATK_P - (k || 0) * ATK_P; ATK.R = -1; }          // test hook: a run starts this moment
 function atkRoute(R) {                                // a loop of city blocks drawn from the run id
-  const h = k => rnd2(R * 17 + k, 4242), N = CITY.N, i0 = 3 + Math.floor(h(1) * (N - 10)), j0 = 3 + Math.floor(h(2) * (N - 10)), w = 3 + Math.floor(h(3) * 3), hh = 3 + Math.floor(h(4) * 3);
+  const h = k => rnd2(R * 17 + k, 4242), N = CITY.N, i0 = 3 + Math.floor(h(1) * (N - 10)), w = 3 + Math.floor(h(3) * 3), hh = 3 + Math.floor(h(4) * 3);
+  let j0 = 3 + Math.floor(h(2) * (N - 10)); const i1 = Math.min(N - 2, i0 + w), cut = j => (j === 7 || j === 8) && i0 <= 12 && i1 >= 13;   /* V111: no loop along the streets the mall closed */
+  for (let t = 0; t < 12 && (cut(j0) || cut(Math.min(N - 2, j0 + hh))); t++) j0 = (j0 - 2) % (N - 10) + 3;
   const L = i => -CITY.E + i * CITY.P, X0 = L(i0), X1 = L(Math.min(N - 2, i0 + w)), Z0 = L(j0), Z1 = L(Math.min(N - 2, j0 + hh));
   let pts = [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]]; if (h(5) < 0.5) pts = pts.reverse(); const segs = []; let len = 0;
   for (let k = 0; k < 4; k++) { const a = pts[k], b = pts[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, l, s: len }); len += l; }
@@ -6070,7 +6127,7 @@ function cityAuto() {
   if (!autoSt) { const hx = -Math.sin(P.heading), hz = -Math.cos(P.heading), axis = Math.abs(hx) > Math.abs(hz) ? 0 : 1; autoSt = { axis, cd: (axis === 0 ? hx : hz) >= 0 ? 1 : -1, fi: clamp(Math.round(((axis === 0 ? P.z : P.x) + E) / PT), 0, C.N - 1) }; }
   let a = autoSt; const s = a.axis === 0 ? P.x : P.z, m = (s + E) / PT, nxt = clamp(a.cd > 0 ? Math.ceil(m - 0.05) : Math.floor(m + 0.05), 0, C.N - 1), dI = (nxt * PT - E - s) * a.cd;
   let slow = false;
-  if (nxt + a.cd < 0 || nxt + a.cd > C.N - 1) {      // the grid ends after the next junction: turn there, back toward the middle of town
+  if (nxt + a.cd < 0 || nxt + a.cd > C.N - 1 || trShut(a.axis, a.fi, nxt, a.cd)) {      // the grid ends after the next junction: turn there, back toward the middle of town
     if (dI < 8) { autoSt = a = { axis: 1 - a.axis, cd: a.fi >= 10 ? -1 : 1, fi: nxt }; } else slow = dI < 45;
   }
   const vf = P.vf, look = 9 + Math.abs(vf) * 0.6, c = a.fi * PT - E, fx = a.axis === 0 ? a.cd : 0, fz = a.axis === 0 ? 0 : a.cd;
@@ -6846,6 +6903,8 @@ GUNS.push({ name: 'Quackzooka', dmg: 0, rate: 1.8, spread: 0.01, range: 120, n: 
   { name: 'Shrinkinator', dmg: 0, rate: 0.8, spread: 0.004, range: 70, n: 1, mag: 1, rl: 0, kick: 0.03, len: 0.7, exp: 'shrink', price: 8000, cat: 'Experimental', ven: 'ufo', hint: 'Search the UFO crash site past the speedway between midnight and 4 am', blurb: 'Hold to charge, release a shrink ray. People and cars go toy-sized for 10 s. 6 s to recharge.' },
   { name: 'Yeet Beam', dmg: 0, rate: 0.5, spread: 0.004, range: 40, n: 1, mag: 1, rl: 0, kick: 0.04, len: 0.85, exp: 'yeet', price: 7500, cat: 'Experimental', ven: 'grav', hint: 'Pass the low-gravity car test at the Moon Base Gravity Lab', blurb: 'Grav gun. Hold to lift a car or a person, release to fling it a city block. Three charges, 12 s each.' });
 GUN.ammo.push(1, 1, 8, 1, 1, 1, 1, 1);
+/* the Mind Remote (GUNS 18): a secret, free, hidden in the casino; see the mind control block after the Swapshot */
+GUNS.push({ name: 'Mind Remote', dmg: 0, rate: 0.5, spread: 0.004, range: 45, n: 1, mag: 1, rl: 0, kick: 0.01, len: 0.4, exp: 'mind', cat: 'Secret', blurb: 'Aim at a player: you drive them for 20 s. Aim at anyone else: you become them for 20 s.' }); GUN.ammo.push(1);
 const GUNSLOT = [4, 0, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];   // number keys 1-0 -> the first ten; Shift + 1-8 -> the experimental guns
 const OWN = new Set([0, 1, 2, 3, 4]); try { for (const i of JSON.parse(localStorage.getItem('dd-guns') || '[]')) if (GUNS[i]) OWN.add(i); } catch (e) { /* storage unavailable */ }
 const ROCK = { v: 0 }, ARM = { v: 0 }; try { ROCK.v = Math.max(0, parseInt(localStorage.getItem('dd-rockets') || '0', 10) || 0); ARM.v = clamp(parseInt(localStorage.getItem('dd-armour') || '0', 10) || 0, 0, 100); } catch (e) { /* storage unavailable */ }
@@ -7267,6 +7326,187 @@ XWEAP.swap = press => { if (!press || GUN.cool > 0) return; if (!xCan()) { toast
   else { const a = xActorOf(t); if (a) { xMoveMe(a.x, a.y + 0.1, a.z); a.x = me[0]; a.z = me[2]; a.y = groundAt(me[0], me[2], me[1] + 1); a.m.position.set(a.x, a.y, a.z); if (a.police) WANTED.seenT = -1e9; } }
   shake = Math.min(1, shake + 0.4); xFx(5, [me[0], me[1] + 1, me[2], t.x, t.y, t.z, 1]); xCrimeShot(); };
 XPLAY[5] = v => { for (const [x, y, z] of [[v[0], v[1], v[2]], [v[3], v[4], v[5]]]) xPortal(x, y, z); };
+/* ───────────── the Mind Remote (task 11): a free secret hidden in the casino ─────────────
+   Found under the cashier's lockbox, behind the cage at the casino's north wall. It is GUNS 18 (exp 'mind'), one charge.
+   On a player: a status (kind 10) goes through the validated xw path; their own client decides, and if it agrees it shows a lockout
+   and for 20 s feeds its own physics with the inputs the controller publishes (xw.mc). The victim stays authoritative for its position.
+   The victim publishes xw.mv while it is under, so the controller knows it took; then 30 s of immunity.
+   On anyone else: you leave your body for 20 s. A person (or cop, or guard): you take their look (FIT, so others see it), the tag hides,
+   and you walk as them; a traffic car: the car becomes yours (npc mode 9, which the traffic-hit list already syncs) and you vanish into it;
+   the casino security guard: you stay in his chair and the wheel console opens (wheelRigOpen, from the wheel feature, if it is there).
+   After 20 s (or a second press) you snap back where you stood. Hooks wrap existing functions so no shared line has to change. */
+XG.mind = 18; XK.mind = 10; XKN[10] = 'mind'; XRANGE[10] = 45; XNEEDG[10] = XG.mind; xCharge(XG.mind, 1, 30); GUNSLOT.push(XG.mind);
+GM[XG.mind] = [[-0.024, 0.024, -0.52, -0.24, -0.11, -0.068, '#1c1d22'], [-0.026, 0.026, -0.27, -0.24, -0.112, -0.066, '#2a2d31'], [-0.02, 0.02, -0.38, -0.3, -0.068, 0.04, '#16171a'],
+  [-0.01, 0.01, -0.53, -0.52, -0.1, -0.08, '#c04dff'], [-0.016, -0.004, -0.49, -0.47, -0.116, -0.11, '#e2483a'], [0.004, 0.016, -0.49, -0.47, -0.116, -0.11, '#3ee8c8'],
+  [-0.016, -0.004, -0.45, -0.43, -0.116, -0.11, '#f2c230'], [0.004, 0.016, -0.45, -0.43, -0.116, -0.11, '#5b8cff'], [-0.012, 0.012, -0.41, -0.36, -0.115, -0.11, '#8a9098'], [-0.008, 0.008, -0.33, -0.3, -0.115, -0.11, '#c04dff']];
+const MC = { ctl: null, mo: null, vic: null, imm: 0, cin: [0, 0, 0, 0, 0, 0, 0, 0, 0], seen: new Map(), cam: new T.Vector3(), camOn: false, pick: null, log: [] };
+const MCSPOT = () => [MALLI.x - 7.6, MALLI.z - 139.4];      /* behind the cashier's cage, under the lockbox by the north wall */
+const mcR = v => Math.round(v * 100) / 100;
+function mcHudEl() {
+  let h = $('mcHud'); if (h) return h;
+  const st = document.createElement('style'); st.textContent = '#mcHud{position:fixed;left:50%;top:13%;transform:translateX(-50%);z-index:60;pointer-events:none;padding:6px 14px;border-radius:8px;background:rgba(30,8,48,.78);border:1px solid #c04dff;color:#f0dcff;font:600 15px/1.25 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.06em;text-align:center;max-width:86vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mcHud[hidden]{display:none}'
+    + '#mcLock{position:fixed;inset:0;z-index:59;pointer-events:none;box-shadow:inset 0 0 0 4px #c04dff,inset 0 0 90px 30px rgba(150,40,220,.55);display:flex;align-items:center;justify-content:center}#mcLock[hidden]{display:none}'
+    + '#mcLock b{display:block;padding:10px 18px;border-radius:10px;background:rgba(30,8,48,.82);color:#f0dcff;font:700 clamp(16px,4.2vw,28px)/1.2 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.08em;text-align:center;max-width:88vw}#mcLock small{display:block;font-size:.55em;opacity:.85;letter-spacing:.04em;margin-top:4px}';
+  document.head.appendChild(st);
+  h = document.createElement('div'); h.id = 'mcHud'; h.hidden = true; document.body.appendChild(h);
+  const l = document.createElement('div'); l.id = 'mcLock'; l.hidden = true; const b = document.createElement('b'); const t1 = document.createElement('span'), t2 = document.createElement('small'); b.append(t1, t2); l.appendChild(b); document.body.appendChild(l);
+  return h;
+}
+function mcHud(txt) { const h = mcHudEl(); if (txt) { if (h.textContent !== txt) h.textContent = txt; h.hidden = false; } else h.hidden = true; }
+function mcLockUi(on, who, sec) { mcHudEl(); const l = $('mcLock'); if (!on) { l.hidden = true; return; } l.hidden = false; const [a, b] = l.firstChild.children; const t = 'MIND CONTROLLED · ' + sec + ' s'; if (a.textContent !== t) a.textContent = t; const u = who + ' is driving you. Hang on'; if (b.textContent !== u) b.textContent = u; }
+
+/* who may use it, and who may be taken */
+function mcCanUse() { return started && HP.dead <= 0 && CAR.foot && !RIDE && !SIT.on && !CAS.on && !respawning && !inSpace(P.x) && !(ORB && ORB.on) && !MC.vic; }
+function mcCanBe() { return started && HP.dead <= 0 && !RIDE && !SIT.on && !CAS.on && !respawning && !inSpace(P.x) && !(ORB && ORB.on) && !MC.ctl && !MC.mo && !MC.vic && NET.now() > MC.imm; }
+
+/* the shot */
+function mcGuardHit(a, range) {                       // the casino's security guard (CAS.guard = {x, y, z, yaw}, from the wheel feature) as a target
+  const g = CAS.guard; if (!g || !num(g.x) || !num(g.z)) return null; const gy = (num(g.y) ? g.y : MALLI.y) + 1.1;
+  const cx = g.x - a.ox, cy = gy - a.oy, cz = g.z - a.oz, tt = cx * a.fx + cy * a.fy + cz * a.fz; if (tt <= 0 || tt > range) return null;
+  if (cx * cx + cy * cy + cz * cz - tt * tt > 1.0) return null;
+  for (let s = 1.5; s < tt - 1.2; s += 0.5) if (worldHit(a.ox + a.fx * s, a.oy + a.fy * s, a.oz + a.fz * s)) return null;   /* not through the security room's walls */
+  return { guard: g, d: tt, x: g.x, y: gy, z: g.z };
+}
+function mcFire() {
+  if (MC.ctl) { mcEndCtl('You let go'); return; } if (MC.mo) { mcEndMo('You let go'); return; }
+  if (GUN.cool > 0) return; if (!mcCanUse()) { toast('Not now'); return; }
+  if (!xNeed(XG.mind, 'Mind Remote recharging')) return; GUN.cool = 0.5;
+  const r = xRay(45, 0.35); let t = r.hit; const gh = mcGuardHit(r.a, 45); if (gh && (!t || gh.d < r.d)) t = gh;
+  const miss = msg => { XC[XG.mind].n++; if (msg) toast(msg); };
+  if (!t) { xFx(21, [r.a.mx, r.a.my, r.a.mz, r.x, r.y, r.z, 0]); miss(); return; }
+  xFx(21, [r.a.mx, r.a.my, r.a.mz, t.x, t.y, t.z, 1]); MC.log.push(['fire', t.r ? 'player' : t.guard ? 'guard' : t.n ? 'car' : t.pp ? 'person' : 'other']);
+  if (t.r) { const id = String(t.r.id); xSt(id, 'mind', 20, 0, 0); MC.ctl = { id, name: t.r.name, t: 20, t0: NET.now(), ok: false, lastMv: 0 }; MC.camOn = false; toast('Linking to ' + t.r.name + '…'); return; }
+  if (t.guard) { mcStartMo({ k: 3, t: 20 }); return; }
+  if (t.n) { const n = t.n; if (!n.live || n.mode === 6 || n.mode === 4 || n.mode === 5) { miss('No signal'); return; } mcStartMo({ k: 2, t: 20, n, v: 0 }); return; }
+  if (t.pp) { const a = xActorOf(t); if (!a || a.hp <= 0) { miss('No signal'); return; } mcStartMo({ k: 1, t: 20, a }); return; }
+  miss('The remote does nothing to that');
+}
+XWEAP.mind = press => { if (press) mcFire(); };
+XPLAY[21] = v => {                                    // the remote's beam: a purple pulse from the muzzle to whatever it found
+  const g = new T.BufferGeometry().setFromPoints([new T.Vector3(v[0], v[1], v[2]), new T.Vector3(v[3], v[4], v[5])]), m = new T.LineBasicMaterial({ color: 0xc04dff, transparent: true, opacity: 0.95, blending: T.AdditiveBlending, depthWrite: false });
+  const L = new T.Line(g, m); L.frustumCulled = false; scene.add(L); if (v[6]) for (let i = 0; i < 3; i++) puffAt(v[3], v[4], v[5], 0xc04dff);
+  xAdd({ root: L, max: 0.6, kill: () => { scene.remove(L); g.dispose(); m.dispose(); }, step(dt, age) { m.opacity = Math.max(0, 0.95 - age * 1.6); return age < 0.6; } });
+};
+
+/* leaving your body: people, cars, the guard */
+const mcHex = c => Array.isArray(c) ? '#' + new T.Color(c[0], c[1], c[2]).getHexString() : typeof c === 'string' ? c : '#' + new T.Color(c).getHexString();   /* C() gives [r, g, b] */
+function mcFitOf(L) { return { hat: L.cap ? 'cap' : 'none', hatCol: L.cap ? mcHex(L.hat || L.sh) : '', shirt: mcHex(L.sh), jacket: '', pants: mcHex(L.pa), glasses: 'none', chain: 'none', shoe: 'classic', lace: '#d8d8d2' }; }
+function mcStartMo(o) {
+  o.body = { x: P.x, y: P.y, z: P.z, h: P.heading, yaw: AIM.yaw }; o.t0 = NET.now(); MC.mo = o; MC.log.push(['mo', o.k]);
+  if (o.k === 1) {
+    const a = o.a, ov = a.cop ? COPLOOK : a.guard ? GUARDLOOK : null, L = ov ? Object.assign(lookOf(a.sd), ov) : lookOf(a.sd);
+    o.sd = a.sd; o.ov = ov; o.fit0 = Object.assign({}, FIT); o.police = !!a.police; const x = a.x, y = a.y, z = a.z, yaw = a.yaw || 0; o.a = null;
+    dropActor(a, 40); Object.assign(FIT, mcFitOf(L)); rebuildWalker(); xPortal(P.x, P.y + 1, P.z); xMoveMe(x, y + 0.1, z); P.heading = AIM.yaw = yaw; xPortal(x, y + 1, z);
+    toast(a.cop || a.police ? 'You are a cop for 20 s' : 'You are someone else for 20 s'); }
+  else if (o.k === 2) {
+    const n = o.n; xNpc(n, 'mind', { t: 21, f: mcCarF }); n.speed = 0; o.v = 0; if (playerModel) playerModel.visible = false; xPortal(P.x, P.y + 1, P.z);
+    toast('You are the ' + (n.type === 'truck' ? 'truck' : 'car') + ' for 20 s. Drive'); }
+  else { o.seat = CAS.guard ? { x: CAS.guard.x, z: CAS.guard.z } : null;
+    if (typeof wheelRigOpen === 'function') { try { wheelRigOpen(); } catch (e) { /* the console failed to open: the link still runs out */ } toast('You are in the guard\'s head. Pick the next prize'); }
+    else toast('You are in the guard\'s chair. The console is dark'); }
+}
+function mcCarF(n, dt, s) {                            /* npc mode 9: the possessed car, driven by your inputs (MC.cin) */
+  const o = MC.mo; if (!o || o.n !== n) { s.t = 0; return false; } s.t = 21;
+  const [st, th, br, hb] = [MC.cin[0], MC.cin[1], MC.cin[2], MC.cin[3]]; let v = o.v;
+  v += (th * 13 - br * (v > 0.5 ? 22 : 7)) * dt; if (hb) v *= Math.exp(-2.5 * dt); if (!th && !br) v *= Math.exp(-0.5 * dt); v = clamp(v, -7, 32);
+  n.yaw -= st * 1.7 * dt * clamp(Math.abs(v) / 6, 0, 1) * Math.sign(v || 1);
+  const fx = -Math.sin(n.yaw), fz = -Math.cos(n.yaw), nx = n.x + fx * v * dt, nz = n.wz + fz * v * dt, ny = groundAt(nx, nz, n.y + 2);
+  if (worldHit(nx + fx * n.halfLen * Math.sign(v || 1), ny + 1, nz + fz * n.halfLen * Math.sign(v || 1)) || ny - n.y > 1.2) { v = -v * 0.25; shake = Math.min(1, shake + 0.2); } else { n.x = nx; n.wz = nz; n.y = ny; }
+  o.v = v; n.z = n.wz; n.mesh.position.set(n.x, n.y, n.wz); n.mesh.rotation.set(0, n.yaw, 0); return true;
+}
+function mcEndMo(msg) {
+  const o = MC.mo; if (!o) return; MC.mo = null; MC.log.push(['end', o.k]);
+  if (o.k === 1) { Object.assign(FIT, o.fit0); rebuildWalker();
+    if (HP.dead <= 0) { const b = spawnActor('mc' + Math.round(o.t0), P.x, P.y, P.z, P.heading, o.sd, { st: 1, hp: 50, look: o.ov }); if (b) b.stag = 1; } }
+  if (o.k === 2) { const n = o.n; if (n && n.mode === 9 && n.xs && n.xs.f === mcCarF) { n.xs = null; n.mode = 5; n.vyF = 0; n.speed = Math.max(0, o.v); } if (playerModel) playerModel.visible = true; }
+  if (HP.dead <= 0 && o.k !== 3) { xPortal(P.x, P.y + 1, P.z); xMoveMe(o.body.x, o.body.y + 0.1, o.body.z); P.heading = o.body.h; AIM.yaw = o.body.yaw; xPortal(o.body.x, o.body.y + 1, o.body.z); }
+  mcHud(null); if (msg) toast(msg);
+}
+function mcEndCtl(msg) { if (!MC.ctl) return; MC.log.push(['endctl', MC.ctl.ok]); MC.ctl = null; MC.camOn = false; mcHud(null); if (msg) toast(msg); }
+function mcEndVic(msg) { if (!MC.vic) return; MC.log.push(['free', MC.vic.from]); MC.vic = null; MC.imm = NET.now() + 30000; mcLockUi(false); if (msg) toast(msg); }
+
+/* a status from another player: the victim's own client checks it */
+function mcStIn(r, e, now) {
+  const t0 = e[3], d = Math.hypot(r.pred.x - P.x, r.pred.z - P.z), last = MC.seen.get(r.id) || 0;
+  const ok = num(t0) && Math.abs(now - t0) < 4000 && d <= XRANGE[10] + 12 && r.pres && r.pres.g === XG.mind && now - last > 3000 && mcCanBe();
+  if (!ok) { XNET.rejected++; XNET.log.push(['rej', 'mind', Math.round(d), r.pres && r.pres.g, now < MC.imm ? 'immune' : '']); return; }
+  MC.seen.set(r.id, now); XNET.applied++; XNET.log.push(['ok', 'mind']);
+  MC.vic = { from: String(r.id), name: r.name || 'Someone', t: 20, end: now + 20000, last: now }; if (XHOLD.on) XHOLD.release(); toast(MC.vic.name + ' took over your mind');
+}
+
+/* every frame: inputs (after xInput), the bodies (in netUpdate, after physics and traffic), the camera (after updateCamera) */
+function mcInput(dt) {
+  if (MC.vic) {                                        /* we are being driven: only the controller's published inputs count */
+    const v = MC.vic, r = NET.rem.get(v.from), w = r && r.pres && r.pres.xw, mc = w && Array.isArray(w.mc) && w.mc.length === 9 && w.mc[0] === String(NET.me) && w.mc.slice(1).every(num) ? w.mc : null, now = NET.now();
+    if (mc) v.last = now; v.t = (v.end - now) / 1000;
+    if (!r || v.t <= 0 || now - v.last > 2000 || HP.dead > 0) { mcEndVic(v.t <= 0 ? 'Your mind is your own again' : 'The link broke'); }
+    else { inp.steer = clamp(mc ? mc[1] : 0, -1, 1); inp.thr = clamp(mc ? mc[2] : 0, 0, 1); inp.brk = clamp(mc ? mc[3] : 0, 0, 1); inp.hb = mc && mc[4] ? 1 : 0; inp.boost = mc && mc[5] ? 1 : 0; inp.jump = mc && mc[6] ? 1 : 0; inp.roll = 0; inp.pitch = 0;
+      if (mc && CAR.foot) { AIM.yaw = mc[7]; AIM.pitch = clamp(mc[8], -1.2, 1.2); } }
+    mcLockUi(!!MC.vic, MC.vic ? MC.vic.name : '', MC.vic ? Math.max(0, Math.ceil(MC.vic.t)) : 0); return;
+  }
+  if (!MC.ctl && !MC.mo) return;
+  AIM.yaw += inp.roll * 2.6 * dt;                      /* Q and E still turn the view */
+  const c = MC.cin; c[0] = mcR(inp.steer); c[1] = mcR(inp.thr); c[2] = mcR(inp.brk); c[3] = inp.hb ? 1 : 0; c[4] = inp.boost ? 1 : 0; c[5] = inp.jump ? 1 : 0; c[6] = mcR(AIM.yaw); c[7] = mcR(AIM.pitch);
+  if (MC.ctl || (MC.mo && MC.mo.k !== 1)) { inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = inp.pitch = 0; }   /* your own body stands still (a person you became walks normally) */
+}
+function mcFrame(dt) {
+  const now = NET.now();
+  if (!OWN.has(XG.mind) && inMall(P.x)) mcPickup(dt); else if (MC.pick) MC.pick.visible = false;
+  if (MC.ctl) { const c = MC.ctl, r = NET.rem.get(c.id), w = r && r.pres && r.pres.xw, mv = w && Array.isArray(w.mv) && w.mv[0] === String(NET.me);
+    if (mv) { if (!c.ok) toast('You have ' + c.name + '. Drive them'); c.ok = true; c.lastMv = now; }
+    c.t -= dt;
+    if (!r || HP.dead > 0) mcEndCtl('The link broke'); else if (!c.ok && now - c.t0 > 2500) mcEndCtl(c.name + ' shook it off'); else if (c.ok && now - c.lastMv > 2000) mcEndCtl('The link broke'); else if (c.t <= -1.5) mcEndCtl('The link ran out');
+    else if (Math.hypot(r.pred.x - P.x, r.pred.z - P.z) > 350) mcEndCtl('Out of range');
+    else mcHud(c.ok ? 'MIND LINK · ' + c.name + ' · ' + Math.max(0, Math.ceil(c.t)) + ' s · fire again to let go' : 'Linking…'); }
+  if (MC.mo) { const o = MC.mo; o.t -= dt;
+    if (HP.dead > 0) mcEndMo(null); else if (o.t <= 0) mcEndMo('Back in your own body');
+    else { if (o.k === 2) { const n = o.n; if (!n.live || n.mode !== 9) { mcEndMo('The car is gone'); } else { P.x = n.x; P.z = n.wz; P.y = n.y + 2.4; P.vx = -Math.sin(n.yaw) * o.v; P.vz = -Math.cos(n.yaw) * o.v; P.vy = 0; P.gy = P.y; P.grounded = true; AIM.yaw += wrapPi(n.yaw - AIM.yaw) * (1 - Math.exp(-2.5 * dt)); if (playerModel) playerModel.visible = false; } }
+      if (o.k === 3 && o.seat) { P.vx = P.vz = 0; }
+      if (MC.mo) mcHud((o.k === 3 ? 'MIND LINK · SECURITY GUARD' : o.k === 2 ? 'MIND LINK · DRIVING' : 'MIND LINK · DISGUISED') + ' · ' + Math.max(0, Math.ceil(o.t)) + ' s'); } }
+}
+function mcCamera(dt) {                                /* while you drive another player, the camera rides behind them */
+  const c = MC.ctl, r = c && c.ok ? NET.rem.get(c.id) : null; if (!r) return;
+  const foot = r.car && r.car.foot, d = foot ? 6.5 : 9, h = foot ? 2.6 : 3.4, fx = -Math.sin(AIM.yaw), fz = -Math.cos(AIM.yaw), p = r.pred;
+  const wx = p.x - fx * d, wy = p.y + h, wz = p.z - fz * d; if (!MC.camOn) { MC.cam.set(wx, wy, wz); MC.camOn = true; } else { const k = 1 - Math.exp(-dt * 6); MC.cam.x += (wx - MC.cam.x) * k; MC.cam.y += (wy - MC.cam.y) * k; MC.cam.z += (wz - MC.cam.z) * k; }
+  camera.position.copy(MC.cam); camera.lookAt(p.x + fx * 6, p.y + 1.2, p.z + fz * 6); sky.position.copy(camera.position); water.position.set(camera.position.x, 0, camera.position.z);
+}
+function mcOut() {                                     /* what goes into xw: our published inputs (controller), our state (victim), our disguise */
+  const o = {}; let any = false;
+  if (MC.ctl) { o.mc = [MC.ctl.id].concat(MC.cin.slice(0, 8)); any = true; }
+  if (MC.vic) { o.mv = [MC.vic.from, Math.max(0, Math.round(MC.vic.t))]; any = true; }
+  if (MC.mo && MC.mo.k !== 3) { o.mo = MC.mo.k; any = true; }
+  return any ? o : null;
+}
+
+/* the hiding place: a lockbox behind the cashier's cage, a remote poking out from under it, a faint purple glint now and then */
+function mcPickup(dt) {
+  const [x, z] = MCSPOT();
+  if (!MC.pick) { const y = groundAt(x, z, MALLI.y + 2), g = new T.Group(); g.position.set(x, y, z);
+    const box = new T.Mesh(new T.BoxGeometry(0.7, 0.42, 0.5), new T.MeshLambertMaterial({ color: 0x3a3d44 })); box.position.set(0, 0.21, 0); g.add(box);
+    const lid = new T.Mesh(new T.BoxGeometry(0.72, 0.05, 0.52), new T.MeshLambertMaterial({ color: 0x5a0f1a })); lid.position.set(0, 0.44, 0); g.add(lid);
+    const rm = new T.Mesh(new T.BoxGeometry(0.06, 0.03, 0.2), new T.MeshLambertMaterial({ color: 0x1c1d22 })); rm.position.set(0.3, 0.015, 0.26); rm.rotation.y = 0.5; g.add(rm);
+    const led = new T.Mesh(new T.BoxGeometry(0.02, 0.012, 0.02), new T.MeshBasicMaterial({ color: 0xc04dff })); led.position.set(0.35, 0.034, 0.35); g.add(led);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cg = cv.getContext('2d'), gr = cg.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,230,255,1)'); gr.addColorStop(0.3, 'rgba(192,77,255,.7)'); gr.addColorStop(1, 'rgba(192,77,255,0)'); cg.fillStyle = gr; cg.fillRect(0, 0, 32, 32);
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(cv), blending: T.AdditiveBlending, depthWrite: false, transparent: true })); sp.position.set(0.35, 0.06, 0.35); sp.scale.setScalar(0.01); g.add(sp);
+    g.userData.sp = sp; scene.add(g); MC.pick = g; MC.pickT = 0; }
+  const g = MC.pick; g.visible = true; MC.pickT += dt; const ph = MC.pickT % 3.4, near = Math.hypot(P.x - x, P.z - z), s = ph < 0.35 ? Math.sin(ph / 0.35 * Math.PI) * (near < 6 ? 0.5 : 0.28) : 0.01; g.userData.sp.scale.setScalar(Math.max(0.01, s));
+  if (CAR.foot && !RIDE && started && HP.dead <= 0 && Math.hypot(P.x - (x + 0.3), P.z - (z + 0.3)) < 1.3) {
+    OWN.add(XG.mind); saveKit(); XC[XG.mind].n = 1; setGun(XG.mind); scene.remove(g); MC.pick = null; alarmSound();
+    toast('You found a Mind Remote under the lockbox. Aim at someone and fire: 20 s of their life is yours'); }
+}
+
+/* the hooks: wrap, never edit, so the shared lines stay as they are */
+{ let mcT = 0; const xI = xInput; xInput = function () { xI(); const d = clamp(time - mcT, 0, 0.1); mcT = time; mcInput(d); };
+  const xS = xStIn; xStIn = function (r, e, now) { if (e[2] === XK.mind) return mcStIn(r, e, now); return xS(r, e, now); };
+  const xO = xwOut; xwOut = function () { const o = xO(), m = mcOut(); if (!m) return o; return Object.assign(o || { f: [], s: [], sc: 0 }, m); };
+  const nU = netUpdate; netUpdate = function (dt) { mcFrame(dt); nU(dt); for (const r of NET.rem.values()) { const w = r.pres && r.pres.xw, mo = w && w.mo; if (mo === 1 && r.tag) r.tag.visible = false; else if (mo === 2) { if (r.mesh) r.mesh.visible = false; if (r.tag) r.tag.visible = false; } } };
+  const uC = updateCamera; updateCamera = function (dt, t) { uC(dt, t); mcCamera(dt); };
+  const fG = fireGun; fireGun = function () { if (MC.vic || MC.ctl || (MC.mo && MC.mo.k !== 1)) return; return fG(); };
+  const xT = xTrig; xTrig = function (trig, dt) { if (MC.vic) trig = false; else if ((MC.ctl || MC.mo) && GUN.i !== XG.mind && !(MC.mo && MC.mo.k === 1)) trig = false; return xT(trig, dt); };
+  const tF = toggleFoot; toggleFoot = function () { if (MC.vic || MC.ctl || MC.mo) { toast('Not while your mind is elsewhere'); return; } return tF(); };
+  const sL = saveLooks; saveLooks = function () { if (MC.mo && MC.mo.fit0) { const cur = Object.assign({}, FIT); Object.assign(FIT, MC.mo.fit0); sL(); Object.assign(FIT, cur); } else sL(); };   /* a disguise is never saved as your outfit */
+  addEventListener('keydown', e => { if (e.shiftKey && e.code === 'Digit9' && !(e.target && e.target.tagName === 'INPUT') && CAR.foot && OWN.has(XG.mind)) { e.stopImmediatePropagation(); setGun(XG.mind); } }, true); }
+window.__mc = { MC, mcFire, mcGuardHit, mcEndMo, mcEndCtl, mcEndVic, mcCanBe, MCSPOT, XG, GM, mcPickup };
 const portalGeo = new T.TorusGeometry(1.1, 0.06, 6, 28).rotateX(Math.PI / 2);
 function xPortal(x, y, z) { const g = new T.Group(); g.position.set(x, y - 0.8, z); scene.add(g); const rs = [0x3ee8c8, 0xff4fd0, 0x3ee8c8].map((c, i) => { const m = new T.Mesh(portalGeo, xMat(c, true)); m.material.opacity = 0.7; m.position.y = i * 0.8; g.add(m); return m; });
   xAdd({ root: g, at: [x, y, z], max: 1.2, kill: () => { scene.remove(g); rs.forEach(m => m.material.dispose()); }, step(dt, age) { rs.forEach((m, i) => { m.rotation.y += dt * (3 + i); m.scale.setScalar(1 + age * 0.5); m.material.opacity = 0.7 * (1 - age); }); return age < 1; } }); }
@@ -8329,10 +8569,13 @@ function morphFrame(dt) {
 $('tMorph').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); morphOpen(); });
 $('mmX').addEventListener('click', e => { e.preventDefault(); morphOpen(false); });
 $('morph').addEventListener('click', e => { if (e.target === e.currentTarget) morphOpen(false); });
-$('tMorph').addEventListener('pointerdown', () => { MM.ghostT = performance.now(); });   /* GitHub-only: the Morph tap's own click lands on the menu it just opened (a card under the finger morphed you or closed it) */
-$('morph').addEventListener('pointerdown', () => { MM.ghostT = 0; }, true);   /* GitHub-only: a real tap in the menu starts with its own pointerdown, so only that leftover click is dropped */
-$('morph').addEventListener('click', e => { if (MM.ghostT) { MM.ghostT = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   /* GitHub-only */
+/* touch: the click that trails a tap on the Morph button lands on the menu that just opened under the finger; drop it unless a real tap began in the menu */
+$('tMorph').addEventListener('pointerdown', () => { MM.tapT = performance.now(); MM.pdIn = false; }, true);
+$('morph').addEventListener('pointerdown', () => { MM.pdIn = true; }, true);
+$('morph').addEventListener('click', e => { if (!MM.pdIn && performance.now() - (MM.tapT || -1e9) < 600) { e.stopPropagation(); e.preventDefault(); } }, true);
 Object.assign(window.__drive, { CARS, pm: () => playerModel, witnessed, MORPH, MM, MTH, morphOpen, morphTo, morphPick, morphPaint, isCopycat, copycatModel, morphModel, mmThumb });   // the Copycat (see below)
+Object.assign(window.__drive, { casDoor: () => CASDOOR, mallX: () => MALLX, trShut, navPoint, atkRoute, trInit, trStep });   /* V111: the mall's outside */
+$('tMorph').addEventListener('pointerdown', e => { MM.tapId = e.pointerId; }, true); document.addEventListener('pointerup', e => { if (MM.tapId === e.pointerId) { MM.tapId = null; if (!MM.pdIn) MM.tapT = performance.now(); } }, true);   /* GitHub-only: on a slow phone the Morph tap's click comes >600 ms after its pointerdown (menu build); restart the artifact's ghost-click window when that finger lifts */
 requestAnimationFrame(frame);
 })();
 </script>
@@ -8616,7 +8859,7 @@ window.DD_ADS_CONFIG = {
   const note = t => { st.log.push(t); if (st.log.length > 30) st.log.shift(); };
   const vis = id => { const el = $(id); if (!el || el.hidden) return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
   function busy() {                                          // never over the YouTube TV, a heist, the armored truck job or another timed screen
-    if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel', 'morph'].some(vis)) return true;   /* GitHub-only: 'morph' = the Copycat shapeshift menu */
+    if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel', 'morph', 'mcLock'].some(vis)) return true;   /* GitHub-only: 'morph' = the Copycat shapeshift menu; 'mcLock' = the Mind Remote lockout (V113) */
     let A = null; try { A = window.__drive && (window.__drive.ATK || (window.__drive.ATKx && window.__drive.ATKx())); } catch (e) { A = null; }
     try { const C = window.__drive && window.__drive.CAS; if (vis('cas') || (C && (C.on || C.want))) return true;   // the casino panel is open or you hold a seat
       const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // an open bet is on a table (a blackjack hand, or roulette/baccarat chips locked in escrow: all games keep it in dd-casino 'open')

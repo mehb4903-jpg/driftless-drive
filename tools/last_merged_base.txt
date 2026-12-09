@@ -1,3 +1,3 @@
-artifact-61120224-1796749063-ac11.html
-label V111 (Copycat secret car + morph menu, armored-truck atkCancel fix), merged into main
-sha256 62a2343f542255f7b521b06d1fc196910b33aae11c38b1c410786d010953adab
+artifact-61120224-1796786082-148e.html
+label V113 (includes V112: mall rebuilt to scale with a casino wing + street door, Copycat ghost-tap fix upstream; V113: the hidden Mind Remote, gun 18), merged into main
+sha256 247e9b08398bc68b71ae6e613bf1b95b5c24a3a50f600891b109ee2b37abf080

@@ -91,6 +91,9 @@ save with an open hand would pay it twice (tested by `tests/compat/casino_import
 - `gpsCentre()` (world point under the crosshair, through zoom and pan), `gpsFrame(dt)` (called from the frame loop: line
   `  gpsFrame(dt);`), the `GPS` object (`__gps.GPS`), DOM `#gpsBar`, `#gpsSet`, `#gpsClear`, `#gpsCross`, `.mapclip`, `#mapCanvas`,
   `#mapX`. Map taps and drags never set a route; only Set waypoint / Enter does.
+- `gpsGraph()` skips every grid street piece that `trShut(axis, line, idx, d)` closes (V112: the two east-west pieces inside the
+  mall blocks [12,6..8]), so routes go round the mall and a waypoint on/under it snaps to the nearest open road. If the artifact
+  shuts more streets, extend `trShut`, not the GPS. Test: `tests/compat/gps.js` (route across the mall).
 - Keep the map markup (`#map` ... `.mapclip` ... `#mapCanvas`) and its CSS block intact; add new map controls on new lines.
 
 ### 5. TV through a hole in the canvas + Skip ad
@@ -167,16 +170,20 @@ weapon bar / quick slots / HUD CSS (`#wbar`, `#qbar`, `.is-touch ...` media bloc
 | 30-31 | `#toast` 30 (touch), `#plBar` 30, `#atkUI` `#mineUI` `#tvRemote`(GitHub) 31 |
 | 35-45 | `#orb` 35, `#morph` 38 (Copycat menu, artifact V111; opens only in a car, closes for map/casino/shop), `#shop` `#hack` 40, `#cas` 41, `#nflash` 45 |
 | 4 | `.is-touch #tMorph` (Copycat Morph button, placed left of `#tExit` in JS) |
+| 59-60 | `#mcLock` 59 (Mind Remote lockout frame, artifact V113: full-screen but `pointer-events:none`, so it never blocks `#bInstall`/`#tExit`/`#gpsSet`/`#cas`/the Bag/the map), `#mcHud` 60 (no pointer events). Both made in JS by `mcHudEl()`; DDADS `busy()` lists `'mcLock'` (GitHub-only: no ad while you are mind-controlled) |
 
 GitHub-only buttons in the HUD tool rows: `#bInstall`, `#bFull`, `#bGfx`, `#tExit`, `#gpsSet`, `#gpsClear`, `#tvRemote`.
 A new panel: use a z in the band of its peers, make it `hidden` by default, test 568x320 / 667x375 / 851x393 landscape on touch
 (`.is-touch`), and keep it clear of `#mini`, `#mainPlate`, `#qbar`, `#tExit` and the stick (`tests/compat/overlap.js` checks).
 
 ### Copycat (V111) GitHub-only additions
-- `DDADS` `busy()` list includes `'morph'` (no ad while the morph menu is open).
-- Touch ghost-click guard: three tagged lines after `$('morph').addEventListener('click', ...)` (`MM.ghostT`): the click that
-  follows the Morph tap landed on a menu card under the finger (instant morph, or closed the menu). Keep them; if you fix this
-  in the artifact, tell the GitHub side so one copy is kept. Tests: `tests/compat/copycat.js`, `tests/compat/copycat_touch.js`.
+- `DDADS` `busy()` list includes `'morph'` (no ad while the morph menu is open) and, since V113, `'mcLock'` (no ad during the Mind Remote lockout).
+- Touch ghost-click guard: since V112 this lives in the artifact (three capture-phase lines after
+  `$('morph').addEventListener('click', ...)`, `MM.tapT` / `MM.pdIn`, 600 ms window). The GitHub-only `MM.ghostT` copy was
+  dropped in the V112 merge; do not re-add it. GitHub keeps ONE tagged line two lines below the artifact's three (after the
+  `Object.assign(window.__drive, { casDoor: ...` line): `MM.tapId` + a document `pointerup` listener restart the 600 ms window
+  when the Morph finger lifts, because on a slow phone/sandbox the click arrives ~1.9 s after the pointerdown (menu build) and
+  the artifact's window alone let it through. If the artifact measures from pointerup itself, drop that line. Tests: `tests/compat/copycat.js`, `tests/compat/copycat_touch.js`.
 
 ## New multiplayer messages
 - Ride presence (there is no other channel GitHub relays reliably; `emit/on` exist but are unused so far). <= 64 top-level keys,

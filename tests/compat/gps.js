@@ -41,6 +41,12 @@ main(async b => {
   await shot(p, 'gps_' + MODE + '.png');
   if (!phone) { await press('#gpsSet'); await sleep(500); s = await st(); ck('button click also sets (desktop)', s.on, s); }
   await press('#gpsClear'); await sleep(500); s = await st(); ck('Clear removes the route, map stays open', !s.on && !s.clr && s.open, s);
+  // V112: the mall's blocks [12,6..8] shut two street pieces (trShut): a route to the far side of the mall goes round it, and a waypoint on the mall snaps to an open road
+  const gm = await p.evaluate(() => { const r = __gps.gpsPlan(130, -300, 470, -300), r2 = __gps.gpsPlan(130, -300, 300, -300), inM = (x, z) => x > 246 && x < 354 && z > -474 && z < -126;
+    const bad = []; if (r) for (let i = 1; i < r.pts.length; i++) for (let k = 0; k <= 10; k++) { const a = r.pts[i - 1], b = r.pts[i], x = a[0] + (b[0] - a[0]) * k / 10, z = a[1] + (b[1] - a[1]) * k / 10; if (inM(x, z)) bad.push([Math.round(x), Math.round(z)]); }
+    return { ok: !!r, len: r && Math.round(r.len), bad: bad.slice(0, 4), end2: r2 && r2.end.map(Math.round), in2: r2 ? inM(r2.end[0], r2.end[1]) : null, shut: __drive.trShut(0, 7, 12, 1) && __drive.trShut(0, 8, 12, 1) }; });
+  ck('GPS: route across the mall exists and never enters the shut mall blocks', gm.ok && gm.shut && gm.bad.length === 0, gm);
+  ck('GPS: a waypoint on the mall snaps to an open road outside it', gm.end2 && gm.in2 === false, gm);
   await p.evaluate(() => { __drive.toggleMap(false); __drive.travelTo && 0; }); await sleep(300);
   ck('no page errors', errs.length === 0, errs);
 });
