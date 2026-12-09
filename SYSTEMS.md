@@ -789,3 +789,16 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Version note:** ATM placement and traffic/truck routes differ from V111, so everyone must reload.
 - **Copycat touch ghost tap (reported by Export):** the click that follows a tap on #tMorph used to land on the menu that just opened. Three capture-phase lines after the #morph click handler drop it unless a pointerdown began inside the menu within 600 ms (`MM.tapT`, `MM.pdIn`). Test `ag_car/ghost2.js`: V111 morphs straight into the heli; V112 keeps the menu open, and a real tap still picks.
 - **Tests:** `ag_mall/mall3.js` (doors, no bounce, 6×2000 traffic steps with 0 cars in the footprint, police routes, truck loops R 0–2999, no peds/ATMs in it), `shots.js` (two players across the doors). xt2, gs, pol and hud pass. `chk.sh` now checks the file you pass it (it used to always check index.html).
+
+## V113: the hidden Mind Remote
+- **Pickup:** under a lockbox behind the casino cashier's cage, against the north wall at about (X−7.6, Z−139.4); reach it around the cage's west end. A faint purple glint every 3.4 s, brighter within 6 m. Free; walking onto it equips it.
+- **Weapon:** gun 18 ("Mind Remote"), not sold in shops. One charge, which recharges 30 s after use. In the cycle list and the mobile weapon bar; Shift+9 on keyboard. Added by one line after `GUN.ammo.push(1, 1, 8, 1, 1, 1, 1, 1);` so a saved remote survives a reload.
+- **On a player:** goes through the validated fx/st status path (effect type 21, status kind 10). The victim's game accepts or refuses. Refusals: shooter not holding the remote, beyond 45 m, victim seated at a table, riding along, already linked, or immune.
+  - Linked for 20 s: the victim's game is driven by the controller's input stream (move, handbrake, boost, jump, look) but keeps authority over its own position. The victim can't shoot or get in/out.
+  - The victim sees the purple `#mcLock` lockout with a countdown. The controller's body stands still and its camera rides the victim.
+  - The link ends at 20 s, on a second press, after 2 s of silence from either side, or beyond 350 m. The victim then has 30 s of immunity.
+- **On an NPC:** a person, cop or guard swaps you into their outfit and spot for 20 s; others see the outfit and your name tag is hidden. A traffic car is yours to drive for 20 s. Afterwards you return to your spot, your outfit is restored (never saved), and a dazed copy of the NPC is left.
+- **On the casino security guard:** you stay seated, a "MIND LINK · SECURITY GUARD" banner shows, and `wheelRigOpen()` is called if it exists (the wheel isn't merged yet, so the console stays dark). It needs a clear line to `CAS.guard` at chest height.
+- **Code:** one self-contained block after `XPLAY[5] = …`. It wraps `xInput`, `xStIn`, `xwOut`, `netUpdate`, `updateCamera`, `fireGun`, `xTrig`, `toggleFoot` and `saveLooks`, and adds a capture-phase keydown. Presence uses three keys inside the existing `xw` field: `mc`, `mv`, `mo`. Test hooks live on `window.__mc`. New DOM ids: `#mcHud`, `#mcLock`.
+- **Tests:** `ag_mc/mc.js` 28/28 on the merged build, plus mall3, ghost2, atkend, xt2 and hud.
+- **Untested:** a second player seeing a mind-controlled traffic car move.
