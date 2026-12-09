@@ -1167,6 +1167,7 @@ function moonH(x, z) {
   { const sx = Math.floor(X / 48), sz = Math.floor(Z / 48), r = 3 + 7 * rnd2(sx * 3 + 8, sz * 7 + 1), cx = (sx + 0.3 + 0.4 * rnd2(sx, sz * 3 + 5)) * 48, cz = (sz + 0.3 + 0.4 * rnd2(sx * 5 + 2, sz)) * 48, d = Math.hypot(X - cx, Z - cz) / r; if (d < 1 && rnd2(sx + 77, sz + 31) < 0.5) h -= r * 0.16 * (1 - d * d) * (1 - d * d); }   // pockmarks
   return mix(MOON.base + 1.5, h, sstep(70, 210, Math.hypot(X, Z)));                                  // a level landing site in the middle
 }
+const OCEAN_LAKE = 1.9, OCEAN_DEEP = 52;                                 // how much deeper the lakes are dug, and how far the sea floor drops offshore
 const REND = 3200, ZLIM = 3260, XLIM = 3260;                             // the road runs harbour to harbour; the island ends just beyond
 const HXN = roadX(-REND), HXS = roadX(REND);
 const PADS = [], DECKS = [], PAVED = [], SOLIDS = [], BOXES = [];
@@ -1249,9 +1250,11 @@ function hNoRoad(x, z, a) { // natural terrain; a = distance from the road centr
   if (dT < 16 && h < 0.9) h += (0.9 - h) * sstep(16, 4.5, dT);      // trails cross water on a low causeway
   const cd = Math.max(Math.abs(x), Math.abs(z)) - CF;
   if (cd < 260) h += (CITYH - h) * (1 - sstep(0, 260, cd));          // the city and its apron are level ground
+  if (h < 0) h *= OCEAN_LAKE;                                        // lakes and rivers: whatever is under water is dug deeper (dry land is untouched)
   let e = Math.max(Math.abs(z) - ZLIM, Math.abs(x) - XLIM) + perlin(X / 400 + 5, Z / 400 - 9) * 90;
   if (Math.abs(z) > REND + 20) e = Math.max(e, 0) + 500 * sstep(REND + 20, REND + 85, Math.abs(z)) * sstep(430, 160, Math.abs(x - (z < 0 ? HXN : HXS)));   // a bay off each harbour
   if (e > 0) h += (-14 - h) * sstep(0, 300, e);                      // island edge: everything sinks into the sea
+  if (e > 300) h -= OCEAN_DEEP * sstep(300, 1100, e);                // ...and keeps shelving down into deep open water
   return h;
 }
 const forestD = (x, z) => sstep(-0.05, 0.3, perlin((x + SX) / 260 + 31, (z + SZ) / 260 + 17));
@@ -3552,6 +3555,9 @@ const CARS = [
   { id: 'ttruck', name: 'Box truck', type: 'truck', color: '#3d6fb8', traffic: true, morph: true, accel: 7, vmax: 36, grip: 8, driftGrip: 1.8, offDrag: 0.3, mass: 1.7, secret: true, hidden: true, blurb: 'Everyday traffic. The police lose you faster.' }
 ];
 const MORPH = { as: null, col: 0, busy: false, cool: 0, fx: 0, wreck: false };   // Copycat: `as` is the CARS id you are shaped as (null = true form); dd-car stays 'copycat'
+CARS.push(                                          // the sea's two vehicles (built and driven in the sea section further down)
+  { id: 'speedboat', name: 'Speedboat', type: 'boat', color: '#f2f2ee', accel: 11, vmax: 31, grip: 9, driftGrip: 2, offDrag: 0, mass: 0.9, boat: true, secret: true, blurb: 'Moored at both harbours. Planes over the water at 110 km/h; it beaches on sand and goes no further.' },
+  { id: 'sub', name: 'Submarine', type: 'sub', color: '#e8c22a', accel: 5, vmax: 14, grip: 9, driftGrip: 2, offDrag: 0, mass: 1.4, sub: true, secret: true, hidden: true, blurb: 'Space rises, Shift dives, X pings the sonar.' });
 const gearMat = new T.MeshPhongMaterial({ color: 0x9aa3ab, specular: 0x333333, shininess: 30 });
 const GEAR = { ny: 1.15, nz: -2.3, nl: 0.85, hx: 0.55, hy: 0.9, mz: 0.2, ml: Math.hypot(0.75, 0.56), a0: Math.atan2(-0.56, 0.75) };
 const HULL = { c: [], own: [0], W: 0.95, L: 2.2, sum: 1.95, k2: 2, rot: false }, _hn = [0, 0, 0]; let _q = null, _c = [0, 0, 0];
@@ -6695,6 +6701,389 @@ function updateSmoke(dt) {
     m.position.y += dt * 1.3; m.scale.setScalar(0.6 + (0.8 - l) * 1.9); m.material.opacity = l * 0.38; }
 }
 
+/* ───────────── the sea: swimming and diving, a seabed with kelp, coral, rocks and fish, two shipwrecks, the speedboat and the submarine ─────────────
+   Everything here hooks in by wrapping existing functions (stepPlayer, stepFoot, setCar, setHull, footFrame, updateCamera), so none of the
+   core lines change. The water surface stays at y = 0. Swimming: crouch (Ctrl, the Crouch/Dive button, D-pad down) dives, jump rises,
+   underwater you swim where the camera looks. Air lasts 30 s; run out and you black out and wash up on the nearest shore (no cash lost).
+   The speedboat is moored at both harbours (walk up and press F, D-pad up or tap the button); the submarine is a hidden vehicle that
+   the Copycat's morph menu (or subEnter()) switches to. Nothing here adds to the presence: other players see boats and subs through the
+   car id and swimmers through the body's tilt, which the quaternion already carries. Sunken chests are device-local, once a day. */
+const OC = { swim: false, dive: false, under: false, air: 30, AIRMAX: 30, sta: 100, camY: null, place: false, landT: 0, near: null, init: false,
+  wrecks: [], slips: [], tUp: false, tDn: false, gpPrev: [], bubT: 0, pingT: 0, ping: null, beacon: null, splashT: 0, uw: 0, fogN: 0, fogF: 0, fogSet: false, lootMsgT: 0 };
+const SURF_Y = -0.35, SUB_SURF = -1.6, OC_EARTH = x => x > -12000 && x < 12000;
+const seaFloor = (x, z, y) => groundAt(x, z, y);                                 // the true bottom: no -1 m floor, so you can dive and the sub can sink
+const ocWet = (x, z) => !(CRN && craterAt(x, z) !== null);                      // a crater bowl is dry, whatever its depth
+const ocDay = () => Math.floor(Date.now() / 86400000);
+const OCLOOT = (() => { const v = store('dd-wreck', null); return v && v.d === ocDay() && Array.isArray(v.g) ? v : { d: ocDay(), g: [0, 0] }; })();
+function ocCraftParts(type, b, gs, hd, tl, col, wh) {                           // models for carPartsC: y = 0 is the waterline for the boat, the keel for the sub
+  if (type === 'boat') {
+    const red = C('#c8261e'), dk = C('#1c1f24'), cream = C('#e9e2cf');
+    b.hex([[-0.5, -0.45, -2.2], [0.5, -0.45, -2.2], [0.62, -0.45, 3.5], [-0.62, -0.45, 3.5], [-1.2, 0.55, -2.2], [1.2, 0.55, -2.2], [1.2, 0.55, 3.5], [-1.2, 0.55, 3.5]], col);   // hull
+    b.hex([[-0.05, 0.2, -4.0], [0.05, 0.2, -4.0], [0.5, -0.45, -2.2], [-0.5, -0.45, -2.2], [-0.08, 0.78, -4.1], [0.08, 0.78, -4.1], [1.2, 0.55, -2.2], [-1.2, 0.55, -2.2]], col);   // raked bow
+    for (const g of [-1, 1]) { b.box(g * 1.2 - 0.02, g * 1.2 + 0.02, 0.05, 0.25, -2.1, 3.4, red); b.hex([[g * 0.06, 0.32, -3.9], [g * 0.06, 0.32, -3.8], [g * 1.2, 0.07, -2.2], [g * 1.2, 0.07, -2.3], [g * 0.08, 0.5, -3.9], [g * 0.08, 0.5, -3.8], [g * 1.2, 0.25, -2.2], [g * 1.2, 0.25, -2.3]], red); }   // go-faster stripe
+    b.box(-1.16, 1.16, 0.55, 0.62, -2.1, 3.4, cream); b.hex([[-0.08, 0.78, -4.05], [0.08, 0.78, -4.05], [1.14, 0.62, -2.15], [-1.14, 0.62, -2.15], [-0.08, 0.82, -4.05], [0.08, 0.82, -4.05], [1.14, 0.66, -2.15], [-1.14, 0.66, -2.15]], cream);   // deck
+    gs.hex([[-1.05, 0.62, -0.95], [1.05, 0.62, -0.95], [1.05, 0.62, -0.75], [-1.05, 0.62, -0.75], [-0.95, 1.25, -0.6], [0.95, 1.25, -0.6], [0.95, 1.25, -0.5], [-0.95, 1.25, -0.5]], cGlass);   // windscreen
+    b.box(-0.9, 0.9, 0.62, 0.95, -0.7, -0.2, dk); b.box(-0.35, -0.25, 0.95, 1.18, -0.5, -0.4, dk);                                                           // dash and wheel
+    for (const g of [-1, 1]) { b.box(g * 0.45 - 0.32, g * 0.45 + 0.32, 0.62, 0.95, 0.1, 0.7, cream); b.box(g * 0.45 - 0.32, g * 0.45 + 0.32, 0.95, 1.5, 0.62, 0.76, cream); }   // two bucket seats
+    b.box(-0.95, 0.95, 0.62, 0.95, 1.7, 2.6, cream); b.box(-0.95, 0.95, 0.95, 1.4, 2.5, 2.65, cream);                                                          // rear bench
+    b.box(-0.24, 0.24, 0.2, 1.0, 3.5, 3.9, dk); b.box(-0.27, 0.27, 1.0, 1.25, 3.45, 4.0, red); b.box(-0.1, 0.1, -0.7, 0.2, 3.75, 3.85, dk);                    // outboard motor
+    hd.box(-0.55, -0.35, 0.62, 0.72, -3.0, -2.9, cWhite); hd.box(0.35, 0.55, 0.62, 0.72, -3.0, -2.9, cWhite); tl.box(-0.9, 0.9, 0.5, 0.58, 3.5, 3.52, cWhite);
+    wh(-0.6, 0.0, -1.5, 0.01, 0.01); wh(0.6, 0.0, -1.5, 0.01, 0.01); wh(-0.6, 0.0, 1.5, 0.01, 0.01); wh(0.6, 0.0, 1.5, 0.01, 0.01);                         // the car code wants four wheels; these are specks inside the hull
+    return 3.9;
+  }
+  const dk = C('#2a2d31'), steel = C('#8d949b'), n = 12, R = 1.2, yc = 1.2;                                                                                   // the submarine: a yellow tube, a sail and portholes
+  const ring = (z, r) => { const p = []; for (let i = 0; i < n; i++) { const a = i / n * TAU; p.push([Math.cos(a) * r, yc + Math.sin(a) * r, z]); } return p; };
+  const secs = [[-4.6, 0.15], [-4.2, 0.75], [-3.5, 1.1], [-2.6, R], [2.4, R], [3.4, 0.95], [4.2, 0.55], [4.6, 0.2]];
+  const keep = b.o; b.o = [0, yc, 0];
+  for (let s = 0; s < secs.length - 1; s++) { const A = ring(secs[s][0], secs[s][1]), Bq = ring(secs[s + 1][0], secs[s + 1][1]); for (let i = 0; i < n; i++) { const j = (i + 1) % n; b.quad(A[i], A[j], Bq[j], Bq[i], col, 0.92 + 0.12 * (i % 2)); } }
+  { const A = ring(-4.6, 0.15), Bq = ring(4.6, 0.2); for (let i = 0; i < n; i++) { const j = (i + 1) % n; b.tri([0, yc, -4.7], A[i], A[j], col); b.tri([0, yc, 4.7], Bq[j], Bq[i], dk); } }
+  b.o = keep;
+  b.box(-0.45, 0.45, 2.2, 3.5, -1.6, 0.4, col); b.box(-0.5, 0.5, 3.5, 3.62, -1.7, 0.5, dk); b.box(-0.06, 0.06, 3.6, 4.4, -0.4, -0.3, steel); b.box(-0.04, 0.04, 3.6, 4.1, 0.1, 0.18, steel);   // sail, periscope, mast
+  for (const g of [-1, 1]) { b.box(g * 0.45, g * 1.6, 2.9, 3.0, -1.1, -0.5, col); b.box(g * 1.15, g * 2.1, yc - 0.05, yc + 0.05, 3.2, 3.9, col); }          // sail planes, stern planes
+  b.box(-0.05, 0.05, yc - 1.25, yc + 1.25, 3.3, 4.0, col);                                                                                                  // rudder
+  for (const z of [-1.6, -0.4, 0.8, 2.0]) for (const g of [-1, 1]) gs.box(g * 1.17 - 0.06, g * 1.17 + 0.06, yc - 0.18, yc + 0.18, z - 0.18, z + 0.18, C('#7fe8ff'));   // portholes
+  gs.hex([[-0.5, yc + 0.2, -4.35], [0.5, yc + 0.2, -4.35], [0.62, yc - 0.1, -3.7], [-0.62, yc - 0.1, -3.7], [-0.4, yc + 0.75, -4.2], [0.4, yc + 0.75, -4.2], [0.5, yc + 0.95, -3.6], [-0.5, yc + 0.95, -3.6]], C('#7fe8ff'));   // bow window
+  hd.box(-0.75, -0.45, yc - 0.55, yc - 0.3, -4.2, -4.1, cWhite); hd.box(0.45, 0.75, yc - 0.55, yc - 0.3, -4.2, -4.1, cWhite); tl.box(-0.1, 0.1, 3.7, 3.8, -0.36, -0.34, cWhite);
+  wh(-0.6, 0.0, -2, 0.01, 0.01); wh(0.6, 0.0, -2, 0.01, 0.01); wh(-0.6, 0.0, 2, 0.01, 0.01); wh(0.6, 0.0, 2, 0.01, 0.01);
+  return 4.6;
+}
+/* -- hooks into the vehicle code -- */
+const _ocCarParts = carPartsC;
+carPartsC = function (type, col, noW, sepGlass) {
+  if (type !== 'boat' && type !== 'sub') return _ocCarParts(type, col, noW, sepGlass);
+  const b = new GB(), gs = sepGlass ? new GB() : b, hd = new GB(), tl = new GB(), W = [], wh = (x, y, z, r, hw) => { W.push([x, y, z, r, hw]); };
+  const halfLen = ocCraftParts(type, b, gs, hd, tl, col, wh); return { body: b, glass: sepGlass ? gs : null, head: hd, tail: tl, wheels: W, halfLen };
+};
+const _ocSetHull = setHull;
+setHull = function () { _ocSetHull(); if (!(CAR.boat || CAR.sub)) return; const c = HULL.c; c.length = 0; HULL.rot = false; HULL.own = [0];
+  const r = CAR.sub ? 1.25 : 1.15, L = CAR.sub ? 4.6 : 3.9; for (const f of [L - r, (L - r) / 2, 0, -(L - r) / 2, -(L - r)]) c.push([0, f, r]); HULL.W = r; HULL.L = L; HULL.sum = HULL.W + 1.0; };
+const _ocSetCar = setCar;
+setCar = function (i) {
+  _ocSetCar(i); OC.craft = null; OC.landT = 0;
+  if (CAR.sub && !(typeof MORPH !== 'undefined' && MORPH.as)) { try { localStorage.setItem('dd-car', (LASTCAR || CARS[1]).id); } catch (e) { /* storage unavailable */ } }   // a reload never starts you inside a submarine on dry land
+  if (CAR.boat || CAR.sub) { setHull(); ocCraftExtras(); OC.place = true; if (auto) setAuto(false); }
+};
+function ocCraftExtras() {                         // the bits that move: the sub's propeller and its lamps; the boat's prop
+  const ch = playerModel.userData.chassis, x = OC.craft = { prop: null, beams: null };
+  const pg = new GB(); for (let k = 0; k < 3; k++) { const a = k / 3 * TAU; pg.obox(Math.cos(a) * 0.32, -0.04, 0.04, Math.sin(a) * 0.32, Math.cos(a), Math.sin(a), 0.3, 0.09, C('#c9a24a')); }
+  const pm = new T.Mesh(pg.geo(), carMat); pm.rotation.x = Math.PI / 2; ch.add(pm); x.prop = pm;
+  if (CAR.sub) { pm.position.set(0, 1.2, 4.72); pm.scale.setScalar(1.0);
+    const bg = new T.ConeGeometry(2.6, 16, 14, 1, true).translate(0, -8, 0).rotateX(-Math.PI / 2), bm = new T.MeshBasicMaterial({ color: 0xfff1c0, transparent: true, opacity: 0.09, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const beams = new T.Group(); for (const g of [-0.6, 0.6]) { const m = new T.Mesh(bg, bm); m.position.set(g, 0.78, -4.2); m.rotation.x = -0.12; beams.add(m); } ch.add(beams); x.beams = beams; }
+  else { pm.position.set(0, -0.62, 3.8); pm.scale.setScalar(0.55); }
+}
+/* -- the harbours: a floating pontoon and a speedboat at the foot of each pier -- */
+function ocInit() {
+  if (OC.init) return; OC.init = true;
+  for (const id of ['harbourN', 'harbourS']) { const p = POI.find(q => q.id === id); if (!p) continue; const s = Math.sign(p.z) || 1;
+    let d = 100; for (let k = 90; k <= 150; k += 5) if (seaFloor(p.x + 9.5, p.z + s * k, 0) < -6) { d = k; break; }
+    const sx = p.x + 9.5, sz = p.z + s * d, hd = s < 0 ? 0 : Math.PI, b = new GB(), wood = C('#8a6a45'), dk = C('#4a4038');
+    b.box(p.x + 4, p.x + 7.4, 0.05, 0.35, sz - 9, sz + 9, wood); DECKS.push({ x0: p.x + 4, x1: p.x + 7.4, z0: sz - 9, z1: sz + 9, y: 0.35 });           // pontoon at the waterline
+    for (const q of [-8, 8]) for (const xx of [p.x + 4.2, p.x + 7.2]) b.box(xx - 0.12, xx + 0.12, -0.6, 0.05, sz + q - 0.12, sz + q + 0.12, C('#d9d9d2'));   // floats
+    const ly = p.h + 0.3; for (const g of [-1, 1]) b.box(p.x + 4.05 + (g + 1) * 0.35, p.x + 4.15 + (g + 1) * 0.35, 0.35, ly + 1, sz - s * 8.4 - 0.05, sz - s * 8.4 + 0.05, dk);   // ladder up to the pier
+    for (let y = 0.8; y < ly; y += 0.45) b.box(p.x + 4.05, p.x + 4.85, y, y + 0.06, sz - s * 8.4 - 0.04, sz - s * 8.4 + 0.04, dk);
+    b.box(p.x + 7.1, p.x + 7.3, 0.35, 1.2, sz - 0.1, sz + 0.1, dk);                                                                                           // cleat post
+    const m = new T.Mesh(b.geo(), propMat); m.receiveShadow = true; scene.add(m);
+    const bc = makeCar('boat', '#f2f2ee', false, false); scene.remove(bc); bc.children.filter(o => o.material === beamPoolMat).forEach(o => bc.remove(o)); bc.position.set(sx, 0.05, sz); bc.rotation.set(0, hd, 0);
+    const boat = new T.Group(); boat.add(bc); bakeCars(boat, [bc]); scene.add(boat);                                       // one draw per material for the moored boat
+    OC.slips.push({ id, x: sx, z: sz, hd, boat, px: p.x, pz: p.z, s }); }
+  ocWrecks(); ocBuildSea();
+}
+function ocNearestSlip(x, z) { let best = null, bd = 1e18; for (const s of OC.slips) { const d = (s.x - x) * (s.x - x) + (s.z - z) * (s.z - z); if (d < bd) { bd = d; best = s; } } return best; }
+function ocToWater() {                             // a boat or sub somewhere dry: off to the nearest harbour's moorings
+  const s = ocNearestSlip(P.x, P.z); if (!s) return; teleport(s.x + (CAR.sub ? 6 : 0), s.z + s.s * (CAR.sub ? 30 : 0), s.hd); P.y = CAR.sub ? SUB_SURF : 0.05; P.vy = 0; camSnap = true;
+  toast(CAR.name + ' · put in at ' + (s.id === 'harbourN' ? 'North' : 'South') + ' Harbour');
+}
+function ocBoard(s) {
+  unlock('speedboat'); const i = CARS.findIndex(c => c.id === 'speedboat'); OC.place = false;
+  setCar(i); P.x = s.x; P.z = s.z; P.y = 0.05; P.heading = s.hd; P.vx = P.vy = P.vz = 0; P.onHC = false; OC.place = false; camSnap = true; if (auto) setAuto(false); toast('Speedboat. W throttles, A and D steer, Z gets out');
+}
+function subEnter() {                              // for the morph menu: become the submarine (moved to the nearest deep water if this spot is dry)
+  const i = CARS.findIndex(c => c.id === 'sub'); if (i < 0) return false; const deep = OC.swim && OC.under, wasY = P.y;
+  if (typeof isCopycat === 'function' && isCopycat()) { if (!morphTo('sub')) return false; } else setCar(i);   // the Copycat stays the Copycat: it takes the sub's shape (dd-car stays 'copycat')
+  const g = seaFloor(P.x, P.z, P.y + 0.5); if (g < -4 && OC_EARTH(P.x) && ocWet(P.x, P.z)) { P.y = deep ? clamp(wasY - 1, g + 0.3, SUB_SURF) : SUB_SURF; P.vy = 0; OC.place = false; } else OC.place = true;   // a diver morphs at depth; anyone else at the surface
+  return true;
+}
+/* -- the sunken ships: a trawler off North Harbour, and a sailing boat in the deepest lake (or off South Harbour if no lake is deep enough) -- */
+function ocWrecks() {
+  const hn = POI.find(q => q.id === 'harbourN'), hs = POI.find(q => q.id === 'harbourS'); const spots = [];
+  const sea = (p, s) => { for (let r = 380; r <= 900; r += 20) { const x = p.x + 160, z = p.z + s * r, g = terrainH(x, z, 5); if (g < -30) return [x, z, g]; } return [p.x + 160, p.z + s * 600, terrainH(p.x + 160, p.z + s * 600, 5)]; };
+  if (hn) spots.push(sea(hn, -1));
+  let best = null; for (let x = -3000; x <= 3000; x += 40) for (let z = -3000; z <= 3000; z += 40) { if (Math.max(Math.abs(x), Math.abs(z)) < CF + 280 || Math.max(Math.abs(x), Math.abs(z)) > 2900) continue;
+    const h = terrainH(x, z, 5); if (h > -9 || (best && h >= best[2])) continue; let ok = true; for (let k = 0; k < 8 && ok; k++) { const a = k / 8 * TAU; if (terrainH(x + Math.cos(a) * 22, z + Math.sin(a) * 22, 5) > -4) ok = false; } if (ok) best = [x, z, h]; }
+  spots.push(best || (hs ? sea(hs, 1) : [0, 3700, -40]));
+  spots.forEach((sp, i) => { const big = i === 0, yaw = big ? 0.7 : -1.1, list = big ? 0.32 : -0.42, g = new T.Group(), b = new GB();
+    const hull = big ? C('#5a3a2c') : C('#6d5236'), rust = C('#8a4b2b'), dk = C('#2b2622'), deck = C('#5d5244'), L = big ? 11 : 5, W = big ? 3.2 : 1.6, H = big ? 4 : 1.9;
+    b.hex([[-W * 0.45, 0, -L * 0.8], [W * 0.45, 0, -L * 0.8], [W * 0.5, 0, L], [-W * 0.5, 0, L], [-W, H, -L * 0.8], [W, H, -L * 0.8], [W, H, L], [-W, H, L]], hull);
+    b.hex([[-0.1, H * 0.35, -L * 1.25], [0.1, H * 0.35, -L * 1.25], [W * 0.45, 0, -L * 0.8], [-W * 0.45, 0, -L * 0.8], [-0.12, H + 0.5, -L * 1.3], [0.12, H + 0.5, -L * 1.3], [W, H, -L * 0.8], [-W, H, -L * 0.8]], hull);
+    b.box(-W + 0.1, W - 0.1, H - 0.3, H - 0.1, -L * 0.8, L - 0.2, deck); for (let k = -2; k <= 2; k++) b.box(-W - 0.03, W + 0.03, H * 0.35 + k * 0.2, H * 0.35 + k * 0.2 + 0.08, -L * 0.6 + k * 1.3, -L * 0.6 + k * 1.3 + 0.9, rust);   // rust streaks
+    b.box(-W * 0.2, W * 0.4, 0.05, H * 0.5, -L * 0.1, L * 0.1, dk);                                                                                                // the hole in her side
+    if (big) { b.box(-2.2, 2.2, H - 0.1, H + 3.2, L * 0.25, L * 0.65, C('#d6cfc0')); b.box(-2.25, 2.25, H + 1.6, H + 2.4, L * 0.25 - 0.05, L * 0.65 + 0.05, C('#1c2a33')); b.box(-0.4, 0.4, H + 3.2, H + 6.5, L * 0.5, L * 0.6, rust);   // wheelhouse, stack
+      b.obox(0, H, H + 0.4, -L * 0.3, 1, 0.3, 0.2, 2.5, dk); b.box(-0.15, 0.15, H, H + 7, -L * 0.45, -L * 0.45 + 0.3, dk); b.obox(1.5, H + 6.5, H + 6.7, -L * 0.45, 0.8, 0.6, 3, 0.1, dk);   // a toppled boom, the broken mast
+      for (let k = 0; k < 5; k++) b.box(-W + 0.6 + k * 1.1, -W + 1.4 + k * 1.1, H - 0.1, H + 0.7, L * 0.7, L * 0.95, [C('#b5382c'), C('#2f5f8f'), C('#d9a23a')][k % 3]); }   // spilled crates
+    else { b.box(-0.08, 0.08, H, H + 5.5, -L * 0.2, -L * 0.2 + 0.16, deck); b.obox(0.6, H + 5.4, H + 5.55, -L * 0.2, 0.3, 0.95, 0.06, 2.4, dk); b.box(-1, 1, H - 0.1, H + 1.1, L * 0.35, L * 0.85, deck); }   // snapped mast, cuddy
+    const m = new T.Mesh(b.geo(), propMat); g.add(m);
+    const cb = new GB(); cb.box(-0.55, 0.55, 0, 0.55, -0.35, 0.35, C('#6b4a2f')); for (const xx of [-0.45, 0.45]) cb.box(xx - 0.05, xx + 0.05, 0, 0.56, -0.36, 0.36, C('#c9a24a'));   // the chest
+    const chest = new T.Mesh(cb.geo(), propMat), lb = new GB(); lb.box(-0.56, 0.56, 0, 0.18, -0.7, 0, C('#5b3d25')); lb.box(-0.1, 0.1, -0.02, 0.2, -0.74, -0.68, C('#e2c048'));
+    const lid = new T.Mesh(lb.geo(), propMat); lid.position.set(0, 0.55, 0.35); chest.add(lid);
+    const gold = new T.Mesh(new T.BoxGeometry(0.9, 0.12, 0.5), new T.MeshBasicMaterial({ color: 0xffd447 })); gold.position.y = 0.48; chest.add(gold);
+    const glint = new T.Mesh(new T.SphereGeometry(0.5, 10, 8), new T.MeshBasicMaterial({ color: 0xffe27a, transparent: true, opacity: 0.35, blending: T.AdditiveBlending, depthWrite: false })); glint.position.y = 0.6; chest.add(glint);
+    const cx = big ? -W - 2.2 : W + 1.6, cz = big ? L * 0.55 : -L * 0.4; chest.position.set(cx, 0, cz); chest.rotation.y = 0.6; g.add(chest);
+    g.rotation.order = 'YXZ'; g.rotation.set(big ? 0.06 : -0.05, yaw, list); const sy = sp[2] - (big ? 1.1 : 0.6); g.position.set(sp[0], sy, sp[1]); scene.add(g); g.updateMatrixWorld(true);
+    const cw = new T.Vector3(); chest.getWorldPosition(cw); chest.position.y += seaFloor(cw.x, cw.z, cw.y + 1) - cw.y + 0.02 - 0.02; g.updateMatrixWorld(true); chest.getWorldPosition(cw);   // the chest sits on the sand beside her
+    const fx = Math.sin(yaw), fz = Math.cos(yaw); for (const k of [-0.9, 0, 0.9]) SOLIDS.push([sp[0] + fx * k * L, sp[1] + fz * k * L, W + 0.3, sy + H + (big ? 2 : 0.6)]);   // swim over her, not through her
+    g.visible = false;
+    OC.wrecks.push({ i, x: sp[0], z: sp[1], y: sy, g, chest, lid, gold, glint, cw: cw.clone(), name: big ? 'the trawler Marlowe' : 'the sloop Petrel', lake: !big && !!best }); });
+  ocLootLook();
+}
+function ocLootLook() { for (const w of OC.wrecks) { const got = OCLOOT.d === ocDay() && OCLOOT.g[w.i]; w.lid.rotation.x = got ? -1.9 : 0; w.gold.visible = !got; w.glint.visible = !got; } }
+function ocLootCheck(dt) {
+  if (OCLOOT.d !== ocDay()) { OCLOOT.d = ocDay(); OCLOOT.g = [0, 0]; keep('dd-wreck', OCLOOT); ocLootLook(); }
+  OC.lootMsgT -= dt; if (!(CAR.foot || CAR.sub)) return;
+  for (const w of OC.wrecks) { const d = Math.hypot(P.x - w.cw.x, P.z - w.cw.z), dy = Math.abs(P.y + (CAR.sub ? 1.2 : 0.3) - w.cw.y), R = CAR.sub ? 7 : 2.6; if (d > R || dy > (CAR.sub ? 6 : 2.6)) continue;
+    if (OCLOOT.g[w.i]) { if (OC.lootMsgT <= 0) { toast('Already emptied today. The tide brings more tomorrow'); OC.lootMsgT = 6; } continue; }
+    OCLOOT.g[w.i] = 1; keep('dd-wreck', OCLOOT); ocLootLook(); addCash(10000); personSound(P.x, P.z, 0.6, 2400); toast('Sunken treasure from ' + w.name + '! +$10,000'); }
+}
+/* -- kelp, coral, rocks and fish: instanced, rebuilt in 40 m tiles around you, drawn only when your eyes are near or under the water -- */
+const OCU = { uTime: { value: 0 } };
+function ocBuildSea() {
+  const lite = LIGHT, R = lite ? 2 : 3, TS = 40, NT = (2 * R + 1) * (2 * R + 1), PK = lite ? 4 : 7, PC = lite ? 2 : 4, PR = lite ? 2 : 3, hide = new T.Matrix4().makeScale(0, 0, 0);
+  const kg = new GB(); kg.o = null;                                       // a kelp frond: two crossed ribbons, 1 m tall before scaling
+  for (const rot of [0, Math.PI / 2]) { const c = Math.cos(rot), s = Math.sin(rot); for (let k = 0; k < 5; k++) { const y0 = k / 5, y1 = (k + 1) / 5, w0 = 0.16 * (1 - y0 * 0.5), w1 = 0.16 * (1 - y1 * 0.5), o0 = Math.sin(k * 1.7) * 0.08, o1 = Math.sin((k + 1) * 1.7) * 0.08, cc = k % 2 ? C('#4f7a2c') : C('#5f8c34');
+    kg.quad([c * (-w0 + o0), y0, s * (-w0 + o0)], [c * (w0 + o0), y0, s * (w0 + o0)], [c * (w1 + o1), y1, s * (w1 + o1)], [c * (-w1 + o1), y1, s * (-w1 + o1)], cc); } }
+  const cg = new GB(); cg.o = [0, 0.3, 0]; prism(cg, 0, 0, 0, 0.25, 0.32, 0.22, 7, C('#ffffff')); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU, bx = Math.cos(a) * 0.18, bz = Math.sin(a) * 0.18; prism(cg, bx, bz, 0.2, 0.75 + (k % 3) * 0.15, 0.08, 0.04, 5, C('#f0f0f0')); prism(cg, bx * 1.8, bz * 1.8, 0.5, 0.95, 0.05, 0.03, 4, C('#e6e6e6')); }
+  cg.o = null; cg.quad([-0.45, 0.2, 0.05], [0.45, 0.2, 0.05], [0.35, 0.9, 0.05], [-0.35, 0.9, 0.05], C('#dcdcdc'));            // and a sea fan
+  const rk = new T.DodecahedronGeometry(1, 0); rk.scale(1, 0.6, 1); rk.translate(0, 0.2, 0);
+  const kelpMat = PBR({ vertexColors: true, side: T.DoubleSide, flatShading: true, shininess: 1 }, { vertexColors: true, side: T.DoubleSide, flatShading: true, roughness: 0.9 });
+  if (!lite) { kelpMat.onBeforeCompile = sh => { sh.uniforms.uTime = OCU.uTime; sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat ksw = position.y * position.y * 0.32 * sin(uTime * 1.1 + instanceMatrix[3].x * 0.23 + instanceMatrix[3].z * 0.19);\ntransformed.x += ksw; transformed.z += ksw * 0.7;'); }; kelpMat.customProgramCacheKey = () => 'kelp'; }
+  const coralMat = PBR({ vertexColors: true, side: T.DoubleSide, flatShading: true, shininess: 6 }, { vertexColors: true, side: T.DoubleSide, flatShading: true, roughness: 0.7 });
+  const rockMat = PBR({ flatShading: true, shininess: 1 }, { flatShading: true, roughness: 1 });
+  const mk = (geo, mat, n) => { const m = new T.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, new T.Color(1, 1, 1)); m.frustumCulled = false; m.visible = false; for (let i = 0; i < n; i++) m.setMatrixAt(i, hide); scene.add(m); return m; };
+  const KM = mk(kg.geo(), kelpMat, NT * PK), CM = mk(cg.geo(), coralMat, NT * PC), RM = mk(rk, rockMat, NT * PR);
+  const CORAL = [0xff7f6a, 0xf2a03d, 0xb36bd8, 0xff5fa2, 0xf4d35e, 0x4fd0c8].map(h => new T.Color(h)), tc = new T.Color(), m4 = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), v = new T.Vector3(), sc = new T.Vector3();
+  const slots = new Map(), free = []; for (let i = 0; i < NT; i++) free.push(i); let ci = 1e9, cj = 1e9;
+  const ocean = (x, z) => Math.max(Math.abs(x), Math.abs(z)) > 3050;
+  const fill = (sl, ti, tj) => { const seed = ti * 7919 + tj;
+    for (let k = 0; k < PK; k++) { const i = sl * PK + k, x = (ti + rnd2(seed, k * 5 + 1)) * TS, z = (tj + rnd2(seed, k * 5 + 2)) * TS, t = terrainH(x, z, 5);
+      if (!(t < -3 && t > -60) || inCity(x, z, 12) || !ocWet(x, z)) { KM.setMatrixAt(i, hide); continue; }
+      const len = Math.min(-t - 1.2, 3 + rnd2(seed, k * 5 + 3) * 7); e.set(0, rnd2(seed, k * 5 + 4) * 6.28, 0); q.setFromEuler(e); m4.compose(v.set(x, t - 0.1, z), q, sc.set(1 + rnd2(seed, k) * 0.6, len, 1)); KM.setMatrixAt(i, m4);
+      tc.setHSL(0.22 + rnd2(seed, k * 3 + 9) * 0.08, 0.55, 0.32 + rnd2(seed, k * 7) * 0.15); KM.setColorAt(i, tc); }
+    for (let k = 0; k < PC; k++) { const i = sl * PC + k, x = (ti + rnd2(seed + 11, k * 5 + 1)) * TS, z = (tj + rnd2(seed + 11, k * 5 + 2)) * TS, t = terrainH(x, z, 5);
+      if (!(t < -1.6 && t > -18) || !ocean(x, z) || !ocWet(x, z)) { CM.setMatrixAt(i, hide); continue; }
+      const s1 = 0.8 + rnd2(seed + 11, k * 5 + 3) * 1.6; e.set(0, rnd2(seed + 11, k * 5 + 4) * 6.28, 0); q.setFromEuler(e); m4.compose(v.set(x, t - 0.05, z), q, sc.set(s1, s1, s1)); CM.setMatrixAt(i, m4); CM.setColorAt(i, CORAL[(seed + k) % CORAL.length & 7] || CORAL[0]); }
+    for (let k = 0; k < PR; k++) { const i = sl * PR + k, x = (ti + rnd2(seed + 23, k * 5 + 1)) * TS, z = (tj + rnd2(seed + 23, k * 5 + 2)) * TS, t = terrainH(x, z, 5);
+      if (!(t < -1.5) || !ocWet(x, z)) { RM.setMatrixAt(i, hide); continue; }
+      const s1 = 0.5 + rnd2(seed + 23, k * 5 + 3) * 2.2; e.set(rnd2(seed, k) * 0.5, rnd2(seed + 23, k * 5 + 4) * 6.28, 0); q.setFromEuler(e); m4.compose(v.set(x, t - 0.2 * s1, z), q, sc.set(s1, s1 * (0.6 + rnd2(seed, k + 4) * 0.6), s1 * 1.2)); RM.setMatrixAt(i, m4);
+      tc.setHSL(0.08, 0.08, 0.3 + rnd2(seed + 23, k) * 0.2); RM.setColorAt(i, tc); } };
+  /* fish: schools of 12 swimming loops round an anchor in deep water; they scatter from you */
+  const fg = new GB(); fg.o = [0, 0, 0]; const W1 = C('#ffffff'), Wd = C('#9aa0a6');
+  const N = [0, 0, -0.5], Tt = [0, 0, 0.32], U = [0, 0.16, -0.05], D = [0, -0.13, -0.05], L = [-0.08, 0, -0.05], Rr = [0.08, 0, -0.05];
+  fg.tri(N, U, L, Wd); fg.tri(N, L, D, W1); fg.tri(N, D, Rr, W1); fg.tri(N, Rr, U, Wd); fg.tri(Tt, L, U, Wd); fg.tri(Tt, D, L, W1); fg.tri(Tt, Rr, D, W1); fg.tri(Tt, U, Rr, Wd);
+  fg.o = null; fg.tri([0, 0, 0.28], [0, 0.17, 0.55], [0, -0.17, 0.55], Wd); fg.tri([0, 0, 0.28], [0, -0.17, 0.55], [0, 0.17, 0.55], Wd);
+  const fishMat = PBR({ vertexColors: true, flatShading: true, shininess: 40, specular: 0x444444 }, { vertexColors: true, flatShading: true, roughness: 0.4, metalness: 0.2 });
+  const SN = lite ? 5 : 10, PER = 12, FM = mk(fg.geo(), fishMat, SN * PER), FISHC = [0xf2a03d, 0x7fd0ff, 0xe8e8f0, 0xffd447, 0x6fe0a0, 0xff7f6a].map(h => new T.Color(h));
+  const schools = []; for (let s = 0; s < SN; s++) schools.push({ on: false, ax: 0, az: 0, ay: -5, r: 6, w: 0.3, ph: 0, sz: 1, cx: 0, cy: 0, cz: 0, flee: 0, fx: 0, fz: 0 });
+  const offs = []; for (let k = 0; k < PER; k++) offs.push([(rnd2(k, 31) - 0.5) * 3.2, (rnd2(k, 37) - 0.5) * 1.4, (rnd2(k, 41) - 0.5) * 3.2, rnd2(k, 43) * 6.28]);
+  let sci = 1e9, scj = 1e9;
+  const placeSchools = (ni, nj) => { const cand = []; for (let i = ni - 3; i <= ni + 3; i++) for (let j = nj - 3; j <= nj + 3; j++) { if (rnd2(i * 13 + 5, j * 17 + 3) > 0.55) continue; const x = (i + 0.5) * 60, z = (j + 0.5) * 60, t = terrainH(x, z, 5); if (t > -5 || !ocWet(x, z)) continue; cand.push([x, z, t, (i - ni) * (i - ni) + (j - nj) * (j - nj), i, j]); }
+    cand.sort((a, b) => a[3] - b[3]);
+    schools.forEach((sc0, s) => { const c = cand[s]; sc0.on = !!c; if (!c) { for (let k = 0; k < PER; k++) FM.setMatrixAt(s * PER + k, hide); return; } sc0.ax = c[0]; sc0.az = c[1]; sc0.ay = Math.max(c[2] + 2, Math.min(-2.2, c[2] * 0.45)); sc0.floor = c[2];
+      sc0.r = 5 + rnd2(c[4], c[5]) * 9; sc0.w = (0.12 + rnd2(c[5], c[4]) * 0.2) * (rnd2(c[4] + 3, c[5]) > 0.5 ? 1 : -1); sc0.ph = rnd2(c[4] * 3, c[5] * 5) * 6.28; sc0.sz = 0.6 + rnd2(c[4] + 9, c[5] + 2) * 1.1;
+      const col = FISHC[Math.floor(rnd2(c[4] + 1, c[5] + 7) * FISHC.length)]; for (let k = 0; k < PER; k++) FM.setColorAt(s * PER + k, col); });
+    FM.instanceColor.needsUpdate = true; };
+  OC.sea = { KM, CM, RM, FM, schools,
+    frame(dt, show) {
+      OCU.uTime.value += dt; for (const m of [KM, CM, RM, FM]) m.visible = show; if (!show) return;
+      const ni = Math.floor(P.x / TS), nj = Math.floor(P.z / TS);
+      if (ni !== ci || nj !== cj) { ci = ni; cj = nj;
+        for (const [k, sl] of slots) { const ti = Math.floor(k / 100000) - 50000, tj = k % 100000 - 50000; if (Math.abs(ti - ni) > R || Math.abs(tj - nj) > R) { slots.delete(k); free.push(sl); } }
+        for (let i = ni - R; i <= ni + R; i++) for (let j = nj - R; j <= nj + R; j++) { const k = (i + 50000) * 100000 + (j + 50000); if (slots.has(k) || !free.length) continue; const sl = free.pop(); slots.set(k, sl); fill(sl, i, j); }
+        for (const m of [KM, CM, RM]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+      const si = Math.floor(P.x / 60), sj = Math.floor(P.z / 60); if (si !== sci || sj !== scj) { sci = si; scj = sj; placeSchools(si, sj); }
+      const t = OCU.uTime.value;
+      schools.forEach((s, n) => { if (!s.on) return; const a = t * s.w + s.ph, cx = s.ax + Math.cos(a) * s.r, cz = s.az + Math.sin(a) * s.r, cy = s.ay + Math.sin(t * 0.4 + s.ph) * 0.8;
+        const dx = cx - P.x, dz = cz - P.z, dy = cy - P.y, dd = Math.hypot(dx, dy, dz); if (dd < 7) { s.flee = 1.2; s.fx = dx / (dd || 1); s.fz = dz / (dd || 1); } s.flee = Math.max(0, s.flee - dt);
+        const fl = s.flee * 3.5, yaw = Math.atan2(-(-Math.sin(a) * s.w), -(Math.cos(a) * s.w)) + (s.w > 0 ? 0 : Math.PI);
+        for (let k = 0; k < PER; k++) { const o = offs[k], wig = Math.sin(t * 6 + o[3]) * 0.12; let x = cx + o[0] * s.sz + s.fx * fl * (1 + k % 3 * 0.3), y = Math.min(-0.8, Math.max(s.floor + 0.6, cy + o[1] * s.sz)), z = cz + o[2] * s.sz + s.fz * fl * (1 + k % 3 * 0.3);
+          x += Math.sin(t * 0.9 + o[3]) * 0.4; z += Math.cos(t * 0.8 + o[3]) * 0.4; e.set(0, yaw + wig + (s.flee > 0 ? Math.atan2(-s.fx, -s.fz) - yaw : 0), 0); q.setFromEuler(e); m4.compose(v.set(x, y, z), q, sc.set(s.sz, s.sz, s.sz)); FM.setMatrixAt(n * PER + k, m4); } });
+      FM.instanceMatrix.needsUpdate = true;
+    } };
+}
+/* -- swimming -- */
+function ocSwimWant(dt) {
+  if (RIDE || CHUTE || NET.pulledBy || !OC_EARTH(P.x) || inMall(P.x) || !ocWet(P.x, P.z) || HP.dead > 0) return false;
+  const sb = seaFloor(P.x, P.z, P.y + 0.5); if (sb > -1.5) return false;
+  return OC.swim ? P.y < SURF_Y + 0.6 : P.y + Math.min(0, P.vy) * dt < SURF_Y + 0.05;
+}
+function ocSwim(dt) {
+  if (!OC.swim) { OC.swim = true; if (P.vy < -4) ocSplash(P.x, P.z, Math.min(1, -P.vy / 14)); POSE.v = 0; POSE.held = 0; OC.dive = false; if (CHUTE) removeParachute(); }
+  AIM.yaw += inp.roll * 2.6 * dt; P.heading = AIM.yaw;
+  poseTick(dt); if (POSE.v) { OC.dive = !OC.dive; POSE.v = 0; POSE.held = 0; POSE.prone = false; }      // crouch toggles diving
+  const fx = -Math.sin(P.heading), fz = -Math.cos(P.heading), rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
+  let mv = inp.thr - inp.brk, st = inp.steer; const ml = Math.hypot(mv, st); if (ml > 1) { mv /= ml; st /= ml; }
+  const under = P.y < SURF_Y - 0.45, moving = Math.abs(mv) + Math.abs(st) > 0.1, sprint = inp.boost && OC.sta > 1 && moving;
+  OC.sta = clamp(OC.sta + (sprint ? -16 : 10) * dt, 0, 100);
+  const sp = (under ? 2.4 : 2.8) * (sprint ? 1.6 : 1) * (mv < -0.1 ? 0.7 : 1);
+  const pit = under || (mv > 0.2 && AIM.pitch < -0.45) ? clamp(AIM.pitch, -1.25, 1.25) : 0, cp = Math.cos(pit), spv = Math.sin(pit), k = 1 - Math.exp(-3 * dt);
+  P.vx += ((fx * mv * cp + rx * st) * sp - P.vx) * k; P.vz += ((fz * mv * cp + rz * st) * sp - P.vz) * k;
+  let wy = mv * spv * sp; if (inp.jump) { wy = Math.max(wy, 2.6); OC.dive = false; } else if (OC.dive) wy = Math.min(wy, -1.9); else if (!moving) wy = under ? 0.25 : 0;
+  P.vy += (wy - P.vy) * (1 - Math.exp(-(P.y > SURF_Y && P.vy < -1 ? 1.2 : 2.6) * dt));                         // a dive from the pier carries you down a few metres
+  P.x += P.vx * dt; P.z += P.vz * dt; P.y += P.vy * dt; P.vf = P.vx * fx + P.vz * fz; P.odo += Math.hypot(P.vx, P.vz) * dt;
+  staticHits(); pushFromPeople();
+  const g = seaFloor(P.x, P.z, P.y + 0.5);
+  if (P.y < g + 0.05) { P.y = g + 0.05; if (P.vy < 0) P.vy = 0; }
+  if (P.y > SURF_Y && P.vy >= 0) { P.y = Math.max(g + 0.05, SURF_Y); P.vy = 0; }
+  P.gy = g; P.grounded = true; P.air = false; P.drift = P.slip = 0; P.surf = 1; P.waterT = 0; P.onHC = false;
+  OC.under = P.y < SURF_Y - 0.55;
+  if (OC.under) { OC.air -= dt; if (OC.air <= 0) { OC.air = 0; PH.v -= 9 * dt; PH.hurtT = 0; shake = Math.min(0.4, shake + dt); if (PH.v <= 12) ocWashUp(); } }
+  else OC.air = Math.min(OC.AIRMAX, OC.air + 9 * dt);
+}
+function ocWashUp() {                              // out of air: you black out and the sea leaves you on the nearest beach
+  let spot = null; for (let r = 20; r <= 900 && !spot; r += 20) for (let a = 0; a < 24; a++) { const x = P.x + Math.cos(a / 24 * TAU) * r, z = P.z + Math.sin(a / 24 * TAU) * r; if (Math.abs(x) > XLIM || Math.abs(z) > ZLIM) continue; const g = groundAt(x, z, 1e4); if (g > 0.8 && g < 40) { spot = [x, z, Math.atan2(-(x - P.x), -(z - P.z))]; break; } }
+  if (!spot) { const s = ocNearestSlip(P.x, P.z); spot = s ? [s.px, s.pz, 0] : [roadX(0), 0, 0]; }
+  OC.swim = false; OC.dive = false; OC.under = false; OC.air = OC.AIRMAX; teleport(spot[0], spot[1], spot[2]); AIM.yaw = P.heading; PH.v = Math.max(PH.v, 35); POSE.v = 2; POSE.held = 0;
+  $('flash').style.opacity = 1; setTimeout(() => { $('flash').style.opacity = 0; }, 400); toast('You blacked out... and washed up on the shore');
+}
+function ocSplash(x, z, s) { personSound(x, z, 0.3 + 0.4 * s, 260); for (let k = 0; k < 4 + s * 8; k++) { const m = puffs[puffI = (puffI + 1) % puffs.length]; m.position.set(x + (Math.random() - 0.5) * 2, 0.1, z + (Math.random() - 0.5) * 2); m.userData.life = 0.7; m.userData.big = 0; m.material.color.setHex(0xeef8ff); m.visible = true; } }
+/* -- the speedboat and the submarine -- */
+function ocGpB(i) { const gp = GP.pad; return !!(gp && gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)); }
+function stepBoat(dt) {
+  let fx = -Math.sin(P.heading), fz = -Math.cos(P.heading), rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
+  let vf = P.vx * fx + P.vz * fz, vs = P.vx * rx + P.vz * rz;
+  const g = seaFloor(P.x, P.z, P.y + 0.5), beached = g > -0.55, ti = inp.thr - inp.brk * 0.6;
+  if (!beached || ti < 0) vf += ti * CAR.accel * dt * (ti < 0 && vf > 0 ? 1.7 : 1) * (P.frozenT > 0 ? 0.3 : 1);
+  vf -= vf * (0.16 + Math.abs(vf) * 0.011 + (beached ? 4 : 0)) * dt; vf = clamp(vf, -8, CAR.vmax);
+  vs *= Math.exp(-(beached ? 9 : 2.6) * dt);
+  P.heading -= inp.steer * 1.3 * clamp(Math.abs(vf) / 7, 0.18, 1) * (vf < -0.3 ? -1 : 1) * dt;
+  fx = -Math.sin(P.heading); fz = -Math.cos(P.heading); rx = Math.cos(P.heading); rz = -Math.sin(P.heading);
+  P.vx = fx * vf + rx * vs; P.vz = fz * vf + rz * vs;
+  const ox = P.x, oz = P.z; P.x += P.vx * dt; P.z += P.vz * dt;
+  if (seaFloor(P.x, P.z, P.y + 0.5) > 0.3 || !OC_EARTH(P.x)) { P.x = ox; P.z = oz; if (Math.abs(vf) > 9) { crashSound(Math.min(1, Math.abs(vf) / 25)); damage(Math.abs(vf) * 0.8); } P.vx *= -0.15; P.vz *= -0.15; vf *= -0.15; }   // the beach stops her
+  staticHits(); netCollide();
+  const gg = seaFloor(P.x, P.z, P.y + 0.5), wave = Math.sin(time * 1.4 + P.x * 0.05) * 0.05 + Math.sin(time * 2.3 + P.z * 0.07) * 0.03;
+  const want = Math.max(0.05 + wave + Math.min(Math.abs(vf), 30) * 0.007, gg + 0.42); P.y += (want - P.y) * (1 - Math.exp(-8 * dt)); P.vy = 0;
+  P.vf = vf; P.odo += Math.abs(vf) * dt; P.gy = Math.min(gg, 0); P.grounded = true; P.air = false; P.drift = 0; P.slip = 0; P.surf = 0.3; P.waterT = 0; P.onHC = false;
+  OC.vs = vs;
+  if (Math.abs(vf) > 5 && gg < -0.4 && (OC.splashT -= dt) <= 0) { OC.splashT = 0.045; const side = puffI & 1 ? 1 : -1, back = 3.6 + Math.random();               // the wake: white water off the stern
+    const m = puffs[puffI = (puffI + 1) % puffs.length]; m.position.set(P.x - fx * back + rx * side * (0.9 + Math.random() * 0.5), 0.15, P.z - fz * back + rz * side * (0.9 + Math.random() * 0.5)); m.userData.life = 0.5 + Math.min(0.7, Math.abs(vf) / 40); m.userData.big = 0; m.material.color.setHex(0xf2fbff); m.visible = true; }
+}
+function stepSub(dt) {
+  const up = keys.Space || OC.tUp || ocGpB(0), dn = keys.ShiftLeft || keys.ShiftRight || OC.tDn || ocGpB(4);
+  let fx = -Math.sin(P.heading), fz = -Math.cos(P.heading), rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
+  let vf = P.vx * fx + P.vz * fz, vs = P.vx * rx + P.vz * rz;
+  vf += (inp.thr - inp.brk * 0.7) * CAR.accel * dt; vf -= vf * (0.25 + Math.abs(vf) * 0.012) * dt; vf = clamp(vf, -5, CAR.vmax); vs *= Math.exp(-3 * dt);
+  P.heading -= inp.steer * 0.95 * (0.35 + 0.65 * Math.min(1, Math.abs(vf) / 5)) * dt;
+  fx = -Math.sin(P.heading); fz = -Math.cos(P.heading); rx = Math.cos(P.heading); rz = -Math.sin(P.heading);
+  P.vx = fx * vf + rx * vs; P.vz = fz * vf + rz * vs; P.vy += ((up ? 3.2 : 0) - (dn ? 3.2 : 0) - P.vy) * (1 - Math.exp(-1.6 * dt));
+  const ox = P.x, oz = P.z; P.x += P.vx * dt; P.z += P.vz * dt; P.y += P.vy * dt;
+  const g1 = seaFloor(P.x, P.z, P.y + 1);
+  if (g1 > -2.4 || g1 > P.y + 1.0 || !OC_EARTH(P.x) || !ocWet(P.x, P.z)) { P.x = ox; P.z = oz; if (Math.abs(vf) > 4) { crashSound(Math.min(0.6, Math.abs(vf) / 30)); damage(Math.abs(vf) * 0.5); } P.vx *= -0.2; P.vz *= -0.2; }   // too shallow, or a rock wall: she scrapes to a stop
+  staticHits(); netCollide();
+  const g = seaFloor(P.x, P.z, P.y + 1); if (P.y < g + 0.15) { P.y = g + 0.15; if (P.vy < 0) P.vy = 0; } if (P.y < -160) { P.y = -160; P.vy = Math.max(0, P.vy); }
+  if (P.y > SUB_SURF) { P.y = SUB_SURF + Math.sin(time * 1.3 + P.x * 0.05) * 0.04; if (P.vy > 0) P.vy = 0; }
+  P.vf = vf; P.odo += Math.abs(vf) * dt; P.gy = g; P.grounded = P.y < g + 0.3; P.air = false; P.drift = P.slip = 0; P.surf = 1; P.waterT = 0; P.onHC = false;
+  if (Math.abs(vf) > 2 && P.y < SUB_SURF - 1 && (OC.bubT -= dt) <= 0) { OC.bubT = 0.08; ocBubble(P.x - fx * 4.8, P.y + 1.2, P.z - fz * 4.8); }
+}
+function ocSonar() {
+  if (!CAR.sub || OC.pingT > 0) return; OC.pingT = 2.2; personSound(P.x, P.z, 0.7, 1900); setTimeout(() => personSound(P.x, P.z, 0.25, 1900), 380);
+  if (!OC.ping) { OC.ping = new T.Mesh(new T.SphereGeometry(1, 20, 14), new T.MeshBasicMaterial({ color: 0x5fffe0, wireframe: true, transparent: true, opacity: 0.5, blending: T.AdditiveBlending, depthWrite: false })); OC.ping.frustumCulled = false; scene.add(OC.ping); }
+  OC.ping.position.set(P.x, P.y + 1.2, P.z); OC.ping.userData.t = 0; OC.ping.visible = true;
+  const dirs = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], br = (dx, dz) => dirs[((Math.round(Math.atan2(dx, -dz) / (Math.PI / 4)) % 8) + 8) % 8];
+  let best = null, bd = 1e9; for (const w of OC.wrecks) { const d = Math.hypot(w.x - P.x, w.z - P.z); if (d < bd) { bd = d; best = w; } }
+  const fish = OC.sea ? OC.sea.schools.filter(s => s.on && Math.hypot(s.ax - P.x, s.az - P.z) < 150).length : 0, depth = Math.round(-seaFloor(P.x, P.z, P.y + 1));
+  let msg = 'Sonar · bottom ' + depth + ' m'; if (fish) msg += ' · ' + fish + ' fish school' + (fish > 1 ? 's' : '');
+  if (best) { msg += ' · wreck ' + (bd < 1000 ? Math.round(bd) + ' m' : (bd / 1000).toFixed(1) + ' km') + ' ' + br(best.x - P.x, best.z - P.z) + (OCLOOT.g[best.i] ? '' : ', treasure aboard');
+    if (!OC.beacon) { OC.beacon = new T.Mesh(new T.CylinderGeometry(1.2, 1.2, 120, 10, 1, true), new T.MeshBasicMaterial({ color: 0x5fffe0, transparent: true, opacity: 0.22, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); scene.add(OC.beacon); }
+    OC.beacon.position.set(best.cw.x, best.cw.y + 60, best.cw.z); OC.beacon.visible = true; OC.beacon.userData.t = 12; }
+  toast(msg);
+}
+/* -- bubbles -- */
+const OCB = []; { const bg = new T.IcosahedronGeometry(0.07, 0), bmat = new T.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.6, depthWrite: false }); for (let i = 0; i < 36; i++) { const m = new T.Mesh(bg, bmat); m.visible = false; m.userData.l = 0; scene.add(m); OCB.push(m); } }
+let ocBi = 0;
+function ocBubble(x, y, z) { const m = OCB[ocBi = (ocBi + 1) % OCB.length]; m.position.set(x + (Math.random() - 0.5) * 0.3, y, z + (Math.random() - 0.5) * 0.3); m.userData.l = 4; m.userData.ph = Math.random() * 6; m.scale.setScalar(0.6 + Math.random() * 1.2); m.visible = true; }
+/* -- the touch buttons (Rise, Dive, Sonar), made here so the pad's markup stays as it was -- */
+(() => { const pad = $('pad'); if (!pad) return;
+  const mkB = (id, label, aria, st, set) => { const b = document.createElement('button'); b.id = id; b.type = 'button'; b.dataset.v = 'car'; b.className = 'sub-only' + (id === 'tSR' ? ' go' : ''); b.hidden = true; b.textContent = label; b.setAttribute('aria-label', aria); b.setAttribute('style', st);
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (err) { /* capture unavailable */ } set(true); }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => set(false)); pad.appendChild(b); return b; };
+  mkB('tSR', 'Rise', 'Rise to the surface', '--c:2;--r:2;--pc:1;--pr:3', v => { OC.tUp = v; });
+  mkB('tSD', 'Dive', 'Dive', '--c:2;--r:1;--pc:1;--pr:2', v => { OC.tDn = v; });
+  mkB('tSN', 'Sonar', 'Sonar ping', '--c:3;--r:1;--pc:2;--pr:2', v => { if (v) ocSonar(); });
+  const st = document.createElement('style'); st.textContent = '#ocHud{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));top:calc(104px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:4px;pointer-events:none;z-index:6;font:600 12px Barlow,system-ui,sans-serif;color:#eaf6ff;text-shadow:0 1px 2px #0008}' +
+    '#ocHud[hidden]{display:none}#ocHud span{display:flex;align-items:center;gap:5px;justify-content:space-between;width:132px}#ocHud u{display:block;width:74px;height:7px;border-radius:4px;background:#0006;overflow:hidden}#ocHud s{display:block;height:100%;background:#7fe8ff}#ocHud .low s{background:#ff6b5b}' +
+    '#ocUW{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% -10%,rgba(120,220,235,.22),rgba(6,40,60,.55) 75%)}' +
+        '#ocAct{position:fixed;left:50%;top:calc(150px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:7;min-height:44px;padding:0 18px;border-radius:22px;border:0;background:#0b3d52e6;color:#eaf8ff;font:600 15px Barlow,system-ui,sans-serif;box-shadow:0 2px 8px #0006}#ocAct[hidden]{display:none}';
+  document.head.appendChild(st);
+  const hud = document.createElement('div'); hud.id = 'ocHud'; hud.hidden = true; hud.innerHTML = '<span id="ocAir">Air<u><s></s></u></span><span id="ocSta">Stamina<u><s></s></u></span>'; document.body.appendChild(hud);
+  const uw = document.createElement('div'); uw.id = 'ocUW'; const cv = renderer.domElement; cv.parentNode.insertBefore(uw, cv.nextSibling);
+  const act = document.createElement('button'); act.id = 'ocAct'; act.type = 'button'; act.hidden = true; act.addEventListener('click', e => { e.preventDefault(); ocAct(); act.blur(); }); document.body.appendChild(act);
+})();
+function ocAct() { if (OC.near && CAR.foot && !RIDE) ocBoard(OC.near); }
+addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.target.tagName === 'INPUT')) return;
+  if (e.code === 'KeyF' && OC.near && CAR.foot && !RIDE && !SHOP.on && !CAS.on) { ocAct(); setTimeout(() => { if (auto) setAuto(false); }, 0); }
+  if (e.code === 'KeyX' && CAR.sub) ocSonar(); });
+/* -- the per-frame wrappers -- */
+const _ocStepPlayer = stepPlayer;
+stepPlayer = function (dt) {
+  if ((CAR.boat || CAR.sub) && !SIT.on && !(CAS.on && CAS.want) && !inSpace(P.x)) { hcStep(dt); netBeamPull(dt); return CAR.sub ? stepSub(dt) : stepBoat(dt); }
+  return _ocStepPlayer(dt);
+};
+const _ocStepFoot = stepFoot;
+stepFoot = function (dt) { if (ocSwimWant(dt)) return ocSwim(dt); if (OC.swim) { OC.swim = false; OC.under = false; OC.dive = false; } return _ocStepFoot(dt); };
+const _ocFootFrame = footFrame;
+footFrame = function (dt) {                         // runs after the body is posed and before the state goes out to the room
+  _ocFootFrame(dt); if (!started) return; if (!OC.init) ocInit();
+  if (OC.swim && CAR.foot) {                       // swimming: the body lies along the stroke, tipped up or down with the dive
+    const sp = Math.hypot(P.vx, P.vz, P.vy), tilt = sp > 0.6 ? -1.35 - clamp(P.vy / Math.max(sp, 0.1), -0.9, 0.9) * 0.6 : OC.under ? -1.2 : -0.95, bob = OC.under ? 0 : Math.sin(time * 2.2) * 0.05;
+    OC.tilt = OC.tilt === undefined ? tilt : OC.tilt + (tilt - OC.tilt) * (1 - Math.exp(-6 * dt)); playerMesh.position.y = P.y + bob; playerMesh.rotation.set(OC.tilt, playerMesh.rotation.y, 0);
+    if (OC.under && (OC.bubT -= dt) <= 0) { OC.bubT = 0.25 + Math.random() * 0.4; const hx = -Math.sin(playerMesh.rotation.y), hz = -Math.cos(playerMesh.rotation.y); ocBubble(P.x + hx * 1.3, P.y + 0.25, P.z + hz * 1.3); }
+    if (!OC.under && sp > 1.5 && (OC.splashT -= dt) <= 0) { OC.splashT = 0.3; const m = puffs[puffI = (puffI + 1) % puffs.length]; m.position.set(P.x + (Math.random() - 0.5), 0.1, P.z + (Math.random() - 0.5)); m.userData.life = 0.45; m.userData.big = 0; m.material.color.setHex(0xeef8ff); m.visible = true; }
+  } else OC.tilt = undefined;
+  if (CAR.boat || CAR.sub) {
+    const c = OC.craft; if (!c) ocCraftExtras(); const vf = P.vf || 0;
+    if (CAR.boat) { P.pitch += (clamp(Math.abs(vf) * 0.0055, 0, 0.13) + Math.sin(time * 1.6) * 0.015 - P.pitch) * (1 - Math.exp(-4 * dt)); P.roll += (clamp(-inp.steer * Math.min(Math.abs(vf), 22) * 0.008, -0.2, 0.2) + Math.sin(time * 1.1 + 1) * 0.02 - P.roll) * (1 - Math.exp(-3 * dt)); }
+    else { P.pitch += (clamp(P.vy * 0.07, -0.3, 0.3) - P.pitch) * (1 - Math.exp(-3 * dt)); P.roll += (clamp(-inp.steer * Math.min(Math.abs(vf), 10) * 0.012, -0.15, 0.15) - P.roll) * (1 - Math.exp(-3 * dt)); }
+    playerMesh.position.set(P.x, P.y, P.z); playerMesh.rotation.set(P.pitch, P.heading, P.roll);
+    if (OC.craft && OC.craft.prop) OC.craft.prop.rotation.z += dt * (2 + Math.abs(vf) * 3);
+    if (OC.craft && OC.craft.beams) OC.craft.beams.visible = P.y < -3 || night > 0.4;
+    if (OC.place && booted) { const g = seaFloor(P.x, P.z, P.y + 0.5); if (g > (CAR.sub ? -4 : -0.6) || !OC_EARTH(P.x)) { OC.landT += dt; if (OC.landT > 0.4) { OC.place = false; OC.landT = 0; ocToWater(); } } else OC.place = false; }
+    { const g = seaFloor(P.x, P.z, P.y + 0.5); if (g > 0.3 && OC_EARTH(P.x)) { OC.landT += dt; if (OC.landT > 1.5) { OC.landT = 0; ocToWater(); } } else if (!OC.place) OC.landT = 0; }   // respawned onto a road in a boat: back to the harbour
+  }
+  OC.pingT -= dt; if (OC.ping && OC.ping.visible) { const t = OC.ping.userData.t += dt; OC.ping.scale.setScalar(1 + t * 70); OC.ping.material.opacity = Math.max(0, 0.5 - t * 0.3); if (t > 1.7) OC.ping.visible = false; }
+  if (OC.beacon && OC.beacon.visible) { OC.beacon.userData.t -= dt; OC.beacon.material.opacity = 0.22 * Math.min(1, OC.beacon.userData.t / 3) * (0.75 + 0.25 * Math.sin(time * 4)); if (OC.beacon.userData.t <= 0) OC.beacon.visible = false; }
+  for (const m of OCB) { if (!m.visible) continue; m.userData.l -= dt; m.position.y += dt * 1.1; m.position.x += Math.sin(time * 5 + m.userData.ph) * dt * 0.15; if (m.userData.l <= 0 || m.position.y > -0.05) m.visible = false; }
+  { const cy = camera.position.y; for (const w of OC.wrecks) w.g.visible = cy < 4 && Math.hypot(camera.position.x - w.x, camera.position.z - w.z) < 260; }   // deep down and far off they are lost in the murk anyway
+  for (const w of OC.wrecks) if (w.glint.visible) { const s = 0.85 + 0.25 * Math.sin(time * 3 + w.i); w.glint.scale.setScalar(s); }
+  for (const s of OC.slips) s.boat.visible = !(CAR.boat && Math.hypot(P.x - s.x, P.z - s.z) < 60 && !PARK) && !(PARK && PARK.car.boat && Math.hypot(PARK.model.position.x - s.x, PARK.model.position.z - s.z) < 60);
+  ocLootCheck(dt);
+  { let near = null; if (CAR.foot && !RIDE && !HP.dead) for (const s of OC.slips) if (s.boat.visible && Math.hypot(P.x - s.x, P.z - s.z) < 7.5 && P.y < 9) near = s; OC.near = near;   // walk (or swim) up to a moored boat
+    const a = $('ocAct'); if (a) { a.hidden = !near || SHOP.on || CAS.on || mapOpen; if (!a.hidden) a.textContent = 'Take the speedboat' + (touchMode ? '' : GP.pad ? ' (D-pad up)' : ' (F)'); } }
+  if (GP.pad) { const e12 = ocGpB(12), e5 = ocGpB(5); if (e12 && !OC.gpPrev[12] && OC.near) { ocAct(); setTimeout(() => { if (auto) setAuto(false); }, 0); } if (e5 && !OC.gpPrev[5] && CAR.sub) ocSonar(); OC.gpPrev[12] = e12; OC.gpPrev[5] = e5; }
+  { const h = $('ocHud'); if (h) { const show = OC.swim && CAR.foot; h.hidden = !show; if (show) { const ai = $('ocAir'), sa = $('ocSta'); ai.hidden = OC.air >= OC.AIRMAX - 0.01 && !OC.under; ai.querySelector('s').style.width = (OC.air / OC.AIRMAX * 100).toFixed(0) + '%'; ai.classList.toggle('low', OC.air < 8); sa.querySelector('s').style.width = OC.sta.toFixed(0) + '%'; sa.classList.toggle('low', OC.sta < 20); } } }
+  { const fj = $('tFJ'), fc = $('tFC'); if (fj && fc) { const sw = OC.swim && CAR.foot, lj = sw ? 'Up' : 'Jump', lc = sw ? (OC.dive ? 'Stop' : 'Dive') : 'Crouch'; if (fj.textContent !== lj) fj.textContent = lj; if (fc.textContent !== lc) fc.textContent = lc; } }
+  for (const el of document.querySelectorAll('.sub-only')) el.hidden = !CAR.sub;
+  { const te = $('tE'); if (te) te.style.display = CAR.sub ? 'none' : ''; }
+};
+const _ocUpdateCamera = updateCamera;
+updateCamera = function (dt, t) {
+  _ocUpdateCamera(dt, t); if (!OC.init) return;
+  const deep = started && OC_EARTH(P.x) && ((OC.swim && OC.under) || (CAR.sub && P.y < SUB_SURF - 0.8)) && !inSpace(P.x);
+  if (deep) {                                      // the stock camera never goes below the water; under water it may, down to the sea floor
+    if (OC.camY === null) OC.camY = camPos.y; OC.camY += (want.y - OC.camY) * (CAR.foot ? 1 : 1 - Math.exp(-dt * 3.5));
+    const fl = seaFloor(camPos.x, camPos.z, OC.camY) + 0.4; camPos.y = Math.max(OC.camY, fl); camera.position.copy(camPos); camera.lookAt(look);
+    sky.position.copy(camera.position); water.position.set(camera.position.x, 0, camera.position.z);
+  } else OC.camY = null;
+  ocUnderwater(dt);
+};
+function ocUnderwater(dt) {
+  const cy = camera.position.y, uw = started && OC_EARTH(camera.position.x) && cy < -0.05 && ocWet(camera.position.x, camera.position.z) && seaFloor(camera.position.x, camera.position.z, cy) < cy;
+  OC.uw += ((uw ? 1 : 0) - OC.uw) * (1 - Math.exp(-dt * 12)); const el = $('ocUW'); if (el) el.style.opacity = OC.uw.toFixed(2);
+  if (OC.sea) OC.sea.frame(dt, started && OC_EARTH(P.x) && (uw || (cy < 3 && seaFloor(P.x, P.z, P.y + 0.5) < -1.5)));
+  if (uw) {
+    if (!OC.fogSet) { OC.fogN = scene.fog.near; OC.fogF = scene.fog.far; OC.fogSet = true; water.material.side = T.DoubleSide; sky.visible = false; }
+    const depth = -cy, lit = clamp(1 - night * 0.8, 0.12, 1), k = clamp(depth / 60, 0, 1);
+    scene.fog.color.setRGB((0.10 - 0.07 * k) * lit, (0.42 - 0.28 * k) * lit, (0.50 - 0.30 * k) * lit); scene.fog.near = 0.5; scene.fog.far = (LIGHT ? 42 : 58) - 22 * k; renderer.setClearColor(scene.fog.color);
+  } else if (OC.fogSet) { OC.fogSet = false; scene.fog.near = OC.fogN; scene.fog.far = OC.fogF; water.material.side = T.FrontSide; sky.visible = true; }
+}
 /* ───────────── multiplayer: everyone with the page open shares the island ─────────────
    Uses presence only, through the peer-to-peer room that DDNet.join() returns (PeerJS mesh, see the transport script above).
    Each client simulates its own vehicle and publishes its state about 18 times a second. Remote vehicles are
@@ -8576,6 +8965,7 @@ $('morph').addEventListener('click', e => { if (!MM.pdIn && performance.now() - 
 Object.assign(window.__drive, { CARS, pm: () => playerModel, witnessed, MORPH, MM, MTH, morphOpen, morphTo, morphPick, morphPaint, isCopycat, copycatModel, morphModel, mmThumb });   // the Copycat (see below)
 Object.assign(window.__drive, { casDoor: () => CASDOOR, mallX: () => MALLX, trShut, navPoint, atkRoute, trInit, trStep });   /* V111: the mall's outside */
 $('tMorph').addEventListener('pointerdown', e => { MM.tapId = e.pointerId; }, true); document.addEventListener('pointerup', e => { if (MM.tapId === e.pointerId) { MM.tapId = null; if (!MM.pdIn) MM.tapT = performance.now(); } }, true);   /* GitHub-only: on a slow phone the Morph tap's click comes >600 ms after its pointerdown (menu build); restart the artifact's ghost-click window when that finger lifts */
+Object.assign(window.__drive, { OC, OCLOOT, subEnter, ocBoard, ocSonar, ocWashUp, seaFloor, ocTerrain: terrainH, POI, setCar: i => setCar(i), CARS, getOut, getIn, inp, PH });
 requestAnimationFrame(frame);
 })();
 </script>
@@ -8588,6 +8978,8 @@ requestAnimationFrame(frame);
   /* dd-casino (the blackjack escrow: the open hand and the paid list) and dd-casbet are DEVICE-LOCAL on purpose: never exported,
      imported or synced. The open hand is money already taken from dd-cash and paid back once on this device; carrying it to
      another device (or back from an old save) would pay it twice. Keep them out of KEYS. */
+  /* GitHub-only: dd-wreck (V114: the two daily wreck chests, $10,000 each) is DEVICE-LOCAL and money-like: never exported, imported,
+     synced or max-merged. Carrying it would let an old/other save re-open a chest already paid today. Keep it out of KEYS. */
   const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = { 'dd-cash': 1e9, 'dd-armour': 100, 'dd-rockets': 99, 'dd-xheists': 9999 }, KEYS = [...SETS, ...STATE, 'dd-unlock', ...Object.keys(NUM), 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -8685,6 +9077,8 @@ window.DD_FIREBASE = {
   /* dd-casino (the blackjack escrow: the open hand and the paid list) and dd-casbet are DEVICE-LOCAL on purpose: never exported,
      imported or synced. The open hand is money already taken from dd-cash and paid back once on this device; carrying it to
      another device (or back from an old save) would pay it twice. Keep them out of KEYS. */
+  /* GitHub-only: dd-wreck (V114: the two daily wreck chests, $10,000 each) is DEVICE-LOCAL and money-like: never exported, imported,
+     synced or max-merged. Carrying it would let an old/other save re-open a chest already paid today. Keep it out of KEYS. */
   const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = ['dd-cash', 'dd-armour', 'dd-rockets', 'dd-xheists'], KEYS = [...SETS, ...STATE, 'dd-unlock', ...NUM, 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const wr = (k, v) => { try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage unavailable */ } };

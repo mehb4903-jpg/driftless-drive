@@ -79,13 +79,14 @@ line, and every pattern in `tools/github_only_markers.json`, survives the merge.
 | synced STATE | dd-fit dd-att dd-upg dd-dec dd-inv dd-furn dd-sat dd-mine dd-atk dd-xam dd-xunlock | newer wins (+ keepPaid for dd-xam) |
 | synced NUM | dd-cash dd-armour dd-rockets dd-xheists | max on first sign-in and on Import 'add', else newer wins; capped (cash 1e9) |
 | synced other | dd-unlock dd-car dd-name dd-lap dd-laps dd-qs | newer wins |
-| device-local | dd-casino (casino escrow + paid list), dd-casbet, dd-noads | never exported, never imported, never synced |
+| device-local | dd-casino (casino escrow + paid list), dd-casbet, dd-noads, dd-wreck (V114 daily wreck chests, money-like) | never exported, never imported, never synced |
 | device-only | dd-gfx (graphics level), dd-acct*, dd-auth-nonce, dd-mesh-<code> | never leaves the device |
 
 `dd-cash` max-merging is a deliberate, capped legacy exception; do not add new keys to NUM. Rules: a new key you add is **not** synced or exported on GitHub until it is classified, so say which class it is. Anything that
 holds or can turn into money (escrows, pending payouts, bets, refund flags) must **never** be max-merged or imported: put it in
 device-local, or make it a paid-once flag merged with OR. The casino escrow `dd-casino` must stay device-local: importing an old
-save with an open hand would pay it twice (tested by `tests/compat/casino_import.js`).
+save with an open hand would pay it twice (tested by `tests/compat/casino_import.js`). Same for `dd-wreck` (the V114 daily
+wreck chests): an imported/synced copy could re-open a chest already paid today (tested by `tests/compat/wreck_import.js`).
 
 ### 4. GPS waypoint (map crosshair + floating Set waypoint)
 - `gpsCentre()` (world point under the crosshair, through zoom and pan), `gpsFrame(dt)` (called from the frame loop: line

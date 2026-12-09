@@ -264,7 +264,8 @@
   "device_local": [
    "dd-casino",
    "dd-casbet",
-   "dd-noads"
+   "dd-noads",
+   "dd-wreck"
   ],
   "device_only": [
    "dd-gfx",

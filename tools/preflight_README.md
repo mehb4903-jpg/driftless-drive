@@ -54,5 +54,8 @@ Exit code 0 = OK, 1 = at least one HARD problem, 2 = usage error. If the draft i
 
 ## For the GitHub merge side
 After merging artifact version X into main, rewrite `tools/last_merged_base.txt` (line 1: raw file name; `label ...`;
-`sha256 <hex>` of the body with the Artifact wrapper stripped, i.e. `preflight.body()`), and tag new GitHub-only
+`sha256 <hex>` of the body with the Artifact wrapper stripped, i.e. `preflight.body()`: NOT `sha256sum` of the raw file, which
+never matches). Generate the file with:
+`python3 tools/preflight.py <raw new version> --print-base-line "VNNN (what it adds), merged into main" > tools/last_merged_base.txt`
+then re-run `python3 tools/preflight.py <raw new version> <same raw file>`: it must say `RESULT: OK`. Tag new GitHub-only
 lines with a `GitHub-only` comment (or add a marker) so the next preflight protects them.

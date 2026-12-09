@@ -162,7 +162,12 @@ def main():
     ap.add_argument('--ours', default=str(ROOT / 'index.html')); ap.add_argument('--out')
     ap.add_argument('--run', action='store_true'); ap.add_argument('--strict', action='store_true', help=argparse.SUPPRESS)
     ap.add_argument('--allow-conflicts', action='store_true', help='conflicts in GitHub-only code are warnings, not hard problems')
+    ap.add_argument('--print-base-line', metavar='LABEL', help='GitHub merge side: print the 3 lines of tools/last_merged_base.txt for DRAFT '
+                    '(file name, label LABEL, sha256 of body(DRAFT): the Artifact wrapper stripped, NOT the raw file) and exit')
     a = ap.parse_args()
+    if a.print_base_line is not None:
+        print(Path(a.draft).name); print('label ' + a.print_base_line)
+        print('sha256 ' + hashlib.sha256(body(Path(a.draft).read_text()).encode()).hexdigest()); return 0
     base_path = find_base(a.draft, a.base or a.base_pos, a.base_dir)
     if not base_path:
         print('usage error: give the previous artifact version as the 2nd argument (or --base), see tools/preflight_README.md'); return 2
