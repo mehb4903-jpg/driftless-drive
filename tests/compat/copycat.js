@@ -13,7 +13,7 @@ main(async b => {
   ck('garage hides the morph-only cars', !garage.some(t => /police cruiser|^sedan$|^suv$|^truck$/.test(t)), garage);
   // V in the car opens the menu; DDADS busy() sees it (web stub has no busy(): check the id is in the list instead)
   await p.keyboard.press('KeyV'); await sleep(800);
-  st = await p.evaluate(() => ({ on: __drive.MM.on, hidden: document.getElementById('morph').hidden, ads: /'morph'\]\.some\(vis\)/.test(document.documentElement.innerHTML) }));
+  st = await p.evaluate(() => ({ on: __drive.MM.on, hidden: document.getElementById('morph').hidden, ads: /\['tvFrame'[^\]]*'morph'[^\]]*\]\.some\(vis\)/.test(document.documentElement.innerHTML) }));
   ck('V in the Copycat opens the morph menu', st.on && !st.hidden, st);
   ck('DDADS busy list includes the morph menu', st.ads, st);
   await p.keyboard.press('KeyV'); await sleep(800);
