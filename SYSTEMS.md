@@ -802,3 +802,14 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Code:** one self-contained block after `XPLAY[5] = …`. It wraps `xInput`, `xStIn`, `xwOut`, `netUpdate`, `updateCamera`, `fireGun`, `xTrig`, `toggleFoot` and `saveLooks`, and adds a capture-phase keydown. Presence uses three keys inside the existing `xw` field: `mc`, `mv`, `mo`. Test hooks live on `window.__mc`. New DOM ids: `#mcHud`, `#mcLock`.
 - **Tests:** `ag_mc/mc.js` 28/28 on the merged build, plus mall3, ghost2, atkend, xt2 and hud.
 - **Untested:** a second player seeing a mind-controlled traffic car move.
+
+## V114: swimming, diving, deeper water, sea life, wrecks, speedboat, submarine
+- **Terrain:** `const OCEAN_LAKE = 1.9, OCEAN_DEEP = 52;` before `REND`. Below the waterline only: `h *= OCEAN_LAKE` (lakes) and `h -= OCEAN_DEEP * sstep(300, 1100, e)` (open sea). groundAt is unchanged at every POI, road, bridge, harbour, house, the city and the V112 mall strips.
+- **Vehicles:** `CARS.push(speedboat, sub)`, both secret/hidden. The speedboat sits at both harbour slips (board with F / D-pad up); choosing it on land puts you in harbour water. The sub dives and surfaces (Rise/Dive buttons), has lights and a sonar ping (X / tSN).
+- **Copycat:** `subEnter()` goes through `morphTo('sub')`, so dd-car stays 'copycat'. The morph menu filters hidden cars, so a Submarine card has to be added explicitly; that comes with the jet merge.
+- **Swimming:** surface stroke with stamina. Diving brings an underwater fog/tint, bubbles and an Air meter. Drowning washes you ashore with health 35. Touch buttons Up/Dive.
+- **Sea life:** seabed tiles, kelp, coral and instanced fish schools, all reduced on LIGHT. Two wrecks (sea and lake), drawn only near and low. Each wreck chest pays $10,000 once a day, device-local key `dd-wreck`.
+- **Code:** one ocean block before the multiplayer header. It wraps `carPartsC`, `setHull`, `setCar`, `stepPlayer`, `stepFoot`, `footFrame` and `updateCamera`. New ids: `tSR`, `tSD`, `tSN`, `ocHud`, `ocUW`, `ocAct`. Exports go on a separate `Object.assign(window.__drive, …)` line. Nothing new in presence.
+- **Perf:** about +4 to +15 draw calls near the coast; frame time within noise.
+- **Tests:** `ag_ocean/t/o1–o3, om, omp` (swim, dive, drown, boats at both harbours, sub, wreck once-a-day, multiplayer). On the merged build: mall3, ghost2, xt2 and hud also pass.
+- **Test-harness note:** `ag_mc/mc.js` loaded its own copy (`__dirname`), so its V113/V114 runs didn't test the shipped file. It now honours `FILE`; rerun pending.
