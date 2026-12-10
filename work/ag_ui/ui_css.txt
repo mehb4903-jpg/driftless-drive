@@ -1,0 +1,33 @@
+/* ───── phone UI pass: panels dock clear of the HUD, toasts on top, touch controls step aside while a panel is open (the JS after toast() sets html.uiPanel / html.uiPlace and the --ui* variables) ───── */
+html #toast,html.is-touch #toast{z-index:90}
+html.uiPanel #wbar{display:none!important}
+html.uiPanel.is-touch #stick,html.uiPanel.is-touch #pad,html.uiPanel.is-touch #qbar,html.uiPanel.is-touch #tExit,html.uiPanel.is-touch #tMorph,html.uiPanel.is-touch #thr,html.uiPanel.is-touch #drillB,html.uiPanel.is-touch #ocAct,
+html.uiPanel.is-touch #shopP,html.uiPanel.is-touch #casP,html.uiPanel.is-touch #atmP,html.uiPanel.is-touch #gateP,html.uiPanel.is-touch #safeP,html.uiPanel.is-touch #homeP,html.uiPanel.is-touch #moonP,html.uiPanel.is-touch #atkP,html.uiPanel.is-touch #venP,html.uiPanel.is-touch #camP{display:none!important}
+html.uiPlace #wbar,html.uiPlace.is-touch #qbar,html.uiPlace.is-touch #tExit,html.uiPlace.is-touch #tMorph{display:none!important}
+html.menuOn.is-touch #qbar,html.menuOn.is-touch #tExit,html.menuOn.is-touch #tMorph{display:none!important}
+html.uiDocking [data-ui-dock]{transition:none!important}
+/* HUD that used to sit on the minimap: drop it under the HUD's left column (--uiHudL) or under the whole top HUD (--uiHudB) */
+html #ocHud{top:calc(var(--uiHudL,104px) + 8px)}
+html #ocAct{top:calc(var(--uiHudB,150px) + 8px)}
+html.is-touch #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
+/* touch-only ways out of the mini-games (keyboard and pad already had Esc / B) */
+#uiHkX,#uiMnX,#uiAkX{display:none}
+.is-touch #uiHkX,.is-touch #uiMnX,.is-touch #uiAkX{display:block;min-height:44px;padding:0 18px;border-radius:6px;font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:#2b3038;color:#e9e6dc;border:1px solid rgba(255,255,255,.25)}
+.is-touch #uiHkX{width:100%;margin-top:8px}
+.is-touch #hack .hkf{display:none}
+/* tap targets on touch: close buttons >= 40 px, everything else >= 34 px */
+.is-touch #smX,.is-touch #mapX,.is-touch #orbX,.is-touch #orbFire,.is-touch #mmX,.is-touch #tvUp,.is-touch #plBar button,.is-touch #cas #cmX{min-height:44px;min-width:44px}
+.is-touch #smX{padding:6px 14px}
+.is-touch #mmX{height:auto;border-radius:22px}
+.is-touch .mmS{width:36px;height:36px}
+.is-touch #cas .cmG button{min-height:34px}
+.is-touch .tvRow button{min-height:40px}
+.is-touch #tvSeek,.is-touch #tvVol{height:32px}
+#tvRemote{box-sizing:border-box;max-height:calc(100vh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto}
+.is-touch #tvRemote{left:max(16px,env(safe-area-inset-left,0px))}
+/* the ATM / gate / safe keypad on short screens: a 6 x 2 pad so it fits without scrolling */
+#hack{box-sizing:border-box;padding:max(8px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#hack .hk{box-sizing:border-box;max-height:100%;overflow-y:auto}
+@media (max-height:520px){#hack .hk{padding:8px 14px}#hack #hkD{margin:4px 0}#hack #hkD span{height:42px;font-size:26px}#hack p{margin:4px 0}#hkPad{grid-template-columns:repeat(6,1fr)}#hkPad button{padding:6px 0;min-height:40px}#hkLog{margin-bottom:4px}}
+@media (max-height:520px){.is-touch #mineUI,.is-touch #atkUI{gap:4px;padding:8px}}
+#atkCv{max-height:min(46vh,320px);width:auto;max-width:100%}

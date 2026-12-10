@@ -152,9 +152,12 @@ portrait morph: small target  24x24
 portrait morph: close #mmX too small 56x30
 portrait morph: toast under DIV.mmSec
 portrait place: panel over control #stick
-portrait place: panel over control #tG
-portrait place: panel over control #tB
-portrait place: panel over control #tE
+portrait place: panel over control #tFF
+portrait place: panel over control #tFJ
+portrait place: panel over control #tFS
+portrait place: panel over control #tFR
+portrait place: panel over control #tFC
+portrait place: panel over control #tFA
 portrait place: close #plX too small 70x34
 portrait ocean: overlap #ocHud vs minimap
 portrait ocean: overlap #ocAct vs minimap
@@ -489,68 +492,111 @@ small morph: small target  24x24
 small morph: close #mmX too small 56x30
 small morph: toast under IMG.
 small place: panel over control #stick
-small place: panel over control #tG
-small place: panel over control #tB
-small place: panel over control #tE
+small place: panel over control #tFF
+small place: panel over control #tFJ
+small place: panel over control #tFS
+small place: panel over control #tFR
+small place: panel over control #tFC
+small place: panel over control #tFA
 small place: close #plX too small 70x34
 small ocean: overlap #ocHud vs minimap
 small ocean: overlap #ocAct vs minimap
 small mc: overlap #mcHud vs minimap
 small mc: overlap #mcHud vs fps
-tablet cas_bj: panel #cas did not open
-tablet cas_rl: panel #cas did not open
-tablet cas_pk: panel #cas did not open
+tablet cas_bj: touchctl visible: #tExit
+tablet cas_bj: touchctl visible: #qbar
+tablet cas_bj: toast under DIV.cmS
+tablet cas_rl: touchctl visible: #tExit
+tablet cas_rl: touchctl visible: #qbar
+tablet cas_rl: toast under DIV.cmS
+tablet cas_pk: touchctl visible: #tExit
+tablet cas_pk: touchctl visible: #qbar
+tablet cas_pk: toast under DIV.cmS
 tablet shop: overlap #shop .sm vs minimap
+tablet shop: overlap #shop .sm vs health
 tablet shop: touchctl visible: #stick
-tablet shop: touchctl visible: #tG
-tablet shop: touchctl visible: #tB
-tablet shop: touchctl visible: #tE
+tablet shop: touchctl visible: #tFF
+tablet shop: touchctl visible: #tFJ
+tablet shop: touchctl visible: #tFS
+tablet shop: touchctl visible: #tFR
+tablet shop: touchctl visible: #tFC
+tablet shop: touchctl visible: #tFA
 tablet shop: touchctl visible: #tExit
+tablet shop: touchctl visible: #qbar
 tablet shop: small target smX 56x28
 tablet shop: close #smX too small 56x28
 tablet shop: toast under #smCash
 tablet hack: touchctl visible: #stick
-tablet hack: touchctl visible: #tG
-tablet hack: touchctl visible: #tB
-tablet hack: touchctl visible: #tE
+tablet hack: touchctl visible: #tFF
+tablet hack: touchctl visible: #tFJ
+tablet hack: touchctl visible: #tFS
+tablet hack: touchctl visible: #tFR
+tablet hack: touchctl visible: #tFC
+tablet hack: touchctl visible: #tFA
 tablet hack: touchctl visible: #tExit
+tablet hack: touchctl visible: #qbar
 tablet hack: no close button #uiHkX
 tablet hack: toast under #hack
 tablet mine: touchctl visible: #stick
-tablet mine: touchctl visible: #tG
-tablet mine: touchctl visible: #tB
-tablet mine: touchctl visible: #tE
+tablet mine: touchctl visible: #tFF
+tablet mine: touchctl visible: #tFJ
+tablet mine: touchctl visible: #tFS
+tablet mine: touchctl visible: #tFR
+tablet mine: touchctl visible: #tFC
+tablet mine: touchctl visible: #tFA
 tablet mine: touchctl visible: #tExit
+tablet mine: touchctl visible: #qbar
 tablet mine: no close button #uiMnX
 tablet atk: touchctl visible: #stick
-tablet atk: touchctl visible: #tG
-tablet atk: touchctl visible: #tB
-tablet atk: touchctl visible: #tE
+tablet atk: touchctl visible: #tFF
+tablet atk: touchctl visible: #tFJ
+tablet atk: touchctl visible: #tFS
+tablet atk: touchctl visible: #tFR
+tablet atk: touchctl visible: #tFC
+tablet atk: touchctl visible: #tFA
 tablet atk: touchctl visible: #tExit
+tablet atk: touchctl visible: #qbar
 tablet atk: no close button #uiAkX
 tablet orb: touchctl visible: #stick
-tablet orb: touchctl visible: #tG
-tablet orb: touchctl visible: #tB
-tablet orb: touchctl visible: #tE
+tablet orb: touchctl visible: #tFF
+tablet orb: touchctl visible: #tFJ
+tablet orb: touchctl visible: #tFS
+tablet orb: touchctl visible: #tFR
+tablet orb: touchctl visible: #tFC
+tablet orb: touchctl visible: #tFA
 tablet orb: touchctl visible: #tExit
+tablet orb: touchctl visible: #qbar
 tablet orb: close #orbX too small 76x39
 tablet orb: toast under #orb
 tablet map: touchctl visible: #stick
-tablet map: touchctl visible: #tG
-tablet map: touchctl visible: #tB
-tablet map: touchctl visible: #tE
+tablet map: touchctl visible: #tFF
+tablet map: touchctl visible: #tFJ
+tablet map: touchctl visible: #tFS
+tablet map: touchctl visible: #tFR
+tablet map: touchctl visible: #tFC
+tablet map: touchctl visible: #tFA
 tablet map: touchctl visible: #tExit
+tablet map: touchctl visible: #qbar
 tablet map: close #mapX too small 69x38
 tablet travel: touchctl visible: #stick
-tablet travel: touchctl visible: #tG
-tablet travel: touchctl visible: #tB
-tablet travel: touchctl visible: #tE
+tablet travel: touchctl visible: #tFF
+tablet travel: touchctl visible: #tFJ
+tablet travel: touchctl visible: #tFS
+tablet travel: touchctl visible: #tFR
+tablet travel: touchctl visible: #tFC
+tablet travel: touchctl visible: #tFA
 tablet travel: touchctl visible: #tExit
+tablet travel: touchctl visible: #qbar
+tablet menu: panel over control #qbar
 tablet tv: touchctl visible: #stick
-tablet tv: touchctl visible: #tG
-tablet tv: touchctl visible: #tB
-tablet tv: touchctl visible: #tE
+tablet tv: touchctl visible: #tFF
+tablet tv: touchctl visible: #tFJ
+tablet tv: touchctl visible: #tFS
+tablet tv: touchctl visible: #tFR
+tablet tv: touchctl visible: #tFC
+tablet tv: touchctl visible: #tFA
 tablet tv: touchctl visible: #tExit
+tablet tv: touchctl visible: #qbar
 tablet tv: panel over control #stick
 tablet tv: small target tvSeek 360x16
 tablet tv: small target tvRe 44x33
@@ -568,6 +614,7 @@ tablet morph: touchctl visible: #tG
 tablet morph: touchctl visible: #tB
 tablet morph: touchctl visible: #tE
 tablet morph: touchctl visible: #tExit
+tablet morph: touchctl visible: #qbar
 tablet morph: small target mmX 56x30
 tablet morph: small target  24x24
 tablet morph: small target  24x24
@@ -583,14 +630,19 @@ tablet morph: close #mmX too small 56x30
 tablet morph: toast under #morph
 tablet place: close #plX too small 70x34
 tablet ocean: overlap #ocHud vs minimap
-desk cas_bj: panel #cas did not open
-desk cas_rl: panel #cas did not open
-desk cas_pk: panel #cas did not open
+desk cas_bj: wbar visible while seated
+desk cas_bj: toast under DIV.cmB
+desk cas_rl: wbar visible while seated
+desk cas_rl: toast under DIV.cmB
+desk cas_pk: wbar visible while seated
+desk cas_pk: toast under DIV.cmB
 desk shop: overlap #shop .sm vs minimap
 desk shop: overlap #shop .sm vs fps
-desk shop: overlap #shop .sm vs tools
 desk hack: toast under #hack
+desk orb: wbar overlaps panel
 desk orb: toast under #orb
+desk map: wbar overlaps panel
 desk morph: toast under #morph
+desk place: wbar overlaps panel
 desk ocean: overlap #ocHud vs minimap
-TOTAL FAILURES 595
+TOTAL FAILURES 647
