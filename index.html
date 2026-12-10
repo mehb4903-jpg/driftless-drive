@@ -557,6 +557,7 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 #qbar{display:none}
 .is-touch #qbar{display:flex;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));gap:5px;z-index:4;pointer-events:auto}
 .is-touch #qbar[hidden]{display:none}
+@media (orientation:portrait){.is-touch #ocHud{top:calc(200px + env(safe-area-inset-top,0px))}}   /* GitHub-only: portrait phones: the V114 swim HUD (Air/Stamina) sits under our minimap, not on it */
 .qslot,#bagBtn{position:relative;width:var(--qs);height:var(--qs);padding:0;border-radius:8px;background:rgba(10,14,20,.8);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden;color:#dfe6ee;font:600 9px var(--display);letter-spacing:.04em;text-transform:uppercase}
 .qslot img{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
 .qslot i{display:none;position:absolute;left:3px;top:1px;font:600 7px var(--display);font-style:normal;color:rgba(255,255,255,.55)}
@@ -9254,6 +9255,7 @@ window.DD_ADS_CONFIG = {
   const vis = id => { const el = $(id); if (!el || el.hidden) return false; const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden'; };
   function busy() {                                          // never over the YouTube TV, a heist, the armored truck job or another timed screen
     if (['tvFrame', 'tvRemote', 'heist', 'atkUI', 'atkP', 'mineUI', 'orb', 'plBar', 'impBox', 'servers', 'travel', 'morph', 'mcLock'].some(vis)) return true;   /* GitHub-only: 'morph' = the Copycat shapeshift menu; 'mcLock' = the Mind Remote lockout (V113) */
+    try { const O = window.__drive && window.__drive.OC; if (O && (O.under || O.swim)) return true; } catch (e) { /* no ocean */ }   /* GitHub-only: no ad while swimming or diving (V114: the Air meter keeps running) */
     let A = null; try { A = window.__drive && (window.__drive.ATK || (window.__drive.ATKx && window.__drive.ATKx())); } catch (e) { A = null; }
     try { const C = window.__drive && window.__drive.CAS; if (vis('cas') || (C && (C.on || C.want))) return true;   // the casino panel is open or you hold a seat
       const o = JSON.parse(localStorage.getItem('dd-casino') || '{}'); if (o && o.open) return true; } catch (e) { /* no casino state */ }   // an open bet is on a table (a blackjack hand, or roulette/baccarat chips locked in escrow: all games keep it in dd-casino 'open')

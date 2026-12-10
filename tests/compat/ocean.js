@@ -26,7 +26,7 @@ main(async b => {
   let st = await p.evaluate(() => ({ swim: __drive.OC.swim, y: __drive.P.y, car: __drive.car(), hud: !document.getElementById('ocHud').hidden }));
   ck(GFX + ': swimming at the surface (ocHud shown)', st.swim && st.car === 'foot' && st.hud && st.y > -2, st);
   const ri0 = await p.evaluate(() => __drive.ri()); await shot(p, `ocean_${GFX}_surface.png`);
-  await p.keyboard.press('ControlLeft'); await sleep(4500);
+  await p.keyboard.press('ControlLeft'); await p.waitForFunction(() => __drive.P.y < -3, null, { timeout: 30000 }).catch(() => {}); await sleep(1500);
   st = await p.evaluate(() => ({ under: __drive.OC.under, dive: __drive.OC.dive, y: __drive.P.y, air: __drive.OC.air, hp: __drive.PH.v, uw: +getComputedStyle(document.getElementById('ocUW')).opacity }));
   ck(GFX + ': dive: under water, air dropping, alive, overlay on', st.under && st.y < -1 && st.air < 30 && st.hp > 50 && st.uw > 0.3, st);
   const ri1 = await p.evaluate(() => __drive.ri()); await shot(p, `ocean_${GFX}_under.png`);
@@ -65,13 +65,14 @@ main(async b => {
   const c3 = await p.evaluate(() => ({ g: __drive.OCLOOT.g.slice(), cash: __drive.MONEY.v }));
   ck(GFX + ': after reload the chest stays emptied today', c3.g[0] === 1, c3);
   // GPS: a waypoint in the open sea snaps to a road node; the route never leaves the road grid
-  const gps = await p.evaluate(async s => { const D = __drive, G = window.__gps; const wx = s.x + 200, wz = s.z + s.s * 700; G.gpsSet(wx, wz); for (let i = 0; i < 40 && !G.GPS.pts; i++) await new Promise(r => setTimeout(r, 250));
+  const gps = await p.evaluate(async s => { const D = __drive, G = window.__gps; const lw = D.OC.wrecks[1], wx = lw.x, wz = lw.z;   // the lake wreck: wet, and inside the GPS map limits (the harbour sea is outside them) G.gpsSet(wx, wz); for (let i = 0; i < 40 && !G.GPS.pts; i++) await new Promise(r => setTimeout(r, 250));
     const pts = G.GPS.pts || []; let wet = 0, minF = 1e9; for (let i = 0; i < pts.length; i++) { const q = pts[i], x = q.x !== undefined ? q.x : q[0], z = q.z !== undefined ? q.z : q[1]; const f = D.seaFloor(x, z, 60); minF = Math.min(minF, f); if (f < -1.5) wet++; }
     const e = pts.length ? pts[pts.length - 1] : null; G.gpsClear(); return { n: pts.length, wet, minF: +minF.toFixed(1), sea: +D.seaFloor(wx, wz, 5).toFixed(1), end: e }; }, s0);
-  ck(GFX + ': GPS waypoint in the sea: route built, every route point on a road (none in deep water)', gps.n > 1 && gps.sea < -5 && gps.wet === 0, gps);
+  ck(GFX + ': GPS waypoint in a lake: route built, every route point on a road (none in deep water)', gps.n > 1 && gps.sea < -5 && gps.wet === 0, gps);
   // reload with dd-car = speedboat / sub
   for (const id of ['speedboat', 'sub']) {
-    await p.evaluate(id => { localStorage.setItem('dd-car', id); }, id); await p.reload(); await go(); await sleep(3000);
+    await p.evaluate(id => { localStorage.setItem('dd-car', id); }, id); await p.reload(); await go();
+    await p.waitForFunction(() => __drive.car() !== 'speedboat' || __drive.seaFloor(__drive.P.x, __drive.P.z, __drive.P.y + 0.5) < -0.5, null, { timeout: 40000 }).catch(() => {});   // a boat on land moves to the harbour after ~0.4 s of game time
     const r = await p.evaluate(() => ({ car: __drive.car(), x: __drive.P.x, z: __drive.P.z, y: __drive.P.y, g: __drive.seaFloor(__drive.P.x, __drive.P.z, __drive.P.y + 0.5) }));
     ck(GFX + `: boot with dd-car=${id}: safe (a land car, or the boat in harbour water)`, (r.car !== 'sub') && (r.car !== 'speedboat' || r.g < -0.5), r);
   }
