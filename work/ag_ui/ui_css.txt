@@ -31,3 +31,10 @@ html.is-touch #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
 @media (max-height:520px){#hack .hk{padding:8px 14px}#hack #hkD{margin:4px 0}#hack #hkD span{height:42px;font-size:26px}#hack p{margin:4px 0}#hkPad{grid-template-columns:repeat(6,1fr)}#hkPad button{padding:6px 0;min-height:40px}#hkLog{margin-bottom:4px}}
 @media (max-height:520px){.is-touch #mineUI,.is-touch #atkUI{gap:4px;padding:8px}}
 #atkCv{max-height:min(46vh,320px);width:auto;max-width:100%}
+/* a docked card that is taller than its slot: the list scrolls, the header and the Close / Leave row stay in view */
+#shop .sm[data-ui-dock]{display:flex;flex-direction:column}
+@media (min-height:441px){#cas[data-ui-dock]{display:flex;flex-direction:column}#cas[data-ui-dock]>*{flex-shrink:0}#cas[data-ui-dock] #cmSeats{flex:0 1 auto;min-height:30px;overflow-y:auto}}
+#shop .sm[data-ui-dock]>*{flex-shrink:0}
+#shop .sm[data-ui-dock] #smL{flex:0 1 auto;min-height:88px}
+@media (max-height:520px){#shop .sm[data-ui-dock] .smB{height:56px}#shop .sm[data-ui-dock] .smB b{font-size:28px}}
+html.menuOn.is-touch #pad{display:none!important}

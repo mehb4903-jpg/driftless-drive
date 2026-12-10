@@ -75,7 +75,8 @@ const measure = `(st) => {
   }
   // key HUD vs each other HUD element that this state shows
   if (st.kind === 'none' || st.kind === 'hud') { const ks = Object.keys(K); for (let i = 0; i < ks.length; i++) for (let j = i + 1; j < ks.length; j++) if (ov(K[ks[i]], K[ks[j]], 2)) F('keyHUD overlap ' + ks[i] + '/' + ks[j]); }
-  if (st.n === 'ocean') { const a = vis(q('#ocAct')); for (const k in K) if (ov(a, K[k], 2)) F('overlap #ocAct vs ' + k); }
+  if (st.n === 'ocean') { const a = vis(q('#ocAct')); for (const k in K) if (ov(a, K[k], 2)) F('overlap #ocAct vs ' + k); for (const s of ['#ocHud', '#atkHud', '#heist', '#venHud', '#wanted']) if (ov(a, vis(q(s)), 2)) F('overlap #ocAct vs ' + s); }
+  if (st.n === 'mc') { const a = vis(q('#mcHud')); for (const s of ['#atkHud', '#heist', '#venHud', '#wanted']) if (ov(a, vis(q(s)), 2)) F('overlap #mcHud vs ' + s); }
   // toast on top of everything: show one, sample its centre and a few points
   const t = q('#toast'); t.textContent = 'Toast test'; t.style.opacity = 1; const pe = t.style.pointerEvents; t.style.pointerEvents = 'auto';
   const tr = t.getBoundingClientRect(); let top = true;

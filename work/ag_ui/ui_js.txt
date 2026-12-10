@@ -4,7 +4,7 @@
 const UIP = (() => {
   const R = document.documentElement, PANEL = '[role=dialog],[data-dock],[data-modal],#cas,#shop,#hack,#mineUI,#atkUI,#orb,#map,#travel,#tvRemote,#morph',
     DOCK = '[data-dock],#cas,#shop .sm,#mineUI,#atkUI,#plBar', HUDK = '#mainPlate,#lap,#lb,#plist,#mini,#vit,#fps,#tools,#ocHud',
-    CTL = '#stick,#pad button,#qbar,#tExit,#tMorph,#thr,.speed', PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'width', 'max-width', 'max-height', 'overflow-y', 'margin', 'box-sizing'],
+    BAN = '#atkHud,#venHud,#heist,#wanted', CTL = '#stick,#pad button,#qbar,#tExit,#tMorph,#thr,.speed', PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'width', 'max-width', 'max-height', 'overflow-y', 'margin', 'box-sizing'],
     S = { panel: false, place: false, hudL: -1, hudB: -1, docked: new Map(), ins: null };
   const shown = el => { if (!el || !el.isConnected) return false; if (el.checkVisibility) return el.checkVisibility({ checkVisibilityCSS: true }); const r = el.getClientRects(); return r.length > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const rect = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
@@ -45,10 +45,11 @@ const UIP = (() => {
     try {
       const touch = R.classList.contains('is-touch'), vw = innerWidth, vh = innerHeight, I = insets();
       const A = { l: Math.max(8, I.l), r: vw - Math.max(8, I.r), t: Math.max(6, I.t), b: vh - Math.max(6, I.b) };
-      // key HUD obstacles; their bottoms also feed --uiHudL (left half) / --uiHudB (all of the top HUD) for #ocHud, #ocAct, #mcHud
+      // key HUD obstacles; their bottoms also feed --uiHudL (left column, for #ocHud) / --uiHudB (the whole top HUD incl. #ocHud and banners, for #ocAct, #mcHud)
       const obs = []; let hl = 0, hb = 0;
       for (const e of document.querySelectorAll(HUDK)) { if (!shown(e)) continue; const r = rect(e); if (!r || r.top > vh * 0.5) continue; obs.push(r);
-        if (e.id !== 'ocHud') { hb = Math.max(hb, r.bottom); if (r.left < vw * 0.4) hl = Math.max(hl, r.bottom); } }
+        hb = Math.max(hb, r.bottom); if (e.id !== 'ocHud' && r.left < vw * 0.4) hl = Math.max(hl, r.bottom); }
+      for (const e of document.querySelectorAll(BAN)) if (shown(e)) { const r = rect(e); if (r && r.top < vh * 0.4) hb = Math.max(hb, r.bottom); }   // centre banners: --uiHudB only
       hl = Math.round(hl); hb = Math.round(hb);
       if (hl !== S.hudL) { S.hudL = hl; R.style.setProperty('--uiHudL', hl + 'px'); }
       if (hb !== S.hudB) { S.hudB = hb; R.style.setProperty('--uiHudB', hb + 'px'); }

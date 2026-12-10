@@ -555,6 +555,13 @@ html.is-touch #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
 @media (max-height:520px){#hack .hk{padding:8px 14px}#hack #hkD{margin:4px 0}#hack #hkD span{height:42px;font-size:26px}#hack p{margin:4px 0}#hkPad{grid-template-columns:repeat(6,1fr)}#hkPad button{padding:6px 0;min-height:40px}#hkLog{margin-bottom:4px}}
 @media (max-height:520px){.is-touch #mineUI,.is-touch #atkUI{gap:4px;padding:8px}}
 #atkCv{max-height:min(46vh,320px);width:auto;max-width:100%}
+/* a docked card that is taller than its slot: the list scrolls, the header and the Close / Leave row stay in view */
+#shop .sm[data-ui-dock]{display:flex;flex-direction:column}
+@media (min-height:441px){#cas[data-ui-dock]{display:flex;flex-direction:column}#cas[data-ui-dock]>*{flex-shrink:0}#cas[data-ui-dock] #cmSeats{flex:0 1 auto;min-height:30px;overflow-y:auto}}
+#shop .sm[data-ui-dock]>*{flex-shrink:0}
+#shop .sm[data-ui-dock] #smL{flex:0 1 auto;min-height:88px}
+@media (max-height:520px){#shop .sm[data-ui-dock] .smB{height:56px}#shop .sm[data-ui-dock] .smB b{font-size:28px}}
+html.menuOn.is-touch #pad{display:none!important}
 </style>
 
 <canvas id="c"></canvas>
@@ -6022,7 +6029,7 @@ function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.opac
 const UIP = (() => {
   const R = document.documentElement, PANEL = '[role=dialog],[data-dock],[data-modal],#cas,#shop,#hack,#mineUI,#atkUI,#orb,#map,#travel,#tvRemote,#morph',
     DOCK = '[data-dock],#cas,#shop .sm,#mineUI,#atkUI,#plBar', HUDK = '#mainPlate,#lap,#lb,#plist,#mini,#vit,#fps,#tools,#ocHud',
-    CTL = '#stick,#pad button,#qbar,#tExit,#tMorph,#thr,.speed', PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'width', 'max-width', 'max-height', 'overflow-y', 'margin', 'box-sizing'],
+    BAN = '#atkHud,#venHud,#heist,#wanted', CTL = '#stick,#pad button,#qbar,#tExit,#tMorph,#thr,.speed', PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'width', 'max-width', 'max-height', 'overflow-y', 'margin', 'box-sizing'],
     S = { panel: false, place: false, hudL: -1, hudB: -1, docked: new Map(), ins: null };
   const shown = el => { if (!el || !el.isConnected) return false; if (el.checkVisibility) return el.checkVisibility({ checkVisibilityCSS: true }); const r = el.getClientRects(); return r.length > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const rect = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
@@ -6063,10 +6070,11 @@ const UIP = (() => {
     try {
       const touch = R.classList.contains('is-touch'), vw = innerWidth, vh = innerHeight, I = insets();
       const A = { l: Math.max(8, I.l), r: vw - Math.max(8, I.r), t: Math.max(6, I.t), b: vh - Math.max(6, I.b) };
-      // key HUD obstacles; their bottoms also feed --uiHudL (left half) / --uiHudB (all of the top HUD) for #ocHud, #ocAct, #mcHud
+      // key HUD obstacles; their bottoms also feed --uiHudL (left column, for #ocHud) / --uiHudB (the whole top HUD incl. #ocHud and banners, for #ocAct, #mcHud)
       const obs = []; let hl = 0, hb = 0;
       for (const e of document.querySelectorAll(HUDK)) { if (!shown(e)) continue; const r = rect(e); if (!r || r.top > vh * 0.5) continue; obs.push(r);
-        if (e.id !== 'ocHud') { hb = Math.max(hb, r.bottom); if (r.left < vw * 0.4) hl = Math.max(hl, r.bottom); } }
+        hb = Math.max(hb, r.bottom); if (e.id !== 'ocHud' && r.left < vw * 0.4) hl = Math.max(hl, r.bottom); }
+      for (const e of document.querySelectorAll(BAN)) if (shown(e)) { const r = rect(e); if (r && r.top < vh * 0.4) hb = Math.max(hb, r.bottom); }   // centre banners: --uiHudB only
       hl = Math.round(hl); hb = Math.round(hb);
       if (hl !== S.hudL) { S.hudL = hl; R.style.setProperty('--uiHudL', hl + 'px'); }
       if (hb !== S.hudB) { S.hudB = hb; R.style.setProperty('--uiHudB', hb + 'px'); }

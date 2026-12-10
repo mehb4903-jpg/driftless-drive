@@ -1,0 +1,2 @@
+PASS victim safe in Brick Townhouse  {"x":-414.95,"y":8.28,"z":-424.09999999999997,"f":1,"key":"hC1"}
+FAIL exception  "Error: no crack prompt: null\n    at robOnce (/tmp/claude-0/s/495735431475/scratchpad/w/ag_vault/t_rob.js:15:118)\n    at async /tmp/claude-0/s/495735431475/scratchpad/w/ag_vault/t_rob.js:26:24"

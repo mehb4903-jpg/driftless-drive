@@ -1,0 +1,11 @@
+portrait ocean: overlap #ocHud vs minimap
+portrait ocean: overlap #ocAct vs minimap
+portrait mc: overlap #mcHud vs minimap
+land mc: overlap #mcHud vs minimap
+small ocean: overlap #ocHud vs minimap
+small ocean: overlap #ocAct vs minimap
+small mc: overlap #mcHud vs minimap
+small mc: overlap #mcHud vs fps
+tablet ocean: overlap #ocHud vs minimap
+desk ocean: overlap #ocHud vs minimap
+TOTAL FAILURES 10
