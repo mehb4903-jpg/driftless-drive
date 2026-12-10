@@ -8559,7 +8559,7 @@ function exitBtn() {                                 // touch: Get out / Get in 
   if (!CAR.foot) FV.y = FV.yaw = null;                // fresh eased height and facing every time you step out
   const b = $('tExit'), show = touchMode && started && HP.dead <= 0 && !mapOpen && !SHOP.on && !CAS.on && !HACK.on && !PLACE.on && !$('tools').classList.contains('open'); if (b.hidden === show) b.hidden = !show; if (!show) return;
   const t = CAR.foot ? 'Get in' : 'Get out'; if (b.textContent !== t) b.textContent = t;
-  const k = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.veh || ''); if (b.dataset.k === k) return; b.dataset.k = k;
+  const k = innerWidth + 'x' + innerHeight + (document.documentElement.dataset.veh || '') + CAR.id; if (b.dataset.k === k) return; b.dataset.k = k;   // + the car id: the V114 submarine adds Dive/Sonar to the top pad row under the same 'car' pad
   const pad = [...document.querySelectorAll('#pad button')].filter(e => e.offsetParent !== null).map(e => e.getBoundingClientRect()).filter(r => r.width);
   const top = pad.length ? Math.min(...pad.map(r => r.top)) : innerHeight - 220; b.style.top = Math.round(top - 34 - 10) + 'px';
 }
