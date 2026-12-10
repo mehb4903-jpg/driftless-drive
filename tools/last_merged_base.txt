@@ -1,3 +1,0 @@
-artifact-61120224-1796786082-148e.html
-label V113 (includes V112: mall rebuilt to scale with a casino wing + street door, Copycat ghost-tap fix upstream; V113: the hidden Mind Remote, gun 18), merged into main
-sha256 247e9b08398bc68b71ae6e613bf1b95b5c24a3a50f600891b109ee2b37abf080

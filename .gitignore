@@ -1,8 +1,0 @@
-node_modules/
-www/
-android/
-*.apk
-*.aab
-*.keystore
-*.jks
-__pycache__/
