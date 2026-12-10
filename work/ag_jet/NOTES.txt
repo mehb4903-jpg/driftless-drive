@@ -1,0 +1,8 @@
+Jet rebuild notes (agent: supersonic jet, rebuild after container reset)
+Plan: one NEW block "Supersonic Jet" placed right after the ghost-tap lines (after the mandated tMorph pointerup line), before the
+Object.assign(window.__drive,{CARS, pm...}) line. Wrapper pattern like the ocean block (carPartsC, setCar, stepPlayer, updateMissiles,
+vehUI, morphTo, morphPick, mmBuild, netBuild reassigned). New CARS.push line for 'sjet' inside the block.
+Shared-line edits kept minimal: readInput D-pad throttle (5481) + X-as-boost (armed) for sjet.
+fx types: 30 lock/missile, 31 cannon burst, 32 flares, 33 sonic boom. No new status kinds.
+MORPH_EXTRA did not exist in V114: created in the jet block.
+Tests: jettest.js (single page), jetroom.js (2-page mock room), smoke.js (syntax + start screen).

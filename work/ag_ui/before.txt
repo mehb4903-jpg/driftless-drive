@@ -1,0 +1,596 @@
+portrait cas_bj: overlap #cas vs minimap
+portrait cas_bj: overlap #cas vs health
+portrait cas_bj: overlap #cas vs fps
+portrait cas_bj: touchctl visible: #tExit
+portrait cas_bj: touchctl visible: #qbar
+portrait cas_bj: panel over control #qbar
+portrait cas_bj: toast under DIV.cmS
+portrait cas_rl: overlap #cas vs minimap
+portrait cas_rl: overlap #cas vs health
+portrait cas_rl: overlap #cas vs fps
+portrait cas_rl: touchctl visible: #tExit
+portrait cas_rl: touchctl visible: #qbar
+portrait cas_rl: panel over control #qbar
+portrait cas_rl: toast under DIV.cmS
+portrait cas_pk: overlap #cas vs minimap
+portrait cas_pk: overlap #cas vs health
+portrait cas_pk: overlap #cas vs fps
+portrait cas_pk: touchctl visible: #tExit
+portrait cas_pk: touchctl visible: #qbar
+portrait cas_pk: panel over control #qbar
+portrait cas_pk: toast under DIV.cmS
+portrait shop: overlap #shop .sm vs minimap
+portrait shop: overlap #shop .sm vs health
+portrait shop: overlap #shop .sm vs fps
+portrait shop: touchctl visible: #stick
+portrait shop: touchctl visible: #tFF
+portrait shop: touchctl visible: #tFJ
+portrait shop: touchctl visible: #tFS
+portrait shop: touchctl visible: #tFR
+portrait shop: touchctl visible: #tFC
+portrait shop: touchctl visible: #tFA
+portrait shop: touchctl visible: #tExit
+portrait shop: touchctl visible: #qbar
+portrait shop: panel over control #qbar
+portrait shop: small target smX 56x28
+portrait shop: close #smX too small 56x28
+portrait shop: toast under #smN
+portrait hack: touchctl visible: #stick
+portrait hack: touchctl visible: #tFF
+portrait hack: touchctl visible: #tFJ
+portrait hack: touchctl visible: #tFS
+portrait hack: touchctl visible: #tFR
+portrait hack: touchctl visible: #tFC
+portrait hack: touchctl visible: #tFA
+portrait hack: touchctl visible: #tExit
+portrait hack: touchctl visible: #qbar
+portrait hack: no close button #uiHkX
+portrait hack: toast under #hack
+portrait mine: touchctl visible: #stick
+portrait mine: touchctl visible: #tFF
+portrait mine: touchctl visible: #tFJ
+portrait mine: touchctl visible: #tFS
+portrait mine: touchctl visible: #tFR
+portrait mine: touchctl visible: #tFC
+portrait mine: touchctl visible: #tFA
+portrait mine: touchctl visible: #tExit
+portrait mine: touchctl visible: #qbar
+portrait mine: panel over control #tFC
+portrait mine: panel over control #tFA
+portrait mine: panel over control #tExit
+portrait mine: no close button #uiMnX
+portrait atk: touchctl visible: #stick
+portrait atk: touchctl visible: #tFF
+portrait atk: touchctl visible: #tFJ
+portrait atk: touchctl visible: #tFS
+portrait atk: touchctl visible: #tFR
+portrait atk: touchctl visible: #tFC
+portrait atk: touchctl visible: #tFA
+portrait atk: touchctl visible: #tExit
+portrait atk: touchctl visible: #qbar
+portrait atk: panel over control #tFC
+portrait atk: panel over control #tFA
+portrait atk: panel over control #tExit
+portrait atk: no close button #uiAkX
+portrait orb: touchctl visible: #stick
+portrait orb: touchctl visible: #tFF
+portrait orb: touchctl visible: #tFJ
+portrait orb: touchctl visible: #tFS
+portrait orb: touchctl visible: #tFR
+portrait orb: touchctl visible: #tFC
+portrait orb: touchctl visible: #tFA
+portrait orb: touchctl visible: #tExit
+portrait orb: touchctl visible: #qbar
+portrait orb: close #orbX too small 76x39
+portrait orb: toast under #orb
+portrait map: touchctl visible: #stick
+portrait map: touchctl visible: #tFF
+portrait map: touchctl visible: #tFJ
+portrait map: touchctl visible: #tFS
+portrait map: touchctl visible: #tFR
+portrait map: touchctl visible: #tFC
+portrait map: touchctl visible: #tFA
+portrait map: touchctl visible: #tExit
+portrait map: touchctl visible: #qbar
+portrait map: close #mapX too small 69x38
+portrait travel: touchctl visible: #stick
+portrait travel: touchctl visible: #tFF
+portrait travel: touchctl visible: #tFJ
+portrait travel: touchctl visible: #tFS
+portrait travel: touchctl visible: #tFR
+portrait travel: touchctl visible: #tFC
+portrait travel: touchctl visible: #tFA
+portrait travel: touchctl visible: #tExit
+portrait travel: touchctl visible: #qbar
+portrait menu: panel over control #qbar
+portrait tv: offscreen #tvRemote 16,638,396,828
+portrait tv: touchctl visible: #stick
+portrait tv: touchctl visible: #tFF
+portrait tv: touchctl visible: #tFJ
+portrait tv: touchctl visible: #tFS
+portrait tv: touchctl visible: #tFR
+portrait tv: touchctl visible: #tFC
+portrait tv: touchctl visible: #tFA
+portrait tv: touchctl visible: #tExit
+portrait tv: touchctl visible: #qbar
+portrait tv: panel over control #stick
+portrait tv: panel over control #tFF
+portrait tv: panel over control #tFJ
+portrait tv: panel over control #tFS
+portrait tv: panel over control #tFR
+portrait tv: panel over control #tFC
+portrait tv: panel over control #tFA
+portrait tv: panel over control #tExit
+portrait tv: small target tvSeek 358x16
+portrait tv: small target tvRe 44x33
+portrait tv: small target tvBack 48x33
+portrait tv: small target tvPlay 55x33
+portrait tv: small target tvFwd 48x33
+portrait tv: small target tvNext 47x33
+portrait tv: small target tvGoB 44x33
+portrait tv: small target tvMute 48x33
+portrait tv: small target tvVol 152x16
+portrait tv: small target tvUp 70x33
+portrait tv: close #tvUp too small 70x33
+portrait morph: touchctl visible: #stick
+portrait morph: touchctl visible: #tG
+portrait morph: touchctl visible: #tB
+portrait morph: touchctl visible: #tE
+portrait morph: touchctl visible: #tExit
+portrait morph: touchctl visible: #qbar
+portrait morph: small target mmX 56x30
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: small target  24x24
+portrait morph: close #mmX too small 56x30
+portrait morph: toast under DIV.mmSec
+portrait place: panel over control #stick
+portrait place: panel over control #tG
+portrait place: panel over control #tB
+portrait place: panel over control #tE
+portrait place: close #plX too small 70x34
+portrait ocean: overlap #ocHud vs minimap
+portrait ocean: overlap #ocAct vs minimap
+portrait mc: overlap #mcHud vs minimap
+land cas_bj: overlap #cas vs minimap
+land cas_bj: overlap #cas vs plate
+land cas_bj: touchctl visible: #tExit
+land cas_bj: touchctl visible: #qbar
+land cas_bj: close #cmX too small 56x34
+land cas_bj: toast under LI.
+land cas_rl: overlap #cas vs minimap
+land cas_rl: overlap #cas vs plate
+land cas_rl: touchctl visible: #tExit
+land cas_rl: touchctl visible: #qbar
+land cas_rl: small target Red 69x30
+land cas_rl: small target Black 69x30
+land cas_rl: small target Odd 69x30
+land cas_rl: small target Even 69x30
+land cas_rl: small target 1–18 69x30
+land cas_rl: small target 19–36 69x30
+land cas_rl: small target 1st 12 69x30
+land cas_rl: small target 2nd 12 69x30
+land cas_rl: small target 3rd 12 69x30
+land cas_rl: small target Col 1 69x30
+land cas_rl: small target Col 2 69x30
+land cas_rl: small target Col 3 69x30
+land cas_rl: close #cmX too small 56x34
+land cas_rl: toast under #cmNm
+land cas_pk: overlap #cas vs minimap
+land cas_pk: overlap #cas vs plate
+land cas_pk: touchctl visible: #tExit
+land cas_pk: touchctl visible: #qbar
+land cas_pk: close #cmX too small 56x34
+land cas_pk: toast under SPAN.
+land shop: offscreen #shop .sm 16,70,416,478
+land shop: overlap #shop .sm vs minimap
+land shop: overlap #shop .sm vs health
+land shop: overlap #shop .sm vs fps
+land shop: touchctl visible: #stick
+land shop: touchctl visible: #tFF
+land shop: touchctl visible: #tFJ
+land shop: touchctl visible: #tFS
+land shop: touchctl visible: #tFR
+land shop: touchctl visible: #tFC
+land shop: touchctl visible: #tFA
+land shop: touchctl visible: #tExit
+land shop: touchctl visible: #qbar
+land shop: panel over control #stick
+land shop: small target smX 56x28
+land shop: button offscreen smX
+land shop: close #smX too small 56x28
+land shop: close #smX offscreen
+land shop: toast under #smCash
+land hack: offscreen #hack .hk 203,-3,641,393
+land hack: touchctl visible: #stick
+land hack: touchctl visible: #tFF
+land hack: touchctl visible: #tFJ
+land hack: touchctl visible: #tFS
+land hack: touchctl visible: #tFR
+land hack: touchctl visible: #tFC
+land hack: touchctl visible: #tFA
+land hack: touchctl visible: #tExit
+land hack: touchctl visible: #qbar
+land hack: no close button #uiHkX
+land hack: toast under DIV.hk
+land mine: touchctl visible: #stick
+land mine: touchctl visible: #tFF
+land mine: touchctl visible: #tFJ
+land mine: touchctl visible: #tFS
+land mine: touchctl visible: #tFR
+land mine: touchctl visible: #tFC
+land mine: touchctl visible: #tFA
+land mine: touchctl visible: #tExit
+land mine: touchctl visible: #qbar
+land mine: no close button #uiMnX
+land mine: toast under #mineUI
+land atk: overlap #atkUI vs minimap
+land atk: overlap #atkUI vs plate
+land atk: touchctl visible: #stick
+land atk: touchctl visible: #tFF
+land atk: touchctl visible: #tFJ
+land atk: touchctl visible: #tFS
+land atk: touchctl visible: #tFR
+land atk: touchctl visible: #tFC
+land atk: touchctl visible: #tFA
+land atk: touchctl visible: #tExit
+land atk: touchctl visible: #qbar
+land atk: no close button #uiAkX
+land atk: toast under #atkCv
+land orb: touchctl visible: #stick
+land orb: touchctl visible: #tFF
+land orb: touchctl visible: #tFJ
+land orb: touchctl visible: #tFS
+land orb: touchctl visible: #tFR
+land orb: touchctl visible: #tFC
+land orb: touchctl visible: #tFA
+land orb: touchctl visible: #tExit
+land orb: touchctl visible: #qbar
+land orb: close #orbX too small 76x39
+land orb: toast under #orbCv
+land map: touchctl visible: #stick
+land map: touchctl visible: #tFF
+land map: touchctl visible: #tFJ
+land map: touchctl visible: #tFS
+land map: touchctl visible: #tFR
+land map: touchctl visible: #tFC
+land map: touchctl visible: #tFA
+land map: touchctl visible: #tExit
+land map: touchctl visible: #qbar
+land map: close #mapX too small 69x38
+land travel: touchctl visible: #stick
+land travel: touchctl visible: #tFF
+land travel: touchctl visible: #tFJ
+land travel: touchctl visible: #tFS
+land travel: touchctl visible: #tFR
+land travel: touchctl visible: #tFC
+land travel: touchctl visible: #tFA
+land travel: touchctl visible: #tExit
+land travel: touchctl visible: #qbar
+land menu: panel over control #tFC
+land menu: panel over control #tFA
+land menu: panel over control #tExit
+land menu: panel over control #qbar
+land tv: touchctl visible: #stick
+land tv: touchctl visible: #tFF
+land tv: touchctl visible: #tFJ
+land tv: touchctl visible: #tFS
+land tv: touchctl visible: #tFR
+land tv: touchctl visible: #tFC
+land tv: touchctl visible: #tFA
+land tv: touchctl visible: #tExit
+land tv: touchctl visible: #qbar
+land tv: panel over control #stick
+land tv: small target tvSeek 360x16
+land tv: small target tvRe 44x33
+land tv: small target tvBack 48x33
+land tv: small target tvPlay 55x33
+land tv: small target tvFwd 48x33
+land tv: small target tvNext 47x33
+land tv: small target tvGoB 44x33
+land tv: small target tvMute 48x33
+land tv: small target tvVol 154x16
+land tv: small target tvUp 70x33
+land tv: close #tvUp too small 70x33
+land morph: touchctl visible: #stick
+land morph: touchctl visible: #tG
+land morph: touchctl visible: #tB
+land morph: touchctl visible: #tE
+land morph: touchctl visible: #tExit
+land morph: touchctl visible: #qbar
+land morph: small target mmX 56x30
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: small target  24x24
+land morph: close #mmX too small 56x30
+land morph: toast under IMG.
+land place: close #plX too small 70x34
+land mc: overlap #mcHud vs minimap
+small cas_bj: overlap #cas vs minimap
+small cas_bj: overlap #cas vs health
+small cas_bj: overlap #cas vs fps
+small cas_bj: touchctl visible: #tExit
+small cas_bj: touchctl visible: #qbar
+small cas_bj: panel over control #tExit
+small cas_bj: panel over control #qbar
+small cas_bj: toast under DIV.cmS
+small cas_rl: overlap #cas vs minimap
+small cas_rl: overlap #cas vs health
+small cas_rl: overlap #cas vs fps
+small cas_rl: touchctl visible: #tExit
+small cas_rl: touchctl visible: #qbar
+small cas_rl: panel over control #tExit
+small cas_rl: panel over control #qbar
+small cas_rl: toast under DIV.cmS
+small cas_pk: overlap #cas vs minimap
+small cas_pk: overlap #cas vs health
+small cas_pk: overlap #cas vs fps
+small cas_pk: touchctl visible: #tExit
+small cas_pk: touchctl visible: #qbar
+small cas_pk: panel over control #tExit
+small cas_pk: panel over control #qbar
+small cas_pk: toast under DIV.cmS
+small shop: overlap #shop .sm vs minimap
+small shop: overlap #shop .sm vs health
+small shop: overlap #shop .sm vs fps
+small shop: touchctl visible: #stick
+small shop: touchctl visible: #tFF
+small shop: touchctl visible: #tFJ
+small shop: touchctl visible: #tFS
+small shop: touchctl visible: #tFR
+small shop: touchctl visible: #tFC
+small shop: touchctl visible: #tFA
+small shop: touchctl visible: #tExit
+small shop: touchctl visible: #qbar
+small shop: panel over control #stick
+small shop: panel over control #tFF
+small shop: panel over control #tFJ
+small shop: panel over control #tFS
+small shop: panel over control #tFR
+small shop: panel over control #tFC
+small shop: panel over control #tFA
+small shop: panel over control #tExit
+small shop: panel over control #qbar
+small shop: small target smX 56x28
+small shop: close #smX too small 56x28
+small shop: toast under #smN
+small hack: touchctl visible: #stick
+small hack: touchctl visible: #tFF
+small hack: touchctl visible: #tFJ
+small hack: touchctl visible: #tFS
+small hack: touchctl visible: #tFR
+small hack: touchctl visible: #tFC
+small hack: touchctl visible: #tFA
+small hack: touchctl visible: #tExit
+small hack: touchctl visible: #qbar
+small hack: no close button #uiHkX
+small hack: toast under B.
+small mine: touchctl visible: #stick
+small mine: touchctl visible: #tFF
+small mine: touchctl visible: #tFJ
+small mine: touchctl visible: #tFS
+small mine: touchctl visible: #tFR
+small mine: touchctl visible: #tFC
+small mine: touchctl visible: #tFA
+small mine: touchctl visible: #tExit
+small mine: touchctl visible: #qbar
+small mine: panel over control #stick
+small mine: panel over control #tFC
+small mine: panel over control #tFA
+small mine: panel over control #tExit
+small mine: no close button #uiMnX
+small atk: touchctl visible: #stick
+small atk: touchctl visible: #tFF
+small atk: touchctl visible: #tFJ
+small atk: touchctl visible: #tFS
+small atk: touchctl visible: #tFR
+small atk: touchctl visible: #tFC
+small atk: touchctl visible: #tFA
+small atk: touchctl visible: #tExit
+small atk: touchctl visible: #qbar
+small atk: panel over control #stick
+small atk: panel over control #tFS
+small atk: panel over control #tFR
+small atk: panel over control #tFC
+small atk: panel over control #tFA
+small atk: panel over control #tExit
+small atk: no close button #uiAkX
+small orb: touchctl visible: #stick
+small orb: touchctl visible: #tFF
+small orb: touchctl visible: #tFJ
+small orb: touchctl visible: #tFS
+small orb: touchctl visible: #tFR
+small orb: touchctl visible: #tFC
+small orb: touchctl visible: #tFA
+small orb: touchctl visible: #tExit
+small orb: touchctl visible: #qbar
+small orb: close #orbX too small 76x39
+small orb: toast under #orbCv
+small map: touchctl visible: #stick
+small map: touchctl visible: #tFF
+small map: touchctl visible: #tFJ
+small map: touchctl visible: #tFS
+small map: touchctl visible: #tFR
+small map: touchctl visible: #tFC
+small map: touchctl visible: #tFA
+small map: touchctl visible: #tExit
+small map: touchctl visible: #qbar
+small map: close #mapX too small 69x38
+small travel: touchctl visible: #stick
+small travel: touchctl visible: #tFF
+small travel: touchctl visible: #tFJ
+small travel: touchctl visible: #tFS
+small travel: touchctl visible: #tFR
+small travel: touchctl visible: #tFC
+small travel: touchctl visible: #tFA
+small travel: touchctl visible: #tExit
+small travel: touchctl visible: #qbar
+small menu: panel over control #qbar
+small tv: offscreen #tvRemote 16,434,366,624
+small tv: touchctl visible: #stick
+small tv: touchctl visible: #tFF
+small tv: touchctl visible: #tFJ
+small tv: touchctl visible: #tFS
+small tv: touchctl visible: #tFR
+small tv: touchctl visible: #tFC
+small tv: touchctl visible: #tFA
+small tv: touchctl visible: #tExit
+small tv: touchctl visible: #qbar
+small tv: panel over control #stick
+small tv: panel over control #tFF
+small tv: panel over control #tFJ
+small tv: panel over control #tFS
+small tv: panel over control #tFR
+small tv: panel over control #tFC
+small tv: panel over control #tFA
+small tv: panel over control #tExit
+small tv: small target tvSeek 328x16
+small tv: small target tvRe 44x33
+small tv: small target tvBack 48x33
+small tv: small target tvPlay 55x33
+small tv: small target tvFwd 48x33
+small tv: small target tvNext 47x33
+small tv: small target tvGoB 44x33
+small tv: small target tvMute 48x33
+small tv: small target tvVol 122x16
+small tv: small target tvUp 70x33
+small tv: close #tvUp too small 70x33
+small morph: touchctl visible: #stick
+small morph: touchctl visible: #tG
+small morph: touchctl visible: #tB
+small morph: touchctl visible: #tE
+small morph: touchctl visible: #tExit
+small morph: touchctl visible: #qbar
+small morph: small target mmX 56x30
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: small target  24x24
+small morph: close #mmX too small 56x30
+small morph: toast under IMG.
+small place: panel over control #stick
+small place: panel over control #tG
+small place: panel over control #tB
+small place: panel over control #tE
+small place: close #plX too small 70x34
+small ocean: overlap #ocHud vs minimap
+small ocean: overlap #ocAct vs minimap
+small mc: overlap #mcHud vs minimap
+small mc: overlap #mcHud vs fps
+tablet cas_bj: panel #cas did not open
+tablet cas_rl: panel #cas did not open
+tablet cas_pk: panel #cas did not open
+tablet shop: overlap #shop .sm vs minimap
+tablet shop: touchctl visible: #stick
+tablet shop: touchctl visible: #tG
+tablet shop: touchctl visible: #tB
+tablet shop: touchctl visible: #tE
+tablet shop: touchctl visible: #tExit
+tablet shop: small target smX 56x28
+tablet shop: close #smX too small 56x28
+tablet shop: toast under #smCash
+tablet hack: touchctl visible: #stick
+tablet hack: touchctl visible: #tG
+tablet hack: touchctl visible: #tB
+tablet hack: touchctl visible: #tE
+tablet hack: touchctl visible: #tExit
+tablet hack: no close button #uiHkX
+tablet hack: toast under #hack
+tablet mine: touchctl visible: #stick
+tablet mine: touchctl visible: #tG
+tablet mine: touchctl visible: #tB
+tablet mine: touchctl visible: #tE
+tablet mine: touchctl visible: #tExit
+tablet mine: no close button #uiMnX
+tablet atk: touchctl visible: #stick
+tablet atk: touchctl visible: #tG
+tablet atk: touchctl visible: #tB
+tablet atk: touchctl visible: #tE
+tablet atk: touchctl visible: #tExit
+tablet atk: no close button #uiAkX
+tablet orb: touchctl visible: #stick
+tablet orb: touchctl visible: #tG
+tablet orb: touchctl visible: #tB
+tablet orb: touchctl visible: #tE
+tablet orb: touchctl visible: #tExit
+tablet orb: close #orbX too small 76x39
+tablet orb: toast under #orb
+tablet map: touchctl visible: #stick
+tablet map: touchctl visible: #tG
+tablet map: touchctl visible: #tB
+tablet map: touchctl visible: #tE
+tablet map: touchctl visible: #tExit
+tablet map: close #mapX too small 69x38
+tablet travel: touchctl visible: #stick
+tablet travel: touchctl visible: #tG
+tablet travel: touchctl visible: #tB
+tablet travel: touchctl visible: #tE
+tablet travel: touchctl visible: #tExit
+tablet tv: touchctl visible: #stick
+tablet tv: touchctl visible: #tG
+tablet tv: touchctl visible: #tB
+tablet tv: touchctl visible: #tE
+tablet tv: touchctl visible: #tExit
+tablet tv: panel over control #stick
+tablet tv: small target tvSeek 360x16
+tablet tv: small target tvRe 44x33
+tablet tv: small target tvBack 48x33
+tablet tv: small target tvPlay 55x33
+tablet tv: small target tvFwd 48x33
+tablet tv: small target tvNext 47x33
+tablet tv: small target tvGoB 44x33
+tablet tv: small target tvMute 48x33
+tablet tv: small target tvVol 154x16
+tablet tv: small target tvUp 70x33
+tablet tv: close #tvUp too small 70x33
+tablet morph: touchctl visible: #stick
+tablet morph: touchctl visible: #tG
+tablet morph: touchctl visible: #tB
+tablet morph: touchctl visible: #tE
+tablet morph: touchctl visible: #tExit
+tablet morph: small target mmX 56x30
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: small target  24x24
+tablet morph: close #mmX too small 56x30
+tablet morph: toast under #morph
+tablet place: close #plX too small 70x34
+tablet ocean: overlap #ocHud vs minimap
+desk cas_bj: panel #cas did not open
+desk cas_rl: panel #cas did not open
+desk cas_pk: panel #cas did not open
+desk shop: overlap #shop .sm vs minimap
+desk shop: overlap #shop .sm vs fps
+desk shop: overlap #shop .sm vs tools
+desk hack: toast under #hack
+desk orb: toast under #orb
+desk morph: toast under #morph
+desk ocean: overlap #ocHud vs minimap
+TOTAL FAILURES 595
