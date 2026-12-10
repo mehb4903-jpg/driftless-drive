@@ -24,13 +24,15 @@ main(async b => {
   // swim: 45 m off the slip, seaward
   await p.evaluate(s => { __drive.teleport(s.x, s.z + s.s * 45, s.hd); __drive.P.y = -0.3; __drive.P.vy = 0; }, s0); await sleep(3000);   // teleport drops you on the sea floor: start at the surface
   let st = await p.evaluate(() => ({ swim: __drive.OC.swim, y: __drive.P.y, car: __drive.car(), hud: !document.getElementById('ocHud').hidden }));
+  const hb = await p.evaluate(() => { const a = document.getElementById('ocHud').getBoundingClientRect(), m = document.getElementById('mini').getBoundingClientRect(); return { hud: [a.left, a.top, a.right, a.bottom].map(Math.round), mini: [m.left, m.top, m.right, m.bottom].map(Math.round) }; });
+  ck(GFX + ': desktop swim HUD clear of the minimap', !(hb.hud[0] < hb.mini[2] && hb.mini[0] < hb.hud[2] && hb.hud[1] < hb.mini[3] && hb.mini[1] < hb.hud[3]), hb);
   ck(GFX + ': swimming at the surface (ocHud shown)', st.swim && st.car === 'foot' && st.hud && st.y > -2, st);
   const ri0 = await p.evaluate(() => __drive.ri()); await shot(p, `ocean_${GFX}_surface.png`);
   await p.keyboard.press('ControlLeft'); await p.waitForFunction(() => __drive.P.y < -3, null, { timeout: 30000 }).catch(() => {}); await sleep(1500);
   st = await p.evaluate(() => ({ under: __drive.OC.under, dive: __drive.OC.dive, y: __drive.P.y, air: __drive.OC.air, hp: __drive.PH.v, uw: +getComputedStyle(document.getElementById('ocUW')).opacity }));
   ck(GFX + ': dive: under water, air dropping, alive, overlay on', st.under && st.y < -1 && st.air < 30 && st.hp > 50 && st.uw > 0.3, st);
   const ri1 = await p.evaluate(() => __drive.ri()); await shot(p, `ocean_${GFX}_under.png`);
-  await p.keyboard.press('ControlLeft'); await p.keyboard.down('Space'); await sleep(5000); await p.keyboard.up('Space'); await sleep(1500);
+  await p.keyboard.press('ControlLeft'); await p.keyboard.down('Space'); await p.waitForFunction(() => !__drive.OC.under, null, { timeout: 40000 }).catch(() => {}); await p.keyboard.up('Space'); await sleep(1500);
   st = await p.evaluate(() => ({ under: __drive.OC.under, y: __drive.P.y, air: __drive.OC.air }));
   ck(GFX + ': surface again', !st.under && st.y > -1.5, st);
   // speedboat at the slip
@@ -65,6 +67,7 @@ main(async b => {
   const c3 = await p.evaluate(() => ({ g: __drive.OCLOOT.g.slice(), cash: __drive.MONEY.v }));
   ck(GFX + ': after reload the chest stays emptied today', c3.g[0] === 1, c3);
   // GPS: a waypoint in the open sea snaps to a road node; the route never leaves the road grid
+  await p.evaluate(() => { const D = __drive; D.travelTo(D.POI.find(q => q.id === 'harbourN')); }); await sleep(3000);   // start the route from a road (North Harbour's dock road)
   const gps = await p.evaluate(async s => { const D = __drive, G = window.__gps; const lw = D.OC.wrecks[1], wx = lw.x, wz = lw.z;   // the lake wreck: wet, and inside the GPS map limits (the harbour sea is outside them) G.gpsSet(wx, wz); for (let i = 0; i < 40 && !G.GPS.pts; i++) await new Promise(r => setTimeout(r, 250));
     const pts = G.GPS.pts || []; let wet = 0, minF = 1e9; for (let i = 0; i < pts.length; i++) { const q = pts[i], x = q.x !== undefined ? q.x : q[0], z = q.z !== undefined ? q.z : q[1]; const f = D.seaFloor(x, z, 60); minF = Math.min(minF, f); if (f < -1.5) wet++; }
     const e = pts.length ? pts[pts.length - 1] : null; G.gpsClear(); return { n: pts.length, wet, minF: +minF.toFixed(1), sea: +D.seaFloor(wx, wz, 5).toFixed(1), end: e }; }, s0);

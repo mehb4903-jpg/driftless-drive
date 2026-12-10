@@ -558,6 +558,7 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 .is-touch #qbar{display:flex;position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(56px + env(safe-area-inset-top,0px));gap:5px;z-index:4;pointer-events:auto}
 .is-touch #qbar[hidden]{display:none}
 @media (orientation:portrait){.is-touch #ocHud{top:calc(200px + env(safe-area-inset-top,0px))}}   /* GitHub-only: portrait phones: the V114 swim HUD (Air/Stamina) sits under our minimap, not on it */
+html:not(.is-touch) #ocHud{top:calc(234px + env(safe-area-inset-top,0px))}   /* GitHub-only: desktop: the swim HUD under our 150 px minimap and the FPS line, not over the minimap */
 .qslot,#bagBtn{position:relative;width:var(--qs);height:var(--qs);padding:0;border-radius:8px;background:rgba(10,14,20,.8);border:1px solid rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden;color:#dfe6ee;font:600 9px var(--display);letter-spacing:.04em;text-transform:uppercase}
 .qslot img{position:absolute;left:2px;top:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
 .qslot i{display:none;position:absolute;left:3px;top:1px;font:600 7px var(--display);font-style:normal;color:rgba(255,255,255,.55)}
