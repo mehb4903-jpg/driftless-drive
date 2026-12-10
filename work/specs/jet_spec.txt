@@ -1,0 +1,19 @@
+New requirement from the user: the Copycat must also be able to morph into a SUPERSONIC JET. There is no such vehicle in the game yet (only 'plane' Light Aircraft with plane:true, vmax 50, and 'jet' Jet Roadster which is a car). Add a hidden CARS entry (e.g. id 'sjet', name 'Supersonic Jet', plane:true, secret:true, hidden from the garage like your other hidden morph entries) that reuses the existing plane flight physics/controls (CAR.plane paths: throttle bar, gpPitch/gpLev, touch, keyboard) but much faster (vmax well above the plane's, strong accel, high-altitude ceiling), with a sleek swept-wing/delta fighter-style model (grey/silver, afterburner glow), and a sonic boom effect (shockwave ring + vapor cone + boom sound + camera shake) when crossing a speed threshold. Add it to the morph menu as its own 'Supersonic Jet' option. Morphing into it while on the ground should spawn it sensibly (e.g. give it lift/takeoff speed or a short vertical launch so it doesn't crash instantly), and morphing back from the air should not kill the player (land/revert safely or keep the copycat form in a safe glide). Multiplayer: remote players must see the jet shape. Extend your copycat tests to cover morph→sjet→fly→sonic boom→revert, on desktop and phone viewports. Include it in your final report.
+
+UPDATE:
+Update to the supersonic jet form: the user wants it to work like the military fighter jets in open-world crime games. Keep it ORIGINAL: no names, logos, liveries or model shapes copied from any existing game. Use your own design, and call it 'Supersonic Jet' in the menu, not anything from another game.
+
+Mechanics to add on top of the earlier spec:
+1. A VTOL hover mode. A toggle (keyboard key, controller button, touch button) switches between hover and jet flight. In hover it can take off vertically, hover, yaw and strafe slowly, and land; morphing on the ground starts in hover, which solves takeoff.
+2. Landing gear that retracts in flight and deploys when slow or near the ground.
+3. A nose cannon that fires rapid tracer rounds with a short heat or overheat limit, using the existing weapon/damage/fx network plumbing so other players and NPC cars take damage.
+4. Homing missiles with a lock-on reticle. Lock onto vehicles and players in a forward cone over ~1 s, fire with a cooldown (e.g. 2 missiles, then reload), explosions use the existing explosion fx.
+5. Countermeasure flares that break incoming locks, if any lock-on exists in-game. Otherwise skip.
+6. Afterburner boost and the sonic boom you already planned.
+7. Police and wanted level: firing weapons from it raises heat like other weapons do.
+8. Controls on every input: phone (on-screen fire, missile and hover buttons shown only in this form; use the existing .plane-only style class pattern), controller and keyboard. Weapons go through the validated fx/st path so multiplayer stays fair.
+
+Tests: hover takeoff/landing, mode switch, cannon damage, missile lock and hit, flares, phone viewport buttons, remote player sees the jet and its missiles.
+
+UPDATE:
+One more morph menu item: a Submarine. Another agent is building the actual submarine vehicle as a hidden CARS entry with id 'sub' in its own copy, so it's NOT in yours. In the morph menu, add a 'Submarine' option that is only shown when `CARS.find(c => c.id === 'sub')` exists, and morph into it via the same path you use for the other hidden entries. Make that path generic enough that a CARS entry added later just works. Also add the speedboat ('speedboat', also coming from that agent) the same way if your 'every CARS vehicle' list doesn't pick it up automatically. Test the conditional option with a tiny stub CARS entry injected only inside your test.

@@ -1,0 +1,53 @@
+The phone UI fix is done in `ag_ui/index.html` and passes every check on all five screen sizes. Your main `index.html` is untouched. Nothing was published, pushed or sent to Export.
+
+**What changed.** Two new blocks, nothing else; the diff against `base_v110b.html` has no edited or deleted lines:
+- **CSS:** inserted just before the first `</style>` (after line 497).
+- **JS:** inserted right after the `function toast(msg)` line (about line 5884).
+
+**How it works, generically:**
+- A small loop every 150 ms puts the class `uiPanel` on `<html>` whenever any panel is open. That covers `#cas`, the shop card, travel, map, the ATM hack, the orbital strike, the TV remote, the mining and crack mini-games, and any visible `[role=dialog]` or `[data-dock]`/`[data-modal]` element.
+- While `uiPanel` is on, the touch pad, stick, quick bar, weapon bar, Sit/Talk prompts, Get out and Drill buttons are hidden.
+- **Docked panels** (casino, shop card, the two mini-games, anything with `data-dock`) get placed in the largest empty area the HUD leaves, using safe-area insets:
+  - phone portrait: below the minimap and health bars;
+  - phone landscape: to the right of the minimap, under the Menu row;
+  - desktop: to the right of the plate, under the toolbar.
+- Toasts now sit above every panel (z-index 90).
+- While placing furniture, the weapon bar and quick bar are hidden; the stick stays so you can still move.
+- New touch-only cancel buttons, because touch players had no way out before (it was Esc or B only):
+  - "Walk away" on the ATM keypad;
+  - "Stop drilling" on the mining game;
+  - "Stop" on the door-crack game.
+- Smaller fixes:
+  - shop Close button is at least 40 px;
+  - the TV remote no longer spills off the right edge in portrait, and its sliders are 32 px tall on touch;
+  - the furniture bar moves to the top on touch;
+  - the ATM keypad fits in landscape (6-column keypad, footer hint hidden);
+  - roulette and baccarat bet buttons are at least 34 px on short screens.
+
+**Overlaps fixed.** The baseline had 68 failures; now there are 0, checked at portrait 390×844, landscape 844×390, small 360×640, tablet 820×1180 and desktop 1366×768:
+- **Casino panel:** no longer covers the minimap, health bars, FPS counter or plate on phones (the original Export finding).
+- **Toasts:** no longer hidden under the casino, shop, ATM, orbital and mini-game panels at any size.
+- **Desktop casino:** the weapon bar is hidden while seated.
+- **Shop card:** no longer covers the minimap on any screen size.
+- **Touch controls:** no longer sit under or over the map, travel, ATM, orbital, TV remote and mini-game panels.
+- **Off-screen fixes:**
+  - the ATM keypad and crack game no longer run off-screen in landscape;
+  - the TV remote no longer clips in portrait.
+- **Furniture bar:** no longer collides with the stick and pad on phones, or with the weapon bar on desktop.
+
+**Tests:**
+- `ag_ui/uiprobe.js` opens 17 panel states at each screen size, checks overlaps against the HUD, toast stacking, off-screen elements and button sizes, and saves screenshots. Before shots are `ag_ui/before-*.png`; after shots are `ag_ui/after-*.png`. Results are in `before.txt` (68 failures) and `after3.txt`/`after4.txt` plus the landscape run (0).
+- `ag_ui/uix.js` checks the cancel buttons work, show only on touch, and that `uiPanel` sets and clears.
+- `chk.sh`: syntax OK.
+- Regressions, run one at a time from `ag_ui/reg/`, with script clicks and longer timeouts because the machine is loaded:
+  - `xt2`: OK, no errors;
+  - `gs`: OK, no errors;
+  - `hud` (ONE=1): no overlaps with the bag closed and no page errors. With the bag open and all weapons owned it flags `wbar/xh` (the weapon bag over the crosshair), but I didn't compare that against the base, and nothing I changed applies when no panel is open;
+  - `pol`: OK, no errors.
+
+**Merge risks:**
+- Both blocks are new lines, but the JS calls `closeHack`, `mineCancel`, `atkCancel` and `$`. If another agent renames those, it breaks.
+- Any element with `role="dialog"` hides the touch controls while it's open. The rig, Copycat and vault panels should have their own close button, or use something other than role=dialog if the player must keep moving.
+- New side panels should add `data-dock` (and optionally `style="--dkPW:NNNpx"`) to get the automatic placement. Full-screen ones should add `data-modal`.
+- The dock rule uses `!important`-free fixed positioning on `#cas`. If the wheel agent restyles `#cas`'s position, its rule may override or fight this one.
+- On first open, a docked panel can move once (within about 150 ms) if the HUD plate widens when you sit down, so the placement shifts slightly. This is cosmetic.
