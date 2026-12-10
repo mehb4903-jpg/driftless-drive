@@ -8463,7 +8463,7 @@ function mmExtras() {                               // MORPH_EXTRA plus any late
 }
 const _sjMmBuild = mmBuild;
 mmBuild = function () {
-  _sjMmBuild(); MM.exN = CARS.length; const ex = mmExtras();
+  _sjMmBuild(); MM.exN = sjCarsKey(); const ex = mmExtras();
   for (let i = MM.items.length - 1; i >= 0; i--) { const it = MM.items[i]; if (it.id && it.id !== 'copycat' && ex.some(q => q[0] === it.id)) { it.el.remove(); MM.items.splice(i, 1); } }   // no doubles in Every vehicle
   if (!ex.length) return;
   const body = $('mmBody'), h = document.createElement('div'); h.className = 'mmSec'; h.textContent = 'Special'; const g = document.createElement('div'); g.className = 'mmGrid'; body.append(h, g);
@@ -8471,7 +8471,8 @@ mmBuild = function () {
     b.addEventListener('click', e => { e.preventDefault(); morphPick(id); }); g.appendChild(b); MM.items.push({ el: b, id, im, key: '' }); }
 };
 const _sjMorphOpen = morphOpen;
-morphOpen = function (v) { if (MM.built && MM.exN !== CARS.length && !MM.on) MM.built = false; return _sjMorphOpen(v); };   // a vehicle added or removed since: rebuild the cards
+const sjCarsKey = () => CARS.map(c => c.id).join();
+morphOpen = function (v) { if (MM.built && !MM.on && MM.exN !== sjCarsKey()) MM.built = false; return _sjMorphOpen(v); };   // a vehicle added or removed since: rebuild the cards
 /* -- other players' jets: afterburner glow and fan glow on their copy -- */
 const _sjNetBuild = netBuild;
 netBuild = function (r, carId) { _sjNetBuild(r, carId); if (r.car && r.car.sjet) sjAttach(r.mesh); };

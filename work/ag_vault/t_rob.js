@@ -56,7 +56,7 @@ async function robOnce(w) {                                  // from standing at
     /* 5. the victim answers and reloads in the same moment, before the robber sees the answer; robber reloads right after being paid */
     w = await new World().start(); await setup(w, null); const s3 = await spotOf(w, 'vic'); ok('no home: safe at the Starter Apartments', /^apt/.test(s3.key), s3);
     await toSafe(w, s3); await w.step(5); ok('claim posted (apartment)', await robOnce(w));
-    w.mute = 'vic'; for (let i = 0; i < 100; i++) { await w.ev('vic', d => { window.__vt += d * 1000; window.__drive.tick(d); }, 1 / 30); if ((await cash(w, 'vic')) !== 100000) break; }   // only the victim runs: it answers
+    w.mute = 'vic'; await w.step(2); for (let i = 0; i < 100; i++) { await w.ev('vic', d => { window.__vt += d * 1000; window.__drive.tick(d); }, 1 / 30); if ((await cash(w, 'vic')) !== 100000) break; }   // only the victim runs: it answers
     w.mute = null;                                            // its answer never got out
     await w.load('vic', true); const v2 = await cash(w, 'vic'); ok('victim reloaded with no wait: 70000 kept', v2 === 70000, v2);
     let r2 = 5000; for (let i = 0; i < 60 && r2 === 5000; i++) { await w.step(1); r2 = await cash(w, 'rob'); }

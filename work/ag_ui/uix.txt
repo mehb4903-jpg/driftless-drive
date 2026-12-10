@@ -1,0 +1,32 @@
+ok   touch: no uiPanel with nothing open
+ok   touch: stick visible with nothing open
+ok   hack: uiPanel set right after the panel opens (observer path)
+ok   hack: stick and pad hidden
+ok   hack: "Walk away" visible on touch
+ok   hack: Walk away closes the keypad
+ok   hack: toast says you walked away
+ok   hack: uiPanel cleared and stick back
+ok   mine: "Stop drilling" visible
+ok   mine: Stop drilling ends the game
+ok   atk: "Stop" visible
+ok   atk: Stop ends the crack game
+ok   cas: docked under the minimap before the first timer tick (199 >= 191)
+ok   cas: inline dock styles removed on leave
+ok   generic role=dialog: uiPanel on
+ok   generic role=dialog: docked clear of the minimap
+ok   generic role=dialog hidden: uiPanel off
+ok   generic role=dialog: original inline styles restored
+ok   data-dock: docked at its --dkPW width (300 px)
+ok   data-dock removed: uiPanel off
+ok   data-modal: uiPanel on, stick hidden, not docked
+ok   place: uiPlace on, stick kept, quick bar hidden
+ok   place: uiPlace off after
+ok   toast z-index 90 on touch
+ok   touch: no page errors 
+ok   desktop: no Walk away button
+ok   desktop: no Stop drilling button
+ok   desktop: no Stop button
+ok   desktop: weapon bar hidden while seated (was visible before)
+ok   desktop: weapon bar back after leaving
+ok   desktop: no page errors 
+ALL OK

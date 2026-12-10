@@ -20,8 +20,8 @@ const MOCK = () => {
   window.__vt = 1.7e12;
 };
 class World {
-  constructor() { this.pages = new Map(); this.pres = new Map(); this.peer = new Map(); this.pending = []; this.errors = []; this.toasts = new Map(); }
-  async start(opts) { this.srv = await serve(); this.url = 'http://127.0.0.1:' + this.srv.address().port + '/index.html'; this.browser = await chromium.launch(opts || {}); this.vt = 1.7e12; return this; }
+  constructor() { this.pages = new Map(); this.pres = new Map(); this.peer = new Map(); this.pending = []; this.errors = []; }
+  async start(opts) { this.srv = await serve(); this.url = 'http://127.0.0.1:' + this.srv.address().port + '/index.html'; this.browser = await chromium.launch(opts || {}); this.vt = Date.now() + 3600000; return this; }
   async add(name, ctxOpts) {
     const ctx = await this.browser.newContext(Object.assign({ viewport: { width: 960, height: 600 } }, ctxOpts || {}));
     await ctx.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
@@ -45,7 +45,7 @@ class World {
     if (reload) await o.page.reload({ waitUntil: 'load' }); else await o.page.goto(this.url, { waitUntil: 'load' });
     await o.page.waitForFunction(() => window.__drive && window.__drive.tick, null, { timeout: 120000 });
     await o.page.evaluate(vt => { const D = window.__drive; window.__vt = vt; D.NET.now = () => window.__vt; D.DTMAX.paused = true;
-      window.__toasts = []; const t0 = window.toast; window.toast = m => { window.__toasts.push(m); t0(m); };
+      window.__toasts = []; const te = document.getElementById('toast'); new MutationObserver(() => window.__toasts.push(te.textContent)).observe(te, { childList: true, characterData: true, subtree: true });
       document.getElementById('go').click(); }, this.vt);
     o.loading = false;
     for (const [n, j] of this.pres) if (n !== name && this.pages.has(n)) await o.page.evaluate(([p, jj]) => window.__mockIn(p, jj), [this.peer.get(n), j]);   // the others are still there

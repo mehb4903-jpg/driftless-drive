@@ -8,7 +8,7 @@
 CAS.guard = { x: WHEEL.guard.x, y: MALLI.y, z: WHEEL.guard.z, yaw: WHEEL.guard.yaw };
 let WHREC = null;
 const whSegAt = a => ((Math.round(a / (TAU / 24)) % 24) + 24) % 24;   /* the segment under the pointer at wheel angle a (the face turns by rotation.z = a) */
-function whOpenOk(q) { return !!q && typeof q === 'object' && typeof q.sid === 'string' && q.sid.length > 0 && q.sid.length <= 16 && Number.isInteger(q.seg) && q.seg >= 0 && q.seg < 24 && q.prize === WHSEG[q.seg] && num(q.st); }
+function whOpenOk(q) { return !!q && typeof q === 'object' && typeof q.sid === 'string' && q.sid.length > 0 && q.sid.length <= 16 && Number.isInteger(q.seg) && q.seg >= 0 && q.seg < 24 && q.prize === WHSEG[q.seg] && typeof q.st === 'number' && isFinite(q.st); }
 function whWhOk(w) { return Array.isArray(w) && w.length === 3 && typeof w[0] === 'string' && /^[a-z0-9]{4,16}$/.test(w[0]) && Number.isInteger(w[1]) && w[1] >= 0 && w[1] < 24 && Number.isInteger(w[2]) && w[2] >= 0 && w[2] <= 60; }
 function whLoad() {
   if (WHREC) return WHREC; let o = null; try { o = JSON.parse(localStorage.getItem(WHK) || 'null'); } catch (e) { o = null; }
@@ -124,4 +124,3 @@ addEventListener('keydown', e => {                        /* the console takes t
   if (!WHEEL.rigOn || (e.target && e.target.tagName === 'INPUT') || e.code === 'KeyX') return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; const c = e.code;
   if (c === 'ArrowLeft' || c === 'KeyA') wheelRigMove(-1); else if (c === 'ArrowRight' || c === 'KeyD') wheelRigMove(1); else if (c === 'ArrowUp' || c === 'KeyW') wheelRigMove(-3); else if (c === 'ArrowDown' || c === 'KeyS') wheelRigMove(3);
   else if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space' || c === 'KeyF') wheelRigPick(WHEEL.rigF); else if (c === 'Escape' || c === 'Backspace') wheelRigClose(); }, true);
-whLoad();

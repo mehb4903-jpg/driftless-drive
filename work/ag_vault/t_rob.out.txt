@@ -1,2 +1,22 @@
 PASS victim safe in Brick Townhouse  {"x":-414.95,"y":8.28,"z":-424.09999999999997,"f":1,"key":"hC1"}
-FAIL exception  "Error: no crack prompt: null\n    at robOnce (/tmp/claude-0/s/495735431475/scratchpad/w/ag_vault/t_rob.js:15:118)\n    at async /tmp/claude-0/s/495735431475/scratchpad/w/ag_vault/t_rob.js:26:24"
+PASS posted claim
+PASS victim -30% (100000 -> 70000)  70000
+PASS robber +28% (5000 -> 33000)  33000
+PASS 2% destroyed
+PASS duplicates: still paid once  [70000,33000]
+PASS saved at once (victim dd-cash, robber dd-cash)  [70000,33000]
+PASS victim ledger and cover saved  [["3balxhtvwh","3balxhtvwh.1d5",28000,0,1796938819662.9731]]
+PASS after reloads: still 70000 / 33000  [70000,33000]
+PASS cooldown: prompt says covered and no crack starts  {"k":"cool","game":false}
+PASS cooldown claim answered (code 1), nothing moves  ["You have the wheel","On foot. Z gets you back in","Driver 237's safe is covered after a robbery · 9:59","Driver 237's safe is covered after a robbery"]
+PASS fake claim, never at the safe: refused  ["You have the wheel","Found: Halfway Diner (1/31)","The safe stayed shut: you were not at it long enough"]
+PASS fake claim after 40 s at the safe and 6 s away: refused  ["On foot. Z gets you back in","Found: Brick Townhouse (2/31)","The safe stayed shut: you were not at it long enough"]
+PASS stay then 3 s away: the stay backs one claim (paid)  [["Wanted ★"],70000,33000]
+PASS no home: safe at the Starter Apartments  {"x":-91.1,"y":8.219999999999999,"z":-98.7,"f":-1,"key":"apt4"}
+PASS claim posted (apartment)
+PASS victim reloaded with no wait: 70000 kept  70000
+PASS robber paid from the reloaded victim  33000
+PASS robber reloaded with no wait: 33000 kept  33000
+PASS after both reloads: 70000 / 33000  [70000,33000]
+PASS offline victim: no crack prompt  {"act":null,"n":0}
+PASS no page errors  []
