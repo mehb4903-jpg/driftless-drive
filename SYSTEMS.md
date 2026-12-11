@@ -826,3 +826,29 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Perf:** about +5 draw calls (+4 more with the Copycat on the pad) and about +29k triangles in the casino.
 - **Tests:** `ag_wheel/t/` smoke 3, wheel 36, wheel2 18, mcwheel 15 and phone (the rig fits and taps at 844×390 and 390×844). Preflight against the V113 base: 0 conflicts, compat --quick PASS.
 - **Known gaps:** touch controls still show beside the rig console until the V117 UI pass hides them for any role=dialog panel. A police probe placed inside the security room fails, because of the walls.
+
+## V116: the Copycat's Supersonic Jet
+- **Vehicle:** hidden CARS `'sjet'` (type `'sjet'`, plane physics). While you fly it, its numbers are swapped into `PL` each step (`PLJ`: vfly 58, vstall 46, vmax 76, vne 99, thrust 26) and restored from `PL0` afterwards. Mach 1 is game scale, 85 m/s. The design is our own: a grey delta with twin fins, folding gear, afterburner cones, lift fans and a vapour cone.
+- **Modes:** VTOL hover (morphing on the ground starts in hover) and jet flight, toggled with H, LB+RB or the touch Hover button. The gear retracts in flight. Morphing back in the air doesn't kill you.
+- **Weapons:**
+  - nose cannon with heat and overheat;
+  - homing missiles: hold the nose on a target for 1 s to lock (the current candidate gets +0.03 so locks don't flicker), 2 missiles, then a reload;
+  - flares that break locks.
+  
+  Firing raises wanted heat. Everything goes over the validated fx path, types 30–33 (30 lock/launch, 31 cannon burst, 32 flares, 33 sonic boom). Other players see the jet, the missiles, the lock warning (`#sjWarn`) and the boom.
+- **Sonic boom:** a ring, a vapour cone, a sound and camera shake on crossing Mach 1. It is shared with other players.
+- **Controls:**
+  - keyboard: V menu, X cannon, B missile, N flares, H hover, Shift afterburner;
+  - controller: R3 menu, X cannon, D-pad up missile, D-pad down flares, LB+RB hover;
+  - touch: Gun/Msl/Flare/Hover, placed clear of the stick and speed readout.
+  
+  Two one-line edits in `readInput`: the D-pad leaves the throttle alone when `CAR.sjet`, and `armed` includes `CAR.sjet`, so X doesn't boost.
+- **Morph menu:** `MORPH_EXTRA` adds Supersonic Jet, Submarine and Speedboat cards. Each card shows only if its CARS entry exists. The menu title is now "Shapeshift" instead of the real mod's name.
+- **Code:** one block right after the three V112 ghost-tap lines. It starts with a `tMorph` pointerup line, has the jet code, and ends with its own `Object.assign(window.__drive, …)` line. It wraps carPartsC, setCar, vehUI, stepPlayer, morphTo, morphPick, mmBuild, morphOpen, netBuild, updateCamera and updateMissiles; the jet wrappers come after the ocean wrappers.
+- **Tests (`ag_jet/`):** jettest 47, jetphone 24, jetroom 16 (2 pages), jetpad 12 (mocked controller, including car auto-drive and the plane throttle), smoke 4. The wheel suites pass on the merged build too.
+- **Known gaps:**
+  - no remote-view variant;
+  - the phone HUD shows Mach and heat but no ammo text;
+  - the hover keyboard legend repeats the plane's Shift row;
+  - not yet checked whether a Mind-Remote victim in the jet can still fire its weapons;
+  - on phones the mode toast overlaps the armored-truck banner (for V117).
