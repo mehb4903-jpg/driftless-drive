@@ -5,14 +5,14 @@ PASS robber +28% (5000 -> 33000)  33000
 PASS 2% destroyed
 PASS duplicates: still paid once  [70000,33000]
 PASS saved at once (victim dd-cash, robber dd-cash)  [70000,33000]
-PASS victim ledger and cover saved  [["sh399quibw","sh399quibw.180",28000,0,1796957323535.6406]]
+PASS victim ledger and cover saved  [["6hh9m02wmm","6hh9m02wmm.188",28000,0,1796957716729.6382]]
 PASS after reloads: still 70000 / 33000  [70000,33000]
 PASS cooldown: prompt says covered and no crack starts  {"k":"cool","game":false}
-PASS cooldown claim answered (code 1), nothing moves  ["You have the wheel","Armored truck on the move near Old Red Barn","On foot. Z gets you back in","Driver 292's safe is covered after a robbery · 9:59","Driver 292's safe is covered after a robbery"]
-PASS fake claim, never at the safe: refused  ["You have the wheel","Armored truck on the move near Corner Loft","Found: Halfway Diner (1/31)","The safe stayed shut: you were not at it long enough"]
-PASS fake claim after 40 s at the safe and 6 s away: refused  ["On foot. Z gets you back in","Found: Brick Townhouse (2/31)","The safe stayed shut: you were not at it long enough"]
+PASS cooldown claim answered (code 1), nothing moves  ["You have the wheel","On foot. Z gets you back in","Driver 628's safe is covered after a robbery · 9:59","Driver 628's safe is covered after a robbery"]
+PASS fake claim, never at the safe: refused  ["You have the wheel","Found: Halfway Diner (1/31)","The safe stayed shut: you were not at it long enough"]
+PASS fake claim after 40 s at the safe and 6 s away: refused  ["On foot. Z gets you back in","Found: Brick Townhouse (2/31)","Armored truck on the move near Club Mirrorball","The safe stayed shut: you were not at it long enough"]
 PASS stay then 3 s away: the stay backs one claim (paid)  [["Wanted ★"],70000,33000]
-PASS no home: safe at the Starter Apartments  {"x":-105.5,"y":8.219999999999999,"z":-98.7,"f":-1,"key":"apt0"}
+PASS no home: safe at the Starter Apartments  {"x":-94.7,"y":8.219999999999999,"z":-98.7,"f":-1,"key":"apt3"}
 PASS claim posted (apartment)
 PASS victim reloaded with no wait: 70000 kept  70000
 PASS robber paid from the reloaded victim  33000

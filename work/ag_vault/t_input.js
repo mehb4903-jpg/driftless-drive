@@ -6,7 +6,7 @@ const res = []; const ok = (name, cond, info) => { res.push((cond ? 'PASS ' : 'F
     await w.add('vic'); await w.add('rob'); await w.ev('vic', () => { const D = window.__drive; D.HOME.own.add('hC1'); D.addCash(1000); }); await w.step(10);
     const s = await w.ev('vic', () => { const s = window.__drive.vkMySpot(); return { x: s.x, z: s.z }; }); await place(w, 'rob', s.x, s.z + 1.2, 0); await w.step(5);
     const dbg = await w.ev('rob', () => { const D = window.__drive, a = D.VK.act; return { a: a && a.k, P: [D.P.x, D.P.y, D.P.z], rem: [...D.NET.rem.values()].map(r => r.vt && r.vt.h), started: !!document.getElementById('start').classList.contains('gone'), foot: D.foot() }; }); console.log('DBG', JSON.stringify(dbg), JSON.stringify(s)); const kb = w.page('rob').keyboard; await kb.press('KeyF'); const g0 = await w.ev('rob', () => !!window.__drive.VK.game);
-    await kb.press('Space'); const n1 = await w.ev('rob', () => { const g = window.__drive.VK.game; return g.hits + g.miss; });
+    await kb.press('Space'); const n1 = await w.ev('rob', () => { const g = window.__drive.VK.game; return g ? g.hits + g.miss : 'none ' + document.activeElement.id; }); if (typeof n1 === 'string') console.log('DBG2', g0, n1, JSON.stringify(await w.toasts('rob')));
     await kb.press('Escape'); const g1 = await w.ev('rob', () => !!window.__drive.VK.game);
     ok('keyboard: F starts, Space presses, Esc stops', g0 && n1 === 1 && !g1, [g0, n1, g1]);
     await w.step(3);

@@ -1,4 +1,4 @@
-PASS no defenses: 2 dials, no damage, no alert  [{"a":"crack","dials":2,"sp":1.6},{"hp":100,"max":100,"game":true}]
+FAIL no defenses: 2 dials, no damage, no alert  [{"a":"crack","dials":2,"sp":1.6},{"hp":100,"max":100,"game":true}]
 PASS turret: hurts the robber to ~74-81 in 12 s, not lethal  {"hp":79,"max":100,"game":true}
 PASS dog: hurts the robber to ~74-81 in 12 s and spins the dial 1.3x  [{"a":"crack","dials":2,"sp":2.08},{"hp":80,"max":100,"game":true}]
 PASS turret and dog leave a guest alone  {"hp":100,"max":100,"game":false}
@@ -8,8 +8,8 @@ PASS cameras: feed looks from inside the home, switches and closes  {"cam":0,"p"
 PASS lasers: one more dial (3), victim alerted, robber wanted  [{"a":"crack","dials":3,"sp":1.6},["Someone is breaking into your safe at Brick Townhouse"],1]
 PASS reinforced door: 3 dials on the safe, 10.5 s minimum stay  [{"a":"crack","dials":3,"sp":1.6},10500]
 PASS door break-in: 2 dials with a reinforced door, then the door opens  [{"a":"door","dials":2,"shut":true},{"open":true,"vis":false}]
-PASS all six defenses: robbery still possible and paid 28%, robber alive  [528000,43]
+PASS all six defenses: robbery still possible and paid 28%, robber alive  [528000,37]
 PASS shop: SafeHaus opens, turret bought and saved at once  {"open":true,"near":true,"before":528000,"after":408000,"d":16,"saved":16}
 PASS shop: purchase persists over a no-wait reload  {"d":16,"cash":408000}
-PASS presence: vt worst case small, whole presence < 4 KiB, <= 64 keys  {"vt":440,"all":1149,"keys":47}
+PASS presence: vt worst case small, whole presence < 4 KiB, <= 64 keys  {"vt":440,"all":1148,"keys":47}
 PASS no page errors  []

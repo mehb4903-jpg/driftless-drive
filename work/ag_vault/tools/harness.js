@@ -63,7 +63,7 @@ class World {
   async end() { await this.browser.close(); this.srv.close(); }
 }
 // put a player somewhere and settle them on the floor
-async function place(w, name, x, z, yaw) { await w.ev(name, ([x, z, yaw]) => { const D = window.__drive; if (!D.foot()) D.toggleFoot(); D.teleport(x, z, yaw || 0); }, [x, z, yaw]); await w.step(8); }
+async function place(w, name, x, z, yaw) { await w.ev(name, ([x, z, yaw]) => { const D = window.__drive; if (!D.foot()) { D.teleport(x, z, yaw || 0); D.toggleFoot(); } D.teleport(x, z, yaw || 0); if (!D.foot()) throw new Error('could not get on foot'); }, [x, z, yaw]); await w.step(8); }
 // crack whatever the prompt offers, pressing when the needle is on the green (perfect play), until the game ends
 async function crack(w, name, maxFrames) {
   for (let i = 0; i < (maxFrames || 2400); i++) {

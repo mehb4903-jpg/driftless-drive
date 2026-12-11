@@ -2,7 +2,7 @@ Phone UI pass (rebuild) on V114. index.html = v114.html + 2 pure-addition blocks
 - CSS: new lines just before the game stylesheet's </style> (line 525 of v114; NOT the wrapper's </style> on line 1)
 - JS: new lines right after `function toast(msg)` (line 5985 of v114), the UIP IIFE
 Tests (run one at a time): FILE=<abs index.html>
-  node uiprobe.js  (TAG=before|after; before.txt 652 failures on v114, after.txt 0; shots/<tag>-<view>-<state>.png)
-  node uix.js      (31 checks, ALL OK; on v114 it fails at the missing Walk away button: uix_base.txt)
+  node uiprobe.js  (TAG=before|after; before.txt 797 failures on v114, after.txt 0, same final probe, 25 states x 5 viewports; shots/<tag>-<view>-<state>.png)
+  node uix.js      (36 checks incl. an 8 s running-frames landscape soak, ALL OK; on v114 it fails at the missing Walk away button: uix_base.txt)
   node smoke.js    (start screen, no page errors)   ./chk.sh index.html (syntax)
 Safe-area insets: headless reports env() = 0, so insets were checked by reading the CSS/JS, not by test.
