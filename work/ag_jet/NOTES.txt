@@ -6,3 +6,9 @@ Shared-line edits kept minimal: readInput D-pad throttle (5481) + X-as-boost (ar
 fx types: 30 lock/missile, 31 cannon burst, 32 flares, 33 sonic boom. No new status kinds.
 MORPH_EXTRA did not exist in V114: created in the jet block.
 Tests: jettest.js (single page), jetroom.js (2-page mock room), smoke.js (syntax + start screen).
+
+== status (final) ==
+index.html = V114 + jet block (jetblock.js draft removed; index.html is the source of truth).
+Lock is sticky: the current candidate gets +0.03 score so a car just behind/beside it cannot reset the 1 s lock.
+jettest.js runs on a fixed virtual clock (H.start(p, vt)) so the island traffic is identical every run; vtprobe.js picks such a clock.
+Results: syntax OK, smoke 4/4, jettest 47/47 (twice), jetphone 24/24, jetroom 16/16 (run_*.txt).

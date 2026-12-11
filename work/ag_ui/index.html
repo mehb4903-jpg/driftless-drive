@@ -526,7 +526,7 @@ html:not(.is-touch) #venP,html:not(.is-touch) #atkP{bottom:calc(270px + env(safe
 html #toast,html.is-touch #toast{z-index:90}
 html.uiPanel #wbar{display:none!important}
 html.uiPanel.is-touch #stick,html.uiPanel.is-touch #pad,html.uiPanel.is-touch #qbar,html.uiPanel.is-touch #tExit,html.uiPanel.is-touch #tMorph,html.uiPanel.is-touch #thr,html.uiPanel.is-touch #drillB,html.uiPanel.is-touch #ocAct,
-html.uiPanel.is-touch #shopP,html.uiPanel.is-touch #casP,html.uiPanel.is-touch #atmP,html.uiPanel.is-touch #gateP,html.uiPanel.is-touch #safeP,html.uiPanel.is-touch #homeP,html.uiPanel.is-touch #moonP,html.uiPanel.is-touch #atkP,html.uiPanel.is-touch #venP,html.uiPanel.is-touch #camP{display:none!important}
+html.uiPanel.is-touch #shopP,html.uiPanel.is-touch #casP,html.uiPanel.is-touch #atmP,html.uiPanel.is-touch #gateP,html.uiPanel.is-touch #safeP,html.uiPanel.is-touch #homeP,html.uiPanel.is-touch #moonP,html.uiPanel.is-touch #atkP,html.uiPanel.is-touch #venP,html.uiPanel.is-touch #camP,html.uiPanel.is-touch [data-touch-ctl]{display:none!important}
 html.uiPlace #wbar,html.uiPlace.is-touch #qbar,html.uiPlace.is-touch #tExit,html.uiPlace.is-touch #tMorph{display:none!important}
 html.menuOn.is-touch #qbar,html.menuOn.is-touch #tExit,html.menuOn.is-touch #tMorph{display:none!important}
 html.uiDocking [data-ui-dock]{transition:none!important}
@@ -554,7 +554,8 @@ html.is-touch #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
 #hack .hk{box-sizing:border-box;max-height:100%;overflow-y:auto}
 @media (max-height:520px){#hack .hk{padding:8px 14px}#hack #hkD{margin:4px 0}#hack #hkD span{height:42px;font-size:26px}#hack p{margin:4px 0}#hkPad{grid-template-columns:repeat(6,1fr)}#hkPad button{padding:6px 0;min-height:40px}#hkLog{margin-bottom:4px}}
 @media (max-height:520px){.is-touch #mineUI,.is-touch #atkUI{gap:4px;padding:8px}}
-#atkCv{max-height:min(46vh,320px);width:auto;max-width:100%}
+.is-touch #atkCv{max-height:min(46vh,320px);width:auto;max-width:100%}
+html.uiBag.is-touch #fps{visibility:hidden}
 /* a docked card that is taller than its slot: the list scrolls, the header and the Close / Leave row stay in view */
 #shop .sm[data-ui-dock]{display:flex;flex-direction:column}
 @media (min-height:441px){#cas[data-ui-dock]{display:flex;flex-direction:column}#cas[data-ui-dock]>*{flex-shrink:0}#cas[data-ui-dock] #cmSeats{flex:0 1 auto;min-height:30px;overflow-y:auto}}
@@ -6030,7 +6031,7 @@ const UIP = (() => {
   const R = document.documentElement, PANEL = '[role=dialog],[data-dock],[data-modal],#cas,#shop,#hack,#mineUI,#atkUI,#orb,#map,#travel,#tvRemote,#morph',
     DOCK = '[data-dock],#cas,#shop .sm,#mineUI,#atkUI,#plBar', HUDK = '#mainPlate,#lap,#lb,#plist,#mini,#vit,#fps,#tools,#ocHud',
     BAN = '#atkHud,#venHud,#heist,#wanted', CTL = '#stick,#pad button,#qbar,#tExit,#tMorph,#thr,.speed', PROPS = ['position', 'left', 'top', 'right', 'bottom', 'transform', 'width', 'max-width', 'max-height', 'overflow-y', 'margin', 'box-sizing'],
-    S = { panel: false, place: false, hudL: -1, hudB: -1, docked: new Map(), ins: null };
+    S = { panel: false, place: false, bag: false, hudL: -1, hudB: -1, docked: new Map(), ins: null };
   const shown = el => { if (!el || !el.isConnected) return false; if (el.checkVisibility) return el.checkVisibility({ checkVisibilityCSS: true }); const r = el.getClientRects(); return r.length > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const rect = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? r : null; };
   function insets() { if (!S.ins) { S.ins = document.createElement('div'); S.ins.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'; document.body.appendChild(S.ins); }
@@ -6058,6 +6059,8 @@ const UIP = (() => {
     if (d.keep) { const r = rect(el); if (r && !obs.some(o => o.left < r.right && o.right > r.left && o.top < r.bottom && o.bottom > r.top) && r.bottom <= A.b + 1 && r.right <= A.r + 1) return; d.keep = false; }
     const h = el.scrollHeight + (el.offsetHeight - el.clientHeight), sig = [innerWidth, innerHeight, Math.round(h / 8), ...obs.map(o => Math.round(o.left) + ',' + Math.round(o.top) + ',' + Math.round(o.right) + ',' + Math.round(o.bottom))].join('|');
     if (sig === d.sig) return; d.sig = sig;
+    if (d.vw === innerWidth && d.vh === innerHeight) { const r = rect(el); if (r && h <= r.height + 1 && r.left >= A.l - 1 && r.right <= A.r + 1 && r.top >= A.t - 1 && r.bottom <= A.b + 1 && !obs.some(o => o.left < r.right && o.right > r.left && o.top < r.bottom && o.bottom > r.top)) return; }   // the slot still works: stay put
+    d.vw = innerWidth; d.vh = innerHeight;
     let f = freeRect(obs, A, d.w, h);
     if (!f) f = { x1: A.l, x2: A.r, y1: A.t, y2: A.b };           // no room anywhere: use the whole safe area (the panel scrolls)
     const w = Math.min(d.w, f.x2 - f.x1), x = Math.max(f.x1, Math.min(f.x2 - w, innerWidth / 2 - w / 2));
@@ -6083,6 +6086,7 @@ const UIP = (() => {
       const pb = document.getElementById('plBar'), place = !!(pb && shown(pb));
       if (panel !== S.panel) { S.panel = panel; R.classList.toggle('uiPanel', panel); }
       if (place !== S.place) { S.place = place; R.classList.toggle('uiPlace', place); }
+      const wb = document.getElementById('wbar'), bag = touch && !!wb && shown(wb); if (bag !== S.bag) { S.bag = bag; R.classList.toggle('uiBag', bag); }   // touch weapon bag open: it sits where the FPS readout is
       // controls still on screen (furniture placing keeps the stick) are obstacles too
       if (touch && place && !panel) for (const e of document.querySelectorAll(CTL)) if (shown(e)) { const r = rect(e); if (r) obs.push(r); }
       const live = new Set();

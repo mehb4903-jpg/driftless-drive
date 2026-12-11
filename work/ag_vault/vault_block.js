@@ -106,7 +106,7 @@ function vkDefBuild(s, bits) {
   if (bits & 32) { const dog = new T.Group(), fur = new T.MeshLambertMaterial({ color: 0x6b4a2f }), dkm = new T.MeshLambertMaterial({ color: 0x2b2018 }), bx = (w, h, d, px, py, pz, m) => { const q = new T.Mesh(new T.BoxGeometry(w, h, d), m); q.position.set(px, py, pz); dog.add(q); return q; };
     bx(0.28, 0.28, 0.75, 0, 0.5, 0, fur); const hd = bx(0.24, 0.24, 0.3, 0, 0.72, -0.45, fur); bx(0.12, 0.1, 0.16, 0, 0.66, -0.66, dkm); bx(0.06, 0.12, 0.05, -0.08, 0.88, -0.4, dkm); bx(0.06, 0.12, 0.05, 0.08, 0.88, -0.4, dkm);
     for (const [lx, lz] of [[-0.1, -0.28], [0.1, -0.28], [-0.1, 0.28], [0.1, 0.28]]) bx(0.08, 0.38, 0.08, lx, 0.19, lz, fur); bx(0.05, 0.05, 0.3, 0, 0.62, 0.45, fur).rotation.x = -0.6;
-    dog.position.set(x - 1.3, y, z + f * 1.6); dog.userData.hd = hd; g.add(dog); out.dog = dog; SOLIDS.push(out.dsol = [x - 1.3, z + f * 1.6, 0.35, y + 0.8]); }
+    dog.position.set(x - 1.45, y, z + f * 0.45); dog.userData.hd = hd; g.add(dog); out.dog = dog; SOLIDS.push(out.dsol = [x - 1.45, z + f * 0.45, 0.3, y + 0.8]); }   /* beside the safe, clear of where you stand to crack it */
   g.add(new T.Mesh(b.geo(), propMat)); scene.add(g); return out;
 }
 function vkDefDrop(e) { scene.remove(e.g); e.g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); if (e.dsol) { const i = SOLIDS.indexOf(e.dsol); if (i >= 0) SOLIDS.splice(i, 1); } }
@@ -210,7 +210,7 @@ function vkDone(ok) {
   const g = VK.game, tg = g.tg, now = NET.now(); VK.game = null; $('vkUI').hidden = true;
   if (!ok) { VK.lock.set(tg.vt.i, now + VKC.LOCK); toast('Four misses: the lock jammed for 30 s'); if (tg.vt.d & 2) { alarmSound(); wantedAtLeast(2); } return; }
   if (g.kind === 'door') { vkBreakIn(tg.h); return; }
-  VK.claim = { v: tg.vt.i, rid: g.rid, spot: tg.spot, d: tg.vt.d, name: tg.r.name || 'Their', t: 0 }; personSound(P.x, P.z, 0.5, 900); toast('Click… the dial is set. Hold on while it opens');
+  VK.claim = { v: tg.vt.i, rid: g.rid, spot: tg.spot, d: tg.vt.d, name: tg.r.name || 'Their', t: 0 }; personSound(P.x, P.z, 0.5, 900); toast('Dial set. Hold still while it opens');
   VK.out = vkOut(now);
 }
 function vkBreakIn(h) {
@@ -291,7 +291,8 @@ function vkFeed(i) {
 }
 function vkFeedHud() { const s = vkMySpot(); $('vkCt').textContent = 'CAM ' + (VK.cam + 1) + ' · ' + (s ? s.name : '') + ' · LIVE'; }
 function vkFeedCam() {                                   // after updateCamera: look through the chosen camera, with anyone near it shown even if far from you
-  const c = vkCams()[VK.cam]; if (!c) { vkFeed(-1); return; } camera.position.set(c.p[0], c.p[1], c.p[2]); camera.lookAt(c.t[0], c.t[1], c.t[2]);
+  const c = vkCams()[VK.cam]; if (!c) { vkFeed(-1); return; } const s = vkMySpot(), pg = s && s.h && POI.find(q => q.id === s.h.id); if (pg) pg.grp.visible = true;   /* the home itself, even from across the map */
+  camera.position.set(c.p[0], c.p[1], c.p[2]); camera.lookAt(c.t[0], c.t[1], c.t[2]);
   for (const r of NET.rem.values()) if (r.init && r.mesh && r.pres && r.pres.rd !== 1 && Math.hypot(r.pos.x - c.p[0], r.pos.z - c.p[2]) < 40) { r.mesh.visible = true; r.tag.visible = true; }
   const t = new Date(NET.now()); $('vkCc').textContent = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + ':' + String(t.getSeconds()).padStart(2, '0');
 }
@@ -318,7 +319,7 @@ function secStock(cat) {                                 // SafeHaus Security's 
 /* the screens: prompt, status line, the crack panel, your safe, the camera feed (all made here) */
 { const css = document.createElement('style'); css.id = 'vkCss';
   css.textContent = '#vkP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#e2b33c;border:0;border-radius:6px;padding:9px 16px;min-height:42px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vkP.off{background:#8a9098}#vkP.watch{bottom:calc(26% + 58px);background:#ff6a4a}#vkP[hidden]{display:none}'
-    + '#vkHud{position:fixed;left:50%;top:calc(172px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#ffe08a;background:rgba(14,22,30,.85);border:1px solid #c9a23a;border-radius:6px;padding:5px 12px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:9}#vkHud[hidden]{display:none}'
+    + '#vkHud{position:fixed;left:50%;bottom:calc(26% + 112px);transform:translateX(-50%);font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#ffe08a;background:rgba(14,22,30,.85);border:1px solid #c9a23a;border-radius:6px;padding:5px 12px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:9}#vkHud[hidden]{display:none}'
     + '.vkPan{position:fixed;left:50%;bottom:max(16px,calc(14% + env(safe-area-inset-bottom,0px)));transform:translateX(-50%);width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.94);border:1px solid #e2b33c;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif)}.vkPan[hidden]{display:none}'
     + '.vkT{font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;text-align:center}#vkCv{width:100%;height:auto;max-height:34vh;touch-action:none}.vkH{font-size:12px;opacity:.75;text-align:center;line-height:1.35}'
     + '.vkRow{display:flex;gap:10px;width:100%;justify-content:center}.vkB{font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;background:#e2b33c;color:#0e161e;border:0;border-radius:8px;padding:10px 18px;min-height:48px;min-width:96px;cursor:pointer;touch-action:manipulation}.vkB.sec{background:#3a4450;color:#e9e6dc}#vkHit{flex:1;min-height:56px;font-size:18px}'

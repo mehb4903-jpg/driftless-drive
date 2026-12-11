@@ -100,6 +100,26 @@ const vis = (p, s) => p.evaluate(s => { const e = document.querySelector(s); if 
     ok(errs.length === 0, 'desktop: no page errors ' + errs.join(' | '));
     await ctx.close();
   }
+  { // ---- soak: landscape phone, frames running, seated for 8 s while the plate widens; the docked panel must not jump
+    const { p, ctx, errs } = await boot(browser, 844, 390, true);
+    await p.evaluate(() => { __drive.DTMAX.paused = false; const D = __drive; D.casSit(D.CAS.T.find(t => t.L.g === 'bj'), 0); });
+    await p.waitForTimeout(600);
+    const S = [];
+    for (let i = 0; i < 80; i++) {
+      if (i === 40) await p.evaluate(() => { document.getElementById('cash').textContent = '$12,345,678'; });
+      S.push(await p.evaluate(() => { const c = document.getElementById('cas'), r = c.getBoundingClientRect(), m = document.getElementById('mini').getBoundingClientRect(), pl = document.getElementById('mainPlate').getBoundingClientRect();
+        const ov = a => a.left < r.right && a.right > r.left && a.top < r.bottom && a.bottom > r.top; return { l: Math.round(r.left), t: Math.round(r.top), on: !c.hidden && document.documentElement.classList.contains('uiPanel'), ov: ov(m) || ov(pl) }; }));
+      await p.waitForTimeout(100);
+    }
+    const ls = new Set(S.map(x => x.l + ',' + x.t));
+    ok(S.every(x => x.on), 'soak: seated and uiPanel on for all 80 samples');
+    const pre = new Set(S.slice(0, 40).map(x => x.l + ',' + x.t)), moves = S.filter((x, i) => i && (x.l !== S[i - 1].l || x.t !== S[i - 1].t)).length;
+    ok(pre.size === 1, 'soak: docked #cas still while the HUD is unchanged (' + [...pre].join(' ') + ')');
+    ok(moves <= 1, 'soak: at most one move after the plate widened (' + moves + ' moves: ' + [...ls].join(' ') + ')');
+    ok(S.every(x => !x.ov), 'soak: #cas never over the minimap or plate');
+    ok(errs.length === 0, 'soak: no page errors ' + errs.join(' | '));
+    await ctx.close();
+  }
   await browser.close();
   console.log(fails ? fails + ' FAILED' : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();

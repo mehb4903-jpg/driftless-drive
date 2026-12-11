@@ -1,5 +1,5 @@
 // screenshots (vault, camera feed, crack UI on a phone with touch, shop, apartments) and the phone touch controls of the crack UI
-const { World, place } = require('./tools/harness');
+const { World, place, crack } = require('./tools/harness');
 const res = []; const ok = (name, cond, info) => { res.push((cond ? 'PASS ' : 'FAIL ') + name + (info !== undefined ? '  ' + JSON.stringify(info) : '')); console.log(res[res.length - 1]); };
 const D = __dirname + '/';
 (async () => {
@@ -11,7 +11,7 @@ const D = __dirname + '/';
     const s = await w.ev('vic', () => { const s = window.__drive.vkMySpot(); return { x: s.x, y: s.y, z: s.z }; });
     await place(w, 'vic', s.x - 3, s.z + 6, 0.5); await place(w, 'rob', s.x, s.z + 1.2, 0); await w.step(10);
     await w.ev('vic', () => window.__drive.draw()); await w.page('vic').screenshot({ path: D + 'vault.png' });
-    await w.ev('rob', () => window.__drive.vkKey()); await w.step(20);
+    const k0 = await w.ev('rob', () => { const D = window.__drive; const a = D.VK.act; const r = { a: a && a.k, P: [D.P.x, D.P.y, D.P.z], rem: [...D.NET.rem.values()].map(r => r.vt && [r.vt.h, r.vt.i]) }; D.vkKey(); r.g = !!D.VK.game; return r; }); await w.step(20); const k1 = await w.ev('rob', () => !!window.__drive.VK.game); if (!k1) console.log('DEBUG', JSON.stringify(k0), await w.toasts('rob'));
     await w.ev('rob', () => window.__drive.draw()); await w.page('rob').screenshot({ path: D + 'crack_phone.png' });
     const before = await w.ev('rob', () => { const g = window.__drive.VK.game; return g && g.hits + g.miss; });
     await w.page('rob').tap('#vkHit'); const after = await w.ev('rob', () => { const g = window.__drive.VK.game; return g && g.hits + g.miss; });
@@ -22,6 +22,10 @@ const D = __dirname + '/';
     await w.page('rob').setViewportSize({ width: 844, height: 390 }); await w.step(3); await w.ev('rob', () => window.__drive.vkKey()); await w.step(5);
     const bl = await w.page('rob').evaluate(() => { const r = document.getElementById('vkUI').getBoundingClientRect(); return [r.top, r.bottom, r.left, r.right]; });
     ok('phone landscape: crack panel fits', bl[1] > 0 && bl[0] >= 0 && bl[1] <= 390 && bl[2] >= 0 && bl[3] <= 844, bl); await w.ev('rob', () => window.__drive.draw()); await w.page('rob').screenshot({ path: D + 'crack_phone_landscape.png' });
+    await w.ev('rob', () => window.__drive.vkCancel()); await w.page('rob').setViewportSize({ width: 390, height: 844 }); await w.step(3); await w.ev('rob', () => window.__drive.vkKey()); await crack(w, 'rob'); await w.step(4);
+    const hud = await w.page('rob').evaluate(() => { const e = document.getElementById('vkHud'), r = e.getBoundingClientRect(); return { t: e.textContent, hid: e.hidden, r: [r.left, r.top, r.right, r.bottom] }; });
+    ok('phone: robber status line on screen', !hud.hid && /Opening|Waiting/.test(hud.t) && hud.r[0] >= 0 && hud.r[2] <= 390, hud);
+    await w.ev('rob', () => window.__drive.draw()); await w.page('rob').screenshot({ path: D + 'opening_phone.png' });
     await w.step(60);
     await w.ev('vic', () => { const D = window.__drive; D.vkFeed(0); D.tick(1 / 30); D.draw(); }); await w.page('vic').screenshot({ path: D + 'camfeed.png' }); await w.ev('vic', () => window.__drive.vkFeed(-1));
     await w.ev('vic', () => { const D = window.__drive; D.vkPanel(true); D.draw(); }); await w.page('vic').screenshot({ path: D + 'own_safe.png' }); await w.ev('vic', () => window.__drive.vkPanel(false));

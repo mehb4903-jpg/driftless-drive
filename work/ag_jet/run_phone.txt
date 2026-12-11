@@ -1,0 +1,25 @@
+PASS land: no jet buttons in the true form
+PASS land: jet shows 4 buttons on screen
+PASS land: they overlap nothing (stick, pad, speed, throttle, exit, morph, map)
+PASS land: hover labels (Jet button, pad says Climb)
+PASS land: the Climb pad button lifts it
+PASS land: tapping Jet switches to jet flight
+PASS land: jet flight: buttons still clear, Hover label back, pad relabelled
+PASS land: Msl fires a missile
+PASS land: Flare drops flares
+PASS land: holding Gun fires the cannon; letting go stops it
+PASS land: back in the true form the buttons go away and pad labels are restored
+PASS land: no page errors
+PASS port: no jet buttons in the true form
+PASS port: jet shows 4 buttons on screen
+PASS port: they overlap nothing (stick, pad, speed, throttle, exit, morph, map)
+PASS port: hover labels (Jet button, pad says Climb)
+PASS port: the Climb pad button lifts it
+PASS port: tapping Jet switches to jet flight
+PASS port: jet flight: buttons still clear, Hover label back, pad relabelled
+PASS port: Msl fires a missile
+PASS port: Flare drops flares
+PASS port: holding Gun fires the cannon; letting go stops it
+PASS port: back in the true form the buttons go away and pad labels are restored
+PASS port: no page errors
+ALL PASS (24)

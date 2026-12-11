@@ -1,0 +1,17 @@
+PASS B sees A as the Supersonic Jet (model with glow parts, Copycat puff)
+PASS A locks on to B in about 1 s
+PASS B gets the missile lock warning
+PASS B sees the missile launched at them (and the incoming warning)
+PASS the missile hits: B takes the explosion damage
+PASS B sees the explosion
+PASS B sees the cannon bursts
+PASS cannon rounds damage B through the shared damage path
+PASS A locks on to B (now a jet)
+PASS B's flares break A's lock and pull A's missile onto the decoy
+PASS the decoyed missile does not hurt B
+PASS A cannot relock B straight away while the flares burn
+PASS B hears and sees A's sonic boom (fx 33)
+PASS B sees the vapour cone on A's jet
+PASS no fx were rejected
+PASS no page errors on either page
+ALL PASS (16)

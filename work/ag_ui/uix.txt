@@ -29,4 +29,9 @@ ok   desktop: no Stop button
 ok   desktop: weapon bar hidden while seated (was visible before)
 ok   desktop: weapon bar back after leaving
 ok   desktop: no page errors 
+ok   soak: seated and uiPanel on for all 80 samples
+ok   soak: docked #cas still while the HUD is unchanged (382,48)
+ok   soak: at most one move after the plate widened (1 moves: 382,48 202,110)
+ok   soak: #cas never over the minimap or plate
+ok   soak: no page errors 
 ALL OK

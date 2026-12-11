@@ -1,0 +1,11 @@
+PASS iOS-style tap presses once  [0,1]
+PASS alert active at the SafeHaus counter: F still opens the shop  [{"alert":true,"act":"watch","near":true},true]
+PASS feed from the mall (24 km away): robber drawn  {"cam":0,"robVis":true}
+PASS unanswered claim clears after 45 s (and its saved copy)  {"c":null,"p":null}
+PASS penthouse: break in at the lobby, up the lift  ["door",68.22,68.28]
+PASS penthouse: safe prompt inside  ["crack",68.22]
+PASS penthouse: a non-owner leaves by the lift  8.219999999999999
+PASS bunker: break in at the waterfall  [{"key":"bunk"},"door",true]
+PASS bunker: safe prompt inside  "crack"
+PASS bunker: a non-owner leaves by the tunnel  true
+PASS no page errors  []
