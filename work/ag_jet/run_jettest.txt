@@ -13,3 +13,36 @@ PASS after the switch it flies on, it does not drop out of the sky
 PASS jet flight: accelerates, gear folds away, engines glow
 PASS afterburner pushes it past Mach 1 (85 m/s): one sonic boom
 PASS vapour cone shows and the boom goes out as fx 33
+PASS top speed held at 99 m/s; no repeat boom while supersonic
+PASS H again: back to hover, the speed bleeds off and it stays up
+PASS found a traffic car to shoot
+PASS cannon rounds hit and damage the traffic car
+PASS cannon builds heat and sends its burst as fx 31
+PASS held down for 2 s the cannon overheats
+PASS the car is wrecked
+PASS while overheated it will not fire
+PASS it cools down and can fire again
+PASS found a car for the missile
+PASS holding the nose on it locks on in about 1 s, reticle says Locked
+PASS B fires a homing missile at the lock (fx 30 sent)
+PASS the missile hits and the explosion wrecks the car
+PASS two missiles, then a reload (a third press does nothing)
+PASS after the reload both missiles are back
+PASS a lock and a launch at us show the warning
+PASS N drops flares (fx 32 sent)
+PASS flares cleared the warning; the decoyed missile went away
+PASS firing the cannon where officers can see raises the wanted level
+PASS morph back to the true form from hover at 60 m: it glides
+PASS it comes down gently (no faster than 9 m/s) and survives the landing
+PASS morph back from near-Mach flight at 150 m
+PASS it glides down and lands without being wrecked
+PASS morphing into the jet at 60 m/s in the air starts in jet flight and keeps flying
+PASS menu: one card each for Supersonic Jet, Submarine, Speedboat (no doubles), old cards kept
+PASS cards are labelled and grouped under Special
+PASS the jet card gets its picture
+PASS the Submarine card morphs into the submarine (via subEnter)
+PASS the Speedboat card morphs into the speedboat
+PASS the Supersonic Jet card morphs into the jet
+PASS cards follow CARS: no sub entry = no card; a stub entry flagged morphCard gets one; restored after
+PASS no page errors
+ALL PASS (47)

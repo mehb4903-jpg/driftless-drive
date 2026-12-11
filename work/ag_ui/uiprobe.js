@@ -23,7 +23,9 @@ const STATES = [
   { n: 'cas_bj', kind: 'dock', sel: '#cas', open: `()=>{const D=__drive;const T=D.CAS.T.find(t=>t.L.g==='bj');D.casSit(T,0);}`, close: `()=>__drive.casLeave()` },
   { n: 'cas_rl', kind: 'dock', sel: '#cas', open: `()=>{const D=__drive;const T=D.CAS.T.find(t=>t.L.g==='rl');D.casSit(T,0);}`, close: `()=>__drive.casLeave()` },
   { n: 'cas_pk', kind: 'dock', sel: '#cas', open: `()=>{const D=__drive;const T=D.CAS.T.find(t=>t.L.g==='pk');if(T)D.casSit(T,0);}`, close: `()=>__drive.casLeave()` },
+  { n: 'cas_bc', kind: 'dock', sel: '#cas', open: `()=>{const D=__drive;const T=D.CAS.T.find(t=>t.L.g==='bc');if(T)D.casSit(T,0);}`, close: `()=>__drive.casLeave()` },
   { n: 'shop', kind: 'dock', sel: '#shop .sm', open: `()=>{const D=__drive;D.openShop(D.SHOPS[0]);}`, close: `()=>__drive.closeShop()` },
+  { n: 'shop_item', kind: 'dock', sel: '#shop .sm', open: `()=>{const D=__drive;D.openShop(D.SHOPS[D.SHOPS.length-1]);D.shopPick();D.shopPick();}`, close: `()=>__drive.closeShop()` },
   { n: 'hack', kind: 'modal', sel: '#hack .hk', cancel: '#uiHkX', open: `()=>{const D=__drive;Object.assign(D.HACK,{on:true,kind:'atm',atm:D.ATMS[0],code:'123',guess:'',pend:0,tries:0,t:35});document.getElementById('hack').hidden=false;}`, close: `()=>{__drive.HACK.on=false;document.getElementById('hack').hidden=true;}` },
   { n: 'mine', kind: 'dock', sel: '#mineUI', cancel: '#uiMnX', open: `()=>{const D=__drive;D.MINE.carry=0;D.mineStart(D.ORES[0]||{});}`, close: `()=>{__drive.MINE.game=null;document.getElementById('mineUI').hidden=true;}` },
   { n: 'atk', kind: 'dock', sel: '#atkUI', cancel: '#uiAkX', open: `()=>{const D=__drive;D.ATK.act='crack';D.atkKey();}`, close: `()=>__drive.atkCancel()` },
@@ -34,9 +36,13 @@ const STATES = [
   { n: 'tv', kind: 'dock', sel: '#tvRemote', open: `()=>{document.getElementById('tvRemote').hidden=false;}`, close: `()=>{document.getElementById('tvRemote').hidden=true;}` },
   { n: 'morph', kind: 'modal', sel: '#morph .mmIn', open: `()=>{const D=__drive;const i=D.CARS.findIndex(c=>c.id==='copycat');D.setCar(i);D.getOut&&0;D.morphOpen(true);}`, close: `()=>{__drive.morphOpen(false);__drive.getOut(true);}` },
   { n: 'place', kind: 'place', sel: '#plBar', open: `()=>{document.getElementById('plBar').hidden=false;document.getElementById('plT').textContent='Sofa';}`, close: `()=>{document.getElementById('plBar').hidden=true;}` },
+  { n: 'bag', kind: 'hud', sel: '#wbar', touchOnly: true, open: `()=>{const b=document.getElementById('bagBtn');b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));b.click();}`, close: `()=>{if(document.getElementById('bagBtn').getAttribute('aria-expanded')==='true')document.getElementById('bagBtn').click();}` },
+  { n: 'ven', kind: 'game', sel: '#venGame', open: `()=>{document.getElementById('venGame').hidden=false;document.getElementById('venArrow').textContent='▲';}`, close: `()=>{document.getElementById('venGame').hidden=true;}` },
   { n: 'ocean', kind: 'hud', sel: '#ocHud', open: `()=>{document.getElementById('ocHud').hidden=false;const a=document.getElementById('ocAct');a.hidden=false;a.textContent='Take the speedboat';}`, close: `()=>{document.getElementById('ocHud').hidden=true;document.getElementById('ocAct').hidden=true;}` },
   { n: 'mc', kind: 'hud', sel: '#mcHud', open: `()=>{let h=document.getElementById('mcHud');h.hidden=false;h.textContent='MIND LINK · SECURITY GUARD · 12 s · fire again to let go';}`, close: `()=>{document.getElementById('mcHud').hidden=true;}` },
   { n: 'mclock', kind: 'overlay', sel: '#mcLock', open: `()=>{const l=document.getElementById('mcLock');l.hidden=false;l.firstChild.children[0].textContent='MIND CONTROLLED · 9 s';l.firstChild.children[1].textContent='Somebody is driving you. Hang on';}`, close: `()=>{document.getElementById('mcLock').hidden=true;}` },
+  { n: 'sub', kind: 'sub', touchOnly: true, open: `()=>{const D=__drive;D.subEnter();for(let i=0;i<4;i++)D.tick(1/60);}`, close: `()=>{}` },
+  { n: 'sub_map', kind: 'modal', sel: '#map', touchOnly: true, open: `()=>__drive.toggleMap(true)`, close: `()=>__drive.toggleMap(false)` },
 ];
 const ONLY = process.env.STATES ? process.env.STATES.split(',') : null;
 
@@ -53,6 +59,9 @@ const measure = `(st) => {
   // touch controls (visible = in the way)
   const ctl = [...document.querySelectorAll('#stick,#pad button,#qbar,#tExit,#tMorph,#drillB,#shopP,#casP,#atmP,#gateP,#safeP,#homeP,#moonP,#atkP,#venP,#camP')].filter(e => vis(e) && getComputedStyle(e).opacity > 0.05);
   if (st.n === 'none' && !__drive.foot()) F('not on foot');
+  if (st.kind === 'sub' || st.kind === 'game') { const cs = ctl.concat([...document.querySelectorAll('.speed,#venGame button')].filter(e => vis(e)));
+    if (st.kind === 'sub') for (const id of ['tSR', 'tSD', 'tSN']) { const r = vis(q('#' + id)); if (!r) F('sub button #' + id + ' not visible'); else { if (Math.min(r.width, r.height) < 39.5) F('sub button #' + id + ' small ' + Math.round(r.width)); if (r.left < 0 || r.right > vw || r.top < 0 || r.bottom > vh) F('sub button #' + id + ' offscreen'); } }
+    for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { if (cs[i].contains(cs[j]) || cs[j].contains(cs[i])) continue; if (ov(vis(cs[i]), vis(cs[j]), 2)) F('controls overlap #' + (cs[i].id || cs[i].className) + '/#' + (cs[j].id || cs[j].className || cs[j].textContent)); } }
   if (st.n === 'none') { for (const k in K) if (!K[k]) F('keyHUD ' + k + ' not visible in plain state'); }
   const pel = st.sel ? q(st.sel) : null, P = vis(pel);
   if (st.sel && !P) { F('panel ' + st.sel + ' did not open'); return fails; }

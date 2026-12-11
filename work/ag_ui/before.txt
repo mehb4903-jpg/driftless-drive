@@ -630,14 +630,18 @@ tablet morph: close #mmX too small 56x30
 tablet morph: toast under #morph
 tablet place: close #plX too small 70x34
 tablet ocean: overlap #ocHud vs minimap
+desk cas_bj: overlap #cas vs tools
 desk cas_bj: wbar visible while seated
 desk cas_bj: toast under DIV.cmB
+desk cas_rl: overlap #cas vs tools
 desk cas_rl: wbar visible while seated
 desk cas_rl: toast under DIV.cmB
+desk cas_pk: overlap #cas vs tools
 desk cas_pk: wbar visible while seated
 desk cas_pk: toast under DIV.cmB
 desk shop: overlap #shop .sm vs minimap
 desk shop: overlap #shop .sm vs fps
+desk shop: overlap #shop .sm vs tools
 desk hack: toast under #hack
 desk orb: wbar overlaps panel
 desk orb: toast under #orb
@@ -645,4 +649,5 @@ desk map: wbar overlaps panel
 desk morph: toast under #morph
 desk place: wbar overlaps panel
 desk ocean: overlap #ocHud vs minimap
-TOTAL FAILURES 647
+desk mc: overlap #mcHud vs #atkHud
+TOTAL FAILURES 652

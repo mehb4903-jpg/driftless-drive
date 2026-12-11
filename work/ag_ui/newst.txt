@@ -1,0 +1,147 @@
+portrait cas_bc: overlap #cas vs minimap
+portrait cas_bc: overlap #cas vs health
+portrait cas_bc: overlap #cas vs fps
+portrait cas_bc: touchctl visible: #tExit
+portrait cas_bc: touchctl visible: #qbar
+portrait cas_bc: panel over control #qbar
+portrait cas_bc: toast under DIV.cmS
+portrait shop_item: overlap #shop .sm vs minimap
+portrait shop_item: overlap #shop .sm vs health
+portrait shop_item: overlap #shop .sm vs fps
+portrait shop_item: touchctl visible: #stick
+portrait shop_item: touchctl visible: #tFF
+portrait shop_item: touchctl visible: #tFJ
+portrait shop_item: touchctl visible: #tFS
+portrait shop_item: touchctl visible: #tFR
+portrait shop_item: touchctl visible: #tFC
+portrait shop_item: touchctl visible: #tFA
+portrait shop_item: touchctl visible: #tExit
+portrait shop_item: touchctl visible: #qbar
+portrait shop_item: panel over control #qbar
+portrait shop_item: small target smX 56x28
+portrait shop_item: close #smX too small 56x28
+portrait shop_item: toast under #smN
+portrait bag: overlap #wbar vs fps
+portrait bag: toast under IMG.wic
+portrait ven: probe error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+portrait ven: close error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+portrait sub_map: touchctl visible: #stick
+portrait sub_map: touchctl visible: #tG
+portrait sub_map: touchctl visible: #tB
+portrait sub_map: touchctl visible: #tSR
+portrait sub_map: touchctl visible: #tSD
+portrait sub_map: touchctl visible: #tSN
+portrait sub_map: touchctl visible: #tExit
+portrait sub_map: touchctl visible: #qbar
+land cas_bc: overlap #cas vs minimap
+land cas_bc: overlap #cas vs plate
+land cas_bc: touchctl visible: #tExit
+land cas_bc: touchctl visible: #qbar
+land cas_bc: small target Player 141x30
+land cas_bc: small target Banker ·0.95 141x30
+land cas_bc: small target Tie 141x30
+land cas_bc: close #cmX too small 56x34
+land cas_bc: toast under DIV.cmBet
+land shop_item: offscreen #shop .sm 16,70,416,451
+land shop_item: overlap #shop .sm vs minimap
+land shop_item: overlap #shop .sm vs health
+land shop_item: overlap #shop .sm vs fps
+land shop_item: touchctl visible: #stick
+land shop_item: touchctl visible: #tFF
+land shop_item: touchctl visible: #tFJ
+land shop_item: touchctl visible: #tFS
+land shop_item: touchctl visible: #tFR
+land shop_item: touchctl visible: #tFC
+land shop_item: touchctl visible: #tFA
+land shop_item: touchctl visible: #tExit
+land shop_item: touchctl visible: #qbar
+land shop_item: panel over control #stick
+land shop_item: small target smX 56x28
+land shop_item: button offscreen smX
+land shop_item: close #smX too small 56x28
+land shop_item: close #smX offscreen
+land shop_item: toast under #smCash
+land ven: probe error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+land ven: close error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+land sub_map: touchctl visible: #stick
+land sub_map: touchctl visible: #tG
+land sub_map: touchctl visible: #tB
+land sub_map: touchctl visible: #tSR
+land sub_map: touchctl visible: #tSD
+land sub_map: touchctl visible: #tSN
+land sub_map: touchctl visible: #tExit
+land sub_map: touchctl visible: #qbar
+small cas_bc: overlap #cas vs minimap
+small cas_bc: overlap #cas vs health
+small cas_bc: overlap #cas vs fps
+small cas_bc: touchctl visible: #tExit
+small cas_bc: touchctl visible: #qbar
+small cas_bc: panel over control #tExit
+small cas_bc: panel over control #qbar
+small cas_bc: toast under DIV.cmS
+small shop_item: overlap #shop .sm vs minimap
+small shop_item: overlap #shop .sm vs health
+small shop_item: overlap #shop .sm vs fps
+small shop_item: touchctl visible: #stick
+small shop_item: touchctl visible: #tFF
+small shop_item: touchctl visible: #tFJ
+small shop_item: touchctl visible: #tFS
+small shop_item: touchctl visible: #tFR
+small shop_item: touchctl visible: #tFC
+small shop_item: touchctl visible: #tFA
+small shop_item: touchctl visible: #tExit
+small shop_item: touchctl visible: #qbar
+small shop_item: panel over control #tExit
+small shop_item: panel over control #qbar
+small shop_item: small target smX 56x28
+small shop_item: close #smX too small 56x28
+small shop_item: toast under #smN
+small bag: overlap #wbar vs fps
+small bag: toast under IMG.wic
+small ven: probe error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+small ven: close error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+small sub_map: touchctl visible: #stick
+small sub_map: touchctl visible: #tG
+small sub_map: touchctl visible: #tB
+small sub_map: touchctl visible: #tSR
+small sub_map: touchctl visible: #tSD
+small sub_map: touchctl visible: #tSN
+small sub_map: touchctl visible: #tExit
+small sub_map: touchctl visible: #qbar
+tablet cas_bc: touchctl visible: #tExit
+tablet cas_bc: touchctl visible: #qbar
+tablet cas_bc: toast under DIV.cmS
+tablet shop_item: overlap #shop .sm vs minimap
+tablet shop_item: overlap #shop .sm vs health
+tablet shop_item: touchctl visible: #stick
+tablet shop_item: touchctl visible: #tFF
+tablet shop_item: touchctl visible: #tFJ
+tablet shop_item: touchctl visible: #tFS
+tablet shop_item: touchctl visible: #tFR
+tablet shop_item: touchctl visible: #tFC
+tablet shop_item: touchctl visible: #tFA
+tablet shop_item: touchctl visible: #tExit
+tablet shop_item: touchctl visible: #qbar
+tablet shop_item: small target smX 56x28
+tablet shop_item: close #smX too small 56x28
+tablet shop_item: toast under #smCash
+tablet bag: overlap #wbar vs fps
+tablet ven: probe error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+tablet ven: close error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+tablet sub_map: touchctl visible: #stick
+tablet sub_map: touchctl visible: #tG
+tablet sub_map: touchctl visible: #tB
+tablet sub_map: touchctl visible: #tSR
+tablet sub_map: touchctl visible: #tSD
+tablet sub_map: touchctl visible: #tSN
+tablet sub_map: touchctl visible: #tExit
+tablet sub_map: touchctl visible: #qbar
+desk cas_bc: overlap #cas vs tools
+desk cas_bc: wbar visible while seated
+desk cas_bc: toast under DIV.cmB
+desk shop_item: overlap #shop .sm vs minimap
+desk shop_item: overlap #shop .sm vs fps
+desk shop_item: overlap #shop .sm vs tools
+desk ven: probe error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+desk ven: close error page.evaluate: TypeError: Cannot set properties of null (setting 'hidden')
+TOTAL FAILURES 146

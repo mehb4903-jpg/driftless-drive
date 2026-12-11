@@ -21,8 +21,8 @@ async function page(br, opt) {
   await p.addInitScript(ROOM_INIT, opt.room || null);
   await p.goto('file://' + FILE); await p.waitForFunction(() => window.__drive && window.__drive.SJ, null, { timeout: 90000 }); return p;
 }
-async function start(p) {
-  await p.evaluate(() => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = Math.round((Date.now() + 60000) / 1000) * 1000; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); });
+async function start(p, vt) {   /* vt: a fixed virtual clock, so the island's traffic is the same every run */
+  await p.evaluate((vt) => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = vt || Math.round((Date.now() + 60000) / 1000) * 1000; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); }, vt || 0);
   await tick(p, 5);
 }
 const tick = (p, n, dt) => p.evaluate(([n, dt]) => { const D = window.__drive; for (let i = 0; i < n; i++) { window.__vt += dt * 1000; D.tick(dt); } }, [n || 1, dt || 1 / 30]);

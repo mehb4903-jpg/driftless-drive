@@ -8517,7 +8517,7 @@ function sjLockFrame(dt) {
   SJ.scanT -= dt; if (SJ.scanT <= 0) { SJ.scanT = 0.5; sjCands(); }
   const d = sjNose(); let best = null, bs = 0.92; const hl = Math.hypot(d.x, d.z) || 1;
   const now = NET.now(); for (const n of SJ.cands) { if (!n.live || n.mode >= 4 || (n.player && n.r.sjFlT && now - n.r.sjFlT < 2500)) continue; const dx = n.x - P.x, dy = n.y + 1 - P.y - 1.4, dz = n.wz - P.z, dd = Math.hypot(dx, dy, dz); if (dd < 10 || dd > 450) continue;
-    const dot = (dx * d.x + dy * d.y + dz * d.z) / dd, sc = dot - dd * 0.0001 + (n.player ? 0.01 : 0); if (dot > 0.92 && sc > bs) { bs = sc; best = n; } }
+    const dot = (dx * d.x + dy * d.y + dz * d.z) / dd, sc = dot - dd * 0.0001 + (n.player ? 0.01 : 0) + (n === SJ.cand ? 0.03 : 0); if (dot > 0.92 && sc > bs) { bs = sc; best = n; } }
   if (best && best !== SJ.cand && !canSee(P.x, P.y + 1.5, P.z, best.x, best.y + 1, best.wz)) best = null;   // no lock through buildings
   if (best && best === SJ.cand) SJ.lockT += dt; else { SJ.cand = best; SJ.lockT = 0; SJ.lockSent = null; }
   if (best && SJ.lockT >= SJ.LOCK && best.player && SJ.lockSent !== best) { SJ.lockSent = best; xFx(30, [0, P.x, P.y, P.z, 0, 0, 0, best.x, best.y, best.wz], best.r.id); }   // tell them they are locked

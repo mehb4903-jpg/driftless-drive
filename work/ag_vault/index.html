@@ -8272,13 +8272,13 @@ function vkPrompt(peers, now) {
     const a = VK.act;
     if (a) { const nm = a.tg ? (a.tg.r.name || 'Their') : '';
       bp.textContent = a.k === 'crack' ? 'Crack ' + nm + '\'s safe' + key : a.k === 'door' ? 'Break in · ' + nm + '\'s home' + key : a.k === 'own' ? 'Your safe · ' + $$(MONEY.v) + key
-        : a.k === 'watch' ? 'Intruder · watch the cameras' + key : a.k === 'cool' ? nm + '\'s safe · covered ' + vkClock(a.tg.vt.c - now) : 'Lock jammed · ' + Math.ceil(((VK.lock.get(a.tg.vt.i) || 0) - now) / 1000) + ' s';
-      bp.classList.toggle('off', a.k === 'cool' || a.k === 'lock'); }
+        : a.k === 'watch' ? 'Intruder · watch the cameras' + (touchMode ? '' : '  (K)') : a.k === 'cool' ? nm + '\'s safe · covered ' + vkClock(a.tg.vt.c - now) : 'Lock jammed · ' + Math.ceil(((VK.lock.get(a.tg.vt.i) || 0) - now) / 1000) + ' s';
+      bp.classList.toggle('off', a.k === 'cool' || a.k === 'lock'); bp.classList.toggle('watch', a.k === 'watch'); }
   }
   bp.hidden = !VK.act; if (VK.act && VK.act.k !== 'watch') $('homeP').hidden = true;
 }
-function vkKey() {                                       // F or D-pad up (through homeKey), or a tap on the prompt
-  const a = VK.act; if (!a) return false;
+function vkKey(tap) {                                    // F or D-pad up (through homeKey), or a tap on the prompt (tap = true)
+  const a = VK.act; if (!a || (a.k === 'watch' && !tap)) return false;   /* the camera alert is K or a tap: F stays with shops, ATMs and the rest */
   if (a.k === 'crack') vkStart('safe', a.tg); else if (a.k === 'door') vkStart('door', a.tg); else if (a.k === 'own') vkPanel(true); else if (a.k === 'watch') vkFeed(0);
   else if (a.k === 'cool') toast((a.tg.r.name || 'Their') + '\'s safe is covered after a robbery · ' + vkClock(a.tg.vt.c - NET.now()));
   else toast('The lock is jammed'); return true;
@@ -8347,7 +8347,7 @@ function secStock(cat) {                                 // SafeHaus Security's 
 }
 /* the screens: prompt, status line, the crack panel, your safe, the camera feed (all made here) */
 { const css = document.createElement('style'); css.id = 'vkCss';
-  css.textContent = '#vkP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#e2b33c;border:0;border-radius:6px;padding:9px 16px;min-height:42px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vkP.off{background:#8a9098}#vkP[hidden]{display:none}'
+  css.textContent = '#vkP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#e2b33c;border:0;border-radius:6px;padding:9px 16px;min-height:42px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vkP.off{background:#8a9098}#vkP.watch{bottom:calc(26% + 58px);background:#ff6a4a}#vkP[hidden]{display:none}'
     + '#vkHud{position:fixed;left:50%;top:calc(172px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#ffe08a;background:rgba(14,22,30,.85);border:1px solid #c9a23a;border-radius:6px;padding:5px 12px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:9}#vkHud[hidden]{display:none}'
     + '.vkPan{position:fixed;left:50%;bottom:max(16px,calc(14% + env(safe-area-inset-bottom,0px)));transform:translateX(-50%);width:min(380px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.94);border:1px solid #e2b33c;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif)}.vkPan[hidden]{display:none}'
     + '.vkT{font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#ffe08a;text-align:center}#vkCv{width:100%;height:auto;max-height:34vh;touch-action:none}.vkH{font-size:12px;opacity:.75;text-align:center;line-height:1.35}'
@@ -8366,10 +8366,10 @@ function secStock(cat) {                                 // SafeHaus Security's 
   add('<div id="vkCam" data-modal role="dialog" aria-label="Camera feed" hidden><div class="vkBar"><span><span class="rec">● REC</span> <span id="vkCt">CAM 1</span></span><span id="vkCc"></span></div>'
     + '<div class="vkBar"><button id="vkCp" class="vkB sec" type="button" aria-label="Previous camera">◀ Cam</button><button id="vkCx" class="vkB" type="button">Close</button><button id="vkCn" class="vkB sec" type="button" aria-label="Next camera">Cam ▶</button></div></div>');
   const on = (id, f) => $(id).addEventListener('click', e => { e.stopPropagation(); f(); e.currentTarget.blur(); });
-  on('vkP', vkKey); on('vkHit', vkPress); on('vkX', () => vkCancel('You stopped')); on('vkSc2', () => vkFeed(0)); on('vkSx', () => vkPanel(false));
+  on('vkP', () => vkKey(true)); on('vkHit', vkPress); on('vkX', () => vkCancel('You stopped')); on('vkSc2', () => vkFeed(0)); on('vkSx', () => vkPanel(false));
   on('vkCx', () => vkFeed(-1)); on('vkCp', () => vkFeed(VK.cam - 1)); on('vkCn', () => vkFeed(VK.cam + 1));
-  $('vkHit').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { e.preventDefault(); e.stopPropagation(); vkPress(); } });   /* touch: on the press itself, no click delay */
-  $('vkHit').addEventListener('click', e => { if (e.pointerType === 'touch') e.stopImmediatePropagation(); }, true);
+  $('vkHit').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { e.preventDefault(); e.stopPropagation(); VK.tapT = performance.now(); vkPress(); } });   /* touch: on the press itself, no click delay */
+  $('vkHit').addEventListener('click', e => { if (performance.now() - (VK.tapT || -1e9) < 700) e.stopImmediatePropagation(); }, true);   /* and not again on the click that follows (a plain MouseEvent on iOS) */
   for (const id of ['vkUI', 'vkSafe']) for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $(id).addEventListener(ev, e => e.stopPropagation(), { passive: true });
 }
 function vaultFrame(dt) {

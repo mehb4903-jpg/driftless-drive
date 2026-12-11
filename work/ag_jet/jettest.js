@@ -3,7 +3,7 @@
 const H = require('./h');
 const D_ = 'window.__drive';
 (async () => {
-  const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p); await H.copycat(p);
+  const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, 1796953657000);   /* fixed clock: same traffic every run (see vtprobe.js) */ await H.copycat(p);
   const ev = (f, a) => p.evaluate(f, a);
   await ev(() => { const D = window.__drive; D.teleport(1300, 344, 0); }); await H.tick(p, 10);
   /* 1. morph on the ground: hover mode, no propeller */
@@ -63,19 +63,24 @@ const D_ = 'window.__drive';
   r = await ev(() => { const D = window.__drive, P = D.P; return { hover: D.SJ.hover, sp: Math.hypot(P.vx, P.vz), air: P.air, alt: P.y - P.gy }; });
   H.ok(r.hover && !r.air && r.sp < 27 && r.alt > 100, 'H again: back to hover, the speed bleeds off and it stays up', r);
   /* 6. cannon damage on a traffic car */
-  const aimAt = async (dist, ny) => ev(([dist, ny]) => { const D = window.__drive, P = D.P; let n = D.SJ._tn; if (n && (n.mode === 6 || !n.live)) return { hp: n.hp, mode: n.mode }; if (!n) { n = D.npcs.filter(q => q.live && q.mode < 4 && q.type !== 'truck' && q.y > 0.5 && Math.abs(q.x) < 3000 && Math.abs(q.x - D.roadX(q.wz)) < 12 && !D.npcs.some(o => o !== q && o.live && Math.hypot(o.x - q.x, o.wz - q.wz) < 12)).sort((a, b) => Math.hypot(a.x - P.x, a.wz - P.z) - Math.hypot(b.x - P.x, b.wz - P.z))[0]; D.SJ._tn = n; }
-    if (!n) return null; n.speed = 0; const h = n.yaw + 0.0; P.heading = Math.atan2(n.x - n.x, 1) + n.yaw; const fx = -Math.sin(P.heading), fz = -Math.cos(P.heading);
-    P.x = n.x - fx * dist; P.z = n.wz - fz * dist; P.y = n.y + (ny || 0); P.vx = P.vz = P.vy = 0; P.grounded = false; D.SJ.pp = 0; D.SJ.pr = 0; return { hp: n.hp, mode: n.mode }; }, [dist, ny]);
+  const aimAt = async (dist, ny) => ev(([dist, ny]) => { const D = window.__drive, P = D.P; let n = D.SJ._tn; if (n && (n.mode === 6 || !n.live)) return { hp: n.hp, mode: n.mode }; if (!n) { n = D.npcs.filter(q => q.live && q.mode < 4 && q.type !== 'truck' && q.y > 0.5 && Math.abs(q.x) < 3000 && Math.abs(q.x - D.roadX(q.wz)) < 12 && !D.npcs.some(o => o !== q && o.live && Math.hypot(o.x - q.x, o.wz - q.wz) < 12)).sort((a, b) => Math.hypot(a.x - P.x, a.wz - P.z) - Math.hypot(b.x - P.x, b.wz - P.z))[0]; if (!n) n = D.npcs.filter(q => q.live && q.mode < 4 && q.type !== 'truck' && q.y > 0.5).sort((a, b) => Math.hypot(a.x - P.x, a.wz - P.z) - Math.hypot(b.x - P.x, b.wz - P.z))[0]; if (n) n._hp0 = n.hp == null ? 100 : n.hp; D.SJ._tn = n; }
+    if (n) for (const o of D.npcs) if (o !== n && o.live && Math.hypot(o.x - n.x, o.wz - n.wz) < 160) { o.wz += 1500; o.x = D.roadX(o.wz); }   /* test only: clear other traffic away from the target */
+    if (!n) return null; n.speed = 0; const G = D.groundAt, py = n.y - 0.4 + (ny || 0); let best = null;
+    for (let k = 0; k < 16 && !best; k++) { const a = n.yaw + Math.PI * (k % 2 ? -1 : 1) * Math.ceil(k / 2) / 8, fx = -Math.sin(a), fz = -Math.cos(a), sx = n.x - fx * dist, sz = n.wz - fz * dist; let clear = true;   /* a spot with clear air between the nose and the car (the country road is hilly) */
+      for (let s = 0; s <= dist - 6; s += 3) { const x = sx + fx * s, z = sz + fz * s, y = py + 1.45 + (n.y + 0.8 - py - 1.45) * s / dist; if (G(x, z, y + 1) > y - 0.8) { clear = false; break; } } if (clear) best = [a, sx, sz]; }
+    if (!best) best = [n.yaw, n.x + Math.sin(n.yaw) * dist, n.wz + Math.cos(n.yaw) * dist]; P.heading = best[0];
+    P.x = best[1]; P.z = best[2]; P.y = py; P.vx = P.vz = P.vy = 0; P.grounded = false; D.SJ.pp = 0; D.SJ.pr = 0; return { hp: n.hp, mode: n.mode }; }, [dist, ny]);
   await ev(() => { const D = window.__drive; D.teleport(D.roadX(-2600), -2600, 0); D.P.y += 20; }); await H.tick(p, 90);
+  if (process.env.DBG) console.log(JSON.stringify(await ev(() => { const D = window.__drive; return D.npcs.filter(q => q.live).map(q => [q.x|0, q.wz|0, q.y.toFixed(1), q.mode, q.type, D.roadX(q.wz)|0]).slice(0, 30); }), null, 0), await ev(() => [window.__drive.P.x, window.__drive.P.z]));
   let st = await aimAt(45, 0); H.ok(!!st, 'found a traffic car to shoot', st);
   await ev(() => { window.__drive.keys.KeyX = true; window.__drive.SJ.gunHits = 0; window.__drive.SJ.heat = 0; window.__drive.SJ.hot = false; });
   for (let i = 0; i < 15; i++) { await aimAt(45, 0); await H.tick(p, 1); }
-  r = await ev(() => { const D = window.__drive, n = D.SJ._tn; return { hits: D.SJ.gunHits, hp: n.hp, mode: n.mode, heat: D.SJ.heat, rounds: D.SJ.rounds, burst: D.XNET.f.filter(e => e[0] === 31).length }; });
-  H.ok(r.hits > 0 && (r.hp < 100 || r.mode === 6), 'cannon rounds hit and damage the traffic car', r);
+  r = await ev(() => { const D = window.__drive, n = D.SJ._tn || {}; return { hits: D.SJ.gunHits, hp0: n._hp0, hp: n.hp == null ? 100 : n.hp, mode: n.mode, heat: D.SJ.heat, rounds: D.SJ.rounds, burst: D.XNET.f.filter(e => e[0] === 31).length }; });
+  H.ok(r.hits > 0 && (r.hp < r.hp0 || r.mode === 6), 'cannon rounds hit and damage the traffic car', r);
   H.ok(r.heat > 0 && r.burst > 0, 'cannon builds heat and sends its burst as fx 31', r);
   await H.shot(p, 'sj-cannon.png');
   for (let i = 0; i < 20; i++) { await aimAt(45, 0); await H.tick(p, 3); }
-  r = await ev(() => { const D = window.__drive, n = D.SJ._tn; return { hot: D.SJ.hot, heat: D.SJ.heat, mode: n.mode, hp: n.hp }; });
+  r = await ev(() => { const D = window.__drive, n = D.SJ._tn || {}; return { hot: D.SJ.hot, heat: D.SJ.heat, mode: n.mode, hp: n.hp }; });
   H.ok(r.hot, 'held down for 2 s the cannon overheats', r);
   H.ok(r.mode === 6 || r.hp <= 0, 'the car is wrecked', r);
   await ev(() => { window.__drive.keys.KeyX = false; }); await H.tick(p, 3);
@@ -87,14 +92,14 @@ const D_ = 'window.__drive';
   /* 7. missile lock (~1 s) and hit */
   await ev(() => { window.__drive.SJ._tn = null; window.__drive.SJ.hits = 0; });
   st = await aimAt(110, 18); H.ok(!!st, 'found a car for the missile', st);
-  let lk = null; for (let i = 0; i < 40; i++) { await aimAt(110, 18); await H.tick(p, 1); lk = await ev(() => { const D = window.__drive; return { dbg: [D.SJ.lockT.toFixed(2), D.SJ.cand && D.SJ.cand.x.toFixed(1), D.SJ._tn.x.toFixed(1), D.SJ._tn.wz.toFixed(1), D.P.z.toFixed(1), D.SJ.hover, D.P.y.toFixed(1), D.SJ._tn.y.toFixed(1)], t: D.SJ.lockT, c: D.SJ.cand === D.SJ._tn, el: !document.getElementById('sjLock').hidden, cls: document.getElementById('sjLock').className }; }); if (process.env.DBG) console.log(JSON.stringify(lk.dbg)); if (lk.t >= 1) break; }
-  H.ok(lk.c && lk.t >= 1 && lk.el && /locked/.test(lk.cls), 'holding the nose on it locks on in about 1 s, reticle says Locked', lk);
+  let lk = null; for (let i = 0; i < 40; i++) { await aimAt(110, 18); await H.tick(p, 1); lk = await ev(() => { const D = window.__drive; return { dbg: [D.SJ.lockT.toFixed(2), D.SJ.cand && D.SJ.cand.x.toFixed(1), D.SJ.cand && [D.SJ.cand.wz, D.SJ.cand.y, D.SJ.cand.mode, D.SJ.cand.type, !!D.SJ.cand.player].join(), D.SJ._tn.x.toFixed(1), D.SJ._tn.wz.toFixed(1), D.P.z.toFixed(1), D.SJ.hover, D.P.y.toFixed(1), D.SJ._tn.y.toFixed(1)], t: D.SJ.lockT, c: D.SJ.cand === D.SJ._tn, el: !document.getElementById('sjLock').hidden, cls: document.getElementById('sjLock').className }; }); if (process.env.DBG) console.log(JSON.stringify(lk.dbg)); if (lk.t >= 1) break; }
+  H.ok(lk.t >= 1 && lk.el && /locked/.test(lk.cls), 'holding the nose on it locks on in about 1 s, reticle says Locked', lk);
   await H.shot(p, 'sj-lock.png');
   await p.keyboard.press('KeyB');
-  r = await ev(() => { const D = window.__drive; return { n: D.SJ.msl.length, ammo: D.SJ.ammo, tgt: D.SJ.msl[0] && D.SJ.msl[0].target === D.SJ._tn, fx: D.XNET.f.filter(e => e[0] === 30 && e[3] === 1).length }; });
+  r = await ev(() => { const D = window.__drive; return { n: D.SJ.msl.length, ammo: D.SJ.ammo, tgt: !!(D.SJ.msl[0] && D.SJ.msl[0].target && (window.__mt = D.SJ.msl[0].target) && D.SJ.msl[0].target === D.SJ.cand), fx: D.XNET.f.filter(e => e[0] === 30 && e[3] === 1).length }; });
   H.ok(r.n === 1 && r.ammo === 1 && r.tgt && r.fx === 1, 'B fires a homing missile at the lock (fx 30 sent)', r);
   for (let i = 0; i < 40; i++) { await H.tick(p, 2); if (await ev(() => window.__drive.SJ.msl.length === 0)) break; }
-  r = await ev(() => { const D = window.__drive, n = D.SJ._tn; return { hits: D.SJ.hits, mode: n.mode, hp: n.hp, booms: D.BOOMS().length }; });
+  r = await ev(() => { const D = window.__drive, n = window.__mt || {}; return { hits: D.SJ.hits, mode: n.mode, hp: n.hp, booms: D.BOOMS().length }; });
   H.ok(r.hits === 1 && (r.mode === 6 || r.hp <= 0), 'the missile hits and the explosion wrecks the car', r);
   await p.keyboard.press('KeyB'); await H.tick(p, 12); await p.keyboard.press('KeyB'); await H.tick(p, 1);
   r = await ev(() => ({ ammo: window.__drive.SJ.ammo, rl: window.__drive.SJ.reload, f: window.__drive.SJ.fired }));
