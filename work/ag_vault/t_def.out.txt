@@ -11,5 +11,5 @@ PASS door break-in: 2 dials with a reinforced door, then the door opens  [{"a":"
 PASS all six defenses: robbery still possible and paid 28%, robber alive  [528000,43]
 PASS shop: SafeHaus opens, turret bought and saved at once  {"open":true,"near":true,"before":528000,"after":408000,"d":16,"saved":16}
 PASS shop: purchase persists over a no-wait reload  {"d":16,"cash":408000}
-PASS presence: vt worst case small, whole presence < 4 KiB, <= 64 keys  {"vt":440,"all":1112,"keys":47}
+PASS presence: vt worst case small, whole presence < 4 KiB, <= 64 keys  {"vt":440,"all":1149,"keys":47}
 PASS no page errors  []

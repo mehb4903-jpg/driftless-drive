@@ -2,7 +2,7 @@
 // a shared virtual clock (NET.now = __vt) and manual frames (__drive.tick). FILE = the page under test.
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const FILE = process.env.FILE || path.join(__dirname, '..', 'index.html');
+const FILE = process.env.FILE; if (!FILE) { console.error('set FILE=/abs/path'); process.exit(2); } console.error('FILE', FILE);
 const THREE = fs.readFileSync(path.join(__dirname, 'three.min.js'));
 
 function serve() {

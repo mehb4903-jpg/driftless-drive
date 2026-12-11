@@ -852,3 +852,20 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - the hover keyboard legend repeats the plane's Shift row;
   - not yet checked whether a Mind-Remote victim in the jet can still fire its weapons;
   - on phones the mode toast overlaps the armored-truck banner (for V117).
+
+## V117: phone UI pass
+- **Code:** two blocks of added lines only. A CSS block sits before the game stylesheet's `</style>`, plus one line that hides `#sjPad`/`#sjLock` under panels. A JS block (`const UIP`) sits right after `function toast(msg)`. `build.py` in `ag_ui/` regenerates them.
+- **Panel state:** every 150 ms, and whenever a panel's `hidden` attribute changes, `html.uiPanel` is set while a panel is open. `uiPlace` is set while placing furniture and `uiBag` while the touch weapon bag is open. Panels that count: `#cas`, the shop card, the map, travel, the keypad, the orbital strike, the TV remote, the mining and truck-door games, and any visible `[role=dialog]`, `[data-dock]` or `[data-modal]`.
+- **Docking:** side panels (`#cas`, the shop card, `#mineUI`, `#atkUI`, `#plBar`, `[data-dock]`, and any fixed `[role=dialog]` under 90% of the viewport without `data-modal`) move into the largest area the HUD leaves free, inside the safe area. Their original inline styles come back on close. A panel that already clears the HUD stays put. The wheel rig `#whRig` is `data-modal`, so it stays centred.
+- **While a panel is open:** the touch controls step aside (stick, pad, quick bar, Get out, Morph, throttle, Drill, prompts, `#ocAct`, `[data-touch-ctl]`, the jet pad). The weapon bar hides on desktop. Toasts sit above everything (z-index 90).
+- **Touch-only cancel buttons:** "Walk away" on the keypad (`closeHack`), "Stop drilling" (`mineCancel`), "Stop" on the truck doors (`atkCancel`).
+- **Other fixes:** close buttons are at least 44 px on touch; the morph swatches are 36 px; the TV remote no longer runs off-screen; the keypad uses 6 columns on short screens; the ocean HUD and Mind Remote HUD move below the HUD (`--uiHudL`/`--uiHudB`).
+- **Tests:**
+  - `ag_ui/uiprobe.js` (25 states × 5 viewports): 797 → 0 failures on the merged build;
+  - `uix.js` 36;
+  - `ag_jet/ghost.js`: a real CDP touch test of the Morph ghost-tap guard, 16/16 at 844×390 and 390×844;
+  - `ag_wheel/t/phone.js` 8: the rig fits, the controls hide, a tap picks;
+  - the wheel and jet suites.
+  
+  The soak check (8 s seated in landscape) failed once under load and passed on reruns, because `#cas` can overlap the HUD for up to 150 ms when the plate widens.
+- **Testing note:** pressing a keyboard key in a touch test switches the game out of touch mode. Close menus with a tap in touch tests.

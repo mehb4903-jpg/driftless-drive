@@ -8796,7 +8796,7 @@ function vaultFrame(dt) {
     VK.out = vkOut(now);
   } catch (err) { VK.errs++; if (VK.errs < 4) console.error('vault', err); }
 }
-{ const _ns = netSend; netSend = function () { const r = NET.room; if (!r) return _ns(); const px = Object.create(r, { presence: { value: o => r.presence(Object.assign(o, { vt: vtOut() })) } }); NET.room = px; try { return _ns(); } finally { if (NET.room === px) NET.room = r; } }; }   /* V118: presence carries the vault field vt, added here so netSend's own line stays as it was */
+{ const _ns = netSend; let rr = null, px = null; netSend = function () { const r = NET.room; if (!r) return _ns(); try { if (rr !== r) { rr = r; px = Object.create(r, { presence: { value: o => r.presence(Object.assign(o, { vt: vtOut() })) } }); } NET.room = px; } catch (e) { return _ns(); } try { return _ns(); } finally { if (NET.room === px) NET.room = r; } }; }   /* V118: presence carries the vault field vt (proxy built once per room), so netSend's own line stays as it was */
 { const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); vaultFrame(dt); }; }   /* V118: the vault frame runs right after the Copycat's, without a new line in runFrame */
 const DTMAX = { v: 0.05 };
 /* ───────────── boot + main loop ───────────── */

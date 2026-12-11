@@ -1,6 +1,6 @@
 // start-screen smoke in solo (no room) and with each graphics setting: no page errors, frames run, vault works offline
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const FILE = process.env.FILE || path.join(__dirname, 'index.html'), THREE = fs.readFileSync(path.join(__dirname, 'tools/three.min.js'));
+const FILE = process.env.FILE || (console.error('set FILE'), process.exit(2)), THREE = fs.readFileSync(path.join(__dirname, 'tools/three.min.js'));
 (async () => { const b = await chromium.launch(); const out = []; let bad = 0;
   for (const gfx of ['light', 'classic', 'ultra']) {
     const ctx = await b.newContext({ viewport: { width: 960, height: 600 } }); await ctx.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));

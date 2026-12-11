@@ -1,7 +1,7 @@
 PASS phone: tapping Set pin presses  [0,1]
 PASS phone: crack panel on screen, buttons >= 44 px  [["vkHit",29,600,226,56],["vkX",265,600,96,56],["vkUI",16,407,358,318]]
 PASS phone: Stop closes it
-PASS phone landscape: crack panel fits  [8,220.1875,232,612]
-PASS phone: robber status line on screen (or already paid)  [{"t":"Waiting for Vicky's safe…","hid":false,"r":[101.796875,483.5625,288.203125,512.5625]},["crack",true,-414.95,-423.16999999999996],["You have the wheel","Armored truck on the move near Garden Villa","Found: Halfway Diner (1/31)","On foot. Z gets you back in","Found: Brick Townhouse (2/31)","You are on camera","You stopped","You are on camera","You are on camera","Dial set. Hold still while it opens"]]
+PASS phone landscape: crack panel fits  [158,370.1875,232,612]
+PASS phone: robber status line on screen (or already paid)  [{"t":"Opening the safe… 1 s","hid":false,"r":[114.7578125,483.5625,275.2421875,512.5625]},["crack",true,-414.95,-423.16999999999996],["You have the wheel","Found: Halfway Diner (1/31)","On foot. Z gets you back in","Found: Brick Townhouse (2/31)","You are on camera","You stopped","You are on camera","You are on camera","Dial set. Hold still while it opens"]]
 PASS shop panel open on Cameras
 PASS no page errors  []
