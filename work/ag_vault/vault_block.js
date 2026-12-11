@@ -259,7 +259,7 @@ function vkGameFrame(dt, now) {
   const g = VK.game; if (!g) return;
   const sp = g.kind === 'safe' ? g.tg.spot : null, gone = !NET.rem.has(g.tg.r.id);
   if (!CAR.foot || HP.dead > 0 || RIDE) { vkCancel('You stopped cracking'); return; }
-  if (gone) { vkCancel('The owner went offline'); return; }
+  g.goneT = gone ? (g.goneT || 0) + dt : 0; if (g.goneT > 3) { vkCancel('The owner went offline'); return; }   /* a peer list that blinks for a frame is not someone leaving */
   if (sp && Math.hypot(P.x - sp.x, P.z - sp.z) > VKC.RR + 0.6) { vkCancel('You left the safe'); return; }
   if (g.pause > 0) g.pause -= dt; else g.ang += g.sp * dt; g.t += dt; vkDraw();
 }

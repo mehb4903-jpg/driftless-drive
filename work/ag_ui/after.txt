@@ -1,1 +1,2 @@
-TOTAL FAILURES 0
+desk mc: overlap #mcHud vs #atkHud
+TOTAL FAILURES 1

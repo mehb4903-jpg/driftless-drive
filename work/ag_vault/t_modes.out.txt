@@ -1,0 +1,3 @@
+light solo: {"room":false,"errs":0,"act":"apt"} pageerrors=[]
+classic solo: {"room":false,"errs":0,"act":"apt"} pageerrors=[]
+ultra solo: {"room":false,"errs":0,"act":"apt"} pageerrors=[]

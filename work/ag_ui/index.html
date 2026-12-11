@@ -533,7 +533,7 @@ html.uiDocking [data-ui-dock]{transition:none!important}
 /* HUD that used to sit on the minimap: drop it under the HUD's left column (--uiHudL) or under the whole top HUD (--uiHudB) */
 html #ocHud{top:calc(var(--uiHudL,104px) + 8px)}
 html #ocAct{top:calc(var(--uiHudB,150px) + 8px)}
-html.is-touch #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
+html #mcHud{top:calc(var(--uiHudB,13vh) + 8px)}
 /* touch-only ways out of the mini-games (keyboard and pad already had Esc / B) */
 #uiHkX,#uiMnX,#uiAkX{display:none}
 .is-touch #uiHkX,.is-touch #uiMnX,.is-touch #uiAkX{display:block;min-height:44px;padding:0 18px;border-radius:6px;font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;background:#2b3038;color:#e9e6dc;border:1px solid rgba(255,255,255,.25)}

@@ -19,6 +19,13 @@ portrait cas_pk: touchctl visible: #tExit
 portrait cas_pk: touchctl visible: #qbar
 portrait cas_pk: panel over control #qbar
 portrait cas_pk: toast under DIV.cmS
+portrait cas_bc: overlap #cas vs minimap
+portrait cas_bc: overlap #cas vs health
+portrait cas_bc: overlap #cas vs fps
+portrait cas_bc: touchctl visible: #tExit
+portrait cas_bc: touchctl visible: #qbar
+portrait cas_bc: panel over control #qbar
+portrait cas_bc: toast under DIV.cmS
 portrait shop: overlap #shop .sm vs minimap
 portrait shop: overlap #shop .sm vs health
 portrait shop: overlap #shop .sm vs fps
@@ -35,6 +42,22 @@ portrait shop: panel over control #qbar
 portrait shop: small target smX 56x28
 portrait shop: close #smX too small 56x28
 portrait shop: toast under #smN
+portrait shop_item: overlap #shop .sm vs minimap
+portrait shop_item: overlap #shop .sm vs health
+portrait shop_item: overlap #shop .sm vs fps
+portrait shop_item: touchctl visible: #stick
+portrait shop_item: touchctl visible: #tFF
+portrait shop_item: touchctl visible: #tFJ
+portrait shop_item: touchctl visible: #tFS
+portrait shop_item: touchctl visible: #tFR
+portrait shop_item: touchctl visible: #tFC
+portrait shop_item: touchctl visible: #tFA
+portrait shop_item: touchctl visible: #tExit
+portrait shop_item: touchctl visible: #qbar
+portrait shop_item: panel over control #qbar
+portrait shop_item: small target smX 56x28
+portrait shop_item: close #smX too small 56x28
+portrait shop_item: toast under #smN
 portrait hack: touchctl visible: #stick
 portrait hack: touchctl visible: #tFF
 portrait hack: touchctl visible: #tFJ
@@ -159,9 +182,24 @@ portrait place: panel over control #tFR
 portrait place: panel over control #tFC
 portrait place: panel over control #tFA
 portrait place: close #plX too small 70x34
+portrait bag: overlap #wbar vs fps
+portrait bag: toast under IMG.wic
+portrait ven: toast under IMG.wic
 portrait ocean: overlap #ocHud vs minimap
 portrait ocean: overlap #ocAct vs minimap
+portrait ocean: overlap #ocAct vs #atkHud
+portrait ocean: toast under IMG.wic
 portrait mc: overlap #mcHud vs minimap
+portrait mc: toast under IMG.wic
+portrait mclock: toast under IMG.wic
+portrait sub_map: touchctl visible: #stick
+portrait sub_map: touchctl visible: #tG
+portrait sub_map: touchctl visible: #tB
+portrait sub_map: touchctl visible: #tSR
+portrait sub_map: touchctl visible: #tSD
+portrait sub_map: touchctl visible: #tSN
+portrait sub_map: touchctl visible: #tExit
+portrait sub_map: touchctl visible: #qbar
 land cas_bj: overlap #cas vs minimap
 land cas_bj: overlap #cas vs plate
 land cas_bj: touchctl visible: #tExit
@@ -192,6 +230,15 @@ land cas_pk: touchctl visible: #tExit
 land cas_pk: touchctl visible: #qbar
 land cas_pk: close #cmX too small 56x34
 land cas_pk: toast under SPAN.
+land cas_bc: overlap #cas vs minimap
+land cas_bc: overlap #cas vs plate
+land cas_bc: touchctl visible: #tExit
+land cas_bc: touchctl visible: #qbar
+land cas_bc: small target Player 141x30
+land cas_bc: small target Banker ·0.95 141x30
+land cas_bc: small target Tie 141x30
+land cas_bc: close #cmX too small 56x34
+land cas_bc: toast under DIV.cmBet
 land shop: offscreen #shop .sm 16,70,416,478
 land shop: overlap #shop .sm vs minimap
 land shop: overlap #shop .sm vs health
@@ -211,6 +258,25 @@ land shop: button offscreen smX
 land shop: close #smX too small 56x28
 land shop: close #smX offscreen
 land shop: toast under #smCash
+land shop_item: offscreen #shop .sm 16,70,416,451
+land shop_item: overlap #shop .sm vs minimap
+land shop_item: overlap #shop .sm vs health
+land shop_item: overlap #shop .sm vs fps
+land shop_item: touchctl visible: #stick
+land shop_item: touchctl visible: #tFF
+land shop_item: touchctl visible: #tFJ
+land shop_item: touchctl visible: #tFS
+land shop_item: touchctl visible: #tFR
+land shop_item: touchctl visible: #tFC
+land shop_item: touchctl visible: #tFA
+land shop_item: touchctl visible: #tExit
+land shop_item: touchctl visible: #qbar
+land shop_item: panel over control #stick
+land shop_item: small target smX 56x28
+land shop_item: button offscreen smX
+land shop_item: close #smX too small 56x28
+land shop_item: close #smX offscreen
+land shop_item: toast under #smCash
 land hack: offscreen #hack .hk 203,-3,641,393
 land hack: touchctl visible: #stick
 land hack: touchctl visible: #tFF
@@ -323,6 +389,14 @@ land morph: close #mmX too small 56x30
 land morph: toast under IMG.
 land place: close #plX too small 70x34
 land mc: overlap #mcHud vs minimap
+land sub_map: touchctl visible: #stick
+land sub_map: touchctl visible: #tG
+land sub_map: touchctl visible: #tB
+land sub_map: touchctl visible: #tSR
+land sub_map: touchctl visible: #tSD
+land sub_map: touchctl visible: #tSN
+land sub_map: touchctl visible: #tExit
+land sub_map: touchctl visible: #qbar
 small cas_bj: overlap #cas vs minimap
 small cas_bj: overlap #cas vs health
 small cas_bj: overlap #cas vs fps
@@ -347,6 +421,14 @@ small cas_pk: touchctl visible: #qbar
 small cas_pk: panel over control #tExit
 small cas_pk: panel over control #qbar
 small cas_pk: toast under DIV.cmS
+small cas_bc: overlap #cas vs minimap
+small cas_bc: overlap #cas vs health
+small cas_bc: overlap #cas vs fps
+small cas_bc: touchctl visible: #tExit
+small cas_bc: touchctl visible: #qbar
+small cas_bc: panel over control #tExit
+small cas_bc: panel over control #qbar
+small cas_bc: toast under DIV.cmS
 small shop: overlap #shop .sm vs minimap
 small shop: overlap #shop .sm vs health
 small shop: overlap #shop .sm vs fps
@@ -371,6 +453,23 @@ small shop: panel over control #qbar
 small shop: small target smX 56x28
 small shop: close #smX too small 56x28
 small shop: toast under #smN
+small shop_item: overlap #shop .sm vs minimap
+small shop_item: overlap #shop .sm vs health
+small shop_item: overlap #shop .sm vs fps
+small shop_item: touchctl visible: #stick
+small shop_item: touchctl visible: #tFF
+small shop_item: touchctl visible: #tFJ
+small shop_item: touchctl visible: #tFS
+small shop_item: touchctl visible: #tFR
+small shop_item: touchctl visible: #tFC
+small shop_item: touchctl visible: #tFA
+small shop_item: touchctl visible: #tExit
+small shop_item: touchctl visible: #qbar
+small shop_item: panel over control #tExit
+small shop_item: panel over control #qbar
+small shop_item: small target smX 56x28
+small shop_item: close #smX too small 56x28
+small shop_item: toast under #smN
 small hack: touchctl visible: #stick
 small hack: touchctl visible: #tFF
 small hack: touchctl visible: #tFJ
@@ -499,10 +598,25 @@ small place: panel over control #tFR
 small place: panel over control #tFC
 small place: panel over control #tFA
 small place: close #plX too small 70x34
+small bag: overlap #wbar vs fps
+small bag: toast under IMG.wic
+small ven: toast under IMG.wic
 small ocean: overlap #ocHud vs minimap
 small ocean: overlap #ocAct vs minimap
+small ocean: overlap #ocAct vs #atkHud
+small ocean: toast under IMG.wic
 small mc: overlap #mcHud vs minimap
 small mc: overlap #mcHud vs fps
+small mc: toast under IMG.wic
+small mclock: toast under IMG.wic
+small sub_map: touchctl visible: #stick
+small sub_map: touchctl visible: #tG
+small sub_map: touchctl visible: #tB
+small sub_map: touchctl visible: #tSR
+small sub_map: touchctl visible: #tSD
+small sub_map: touchctl visible: #tSN
+small sub_map: touchctl visible: #tExit
+small sub_map: touchctl visible: #qbar
 tablet cas_bj: touchctl visible: #tExit
 tablet cas_bj: touchctl visible: #qbar
 tablet cas_bj: toast under DIV.cmS
@@ -512,6 +626,9 @@ tablet cas_rl: toast under DIV.cmS
 tablet cas_pk: touchctl visible: #tExit
 tablet cas_pk: touchctl visible: #qbar
 tablet cas_pk: toast under DIV.cmS
+tablet cas_bc: touchctl visible: #tExit
+tablet cas_bc: touchctl visible: #qbar
+tablet cas_bc: toast under DIV.cmS
 tablet shop: overlap #shop .sm vs minimap
 tablet shop: overlap #shop .sm vs health
 tablet shop: touchctl visible: #stick
@@ -526,6 +643,20 @@ tablet shop: touchctl visible: #qbar
 tablet shop: small target smX 56x28
 tablet shop: close #smX too small 56x28
 tablet shop: toast under #smCash
+tablet shop_item: overlap #shop .sm vs minimap
+tablet shop_item: overlap #shop .sm vs health
+tablet shop_item: touchctl visible: #stick
+tablet shop_item: touchctl visible: #tFF
+tablet shop_item: touchctl visible: #tFJ
+tablet shop_item: touchctl visible: #tFS
+tablet shop_item: touchctl visible: #tFR
+tablet shop_item: touchctl visible: #tFC
+tablet shop_item: touchctl visible: #tFA
+tablet shop_item: touchctl visible: #tExit
+tablet shop_item: touchctl visible: #qbar
+tablet shop_item: small target smX 56x28
+tablet shop_item: close #smX too small 56x28
+tablet shop_item: toast under #smCash
 tablet hack: touchctl visible: #stick
 tablet hack: touchctl visible: #tFF
 tablet hack: touchctl visible: #tFJ
@@ -629,7 +760,16 @@ tablet morph: small target  24x24
 tablet morph: close #mmX too small 56x30
 tablet morph: toast under #morph
 tablet place: close #plX too small 70x34
+tablet bag: overlap #wbar vs fps
 tablet ocean: overlap #ocHud vs minimap
+tablet sub_map: touchctl visible: #stick
+tablet sub_map: touchctl visible: #tG
+tablet sub_map: touchctl visible: #tB
+tablet sub_map: touchctl visible: #tSR
+tablet sub_map: touchctl visible: #tSD
+tablet sub_map: touchctl visible: #tSN
+tablet sub_map: touchctl visible: #tExit
+tablet sub_map: touchctl visible: #qbar
 desk cas_bj: overlap #cas vs tools
 desk cas_bj: wbar visible while seated
 desk cas_bj: toast under DIV.cmB
@@ -639,9 +779,15 @@ desk cas_rl: toast under DIV.cmB
 desk cas_pk: overlap #cas vs tools
 desk cas_pk: wbar visible while seated
 desk cas_pk: toast under DIV.cmB
+desk cas_bc: overlap #cas vs tools
+desk cas_bc: wbar visible while seated
+desk cas_bc: toast under DIV.cmB
 desk shop: overlap #shop .sm vs minimap
 desk shop: overlap #shop .sm vs fps
 desk shop: overlap #shop .sm vs tools
+desk shop_item: overlap #shop .sm vs minimap
+desk shop_item: overlap #shop .sm vs fps
+desk shop_item: overlap #shop .sm vs tools
 desk hack: toast under #hack
 desk orb: wbar overlaps panel
 desk orb: toast under #orb
@@ -649,5 +795,4 @@ desk map: wbar overlaps panel
 desk morph: toast under #morph
 desk place: wbar overlaps panel
 desk ocean: overlap #ocHud vs minimap
-desk mc: overlap #mcHud vs #atkHud
-TOTAL FAILURES 652
+TOTAL FAILURES 797
