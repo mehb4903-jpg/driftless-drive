@@ -1,4 +1,4 @@
-HOME VAULTS rebuild (V115) - status: done, all tests pass
+HOME VAULTS rebuild (V115) - status: done, all suites pass (see t_*.out.txt)
 - index.html = tools/apply.py(../v114.html + vault_block.js). Edit vault_block.js then rerun apply.py; ./chk.sh for syntax.
-- Tests (run one at a time): t_smoke.js, t_rob.js, t_def.js, t_input.js, t_shots.js; results in t_*.out.txt; screenshots *.png.
-- Harness tools/harness.js: 2 contexts, mock room relayed by node, virtual clock ahead of real time, toasts via MutationObserver.
+- Tests (run one at a time): t_smoke, t_rob, t_def, t_input, t_extra, t_shots, t_modes. Screenshots *.png; _trial/ = phone shots on a trial merge with ag_ui+ag_jet+ag_wheel (0 conflicts).
+- Harness tools/harness.js: 2 contexts, mock room relayed by node, virtual clock ahead of real time, toasts via MutationObserver; place() stops the car before getting out (a refused toggleFoot was the cause of earlier flakes).

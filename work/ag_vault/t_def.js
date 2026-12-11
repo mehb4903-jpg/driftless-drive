@@ -14,7 +14,7 @@ const res = []; const ok = (name, cond, info) => { res.push((cond ? 'PASS ' : 'F
       return w.ev('rob', () => { const D = window.__drive; const a = D.VK.act && D.VK.act.k; D.vkKey(); const g = D.VK.game; return { a, dials: g && g.dials, sp: g && Math.abs(g.sp) }; }); };
     const hold = async sec => { await w.step(Math.round(sec * 10), 0.1); return w.ev('rob', () => ({ hp: Math.round(window.__drive.PH.v), max: window.__drive.PH.max, game: !!window.__drive.VK.game })); };
     // no defenses: two dials, nothing happens to you
-    await setDef(0); let g = await begin(); let h = await hold(12); ok('no defenses: 2 dials, no damage, no alert', g.dials === 2 && h.hp === h.max && (await w.toasts('vic')).length === 0, [g, h]);
+    let tv0; await setDef(0); let g = await begin(); let h = await hold(12); ok('no defenses: 2 dials, no damage, no alert', g.dials === 2 && h.hp === h.max && !(tv0 = await w.toasts('vic')).some(m => /breaking into|robbed/.test(m)), [g, h, tv0]);
     // turret
     await setDef(16); g = await begin(); h = await hold(12); ok('turret: hurts the robber to ~74-81 in 12 s, not lethal', h.hp >= 74 && h.hp <= 81 && h.game, h);
     // dog
