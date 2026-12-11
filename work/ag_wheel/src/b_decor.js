@@ -68,8 +68,7 @@ function casDecor(b, gl, grp, W) {
     lbox(b, x, sz, yaw, -0.36, 0.36, y + 0.86, y + 0.93, 0.16, 0.44, dsteel); lbox(b, x, sz, yaw, 0.38, 0.42, y + 1.0, y + 1.55, -0.05, 0.02, chrome);
     lbox(gl, x, sz, yaw, -0.29, 0.29, y + 1.02, y + 1.6, 0.16, 0.17, scr); for (let r = 0; r < 3; r++) { const o = -0.19 + r * 0.19; lbox(gl, x, sz, yaw, o - 0.08, o + 0.08, y + 1.1, y + 1.5, 0.17, 0.18, reel); lbox(gl, x, sz, yaw, o - 0.045, o + 0.045, y + 1.25, y + 1.35, 0.18, 0.19, sym[(i + r * 2) % 5]); }
     lbox(gl, x, sz, yaw, -0.34, 0.34, y + 1.9, y + 2.2, -0.32, 0.12, tc); lbox(gl, x, sz, yaw, 0.37, 0.43, y + 1.55, y + 1.62, -0.06, 0.03, sym[0]);
-    for (let r = 0; r < 3; r++) lbox(gl, x, sz, yaw, -0.25 + r * 0.17, -0.15 + r * 0.17, y + 0.93, y + 0.95, 0.25, 0.33, sym[(r + 1) % 5]);
-    lbox(b, x, sz, yaw, -0.16, 0.16, y + 0.55, y + 0.62, 0.78, 1.1, red); lbox(b, x, sz, yaw, -0.04, 0.04, y, y + 0.55, 0.9, 0.98, chrome); });
+    lbox(b, x, sz, yaw, -0.16, 0.16, y + 0.55, y + 0.62, 0.78, 1.1, red); lbox(b, x, sz, yaw, -0.1, 0.1, y, y + 0.55, 0.85, 1.03, ink); });
   { let run = null; const flush = () => { if (run) BOXES.push([run[0], run[1], run[2], run[3], y + 2.2]); run = null; };
     for (const s of CASSLOTS) { const h = s.yaw ? [s.x - 0.42, s.x + 0.42, s.z - 0.4, s.z + 0.4] : [s.x - 0.4, s.x + 0.4, s.z - 0.42, s.z + 0.42];
       if (run && h[0] <= run[1] + 1.2 && h[2] <= run[3] + 1.2 && h[0] >= run[0] - 0.01 && h[2] >= run[2] - 0.01) { run[1] = Math.max(run[1], h[1]); run[3] = Math.max(run[3], h[3]); } else { flush(); run = h; } } flush(); }

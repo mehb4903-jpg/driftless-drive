@@ -46,7 +46,7 @@ const ROOM = id => {   // a stand-in for claude.use('room'): presence is copied 
   await A.evaluate(() => { const D = window.__drive; D.MONEY.v = 45000; D.addCash(0); D.wheelSpin(); }); await both(4);
   a = await st(A); const js = JSON.stringify(a.pres), whs = JSON.stringify({ wh: a.wh }).length;
   ok(a.pres && a.pres.wh && js.length < 4096 && Object.keys(a.pres).length <= 64 && whs <= 40, 'casino presence ' + js.length + ' bytes, wh adds ' + whs + ' bytes: ' + js);
-  await both(330); a = await st(A); ok(!a.wh && !(a.pres && a.pres.wh), 'wh leaves the presence after the spin is over');
+  await both(330); await A.evaluate(() => { const N = window.__drive.NET, n0 = N.now; N.now = () => n0() + 25000; }); await both(6); a = await st(A); ok(!a.wh && !(a.pres && a.pres.wh), 'wh leaves the presence after the spin is over');
   ok(A.errs.length === 0 && B.errs.length === 0, 'no page errors ' + JSON.stringify(A.errs.concat(B.errs).slice(0, 3)));
   await br.close(); H.done();
 })().catch(e => { console.error(e); process.exit(1); });

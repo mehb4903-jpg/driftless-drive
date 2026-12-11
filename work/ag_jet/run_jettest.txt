@@ -1,0 +1,15 @@
+PASS Copycat morphs into the Supersonic Jet
+PASS on the ground it starts in hover mode, standing on its gear
+PASS no propeller; afterburner/fan/vapour parts attached
+PASS hover: Space climbs straight up (VTOL take-off)
+PASS gear stays down while hovering (slow)
+PASS hover: hands off it holds its height
+PASS hover: A yaws left
+PASS hover: Q slides left, slowly
+PASS hover: W moves forward, capped well below jet speed
+PASS hover: Shift sinks it and it lands on its gear, no damage
+PASS H: switches to jet flight at flying speed
+PASS after the switch it flies on, it does not drop out of the sky
+PASS jet flight: accelerates, gear folds away, engines glow
+PASS afterburner pushes it past Mach 1 (85 m/s): one sonic boom
+PASS vapour cone shows and the boom goes out as fx 33

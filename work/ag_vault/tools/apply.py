@@ -11,7 +11,7 @@ def ins_after(i, lines): L[i+1:i+1]=lines
 def ins_before(i, lines): L[i:i]=lines
 # 9. main block before DTMAX (do the late ones first so earlier indexes stay right)
 i=find(lambda s: s.startswith('Object.assign(window.__drive, { OC, OCLOOT'))
-ins_after(i, ["Object.assign(window.__drive, { VK, VKC, VKD, VKAPT, vaultFrame, vkKey, vkStart, vkPress, vkDone, vkCancel, vkFeed, vkPanel, vkSpot, vkMySpot, vkHomeId, vkNeed, vtOk, vkOut, vkTargets, secStock, vkFlush });   /* V115: home vaults */"])
+ins_after(i, ["Object.assign(window.__drive, { VK, VKC, VKD, VKAPT, vaultFrame, vkKey, vkStart, vkPress, vkDone, vkCancel, vkFeed, vkPanel, vkSpot, vkMySpot, vkHomeId, vkNeed, vtOk, vkOut, vkTargets, secStock, vkFlush, vkPad });   /* V115: home vaults */"])
 i=find(lambda s: s.startswith('  updateCamera(dt, time);'))
 ins_after(i, ["  if (VK.cam >= 0) vkFeedCam();                      // home vaults: looking through your security camera"])
 i=find(lambda s: s.startswith('  morphFrame(dt);'))

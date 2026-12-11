@@ -1,0 +1,4 @@
+PASS keyboard: F starts, Space presses, Esc stops  [true,1,false]
+PASS controller: A presses, B stops  {"on":true,"n":1,"off":true}
+PASS keyboard: K opens the feed, arrows switch, Esc closes  [0,1,-1]
+PASS no page errors  []

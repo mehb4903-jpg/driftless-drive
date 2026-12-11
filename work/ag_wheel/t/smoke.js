@@ -16,6 +16,9 @@ const H = require('./h.js');
   await shot('shot_secin.png', () => { const D = window.__drive, M = D.MALLI, c = D.cam(); c.position.set(M.x + 38.5, M.y + 2.4, M.z - 129.5); c.lookAt(M.x + 50, M.y + 1.4, M.z - 135); });
   await shot('shot_slots.png', () => { const D = window.__drive, M = D.MALLI, c = D.cam(); c.position.set(M.x - 40, M.y + 2.6, M.z - 100); c.lookAt(M.x - 52, M.y + 1.6, M.z - 118); });
   await shot('shot_cage.png', () => { const D = window.__drive, M = D.MALLI, c = D.cam(); c.position.set(M.x - 14, M.y + 3.0, M.z - 122); c.lookAt(M.x, M.y + 2.4, M.z - 138); });
+  await p.evaluate(() => window.__drive.wheelRigOpen()); await shot('shot_rig.png', () => {}); await p.evaluate(() => window.__drive.wheelRigClose());
+  const calls = {}; for (const [n, v] of [['wheel', [3, 4.2, -92, 2, 4.5, -107]], ['floor', [-40, 8.6, -84, 10, 2, -118]], ['hall', [-26, 1.6, -60, -26, 1.6, -100]]]) { await p.evaluate(v => { const D = window.__drive, M = D.MALLI, c = D.cam(); D.tick(1 / 30); c.position.set(M.x + v[0], M.y + v[1], M.z + v[2]); c.lookAt(M.x + v[3], M.y + v[4], M.z + v[5]); D.draw(); }, v); calls[n] = await p.evaluate(() => window.__drive.ri()); }
+  console.log('DRAWCALLS', JSON.stringify(calls));
   const ri = await p.evaluate(() => window.__drive.ri()); console.log('render info (security inside view)', JSON.stringify(ri));
   H.ok(p.errs.length === 0, 'no page errors after the casino visit ' + JSON.stringify(p.errs.slice(0, 3)));
   await br.close(); H.done();

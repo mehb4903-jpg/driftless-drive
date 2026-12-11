@@ -1,0 +1,4 @@
+HOME VAULTS rebuild (V115) - status: done, all tests pass
+- index.html = tools/apply.py(../v114.html + vault_block.js). Edit vault_block.js then rerun apply.py; ./chk.sh for syntax.
+- Tests (run one at a time): t_smoke.js, t_rob.js, t_def.js, t_input.js, t_shots.js; results in t_*.out.txt; screenshots *.png.
+- Harness tools/harness.js: 2 contexts, mock room relayed by node, virtual clock ahead of real time, toasts via MutationObserver.

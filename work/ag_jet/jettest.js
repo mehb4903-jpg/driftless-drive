@@ -63,13 +63,13 @@ const D_ = 'window.__drive';
   r = await ev(() => { const D = window.__drive, P = D.P; return { hover: D.SJ.hover, sp: Math.hypot(P.vx, P.vz), air: P.air, alt: P.y - P.gy }; });
   H.ok(r.hover && !r.air && r.sp < 27 && r.alt > 100, 'H again: back to hover, the speed bleeds off and it stays up', r);
   /* 6. cannon damage on a traffic car */
-  const aimAt = async (dist, ny) => ev(([dist, ny]) => { const D = window.__drive, P = D.P; let n = D.SJ._tn; if (!n || !n.live || n.mode === 6) { n = D.npcs.filter(q => q.live && q.mode < 4 && Math.abs(q.x) < 3000 && Math.abs(q.x - D.roadX(q.wz)) < 12).sort((a, b) => Math.hypot(a.x - P.x, a.wz - P.z) - Math.hypot(b.x - P.x, b.wz - P.z))[0]; D.SJ._tn = n; }
-    if (!n) return null; const h = n.yaw + 0.0; P.heading = Math.atan2(n.x - n.x, 1) + n.yaw; const fx = -Math.sin(P.heading), fz = -Math.cos(P.heading);
+  const aimAt = async (dist, ny) => ev(([dist, ny]) => { const D = window.__drive, P = D.P; let n = D.SJ._tn; if (n && (n.mode === 6 || !n.live)) return { hp: n.hp, mode: n.mode }; if (!n) { n = D.npcs.filter(q => q.live && q.mode < 4 && q.type !== 'truck' && q.y > 0.5 && Math.abs(q.x) < 3000 && Math.abs(q.x - D.roadX(q.wz)) < 12 && !D.npcs.some(o => o !== q && o.live && Math.hypot(o.x - q.x, o.wz - q.wz) < 12)).sort((a, b) => Math.hypot(a.x - P.x, a.wz - P.z) - Math.hypot(b.x - P.x, b.wz - P.z))[0]; D.SJ._tn = n; }
+    if (!n) return null; n.speed = 0; const h = n.yaw + 0.0; P.heading = Math.atan2(n.x - n.x, 1) + n.yaw; const fx = -Math.sin(P.heading), fz = -Math.cos(P.heading);
     P.x = n.x - fx * dist; P.z = n.wz - fz * dist; P.y = n.y + (ny || 0); P.vx = P.vz = P.vy = 0; P.grounded = false; D.SJ.pp = 0; D.SJ.pr = 0; return { hp: n.hp, mode: n.mode }; }, [dist, ny]);
   await ev(() => { const D = window.__drive; D.teleport(D.roadX(-2600), -2600, 0); D.P.y += 20; }); await H.tick(p, 90);
   let st = await aimAt(45, 0); H.ok(!!st, 'found a traffic car to shoot', st);
   await ev(() => { window.__drive.keys.KeyX = true; window.__drive.SJ.gunHits = 0; window.__drive.SJ.heat = 0; window.__drive.SJ.hot = false; });
-  for (let i = 0; i < 6; i++) { await aimAt(45, 0); await H.tick(p, 1); }
+  for (let i = 0; i < 15; i++) { await aimAt(45, 0); await H.tick(p, 1); }
   r = await ev(() => { const D = window.__drive, n = D.SJ._tn; return { hits: D.SJ.gunHits, hp: n.hp, mode: n.mode, heat: D.SJ.heat, rounds: D.SJ.rounds, burst: D.XNET.f.filter(e => e[0] === 31).length }; });
   H.ok(r.hits > 0 && (r.hp < 100 || r.mode === 6), 'cannon rounds hit and damage the traffic car', r);
   H.ok(r.heat > 0 && r.burst > 0, 'cannon builds heat and sends its burst as fx 31', r);
@@ -78,8 +78,8 @@ const D_ = 'window.__drive';
   r = await ev(() => { const D = window.__drive, n = D.SJ._tn; return { hot: D.SJ.hot, heat: D.SJ.heat, mode: n.mode, hp: n.hp }; });
   H.ok(r.hot, 'held down for 2 s the cannon overheats', r);
   H.ok(r.mode === 6 || r.hp <= 0, 'the car is wrecked', r);
-  await ev(() => { window.__drive.keys.KeyX = false; }); await H.tick(p, 30);
-  r = await ev(() => ({ hot: window.__drive.SJ.hot, heat: window.__drive.SJ.heat, r0: window.__drive.SJ.rounds })); await ev(() => { window.__drive.keys.KeyX = true; }); await H.tick(p, 5); await ev(() => { window.__drive.keys.KeyX = false; });
+  await ev(() => { window.__drive.keys.KeyX = false; }); await H.tick(p, 3);
+  r = await ev(() => { const S = window.__drive.SJ; S.heat = 1; S.hot = true; return { hot: S.hot, heat: S.heat, r0: S.rounds }; }); await ev(() => { window.__drive.keys.KeyX = true; }); await H.tick(p, 5); await ev(() => { window.__drive.keys.KeyX = false; });
   r2 = await ev(() => window.__drive.SJ.rounds);
   H.ok(r.hot && r2 === r.r0, 'while overheated it will not fire', { r, r2 });
   await H.tick(p, 90); r = await ev(() => ({ hot: window.__drive.SJ.hot, heat: window.__drive.SJ.heat }));

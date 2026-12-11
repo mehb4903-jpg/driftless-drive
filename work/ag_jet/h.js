@@ -11,7 +11,7 @@ const done = () => { console.log(fails ? `${fails} FAIL, ${passes} PASS` : `ALL 
 const ROOM_INIT = tag => {
   window.__vt = 1.7e12; window.__peers = {}; window.__myPres = null;
   if (tag) window.claude = { use: async k => { if (k !== 'room') throw new Error('no ' + k); return {
-    presence(o) { window.__myPres = JSON.parse(JSON.stringify(o)); },
+    presence(o) { window.__myPres = JSON.parse(JSON.stringify(o)); return Promise.resolve(); },
     peers() { return [{ peer: tag, sameTab: true, kind: 'viewer', presence: window.__myPres, updatedAt: window.__vt }].concat(Object.values(window.__peers)); },
     onPeers() {}, onConnection(f) { try { f(true); } catch (e) {} }, join() { return Promise.reject(new Error('no join in mock')); } }; } };
 };
@@ -22,7 +22,7 @@ async function page(br, opt) {
   await p.goto('file://' + FILE); await p.waitForFunction(() => window.__drive && window.__drive.SJ, null, { timeout: 90000 }); return p;
 }
 async function start(p) {
-  await p.evaluate(() => { const D = window.__drive; D.DTMAX.paused = true; D.NET.now = () => window.__vt; document.getElementById('go').click(); });
+  await p.evaluate(() => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = Math.round((Date.now() + 60000) / 1000) * 1000; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); });
   await tick(p, 5);
 }
 const tick = (p, n, dt) => p.evaluate(([n, dt]) => { const D = window.__drive; for (let i = 0; i < n; i++) { window.__vt += dt * 1000; D.tick(dt); } }, [n || 1, dt || 1 / 30]);

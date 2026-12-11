@@ -1,0 +1,19 @@
+ok   touch: no uiPanel with nothing open
+ok   touch: stick visible with nothing open
+FAIL hack: uiPanel set right after the panel opens (observer path)
+FAIL hack: stick and pad hidden
+FAIL hack: "Walk away" visible on touch
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.tap: Timeout 90000ms exceeded.
+Call log:
+[2m  - waiting for locator('#uiHkX')[22m
+
+    at /tmp/claude-0/s/495735431475/scratchpad/w/ag_ui/uix.js:31:13 {
+  log: [ "  - waiting for locator('#uiHkX')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

@@ -1,0 +1,6 @@
+PASS phone: tapping Set pin presses  [0,1]
+PASS phone: crack panel on screen, buttons >= 44 px  [["vkHit",29,600,226,56],["vkX",265,600,96,56],["vkUI",16,407,358,318]]
+PASS phone: Stop closes it
+PASS phone landscape: crack panel fits  [8,220.1875,232,612]
+PASS shop panel open on Cameras
+PASS no page errors  []

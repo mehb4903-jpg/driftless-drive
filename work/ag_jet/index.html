@@ -8657,6 +8657,8 @@ function sjPadPlace() {                             // the four touch buttons: t
   let pl = 1e9, pt = 1e9, pr = 0, pb = 0; for (const b of document.querySelectorAll('#pad button')) { if (!b.getClientRects().length) continue; const r = b.getBoundingClientRect(); pl = Math.min(pl, r.left); pt = Math.min(pt, r.top); pr = Math.max(pr, r.right); pb = Math.max(pb, r.bottom); }
   if (pl > innerWidth) { pl = innerWidth - 16; pr = innerWidth - 16; pt = innerHeight - 16; pb = innerHeight - 16; }
   const B = 46, G = 6, cand = [[4, 1, pr - (4 * B + 3 * G), pt - B - 10], [1, 4, pl - B - 10, pb - (4 * B + 3 * G)], [2, 2, pl - (2 * B + G) - 10, pb - (2 * B + G)], [2, 2, pr - (2 * B + G), pt - (2 * B + G) - 10], [4, 1, pl - (4 * B + 3 * G) - 10, pb - B], [1, 4, pr - B, pt - (4 * B + 3 * G) - 10]];
+  { let ct = pt; for (let k = 0; k < 3; k++) for (const o of obs) if (o.right > pl - 110 && o.top < ct && o.bottom > ct - 60) ct = o.top;   // the pad has buttons stacked above it (Get out, Morph): above those
+    cand.push([2, 2, pr - (2 * B + G), ct - (2 * B + G) - 10], [4, 1, pr - (4 * B + 3 * G), ct - B - 10]); }
   let pick = cand[0];
   for (const c of cand) { const w = c[0] * B + (c[0] - 1) * G, h = c[1] * B + (c[1] - 1) * G, x = c[2], y = c[3];
     if (x < 8 || y < 56 || x + w > innerWidth - 8 || y + h > innerHeight - 4) continue;
