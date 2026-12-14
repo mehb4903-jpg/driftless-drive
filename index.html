@@ -1424,7 +1424,8 @@ try { renderer = new T.WebGLRenderer({ canvas: $('c'), antialias: !ULTRA && !LOW
 catch (e) { document.body.insertAdjacentHTML('beforeend', '<div id="err">This browser could not start WebGL, which the game needs.</div>'); return; }
 root.classList.toggle('lite', coarse || LIGHT);   // phones and Ultralight skip the blurred glass behind HUD panels (see html.lite in the style sheet)
 let prCap = coarse ? 1.25 : 1.5, slowT = 0, ftAvg = 16, shN = 0, gSlowT = 0, fpsN = 0, fpsT = 0;              // prCap steps down to 1 on devices that cannot hold the frame rate
-if (LIGHT) prCap = 1;   // GitHub-only (perf): Ultralight renders at 1x the CSS resolution
+if (LIGHT) prCap = coarse ? 1.5 : 1;   // GitHub-only (perf): Ultralight renders at 1x on a PC, 1.5x on phones (the adaptive step-down/step-up below keeps it only while the frame rate holds)
+const PRMAX = prCap, PHONE = coarse;   // GitHub-only (perf): the ceiling the adaptive resolution may climb back to; phone-only draw savings
 let lowS = 1, lowWarm = 0, lowPrev = 0, lowDone = false;   /* low-power PC: the share of the 720-line cap kept by the step-down (1 to 0.5); time played since the step-down may act; frame time before the last drop; the step-down gave up */
 const lowCap = () => Math.min(1, 720 / Math.max(360, innerHeight || 720)) * lowS;
 if (LOWPC) prCap = lowCap();
@@ -1489,9 +1490,13 @@ function makePost() {
   P.size(); return P;
 }
 if (ULTRA) { try { POST = makePost(); } catch (e) { POST = null; } }
-const LOWCULL = [], LOWR2 = 260 * 260;
+const LOWCULL = [], LOWR2 = 260 * 260, CULLPV = new T.Matrix4(), CULLF = new T.Frustum(), CULLS = new T.Sphere();
 function present() {
   if (LOWPC) { for (const n of npcs) if (n.mesh.visible && n !== held) { const dx = n.mesh.position.x - camera.position.x, dz = n.mesh.position.z - camera.position.z; if (dx * dx + dz * dz > LOWR2) { n.mesh.visible = false; LOWCULL.push(n); } } }   /* low-power PC: traffic more than 260 m from the camera is skipped for this frame */
+  else if (PHONE) {   /* GitHub-only (perf): phones skip DRAWING traffic that is behind the camera or beyond 420 m (positions and simulation keep running; other players' cars are never touched) */
+    camera.updateMatrixWorld(); CULLPV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); CULLF.setFromProjectionMatrix(CULLPV);
+    for (const n of npcs) if (n.mesh.visible && n !== held) { CULLS.center.copy(n.mesh.position); CULLS.radius = 9; const dx = CULLS.center.x - camera.position.x, dz = CULLS.center.z - camera.position.z; if (dx * dx + dz * dz > 420 * 420 || (dx * dx + dz * dz > 400 && !CULLF.intersectsSphere(CULLS))) { n.mesh.visible = false; LOWCULL.push(n); } }
+  }
   if (POST) POST.render(); else renderer.render(scene, camera);
   while (LOWCULL.length) LOWCULL.pop().mesh.visible = true;
 }
@@ -9881,10 +9886,11 @@ const DTMAX = { v: 0.05 };
 planChunks(P.x, P.z, true); updateRoads(P.z, true); booted = true;
 if (CAR.plane) teleport(1300, 240 + 104, 0);
 updateNpcs(0);
-let last = performance.now(), acc = 0, hudT = 0, time = 0;
+let last = performance.now(), acc = 0, hudT = 0, time = 0, fastT = 0;
 const H_STEP = 1 / 120;
 function frame(now) {
   requestAnimationFrame(frame);
+  if (PHONE && now - last < 12.5 && !DTMAX.paused) return;   // GitHub-only (perf): 120 Hz phones draw every other refresh (60 fps) to stay cool
   const last0 = last, dt = Math.min(DTMAX.v, (now - last) / 1000); last = now;
   if (!DTMAX.paused) runFrame(now, dt, last0, true);
 }
@@ -9897,7 +9903,11 @@ function runFrame(now, dt, last0, draw) {
   if (started && !document.hidden && now - last0 < 500) ftAvg += (now - last0 - ftAvg) * 0.1;   // smoothed frame time
   if (started && prCap > 1 && !document.hidden && Math.min(devicePixelRatio || 1, prCap) > 1) {   // any device: under about 28 fps for 1.5 s, render at a lower resolution
     slowT = ftAvg > 36 ? slowT + (now - last0) : 0;
-    if (slowT > 1500) { slowT = 0; prCap = Math.max(1, prCap - 0.25); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prCap)); resize(); }
+    if (slowT > 1500) { slowT = 0; fastT = 0; prCap = Math.max(1, prCap - 0.25); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prCap)); resize(); }
+  }
+  if (PHONE && started && !document.hidden && prCap < PRMAX && (devicePixelRatio || 1) > prCap) {   /* GitHub-only (perf): plenty of headroom (under about 20 ms) for 6 s: climb one step back up; a step that makes it slow again is undone by the rule above */
+    fastT = ftAvg < 20 ? fastT + (now - last0) : 0;
+    if (fastT > 6000) { fastT = 0; prCap = Math.min(PRMAX, prCap + 0.25); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, prCap)); resize(); }
   }
   if (LOWPC && started && !document.hidden && !lowDone && lowS > 0.5 && (lowWarm += Math.min(100, now - last0)) > 5000) {   /* low-power PC: after 5 s of play, under about 28 fps for 1.5 s drops 10% of the resolution, down to half of the 720-line cap */
     if (ftAvg > 36) slowT += now - last0; else { slowT = 0; lowPrev = 0; }   /* fast again: the last drop worked, so a later slow spell starts afresh */

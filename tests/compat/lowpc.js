@@ -7,7 +7,7 @@ main(async b => {
     await load(p, { touch: mode === 'app-default', ctx, wait: 4000 });
     const st = await p.evaluate(() => ({ gfx: __drive.GFXQ ? __drive.GFXQ() : null, lite: document.documentElement.classList.contains('lite'), pr: __drive.prCap(), btn: (document.getElementById('bGfx') || {}).textContent }));
     ck(mode + ': Ultralight on (html.lite, gfx light)', st.lite && st.gfx === 'light', st);
-    ck(mode + ': pixel ratio capped at 1', st.pr <= 1, st);
+    ck(mode + ': pixel ratio capped (1x on a PC, up to 1.5x on a phone)', st.pr <= (mode === 'app-default' ? 1.5 : 1), st);
     ck(mode + ': Graphics button says Ultralight', /ultralight/i.test(st.btn || ''), st);
     ck(mode + ': no page errors', errs.length === 0, errs); await ctx.close();
   }
