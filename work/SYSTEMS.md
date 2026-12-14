@@ -869,3 +869,30 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   
   The soak check (8 s seated in landscape) failed once under load and passed on reruns, because `#cas` can overlap the HUD for up to 150 ms when the plate widens.
 - **Testing note:** pressing a keyboard key in a touch test switches the game out of touch mode. Close menus with a tap in touch tests.
+
+## V118: home vaults, break-ins, SafeHaus security shop
+- **Balance:** your cash (`MONEY.v`, `dd-cash`) is what's in your safe. The safe is in your most expensive home. With no home, it's one of 6 wall slots at the new Starter Apartments in the park corner (`blkC(park)`, not a `CITY_RES` entry, so ATMs don't move).
+- **Robbery protocol:** presence field `vt = {i, h, d, c, p, k}` (worst case 440 B). Players are addressed by a random vault id saved on the device.
+  - **Claim:** the robber claims, and the victim's own game decides. It checks how long it saw the robber standing at the safe, using `NET.now`. One stay backs one claim, and the stay is forgotten after 5 s away.
+  - **Answer:** the victim's game answers every claim with a code, including during the cooldown. When it pays, it writes its ledger first, then takes 30% and sends 28% back once, keyed by robbery id. 2% is destroyed.
+  - **Robber side:** records the id as paid, then adds the cash. A claim with no answer clears after 45 s.
+  - **Limits:** 10-minute cooldown after a robbery. A victim who isn't online can't be robbed.
+- **Storage:** `dd-vault` = `{id, d, cd, n, ans, got, pend}`, device-only and money-like. It is written in the same call that changes it, and flushed on pagehide/visibilitychange.
+- **Break-in entry points:** a house door is cracked and then opens locally for 120 s. The penthouse is cracked at the lobby and you ride the lift up. The bunker is cracked at the waterfall mouth. The apartment hall is open.
+- **SafeHaus** (mall unit 23, `SHOPDEF[22]`) sells:
+  - cameras: the owner learns the robber's name and gets a live feed (K or tap);
+  - alarm: alerts the owner and gives the robber 2 wanted stars;
+  - lasers: alert plus one more dial;
+  - reinforced door: 2 dials at the door and one more at the safe;
+  - turret: 3 damage every 1.6 s;
+  - guard dog: 5 damage every 2.5 s, and the dial spins 1.3× faster.
+  
+  Turret and dog damage comes from the victim's game through `NET.dm` and only hits someone cracking.
+- **Crack game:** touch, keyboard (F / Space / Esc) and controller (D-pad up / A / B). The panels use `data-dock`/`data-modal`.
+- **Code:** the main block sits before `const DTMAX`. New lines in `shopStock`, `homeKey`, the keydown handler and `readInput`, plus a `vkFeedCam` line after `updateCamera` in `runFrame`. `vt` is added by a `netSend` wrapper (a proxy over `NET.room` built once per room), and `vaultFrame` runs from a `morphFrame` wrapper, so no shared line GitHub changed is touched. The export lines are in V114 order (Copycat, mall, ocean), with vault and wheel after the ocean line.
+- **Tests (`ag_vault/`, FILE now required):** t_rob, t_def, t_extra, t_input, t_shots, t_modes and t_smoke all pass on the merged build, plus the wheel, jet, ghost and UI suites. Preflight against the V114 base: 0 conflicts, compat --quick PASS.
+- **Open design points:**
+  - nothing in-game shows where a safe is;
+  - with all six defenses and perfect play a robber ends at 37 health, and a slow crack without armour can be fatal;
+  - a hidden-tab victim never answers, so claims time out;
+  - the robber's 28% is lost if they don't come back within 10 minutes.

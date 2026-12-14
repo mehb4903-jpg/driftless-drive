@@ -9487,10 +9487,10 @@ const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
 Object.assign(window.__drive, { SJ, PL, PLJ, MORPH_EXTRA, sjToggle, sjMissile, sjFlares, sjBoom, sjHover, sjPadPlace, mmExtras, morphTo, morphPick, morphOpen, damage, explode, MSL, XNET, XPLAY, xFx });   // the Supersonic Jet
 Object.assign(window.__drive, { CARS, pm: () => playerModel, witnessed, MORPH, MM, MTH, morphOpen, morphTo, morphPick, morphPaint, isCopycat, copycatModel, morphModel, mmThumb });   // the Copycat (see below)
+Object.assign(window.__drive, { casDoor: () => CASDOOR, mallX: () => MALLX, trShut, navPoint, atkRoute, trInit, trStep });   /* V111: the mall's outside */
 Object.assign(window.__drive, { OC, OCLOOT, subEnter, ocBoard, ocSonar, ocWashUp, seaFloor, ocTerrain: terrainH, POI, setCar: i => setCar(i), CARS, getOut, getIn, inp, PH });
 Object.assign(window.__drive, { VK, VKC, VKD, VKAPT, vaultFrame, vkKey, vkStart, vkPress, vkDone, vkCancel, vkFeed, vkPanel, vkSpot, vkMySpot, vkHomeId, vkNeed, vtOk, vkOut, vkTargets, secStock, vkFlush, vkPad });   /* V115: home vaults */
 Object.assign(window.__drive, { wheelSpin, wheelRig, wheelRigOpen, WHEEL, CASSLOTS, wheelRigClose, WHEELP, whSegAt, WHSEG, whLoad, wheelPay });
-Object.assign(window.__drive, { casDoor: () => CASDOOR, mallX: () => MALLX, trShut, navPoint, atkRoute, trInit, trStep });   /* V111: the mall's outside */
 requestAnimationFrame(frame);
 })();
 </script>
