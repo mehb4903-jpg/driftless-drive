@@ -179,8 +179,8 @@ const CGPIP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6
     + '#cas.g-sl .cmBet button,#cas.g-vp .cmBet button,#cas.g-cr .cmBet button{min-height:44px;min-width:52px}'
     + '@media (max-height:440px){#cgA{padding:3px 8px}#cgV .r{height:44px;font-size:19px}#cas #cgV .c{height:56px;font-size:21px}#cgV .d{width:42px;height:42px;padding:5px}#cgV .d i{width:7px;height:7px}#cgM{margin-top:2px;font-size:15px}#cgP{display:none}#cgS{margin-top:3px}'
     + '#cas #cgS button{min-height:40px;font-size:13px}#cas #cgS button small{font-size:12px}.cgB{margin-top:3px}#cas .cgB button{min-height:40px;min-width:96px;font-size:16px}#cas.g-sl .cmBet button,#cas.g-vp .cmBet button,#cas.g-cr .cmBet button,#cas.g-sl #cmX,#cas.g-vp #cmX,#cas.g-cr #cmX{min-height:40px}'
-    + '#cas.g-sl .cmBet,#cas.g-vp .cmBet,#cas.g-cr .cmBet,#cas.g-sl .cmA,#cas.g-vp .cmA,#cas.g-cr .cmA{display:inline-flex;width:auto;vertical-align:top}}';
-  document.head.appendChild(st);
+    + 'html #cas.g-sl .cmBet,html #cas.g-vp .cmBet,html #cas.g-cr .cmBet,html #cas.g-sl .cmA,html #cas.g-vp .cmA,html #cas.g-cr .cmA{display:inline-flex;width:auto;vertical-align:top}}';
+  document.body.appendChild(st);   /* after the game's own sheets, so equal selectors resolve our way */
   const a = document.createElement('div'); a.id = 'cgA'; a.innerHTML = '<div id="cgV"></div><div id="cgM" aria-live="polite"></div><div id="cgS"></div><div id="cgP"></div><div class="cgB"><button id="cgGo" type="button">Spin</button><button id="cgC" type="button" hidden>Clear</button></div>';
   $('cmSeats').after(a);
   a.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !CG.m) return; e.stopPropagation();
@@ -254,7 +254,7 @@ function cgBuild() {
       g.fillStyle = '#fff8ec'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '700 66px "Barlow Condensed", "Arial Narrow", Arial, sans-serif'; g.shadowBlur = 20; g.fillText(t, 256, y0 + 66, 450); g.shadowBlur = 0; });
     const P2 = [], UV = [], sq = (cx, cy, cz, w, h, ry, k) => { const c = Math.cos(ry), s = Math.sin(ry), v1 = 1 - k / 3, v0 = v1 - 1 / 3, Q = [[-w / 2, -h / 2, 0, v0], [w / 2, -h / 2, 1, v0], [w / 2, h / 2, 1, v1], [-w / 2, h / 2, 0, v1]];
       for (const i of [0, 1, 2, 0, 2, 3]) { const [lx, ly, u, v] = Q[i]; P2.push(cx + lx * c, cy + ly, cz - lx * s); UV.push(u, v); } };
-    sq(CGCR.x, y + 4.35, CGCR.z - 1.6, 3.6, 0.9, 0, 0); sq(MALLI.x + 51.8, y + 2.78, MALLI.z - 107.85, 3.2, 0.8, -Math.PI / 2, 1); sq(MALLI.x - 51.8, y + 2.78, MALLI.z - 101.75, 3.6, 0.9, Math.PI / 2, 2);
+    sq(CGCR.x, y + 4.35, CGCR.z - 1.6, 3.6, 0.9, 0, 0); sq(MALLI.x + 51.8, y + 2.78, MALLI.z - 107.85, 3.2, 0.8, -Math.PI / 2, 1); sq(MALLI.x - 51.5, y + 2.78, MALLI.z - 101.75, 3.6, 0.9, Math.PI / 2, 2);
     const sg = new T.BufferGeometry(); sg.setAttribute('position', new T.Float32BufferAttribute(P2, 3)); sg.setAttribute('uv', new T.Float32BufferAttribute(UV, 2)); const tx = new T.CanvasTexture(cv); tx.anisotropy = 4;
     grp.add(new T.Mesh(sg, new T.MeshBasicMaterial({ map: tx, side: T.DoubleSide }))); }
   CG.diceM = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true })); CG.diceM.visible = false; grp.add(CG.diceM);

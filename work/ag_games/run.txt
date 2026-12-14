@@ -1,0 +1,19 @@
+syntax OK (1 scripts)
+== smoke
+ALL PASS (4)
+== engine
+ALL PASS (15)
+== play
+ALL PASS (39)
+== inputs
+ALL PASS (36)
+== phone
+ALL PASS (26)
+== room
+ALL PASS (3)
+== shots
+calls craps/vp/slots views 85 81 81 tris 159580 175094 177578 ; slots view without/with the new meshes [ 79, 81 ]
+ALL PASS (2)
+== ag_wheel/wheel
+ALL PASS (36)
+== ag_wheel/wheel2
