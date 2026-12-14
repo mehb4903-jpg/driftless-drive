@@ -24,8 +24,15 @@ const H = require('../ag_jet/h.js'), ok = H.ok;
   r = await A.evaluate(([sx, sz]) => { const D = window.__drive; let n = 0; (typeof D.scene === 'function' ? D.scene() : D.scene).traverse(o => { if (o.userData && o.userData.mcShell) n++; }); return { back: Math.hypot(D.P.x - sx, D.P.z - sz), shells: n }; }, start);
   ok(r.back < 0.5 && r.shells === 0, 'A snaps back into the body; the shell is gone ' + JSON.stringify(r));
   ok(await B.evaluate(() => !window.__mc.MCSH.get('pa')), 'B no longer sees a shell');
+  // a person again, and this time the link runs out on its own (20 s)
+  await arm(); const who2 = await A.evaluate(() => { const D = window.__drive, a = D.spawnActor('bt2', D.P.x + 8, D.P.y, D.P.z - 2, 0, 4343, { st: 1, hp: 50 }); for (let i = 0; i < 3; i++) D.tick(1 / 30); return a ? [a.x, a.y, a.z] : null; });
+  const st3 = await A.evaluate(() => [window.__drive.P.x, window.__drive.P.z]);
+  if (who2) { await aimAt(who2[0], who2[1] + 1, who2[2]); await A.evaluate(() => { window.__drive.GUN.cool = 0; window.__mc.mcFire(); }); await step(3);
+    const k = await A.evaluate(() => window.__mc.MC.mo && window.__mc.MC.mo.k); for (let i = 0; i < 22; i++) await step(30);
+    r = await A.evaluate(([sx, sz]) => { const D = window.__drive; let n = 0; (typeof D.scene === 'function' ? D.scene() : D.scene).traverse(o => { if (o.userData && o.userData.mcShell) n++; }); return { mo: !!window.__mc.MC.mo, back: Math.hypot(D.P.x - sx, D.P.z - sz), shells: n }; }, st3);
+    ok(k === 1 && !r.mo && r.back < 0.5 && r.shells === 0, 'after 20 s A is back in the body and the shell is gone ' + JSON.stringify(r)); }
   // a car
-  await arm(); const car = await A.evaluate(() => { const D = window.__drive, P = D.P; let best = null, bd = 1e9; for (const n of D.npcs) { if (!n.live || n.mode >= 4) continue; const d = Math.hypot(n.x - P.x, n.wz - P.z); if (d < bd && d < 40) { bd = d; best = n; } } if (!best) return null; best.speed = 0; return [best.x, best.y, best.wz]; });
+  await arm(); let car = null; for (let t = 0; t < 6 && !car; t++) { car = await A.evaluate(() => { const D = window.__drive, P = D.P; const c = D.npcs.filter(n => n.live && n.mode < 4 && n.type !== 'walker'); if (!c.length) return null; const n = c[0]; n.speed = 0; D.teleport(n.x + 12, n.wz, 0); for (let i = 0; i < 6; i++) D.tick(1 / 30); n.speed = 0; return [n.x, n.y, n.wz]; }); if (!car) await step(30); }
   if (car) { const st2 = await A.evaluate(() => [window.__drive.P.x, window.__drive.P.z]); await aimAt(car[0], car[1] + 1, car[2]); await A.evaluate(() => { window.__drive.GUN.cool = 0; window.__mc.mcFire(); }); await step(3);
     r = await A.evaluate(([sx, sz]) => { const o = window.__mc.MC.mo; return { k: o && o.k, sh: !!(o && o.sh && o.sh.parent), d: o && o.sh ? Math.hypot(o.sh.position.x - sx, o.sh.position.z - sz) : -1 }; }, st2);
     ok(r.k === 2 && r.sh && r.d < 0.6, 'A becomes the car; A\'s body stays put ' + JSON.stringify(r)); await A.evaluate(() => window.__mc.mcEndMo('test')); await step(3); }

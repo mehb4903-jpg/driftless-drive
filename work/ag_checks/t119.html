@@ -7667,7 +7667,7 @@ window.__mc = { MC, mcFire, mcGuardHit, mcEndMo, mcEndCtl, mcEndVic, mcCanBe, MC
       if (mb && !has && Math.hypot(mb[0] - (r.pos ? r.pos.x : mb[0]), mb[2] - (r.pos ? r.pos.z : mb[2])) < 2000) { const g = mcShell(r.pres.col || '#cccccc', Object.assign(cleanFit(mb[4]) || {}, { egg: eggKey(String(r.pres.n || '')) }), mb[0], mb[1], mb[2], mb[3]); if (g) MCSH.set(id, g); }
       else if (!mb && has) { mcDrop(has); MCSH.delete(id); } }
     for (const [id, g] of MCSH) if (!NET.rem.has(id)) { mcDrop(g); MCSH.delete(id); } };
-  Object.assign(window.__mc, { MCSH });
+  Object.assign(window.__mc, { MCSH, mcEndMo });
 }
 const portalGeo = new T.TorusGeometry(1.1, 0.06, 6, 28).rotateX(Math.PI / 2);
 function xPortal(x, y, z) { const g = new T.Group(); g.position.set(x, y - 0.8, z); scene.add(g); const rs = [0x3ee8c8, 0xff4fd0, 0x3ee8c8].map((c, i) => { const m = new T.Mesh(portalGeo, xMat(c, true)); m.material.opacity = 0.7; m.position.y = i * 0.8; g.add(m); return m; });
