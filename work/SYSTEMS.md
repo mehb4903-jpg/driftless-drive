@@ -912,3 +912,11 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - `mcwheel` 15 pass.
   
   Preflight against the V118 base: 0 conflicts, compat --quick PASS.
+
+## V120: casino games (craps, slots, video poker)
+- Block `src/cg_block.js` (ag_games), inserted just before the `what the shops sell` header; exports `window.__games`.
+- Single-player, device-local RNG, no presence (`cs: null` while playing). Wraps casSeat, casSit, casLeave, casKey, casPad, casinoFrame; sets `CAS.on` with a stand-in `CAS.want = {cg, g, name}` (no id). Anyone saving a reference to those functions must do it after this block.
+- Money: `dd-casino` gained `cg` (the open game, escrow) and `cgPaid` (last 40 settled ids). Bet taken before the result shows; pays once by id; the block has its own boot-time settle (the old casSettle ignores `cg`). All cash through casCash, so the $50k daily cap applies.
+- Slots: 6 existing CASSLOTS on the west wall, 3×23 stops, 95.22% return. Video poker: 4 cabinets east wall, 9/6 Jacks or Better, 99.54%. Craps: table at (X−24, Z−129); Pass, Don't Pass, Field, Pass Odds.
+- Mind Remote: mcCanUse/mcCanBe already refuse `CAS.on`, so a seated player can't fire or be taken (t/mcgame.js 4/4).
+- Tests on the merged build: engine 15, play 39, inputs 36 (incl. the owed blackjack hand), phone 26, room 3, mcgame 4; become 9, mcjet 3, walk 3, wheel suites, jet suites 47/24/16/12, ghost 16, uiprobe 0 failures, t_rob pass. uix soak check flaky on V119 as well.
