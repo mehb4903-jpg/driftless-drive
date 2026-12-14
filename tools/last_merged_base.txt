@@ -1,3 +1,3 @@
-artifact-61120224-1796786805-044e.html
-label V114 (the ocean: swimming and diving, deeper sea and lakes, fish, 2 wrecks with daily chests, speedboat at both harbours, hidden submarine), merged into main
-sha256 c7cfb72d8a8eeecb8e29dd2a80d28ca7b33be04e948d50b26e86730a4d2df0bd
+artifact-61120224-1797272487-3320.html
+label V118 (home vaults; includes V115 casino makeover and prize wheel, V116 Supersonic Jet, V117 phone UI pass), merged into main
+sha256 34ff435e9269a20ff47f8d317fc5cfcc89d9ececa781163a1be7bb1f4d8246a3

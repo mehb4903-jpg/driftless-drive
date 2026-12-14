@@ -26,7 +26,7 @@ main(async b => {
     ck('morph to ' + id + ': shape set, dd-car stays copycat', r.ok && r.saved === 'copycat' && r.cc && (id === 'copycat' ? r.as === null : r.as === id), r);
   }
   // on foot V aims and does not open the menu
-  await p.evaluate(() => __drive.toggleFoot ? __drive.toggleFoot() : null); await sleep(2500);
+  await p.evaluate(() => { __drive.P.vx = 0; __drive.P.vz = 0; __drive.getOut(true); }); await sleep(2500);
   await p.keyboard.down('KeyV'); await sleep(600);
   st = await p.evaluate(() => ({ foot: __drive.foot(), on: __drive.MM.on }));
   await p.keyboard.up('KeyV');

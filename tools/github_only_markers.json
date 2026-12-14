@@ -196,6 +196,10 @@
    "name": "Chromebook build anchor (tools/build_chromebook.py)",
    "pattern": "<meta charset=\"utf-8\">\n",
    "min": 1
+  },
+  {
+   "name": "Import/sync reload guard for the vault cash flush (V118)",
+   "pattern": "window.__ddReload = true"
   }
  ],
  "forbidden": [
@@ -265,7 +269,9 @@
    "dd-casino",
    "dd-casbet",
    "dd-noads",
-   "dd-wreck"
+   "dd-wreck",
+   "dd-wheel",
+   "dd-vault"
   ],
   "device_only": [
    "dd-gfx",
