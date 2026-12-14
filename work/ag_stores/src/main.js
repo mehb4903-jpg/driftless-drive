@@ -131,7 +131,7 @@ function msStock(d, cat) {
 }
 function msEmoRows() { const L = MLS.emo.slice().sort((a, b) => a - b); return L.length ? L.map(i => ({ name: '▶ ' + EMOTES[i].n, right: '', blurb: 'Everyone near you sees it. Moving stops it.', buy: () => { closeShop(); msEmote(i); } })) : [{ name: 'No emotes yet', right: '', dim: true, blurb: 'Learn some at Move Studio (hall B, east side).' }]; }
 { const _ss = shopStock; shopStock = function (d, cat) { const r = d && msStock(d, cat); return r || _ss(d, cat); }; }
-{ const _ds = drawShop; drawShop = function () { _ds(); try { if (!SHOP.on) return; const row = SHOP.page === 'items' && SHOP.rows[SHOP.i]; if (row && row.img) { const im = document.createElement('img'); im.src = row.img; im.alt = 'Your photo'; im.className = 'msImg'; $('smD').appendChild(im); } } catch (e) { /* optional */ } }; }
+{ const _ds = drawShop; drawShop = function () { _ds(); try { if (!SHOP.on) return; const row = SHOP.page === 'items' && SHOP.rows[SHOP.i]; const pic = $('msPic'), side = matchMedia('(max-height:520px)').matches; pic.hidden = !(row && row.img && side); if (row && row.img) { if (side) pic.src = row.img; else { const im = document.createElement('img'); im.src = row.img; im.alt = 'Your photo'; im.className = 'msImg'; $('smD').appendChild(im); } } } catch (e) { /* optional */ } }; }
 /* ── pawn: only what has a receipt (bought after V119), each receipt pays once, 40% of what was paid; the receipt is spent before the cash moves ── */
 function msPawnRows(cat) {
   const rows = [], sell = (key, name, price, take) => { const v = Math.floor(price * 0.4);
@@ -289,7 +289,7 @@ function msPhoto(kind) {
   if (!playerModel || !CAR.foot) return null;
   try { const W = MSPH.W, H = MSPH.H;
     if (!MSPH.rt) { MSPH.rt = new T.WebGLRenderTarget(W, H); MSPH.rt.texture.encoding = renderer.outputEncoding; MSPH.sc = new T.Scene(); MSPH.sc.add(new T.HemisphereLight(0xffffff, 0x5a5470, 0.95)); const d = new T.DirectionalLight(0xffffff, 0.8); d.position.set(-3, 5, -6); MSPH.sc.add(d);
-      MSPH.cam = new T.PerspectiveCamera(30, W / H, 0.1, 40); MSPH.cam.position.set(0.55, 1.35, -3.9); MSPH.cam.lookAt(0.15, 0.95, 0); MSPH.buf = new Uint8Array(W * H * 4); MSPH.cv = document.createElement('canvas'); MSPH.cv.width = W; MSPH.cv.height = H; }
+      MSPH.cam = new T.PerspectiveCamera(30, W / H, 0.1, 40); MSPH.cam.position.set(0.45, 1.3, -3.3); MSPH.cam.lookAt(0.15, 1.02, 0); MSPH.buf = new Uint8Array(W * H * 4); MSPH.cv = document.createElement('canvas'); MSPH.cv.width = W; MSPH.cv.height = H; }
     const grp = new T.Group(), me = playerModel.clone(true); me.position.set(0, 0, 0); me.rotation.set(0, 0.25, 0); grp.add(me);
     if (MLS.pet) { const pm = new T.Mesh(msPetGeo(MLS.pet), carMat); pm.position.set(0.75, 0, -0.35); pm.rotation.y = -0.6; grp.add(pm); } MSPH.sc.add(grp);
     const prevT = renderer.getRenderTarget(), pc = renderer.getClearColor(new T.Color()), pa = renderer.getClearAlpha();
@@ -351,7 +351,7 @@ function msFrame(dt) {
 function msShowFrame(dt) {                                 // the showroom's floor car
   if (!shopBuilt || !inMall(P.x)) return; const sh = SHOPS.find(s => s.def.id === 'show'); if (!sh) return;
   if (MLR.showKey !== MLS.show) { MLR.showKey = MLS.show; if (MLR.showM) { scene.remove(MLR.showM); MLR.showM = null; } const c = CARS.find(q => q.id === MLS.show && !q.hidden) || CARS[1];
-    try { const m = makeCar(c.type, c.color, false); const bb = new T.Box3().setFromObject(m), sz = bb.getSize(new T.Vector3()), k = Math.min(1, 4.4 / Math.max(sz.x, sz.z, 0.1)); m.scale.setScalar(k); m.position.set(sh.x - sh.sd * 7.4, sh.y + 0.28 - bb.min.y * k * 0 , sh.z); scene.add(m); MLR.showM = m; } catch (e) { console.error('showroom', e); } }
+    try { const m = makeCar(c.type, c.color, false); m.children.filter(q => q.material === beamPoolMat).forEach(q => m.remove(q)); const bb = new T.Box3().setFromObject(m), sz = bb.getSize(new T.Vector3()), k = Math.min(1, 5.6 / Math.max(sz.x, sz.z, 0.1)); m.scale.setScalar(k); m.position.set(sh.x - sh.sd * 7.4, sh.y + 0.28, sh.z); scene.add(m); MLR.showM = m; } catch (e) { console.error('showroom', e); } }
   if (MLR.showM) MLR.showM.rotation.y += dt * 0.35;
 }
 function msPadFrame() {                                    // controller: LB+RB on foot opens your emotes, D-pad up in a car sounds the horn
@@ -362,12 +362,12 @@ function msPadFrame() {                                    // controller: LB+RB 
 addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.target.tagName === 'INPUT') || SHOP.on || CAS.on || HACK.on || mapOpen || (typeof MM !== 'undefined' && MM.on)) return;
   if (e.code === 'KeyJ' && CAR.foot) msEmoMenu(); else if (e.code === 'KeyH' && !CAR.foot && !CAR.sjet) msHorn(); });
 { const css = document.createElement('style'); css.id = 'msCss';
-  css.textContent = '.msImg{display:block;margin:8px auto 0;max-width:100%;max-height:min(34vh,240px);border-radius:4px}'
+  css.textContent = '.msImg{display:block;margin:8px auto 0;max-width:100%;max-height:min(22vh,240px);border-radius:4px}#msPic{position:fixed;z-index:41;pointer-events:none;left:calc(max(16px,env(safe-area-inset-left,0px)) + min(400px,100vw - 32px) + 12px);top:calc(70px + env(safe-area-inset-top,0px));max-height:calc(100vh - 90px);max-width:calc(100vw - 460px);border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.45)}#msPic[hidden]{display:none}'
     + '.msT{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(50% - 22px);z-index:5;min-width:56px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(14,22,30,.72);color:#fff;font:700 15px var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;touch-action:manipulation}'
-    + '.msT[hidden]{display:none}.msT:active{background:#c43c8e}';
-  document.head.appendChild(css);
+    + '.msT[hidden]{display:none}.msT:active{background:#c43c8e}@media (orientation:landscape) and (max-height:520px){.msT{right:auto;left:max(16px,env(safe-area-inset-left,0px));top:calc(50% - 40px)}}.is-touch #smL li{min-height:44px;box-sizing:border-box}';
+  document.head.appendChild(css); { const pic = document.createElement('img'); pic.id = 'msPic'; pic.alt = 'Your photo'; pic.hidden = true; document.body.appendChild(pic); }
   for (const [id, txt, f] of [['msEmo', 'Emote', () => msEmoMenu()], ['msHorn', 'Horn', () => msHorn()]]) { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'msT'; b.hidden = true; b.textContent = txt; b.setAttribute('data-touch-ctl', ''); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); b.addEventListener('click', e => e.stopPropagation()); document.body.appendChild(b); }
 }
-function msTouchFrame() { if ((MLR.mlT -= 1) > 0) return; MLR.mlT = 6; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
+function msTouchFrame() { if (!SHOP.on && !$('msPic').hidden) $('msPic').hidden = true; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
   const e = $('msEmo'), h = $('msHorn'); e.hidden = busy || !CAR.foot || !!RIDE || !MLS.emo.length; h.hidden = busy || CAR.foot || CAR.plane || CAR.sjet || CAR.heli || CAR.ufo; }
 Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */

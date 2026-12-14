@@ -1,0 +1,15 @@
+FILE /tmp/claude-0/s/495735431475/scratchpad/w/ag_stores/t/../index.html
+OK    unit 0 you at [-40,-66] first cop in 14 m: 15.0 s · closest per cop 8/8/8/8
+OK    unit 2 you at [-40,-22] first cop in 14 m: 7.5 s · closest per cop 13/9/14/9
+OK    unit 5 you at [-40,74] first cop in 14 m: 15.5 s · closest per cop 16/9/16/9
+OK    unit 6 you at [-12,-66] first cop in 14 m: 14.0 s · closest per cop 8/8/8/8
+OK    unit 8 you at [-12,-22] first cop in 14 m: 7.5 s · closest per cop 8/8/9/7
+OK    unit 11 you at [-12,74] first cop in 14 m: 15.5 s · closest per cop 16/9/16/9
+OK    unit 13 you at [12,-44] first cop in 14 m: 9.5 s · closest per cop 8/7/8/8
+OK    unit 14 you at [12,-22] first cop in 14 m: 6.5 s · closest per cop 9/8/9/8
+OK    unit 17 you at [12,74] first cop in 14 m: 14.5 s · closest per cop 16/9/16/9
+OK    unit 18 you at [40,-66] first cop in 14 m: 13.0 s · closest per cop 8/7/8/8
+OK    unit 20 you at [40,-22] first cop in 14 m: 6.5 s · closest per cop 13/9/14/10
+OK    unit 23 you at [40,74] first cop in 14 m: 15.0 s · closest per cop 14/9/16/10
+OK    unit cas you at [38,-124] first cop in 14 m: 22.0 s · closest per cop 16/9/16/9
+errors []

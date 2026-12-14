@@ -17,3 +17,8 @@ ALL PASS (2)
 == ag_wheel/wheel
 ALL PASS (36)
 == ag_wheel/wheel2
+ALL PASS (18)
+== ag_wheel/phone
+ALL PASS (8)
+== ag_wheel/smoke
+ALL PASS (3)

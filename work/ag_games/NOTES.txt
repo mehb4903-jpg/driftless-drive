@@ -1,0 +1,14 @@
+Casino games (slots, video poker 9/6 JoB, craps) on top of V118.
+Build: python3 src/apply.py [base]  -> index.html = base (default ../v118.html) + src/cg_block.js inserted as new lines just before
+the "/* ───────────── what the shops sell ─────────────" header (after the wheel's keydown listener). No shared line changed.
+Tests (FILE=/abs/index.html node t/X.js, one at a time): smoke, engine, play, inputs, phone, room, shots. run.txt = last run.
+Design:
+- Single player, device-local RNG, no presence. Craps per player (5 independent spots) because a shared craps "round" spans many
+  rolls with contract bets; a host change mid-point would need the puck+bet state in presence (V110 rollback risk moves money).
+- Escrow: dd-casino record fields cg (open game) + cgPaid (last 40 ids). All cash via casCash (daily cap covers them).
+- Reload/leave/death: slots spin pays; VP hand stands as dealt (hold 31); craps: pending roll lands, Field refunded, a point is rolled out
+  (never refunded), come-out chips refunded.
+- Hooks: casSeat, casSit, casLeave, casKey, casPad, casinoFrame wrapped. CAS.want = {cg, g, name} (no id -> casPub cs null).
+- Exports: window.__games (window.__drive does not exist yet at that point of the script).
+- Placement: slots = CASSLOTS west wall z Z-105.5..Z-98 (6); video poker 4 at X+51.45, Z-110.1..-105.6 (east wall); craps X-24, Z-129.
+  Colliders pushed at boot (lazy mall nav sees them). Draw calls +2 (+1 sign included, +1 dice only at the craps rail).
