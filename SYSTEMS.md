@@ -896,3 +896,19 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - with all six defenses and perfect play a robber ends at 37 health, and a slow crack without armour can be fatal;
   - a hidden-tab victim never answers, so claims time out;
   - the robber's 28% is lost if they don't come back within 10 minutes.
+
+## V119: the Mind Remote makes you become them, and its victims can't fire the jet
+- **Become, don't swap:** one new block right after the `window.__mc = {…}` line.
+  - Taking over a person or a traffic car no longer swaps places with portal flashes. Your own body stays where you stood in a trance (a fresh walker model in your own outfit), and you control the person or car.
+  - When the link ends (20 s, a second press, or a drop), your mind snaps back into your body, and the trance body is removed.
+  - The person you took over is left dazed where you left them.
+  - How it's done: `mcStartMo`/`mcEndMo` are wrapped, and `xPortal` is muted during them.
+- **Multiplayer:** while a link runs, presence carries `xw.mb = [x, y, z, yaw, FIT]` (the body's spot and your own outfit). Other players build the same trance body (`window.__mc.MCSH`) and remove it when `mb` goes away or the player leaves.
+- **Jet fix:** `xNoFire` also returns true while `MC.vic` is set (a line right after `const MC = {…}`), so a mind-controlled player can't fire the jet's cannon or missiles. Flares are defensive and still allowed.
+- **Tests (`ag_checks/`):**
+  - `become.js`, 2 pages, 9 pass: person, a release by hand and a release by the 20 s timeout, car, and B sees and loses the trance body;
+  - `mcjet.js`, 3 pass: it fails on V118;
+  - `walk.js`: walking around the cage reaches and picks up the Mind Remote;
+  - `mcwheel` 15 pass.
+  
+  Preflight against the V118 base: 0 conflicts, compat --quick PASS.
