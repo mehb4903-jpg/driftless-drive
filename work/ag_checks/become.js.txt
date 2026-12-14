@@ -1,0 +1,19 @@
+{ /* V119: the Mind Remote makes you BECOME a person or a car instead of swapping places: your own body stays where you stood, in a trance
+     (seen by you and by everyone else), no portal flashes, and when the link ends your mind snaps back into it. */
+  const sS = mcStartMo, sE = mcEndMo, xP = xPortal, xO3 = xwOut, nU3 = netUpdate; let quiet = 0; const MCSH = new Map();
+  xPortal = function (x, y, z) { if (quiet) return; return xP(x, y, z); };
+  const mcShell = (col, fit, x, y, z, yaw) => { let m = null; try { m = makeCar('walker', col, false, false, fit, null); } catch (e) { return null; } scene.remove(m); const g = new T.Group(); m.rotation.set(0, 0, 0); g.add(m); g.position.set(x, y, z); g.rotation.set(0, yaw, 0); g.userData.mcShell = 1; scene.add(g); return g; };
+  const mcDrop = g => { if (!g) return; scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
+  mcStartMo = function (o) { if (o.k === 3) return sS(o);
+    const pos = playerMesh.position.clone(), q = playerMesh.quaternion, yaw = 2 * Math.atan2(q.y, q.w), fit = Object.assign({}, FIT);
+    quiet = 1; try { sS(o); } finally { quiet = 0; }
+    if (MC.mo === o) { o.sh = mcShell(NET.color, Object.assign({}, fit, { egg: eggKey(NET.name) }), pos.x, pos.y, pos.z, yaw); o.mb = [Math.round(pos.x * 10) / 10, Math.round(pos.y * 10) / 10, Math.round(pos.z * 10) / 10, Math.round(yaw * 100) / 100, fit]; } };
+  mcEndMo = function (msg) { const o = MC.mo; quiet = 1; try { sE(msg); } finally { quiet = 0; } if (o && o.sh) { mcDrop(o.sh); o.sh = null; } };
+  xwOut = function () { const o = xO3(), m = MC.mo; if (!m || !m.mb) return o; return Object.assign(o || { f: [], s: [], sc: 0 }, { mb: m.mb }); };
+  netUpdate = function (dt) { nU3(dt);
+    for (const [id, r] of NET.rem) { const w = r.pres && r.pres.xw, mb = w && w.mo && Array.isArray(w.mb) && w.mb.length === 5 && w.mb.slice(0, 4).every(Number.isFinite) ? w.mb : null, has = MCSH.get(id);
+      if (mb && !has && Math.hypot(mb[0] - (r.pos ? r.pos.x : mb[0]), mb[2] - (r.pos ? r.pos.z : mb[2])) < 2000) { const g = mcShell(r.pres.col || '#cccccc', Object.assign(cleanFit(mb[4]) || {}, { egg: eggKey(String(r.pres.n || '')) }), mb[0], mb[1], mb[2], mb[3]); if (g) MCSH.set(id, g); }
+      else if (!mb && has) { mcDrop(has); MCSH.delete(id); } }
+    for (const [id, g] of MCSH) if (!NET.rem.has(id)) { mcDrop(g); MCSH.delete(id); } };
+  Object.assign(window.__mc, { MCSH });
+}
