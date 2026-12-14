@@ -3324,7 +3324,7 @@ function bCity(p, b, ln, gl) {
   for (let di = 0; di < 4; di++) for (let dj = 0; dj < 4; dj++) {
     const B = new GB(), L = new GB(true), G = new GB(), F = LIGHT ? B : new GB();   // GitHub-only: Ultralight draws the towers with the plain material
     for (let bi = di * 5; bi < di * 5 + 5; bi++) for (let bj = dj * 5; bj < dj * 5 + 5; bj++) block(bi, bj, B, L, G, F);
-    const m = new T.Mesh(B.geo(), propMat); m.castShadow = true; m.receiveShadow = true; p.grp.add(m);
+    const m = new T.Mesh(B.geo(), propMat); m.castShadow = !(PHONE && LIGHT); m.receiveShadow = true; p.grp.add(m);   // GitHub-only (perf): phones in Ultralight skip the city in the shadow pass (about 340k vertices drawn twice)
     if (!LIGHT) { const fm = new T.Mesh(F.geo(), facadeMat); fm.castShadow = true; fm.receiveShadow = true; p.grp.add(fm); }
     const l = new T.Mesh(L.geo(), lineMat); l.receiveShadow = true; p.grp.add(l); p.grp.add(new T.Mesh(G.geo(), glowMat));
   }
