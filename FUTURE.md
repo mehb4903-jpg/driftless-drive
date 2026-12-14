@@ -4,7 +4,7 @@ Build from this list only when told to keep working with nothing else queued. Go
 
 Source: the user's "Chaos Coast monetization strategy" session (2026-12-14). Concept art: https://claude.ai/artifact/Ab5bsYQd9T6unoBLTfH2S9 (private to the user). The crawler mech is an original design; don't copy any existing character.
 
-Still owed before this list (from earlier work): a blackjack hand test, a walk to the Mind Remote pickup, a mall-cop routing probe, a check that a Mind Remote victim can't fire the jet's weapons, craps, slots, video poker, the remaining mall stores, the 4-player playtest, the Pi 4B perf work, and the Chromebook/Drive version.
+Still owed before this list (from earlier work): a blackjack hand test, a walk to the Mind Remote pickup, a mall-cop routing probe, a check that a Mind Remote victim can't fire the jet's weapons, craps, slots, video poker, the remaining mall stores, the 4-player playtest, and the Chromebook/Drive version. (The Pi 4B perf work was dropped by the user on 2026-12-14.)
 
 ## Phase 1: Foundations
 - **Job rep levels:** one rep track per job (taxi, delivery, photo, fishing, diving, racing). Each rank raises pay and unlocks variants; multiplier ×1.0 → ×2.5.
