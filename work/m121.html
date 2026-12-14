@@ -10056,7 +10056,8 @@ function msEmote(i) {
   MLR.em = { id: i, t: 0 }; MLR.emSeq = (MLR.emSeq + 1) % 1000;
 }
 const EMOP = { id: 'emoP', name: 'Emotes', kind: 'Your emotes', col: '#c43c8e', hi: 'Pick a move. Everyone near you sees it.', cats: ['Play'] };
-function msEmoMenu() { if (!CAR.foot || RIDE || SHOP.on || HP.dead > 0) return; openShop({ bin: true, n: -1, def: EMOP }); if (SHOP.on) { SHOP.page = 'items'; SHOP.cat = 0; SHOP.i = 0; drawShop(); } }
+const msBusy = () => !started || SHOP.on || CAS.on || HACK.on || SIT.on || mapOpen || WHEEL.rigOn || MC.vic || MC.mo || MC.ctl || MINE.game || ATK.game || VK.game || respawning || (typeof MM !== 'undefined' && MM.on);   /* V121: no emote or horn while locked into something else */
+function msEmoMenu() { if (msBusy() || !CAR.foot || RIDE || SHOP.on || HP.dead > 0) return; openShop({ bin: true, n: -1, def: EMOP }); if (SHOP.on) { SHOP.page = 'items'; SHOP.cat = 0; SHOP.i = 0; drawShop(); } }
 /* ── hair and ink: extra pieces on the head and forearms, rebuilt whenever the model is ── */
 const MSGEO = new Map();
 function msGeo(key, build) { let g = MSGEO.get(key); if (!g) { const gb = new GB(); build(gb); g = gb.geo(); MSGEO.set(key, g); } return g; }
@@ -10107,7 +10108,7 @@ function msHornSound(id, vol) {
   else if (id === 5) { msTone(880, 0, t, 0.3, 'sine', v * 1.6); msTone(660, 0, t + 0.32, 0.45, 'sine', v * 1.6); }
   else if (id === 6) [988, 1319, 988, 1319].forEach((f, k) => msTone(f, 0, t + k * 0.08, 0.07, 'square', v * 0.6));
 }
-function msHorn() { if (!started || CAR.foot || CAR.sjet || HP.dead > 0 || performance.now() - MLR.hornT < 700) return; MLR.hornT = performance.now(); msHornSound(MLS.horn, 1); MLR.hornSeq = (MLR.hornSeq + 1) % 1000; }
+function msHorn() { if (msBusy() || !started || CAR.foot || CAR.sjet || HP.dead > 0 || performance.now() - MLR.hornT < 700) return; MLR.hornT = performance.now(); msHornSound(MLS.horn, 1); MLR.hornSeq = (MLR.hornSeq + 1) % 1000; }
 /* ── the jukebox (synthesised; plays in the mall) ── */
 function msJuke(t, preview) { if (!AC) { initAudio && initAudio(); } if (!AC) { toast('Sound is off'); return; } MLR.jb = { t, prev: preview, t0: AC.currentTime + 0.05, step: 0, end: preview ? AC.currentTime + 10 : 0 }; toast((preview ? 'Preview: ' : 'Now playing: ') + TRACKS[t - 1].n); }
 function msJukeStop() { MLR.jb = null; }
@@ -10265,7 +10266,7 @@ addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.ta
 }
 function msTouchFrame() { if (!SHOP.on && !$('msPic').hidden) $('msPic').hidden = true; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
   const e = $('msEmo'), h = $('msHorn'); e.hidden = busy || !CAR.foot || !!RIDE || !MLS.emo.length; h.hidden = busy || CAR.foot || CAR.plane || CAR.sjet || CAR.heli || CAR.ufo; }
-Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */
+Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msBusy, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
 Object.assign(window.__drive, { SJ, PL, PLJ, MORPH_EXTRA, sjToggle, sjMissile, sjFlares, sjBoom, sjHover, sjPadPlace, mmExtras, morphTo, morphPick, morphOpen, damage, explode, MSL, XNET, XPLAY, xFx });   // the Supersonic Jet
