@@ -1,0 +1,19 @@
+V119 mall stores (agent ag_stores). Build: python3 apply.py [base] [out]  (base default ../v118.html). Source: src/early.js, src/main.js.
+Units: 24, 8 used before (3,4,9,10,15,16,21,22) -> 16 empty; 14 stores built, units 1 and 13 (index 0, 12) still TO LET.
+ unit(index) id      name              unit(index) id      name
+  2 (1)  gadget  Gizmo Depot           12 (11) rx      Rampage Rx (pharmacy)
+  3 (2)  pawn    Lucky Pawn            14 (13) photo   Snap Shack
+  6 (5)  show    Velocity Motors       15 (14) barber  Fade & Ink
+  7 (6)  arcade  Pixel Palace          18 (17) intel   Atlas Intel
+  8 (7)  music   Wax Records           19 (18) bank    Savings Branch (loan)
+  9 (8)  food    Grill Court (+jukebox) 20 (19) pets   Paws & Claws
+ 21 (20) honk    Honk & Gloss          24 (23) emo     Move Studio
+Inserted: (1) early block before "/* the police station: a hollow building..." (after shopProps): SHOPDEF entries + shopProps wrapper -> msDecor (build-time, merged into hall mesh).
+ (2) main block before "const _sjUpdateMissiles = updateMissiles;" (after the sjet updateCamera override). Exports via Promise.resolve().then(Object.assign(window.__drive,...)) at its end.
+ (3) one shared line edited: atrium sign 'FOOD COURT  ·  COMING SOON' -> 'FOOD COURT  ·  GRILL COURT IN HALL A'.
+Wrappers (reassigned function bindings): shopProps, shopStock, drawShop, pay (receipts), damage, stepFoot, drawMap, netSend (proxy, adds ms), morphFrame (msFrame after netUpdate).
+Saves: dd-mall2 (owned cosmetics/pets/gadgets/buffs/tickets), dd-pawn (receipts), dd-bank (loan), dd-photos (last 4 JPEG cards).
+Presence: ms = [emote, emoteSeq, pet, hair, hairCol, tattoo, paint, horn, hornSeq]; worst case 28 B; whole presence with vt worst = 1116 B, 48 keys.
+Input: J (emote menu), H horn in ground cars (not sjet); pad LB+RB on foot = emotes, D-pad up in a ground car = horn; touch buttons #msEmo/#msHorn (data-touch-ctl).
+Tests (FILE required): t/smoke.js, t/stores.js 55/55, t/mp.js 11/11, t/phone.js 9/9, t/copprobe.js 5/5 (v118 and this build), t/copstuck.js 13 spots no stuck (v118 and this build), chk.sh syntax OK.
+Pre-existing (base too): at 844x390 the Iron Works category page is taller than the screen (close at y 485) - t/fitbase.js.

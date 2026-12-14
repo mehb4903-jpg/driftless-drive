@@ -4,7 +4,7 @@ const res = []; const ok = (name, cond, info) => { res.push((cond ? 'PASS ' : 'F
 const IDS = ['rx', 'show', 'intel', 'emo', 'bank', 'food', 'pawn', 'barber', 'honk', 'music', 'photo', 'gadget', 'pets', 'arcade'];
 async function at(w, id) {                                      // stand at the counter and open it
   const s = await w.ev('a', id => { const D = window.__drive, sh = D.SHOPS.find(q => q.def.id === id); return { x: sh.spot[0], z: sh.spot[1], yaw: sh.yaw }; }, id);
-  if (!(await w.ev('a', () => window.__drive.MALLI && window.__drive.P.x < -12000))) { await w.ev('a', () => { const D = window.__drive; if (!D.foot()) D.toggleFoot(); D.mallGo(true); }); await w.step(3); }
+  if (!(await w.ev('a', () => window.__drive.MALLI && window.__drive.P.x < -12000))) { await w.ev('a', () => { const D = window.__drive; if (!D.foot()) D.toggleFoot(); D.mallGo(true); }); await w.step(3); await w.page('a').waitForTimeout(2500); await w.step(5); }
   await place(w, 'a', s.x, s.z, s.yaw); await w.step(3);
   return w.ev('a', () => { const D = window.__drive, n = D.shopNear(); if (!n) return null; D.closeShop(); D.openShop(n); return { on: D.SHOP.on, vis: !document.getElementById('shop').hidden, name: document.getElementById('smN').textContent }; });
 }
