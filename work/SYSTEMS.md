@@ -948,3 +948,15 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Presence `jb` = [kind, variant, seed%1000]. Wraps hit, morphFrame, drawMap, netSend (third presence proxy). Jobs button added to `#tMenu` from JS; prompt `#jbP`, status `#jbHud`, panel `#jbPan`. `window.__jobs` for tests.
 - Merge glue (V123): jbDo stamps JB.doT; msHorn skips while a job prompt shows or within 400 ms of a job press (D-pad up); a jbFrame wrapper voids the speed bonus if the player moves >80 m in one frame mid-job (teleports).
 - Tests: jobs flow 47, reload 24, mp 9, phone 22, merged 7, horn 5; wx core 25, phone 18, draw 20, extra 7; plus all earlier suites and 4-player t1–t8. Draw calls: +1 rain, +1 bolt.
+
+## V124: street races and race betting (FUTURE phase 2)
+- Block ag_race/src/race.js (515 lines) inserted before `const _sjUpdateMissiles = updateMissiles;`; exports `window.__race`. No shared line edited.
+- Routes: Downtown Dash (1.9 km P2P, 10 cps), Eastside Loop (2 laps, 2.35 km), Harbour Run (1.65 km), Speedway Oval (2 laps, 5.6 km). +2 draw calls while racing.
+- Fees $500/$2k/$5k/$10k/$25k (racing rank 1/1/2/4/6). Solo: 3 NPC racers (spline, rubber-band), purse fee×1.6/0.9/0.4 × jbMult. Multiplayer: 20 s lobby at the start line, lock at 3 s, host/epoch like casTable (BJ-1 rule), winner gets floor(fee × acked fees × 0.9); each client credits only itself.
+- Finish checks: ordered increasing checkpoint splits, total pace ≤ stock vmax × 1.36 × 1.15, each leg ≤ that × 1.35, ground car only.
+- Betting: spectators, odds from local win history (wins+1)/(races+2) normalised ×0.9, floor ×1.05; close at 0.5 s/start; $10k cap per race; pay or refund once by bet id; unresolved after 15 min = lost. NPC bets only in one-human lobbies (voided if a second human joins).
+- Decisions: reload during a locked multiplayer race = DNF, no refund (the pot already counts the fee); host leaving mid-countdown refunds all once, mid-race a locked racer takes over; all-DNF keeps fees. `RC.auto` test autopilot ships (checks still apply).
+- Saves `dd-race` {v, ent, bets, paid[80], hist, hs, n}: money-like, device-local. Racing rep written to dd-jobs rep.racing. Presence `rc` {h: hosted races, r: my entry} in the main room.
+- Wraps netSend, drawMap, jbPanel (racing row), msHorn, jbFrame, respawn (back to last checkpoint), readInput (panel focus / grid freeze), morphFrame. Races menu button.
+- V124 merge glue: Jobs panel button row made sticky (`#jbPan>.jbRow`) so Close stays on screen at 844×390 with the racing row.
+- Tests: race solo 19, mp 22, hostleave 15, reload 16, cheat 14, odds 16, phone 48, inputs 35, plus every earlier suite.
