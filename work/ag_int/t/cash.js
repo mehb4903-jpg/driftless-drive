@@ -40,8 +40,8 @@ const FILE = process.env.OLD ? H.V126 : H.FILE, OLD = !!process.env.OLD;
     console.log('wheel', OLD ? 'v126' : 'merged', { sp, bCash, fin, right });
     ok(bCash === right && fin.cash === right && fin.ls === right, 'wheel: a spin open in tab A, paid by tab B at boot, then A\'s spin ends: paid once ($' + fin.cash + ', right $' + right + ')', fin);
     ok(A.errs.length === 0, 'wheel: no page errors', A.errs.slice(0, 3)); await ctx.close(); }
-  /* (iii) vault: two tabs of the victim answer one claim */
-  if (!OLD) { const ctx = await H.ctxNew(br); const A = await H.pageIn(ctx, { file: FILE }); await H.start(A); await H.setCash(A, 100000);
+  /* (iii) vault: two tabs of the victim answer one claim (a direct vkAnswer call with a made-up dwell; needs window.__int.vkAnswer, i.e. the glue build or a test-only export build) */
+  if (!OLD && /vkAnswer: \(r, rid, st, now\) => vkAnswer/.test(H.fs.readFileSync(FILE, 'utf8'))) { const ctx = await H.ctxNew(br); const A = await H.pageIn(ctx, { file: FILE }); await H.start(A); await H.setCash(A, 100000);
     const B = await H.pageIn(ctx, { file: FILE }); await H.start(B);
     const ans = (p, now) => p.evaluate(now => { const I = window.__int, D = window.__drive; const vid = 'rob123', rid = vid + '.1ab'; const r = { name: 'Robber', vt: { i: vid } };
       const st = { in: now - 60000, out: null, inside: true }; D.VK.cd = 0; I.vkAnswer(r, rid, st, now); return D.MONEY.v; }, now);

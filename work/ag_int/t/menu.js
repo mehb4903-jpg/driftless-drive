@@ -25,7 +25,7 @@ const H = require('./ih.js'), ok = H.ok;
     const st = await p.evaluate(() => document.querySelector('.tools.open .tmenu').scrollTop);
     ok(unreached.length === 0, tag + ': all ' + ids.length + ' menu entries reached by touch drags (' + gestures + ' drags, scrollTop ' + st + ')', unreached);
     ok(m.sh <= m.ch + 1 || st > 0, tag + ': the menu scrolls when it overflows (' + m.sh + ' > ' + m.ch + ')', [m.sh, m.ch, st]);
-    await p.screenshot({ path: H.path.join(__dirname, 'shots', 'menu-' + tag + '-bottom.png') }); console.log(tag, 'scrollTop at the bottom shot', await p.evaluate(() => document.querySelector('.tools.open .tmenu') && document.querySelector('.tools.open .tmenu').scrollTop));
+    await p.screenshot({ path: H.path.join(__dirname, 'shots', H.SHOTPRE + 'menu-' + tag + '-bottom.png') }); console.log(tag, 'scrollTop at the bottom shot', await p.evaluate(() => document.querySelector('.tools.open .tmenu') && document.querySelector('.tools.open .tmenu').scrollTop));
     for (const [id, flag] of [['bBiz', () => window.__biz.BZ.pan], ['bTruck', () => window.__truck.FT.pan]]) {
       await open(); for (let k = 0; k < 12 && !(await vis(id)); k++) await drag(box[0], box[1] + 40);
       const r = await p.evaluate(id => { const b = document.getElementById(id).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }, id); await p.touchscreen.tap(r[0], r[1]); await H.tick(p, 2); await p.waitForTimeout(200);

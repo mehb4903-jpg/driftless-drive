@@ -34,6 +34,7 @@ const wipe = p => p.evaluate(() => { for (const k of ['dd-biz', 'dd-bizc', 'dd-t
   if (window.__biz) window.__biz.BZ.mem = {}; const X = window.__truck; if (X) { X.FT.rec = null; X.FT.tm = null; X.FT.tillId = null; } try { window.__fish.FI.rec = null; } catch (e) {} try { window.__jobs.JB.rec = null; } catch (e) {} try { window.__race.RC.rec = null; } catch (e) {} });
 /* every visible prompt-like button at the prompt slot */
 const prompts = p => p.evaluate(() => ['bzP', 'ftP', 'fiP', 'jbP', 'rcP', 'ufP', 'ocAct', 'shopP', 'casP', 'atmP', 'gateP', 'safeP', 'homeP', 'moonP', 'atkP', 'venP', 'camP'].filter(id => { const e = document.getElementById(id); if (!e || e.hidden) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden'; }));
-async function shot(p, name) { await p.evaluate(() => window.__drive.draw()); await p.screenshot({ path: path.join(__dirname, 'shots', name) }); }
+const SHOTPRE = path.basename(FILE) === 'index.html' ? '' : path.basename(FILE).replace(/\.html$/, '') + '-';   /* a baseline run (m127.html) does not overwrite the glue build's shots */
+async function shot(p, name) { await p.evaluate(() => window.__drive.draw()); await p.screenshot({ path: path.join(__dirname, 'shots', SHOTPRE + name) }); }
 fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
-module.exports = { chromium, fs, path, FILE, V126, W, ok, done, VT0, HR, ROOM_INIT, ctxNew, pageIn, page, tick, start, reload, at, foot, cash, setCash, key, wipe, prompts, shot };
+module.exports = { SHOTPRE, chromium, fs, path, FILE, V126, W, ok, done, VT0, HR, ROOM_INIT, ctxNew, pageIn, page, tick, start, reload, at, foot, cash, setCash, key, wipe, prompts, shot };

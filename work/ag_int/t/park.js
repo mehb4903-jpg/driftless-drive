@@ -75,7 +75,11 @@ async function setup(p) {
     ok(s.on && s.cash === s0.cash && s.paid === s0.paid && !s.bz && !s.ft, 'D-pad up in the truck: opens the window only (no collect)', [s0, s]);
     ok((await p.evaluate(() => window.__drive.MLR.hornSeq)) === h0, 'no horn');
     await press(12); s = await st(p); ok(s.ft && !s.bz, 'D-pad up again: truck panel only', s);
+    s0 = await st(p); await press(12); await press(13); s = await st(p); ok(s.ft && !s.bz && s.paid === s0.paid && s.cash === s0.cash && s.on, 'D-pad inside the open truck panel moves its focus: no collect, no second panel', [s0, s]);
     await press(1); s = await st(p); ok(!s.ft && !s.bz, 'B closes it', s);
+    await H.key(p, 'KeyO'); await H.tick(p, 2); s0 = await st(p); await press(13); await press(12); s = await st(p);
+    ok(s.bz && !s.ft && s.on === s0.on && s.paid === s0.paid && s.cash === s0.cash, 'D-pad inside the business panel (in the truck) moves its focus: no truck panel, window unchanged', [s0, s]);
+    await press(1); s = await st(p); ok(!s.ft && !s.bz, 'B closes the business panel', s);
     await p.evaluate(() => { const D = window.__drive; D.P.vx = D.P.vz = 0; D.getOut(true); }); await H.tick(p, 4);
     await p.evaluate(([x, z]) => { const D = window.__drive; D.teleport(x + 2.6, z, Math.PI / 2); D.P.vx = D.P.vz = 0; }, [q.x, q.z]); await H.tick(p, 8);
     s0 = await st(p); pr = await H.prompts(p); await press(12); s = await st(p);
