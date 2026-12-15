@@ -1,5 +1,5 @@
 // inputs: keyboard (P camera, Space/F shoot with no jump, Esc closes; F at the newsstand, arrows + Enter in the board; F/H/J/I/B left to the game elsewhere;
-// Enter in the Jobs panel), a gamepad (D-pad down camera, A shoot, B close; D-pad up at the newsstand with no horn; D-pad + A + B in panels; A in Jobs),
+// Enter in the Jobs panel), a gamepad (hold Y camera, a tap of Y still changes the view, D-pad down still crouches; A shoot, B close; D-pad up at the newsstand with no horn; D-pad + A + B in panels; A in Jobs),
 // touch (Camera, Shoot, the card's Close, the prompt)
 const H = require('./uh.js'), ok = H.ok;
 const key = (p, code) => p.evaluate(code => { const e = new KeyboardEvent('keydown', { code, key: code.slice(-1).toLowerCase(), bubbles: true, cancelable: true }); window.dispatchEvent(e); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code.slice(-1).toLowerCase(), bubbles: true })); return e.defaultPrevented; }, code);
@@ -30,12 +30,18 @@ const st = p => p.evaluate(() => { const U = window.__ufo; return { cam: U.NW.ca
   await p.evaluate(() => { const btn = () => ({ pressed: false, value: 0 }); window.__pad = { id: 'mock', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, btn), timestamp: 0 }; navigator.getGamepads = () => [window.__pad]; });
   const set = (i, v) => p.evaluate(([i, v]) => { window.__pad.buttons[i] = { pressed: v, value: v ? 1 : 0 }; }, [i, v]);
   const press = async i => { await set(i, true); await H.tick(p, 1); await set(i, false); await H.tick(p, 2); };
-  await H.tick(p, 3); await press(13); s = await st(p); ok(s.cam, 'gamepad: D-pad down opens the viewfinder', s);
+  const toastT = () => p.evaluate(() => (document.getElementById('toast') || {}).textContent || '');
+  await H.tick(p, 3); await press(13); await H.tick(p, 2); s = await st(p); const pz = await p.evaluate(() => window.__drive.POSE.v); ok(!s.cam && pz === 1, 'gamepad: D-pad down on foot still crouches (no camera)', [s, pz]); await press(13); await H.tick(p, 3);
+  const c0 = await toastT(); await press(3); await H.tick(p, 2); const c1 = await toastT(); s = await st(p); ok(!s.cam && /camera|First person/.test(c1) && c1 !== c0, 'gamepad: a tap of Y still changes the view (on release)', [c0, c1]);
+  await press(3); await press(3); await H.tick(p, 2);   /* back round to the chase view */
+  await set(3, true); for (let i = 0; i < 20; i++) await H.tick(p, 1); s = await st(p); const c2 = await toastT(); await set(3, false); await H.tick(p, 3); const c3 = await toastT();
+  ok(s.cam && (await st(p)).cam && c3 === c2, 'gamepad: holding Y opens the viewfinder (and is no view change)', [s, c2, c3]);
   ok(/A shoot/.test(await p.evaluate(() => document.getElementById('nwVfH').textContent)), 'gamepad: the viewfinder hint says A');
   const gy = await p.evaluate(() => window.__drive.P.y); await set(0, true); await H.tick(p, 2); const gj = await p.evaluate(() => window.__drive.inp.jump); await set(0, false); await H.tick(p, 3);
   s = await st(p); ok(s.res && gj === 0 && Math.abs((await p.evaluate(() => window.__drive.P.y)) - gy) < 0.05, 'gamepad: A takes the picture (no jump)', [s, gj]);
   await press(1); s = await st(p); ok(!s.res && !s.cam, 'gamepad: B puts the card away', s);
-  await press(13); await press(1); ok(!(await st(p)).cam, 'gamepad: B closes the viewfinder');
+  await set(3, true); for (let i = 0; i < 20; i++) await H.tick(p, 1); await set(3, false); await H.tick(p, 2); ok((await st(p)).cam, 'gamepad: hold Y again'); await press(3); ok(!(await st(p)).cam, 'gamepad: Y closes the viewfinder');
+  await set(3, true); for (let i = 0; i < 20; i++) await H.tick(p, 1); await set(3, false); await H.tick(p, 2); await press(1); ok(!(await st(p)).cam, 'gamepad: B closes the viewfinder');
   await H.at(p, k.x - Math.sin(k.yaw) * 2.4, k.z - Math.cos(k.yaw) * 2.4, k.yaw); await H.tick(p, 4);
   ok(/D-pad up/.test(await p.evaluate(() => document.getElementById('ufP').textContent)), 'gamepad: the prompt says D-pad up');
   const h0 = await p.evaluate(() => window.__drive.MLR.hornSeq); await press(12); await H.tick(p, 2); s = await st(p);

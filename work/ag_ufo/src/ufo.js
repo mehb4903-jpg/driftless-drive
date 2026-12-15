@@ -7,7 +7,7 @@
    Artifacts: 4 sets x 5 pieces ($2k..$50k). 'dd-ufo' = { v, got [claim keys, this slot and the last], seen [4 piece masks, ever collected], done (mask of sets
    ever held complete), cmp [times each set was completed], sold [complete sets sold], n }. Set completion is kept for the crawler mech (window.__ufo.ufSets()).
    Photo jobs: the Coast Chronicle's board (a newsstand downtown, or the Jobs panel) has three assignments per 20 min window, seeded from the clock: crash scenes,
-   the UFO, wanted players, race finishes, rare catches. P (pad D-pad down, touch Camera) brings up the viewfinder on the game camera; Space/F/Enter (pad A,
+   the UFO, wanted players, race finishes, rare catches. P (pad: hold Y, touch Camera) brings up the viewfinder on the game camera; Space/F/Enter (pad A,
    touch Shoot) takes the photo. It is graded on framing (subject near the centre), distance and rarity. Then: turn it in for the assignment ($200..$15k x photo
    rank, once per assignment) or keep it in the HAUL (k 'photo') to sell at the night market. 'dd-news' = { v, acc (the assignment you hold), paid (last 80:
    'p:'+assignment), shot (last 60 subject keys already filed or kept: one photo per wreck, event, player or catch), pend (the photo waiting for a choice:
@@ -188,7 +188,7 @@ function nwVal(k, sc, sm) { return clamp(Math.round(NWKIND[k].b * 0.45 * (0.35 +
 function nwAcc() { const o = nwLoad(); if (o.acc && ufNow() >= o.acc.until) { o.acc = null; nwSave(); toast('Your photo assignment ran out'); } return o.acc; }
 function nwTake(a) {
   const o = nwLoad(); if (!a || !NWKIND[a.k]) return false; if (o.paid.includes('p:' + a.id)) { toast('You already filed that one'); return false; }
-  if (ufNow() >= a.until) return false; o.acc = { id: a.id, k: a.k, m: a.m, until: a.until }; nwSave(); toast('Assignment: ' + NWKIND[a.k].n + ' · P (D-pad down) brings up the camera'); return true;
+  if (ufNow() >= a.until) return false; o.acc = { id: a.id, k: a.k, m: a.m, until: a.until }; nwSave(); toast('Assignment: ' + NWKIND[a.k].n + ' · P (pad: hold Y) brings up the camera'); return true;
 }
 function nwDrop() { const o = nwLoad(); if (!o.acc) return; o.acc = null; nwSave(); toast('Assignment dropped'); }
 function ufBusy() { return _fiBusy0() || FI.st > 0 || NW.pan || NM.pan || NW.res; }
@@ -335,7 +335,7 @@ function ufPanDraw() {
         if (!p.aid) ufMk(box, 'div', 'fiI', acc ? 'Your assignment is a ' + NWKIND[acc.k].n.toLowerCase() + ': keep this one to sell at the night market.' : 'No assignment for it: keep it to sell at the night market, or take an assignment at the newsstand.'); }
       ufFocus('nwRes', NW, 0); } }
   if (NW.pan) { const o = nwLoad(), acc = nwAcc(), bd = nwBoard(now), sig = JSON.stringify([acc, bd.map(a => a.id), o.paid.slice(-6), nwRank(), Math.floor(now / 10000)]); if (sig !== NW.sig) { NW.sig = sig; const box = $('nwB'); box.textContent = '';
-      const r = nwRank(); ufMk(box, 'div', 'fiI', 'Photo rank ' + r + ' · pay ×' + jbMult(r).toFixed(2) + ' · Camera: ' + (touchMode ? 'the Camera button' : GP.pad ? 'D-pad down' : 'P') + ', then ' + (touchMode ? 'Shoot' : GP.pad ? 'A' : 'Space or F'));
+      const r = nwRank(); ufMk(box, 'div', 'fiI', 'Photo rank ' + r + ' · pay ×' + jbMult(r).toFixed(2) + ' · Camera: ' + (touchMode ? 'the Camera button' : GP.pad ? 'hold Y' : 'P') + ', then ' + (touchMode ? 'Shoot' : GP.pad ? 'A' : 'Space or F'));
       if (acc) { ufMk(box, 'div', 'fiH', 'On assignment: ' + NWKIND[acc.k].n + ' · ' + ufLeft(acc.until - now) + ' left'); const rw = ufMk(box, 'div', 'fiRow'); rw.appendChild(ufBtn('Drop it', () => nwDrop(), 'sec')); }
       ufMk(box, 'div', 'fiH', 'Assignments · new ones in ' + ufLeft(NWWIN - now % NWWIN)); const ul = ufMk(box, 'ul', 'fiL');
       for (const a of bd) { const K = NWKIND[a.k], done = o.paid.includes('p:' + a.id), li = document.createElement('li'), dot = document.createElement('i'), nm = document.createElement('span'), v = document.createElement('b');
@@ -397,17 +397,19 @@ function nwJobRow() {
 { const _jf = jbFrame; jbFrame = function (dt) { const r = _jf(dt); try { if (NW.cam || ufPanOpen()) { JB.act = null; $('jbP').hidden = true; } } catch (e) { /* jobs must run */ } return r; }; }
 { const _rf = rcFrame; rcFrame = function (dt) { const r = _rf(dt); try { if (NW.cam || ufPanOpen()) { const X = window.__race; if (X) X.RC.act = null; const b = $('rcP'); if (b) b.hidden = true; } } catch (e) { /* races must run */ } return r; }; }
 { const _fl = fiLanded; fiLanded = function (ok, why) { const r = _fl(ok, why); try { const q = FI.res; if (ok && q && q.ok && q.r >= 2 && q.id) { UF.trophy = { sk: 'f' + q.id, r: q.r, until: ufNow() + 60000 }; setTimeout(() => toast('A ' + FIRAR[q.r].toLowerCase() + ' catch! Put the rod away and take its photo (P) within a minute'), 2400); } } catch (e) { /* optional */ } return r; }; }
-/* ── input: the pad (D-pad down: camera; in the viewfinder A shoots, B closes; in our panels the D-pad moves, A picks, B closes) ── */
+/* ── input: the pad (hold Y: camera, a tap of Y still changes the view; D-pad down stays crouch/back-to-road; in the viewfinder A shoots, B closes; in our panels the D-pad moves, A picks, B closes) ── */
 { const _ri = readInput; readInput = function (dt) {
   if (!UF.ready || !started) return _ri(dt);
   const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !UF.gpPrev[i], sup = [];
     if (ufPanOpen()) { if (ed(12) || ed(14)) ufNav(-1); if (ed(13) || ed(15)) ufNav(1); if (ed(0)) ufClick(); if (ed(1)) ufClose(); sup.push(0, 1, 2, 3, 12, 13, 14, 15); }
-    else if (NW.cam) { if (ed(0)) nwShoot(); else if (ed(1) || ed(13)) nwCam(false); sup.push(0, 1, 13); }
-    else if (ed(13) && !CAR.plane && !CAR.sjet && !onMoon(P.x) && !(VCH.on && VCH.on.id === 'club')) { if (nwCam(true)) sup.push(13); }
+    else if (NW.cam) { if (ed(0)) nwShoot(); else if (ed(1) || ed(3)) nwCam(false); sup.push(0, 1); if (B(3)) UF.yHold = true; }
+    else if (UF.yT != null) { if (B(3)) { UF.yT += dt; sup.push(3); if (UF.yT >= 0.45) { UF.yT = null; UF.yHold = true; nwCam(true); } } else { UF.yT = null; nextCam(); } }   /* a tap: the base's view change, on release */
+    else if (ed(3) && !PLACE.on && !CAR.plane && !CAR.sjet && !onMoon(P.x) && !(VCH.on && VCH.on.id === 'club') && nwCamOK()) { UF.yT = 0; sup.push(3); }
     else if (ed(12) && UF.act && !ufBusy()) { ufDo(); sup.push(12); UF.padT = performance.now(); }
     else if (ed(0) && window.__jobs && window.__jobs.JB.pan) { jbPanel(false); nwPanel(true); sup.push(0); }
+    if (UF.yHold) { if (B(3)) sup.push(3); else UF.yHold = false; }   /* the hold that opened or closed the camera is not also a view change */
     UF.gpPrev = gp.buttons.map((q, i) => B(i)); for (const i of sup) if (B(i)) gpPrev[i] = true;
-  } else UF.gpPrev = [];
+  } else { UF.gpPrev = []; UF.yT = null; UF.yHold = false; }
   if (ufPanOpen()) { inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   _ri(dt);
   if (NW.cam) { inp.jump = 0; inp.hb = 0; }
@@ -478,4 +480,4 @@ addEventListener('keydown', e => {                          /* capture: our pane
 window.__ufo = { UF, NW, NM, UFSETS, UFP, UFKEEP, NWKIND, NWWIN, NMDAY, ufLoad, ufSave, ufEvent, ufAt, ufNext, ufOn, ufSaucer, ufSite, ufClaim, ufHeld, ufSets, ufStep, ufDraw, ufAbduct, ufYield, ufBusy, ufPrompt, ufDo, ufPanDraw, ufNav, ufClick, ufClose,
   nwLoad, nwSave, nwKiosk, nwBoard, nwSubjects, nwGrade, nwBest, nwPay, nwVal, nwTake, nwDrop, nwAcc, nwCam, nwShoot, nwTurnIn, nwKeep, nwDiscard, nwPanel, nwRes, nwJobRow, nwCapture,
   nmNightness, nmOpen, nmNight, nmSpots, nmSpotOf, nmPrices, nmHere, nmMult, nmSell, nmSellSet, nmSellAll, nmPanel, nmStep,
-  fiBusy: () => fiBusy(), fiYield: () => fiYield(), jbPanel: v => jbPanel(v), msHorn: () => msHorn() };
+  fiLanded: (ok, why) => fiLanded(ok, why), fiBusy: () => fiBusy(), fiYield: () => fiYield(), jbPanel: v => jbPanel(v), msHorn: () => msHorn() };
