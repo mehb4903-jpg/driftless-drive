@@ -1,0 +1,63 @@
+after 1 shot {"shots":1,"dm":[["d",40]]} {"x":1300,"y":8,"z":332,"foot":true,"hp":100,"ph":60,"dead":0}
+PASS D takes damage from C (100 -> 60)
+others see D hp [ 60, 60, 60 ]
+D {"x":1300,"y":8,"z":332,"foot":true,"hp":100,"ph":0,"dead":9.933333333333334}
+PASS D is down
+others see D hp [ 0, 0, 0 ]
+PASS A, B, C all see D at 0 health
+PASS a downed player is not a target
+D after respawn {"x":-0.4,"y":8.1,"z":-501.7,"foot":true,"hp":100,"ph":100,"dead":0}
+PASS D respawned
+others see D [{"hp":100,"x":-0.4,"z":-501.7,"c":"foot","vis":false},{"hp":100,"x":-0.4,"z":-501.7,"c":"foot","vis":false},{"hp":100,"x":-0.4,"z":-501.7,"c":"foot","vis":false}] D at {
+  x: -0.4,
+  y: 8.1,
+  z: -501.7,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+}
+PASS others see D back with health at the respawn spot
+D after respawn shot {
+  x: 1300,
+  y: 8,
+  z: 332,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1300,
+  y: 8,
+  z: 332,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 60,
+  dead: 0
+}
+PASS shots after the respawn still hurt
+B car {
+  x: 1310,
+  y: 8,
+  z: 344,
+  foot: undefined,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1308,
+  y: 8,
+  z: 344,
+  foot: true,
+  car: undefined,
+  hp: 0,
+  ph: 30,
+  dead: 0
+}
+PASS C damages B's car
+PASS no page errors
+ALL PASS (9)

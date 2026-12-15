@@ -1,0 +1,48 @@
+houses [ 'hN1', 'hN2', 'hS1', 'hS2' ]
+B safe {
+  x: -134.95000000000002,
+  y: 37.971451618693116,
+  z: -2854.1,
+  f: 1,
+  key: 'hN1'
+} D safe {
+  x: 145.04999999999998,
+  y: 21.42925058695159,
+  z: -2705.1,
+  f: 1,
+  key: 'hN2'
+}
+C {"id":"wamz63d7og","cash":5000,"game":false,"claim":null,"act":"crack","cd":false,"alert":false,"hud":"","ui":false,"spots":["hN1"],"hit":0,"stay":3}
+PASS C gets the crack prompt at B's safe
+A sees B's safe defenses { tur: true, dog: true, fl: false, rot: -1.7975951748485766 }
+PASS watcher A sees the turret and dog at B's safe
+PASS B is alerted: Break-in at your safe · PC
+cash [ 5000, 70000, 33000, 100000 ] C hp {
+  x: -135,
+  y: 37.9,
+  z: -2852.9,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 58,
+  dead: 0
+}
+PASS B -30%, C +28%, A and D unchanged
+A cracking true D {"id":"agiv0jdakk","cash":100000,"game":false,"claim":null,"act":"watch","cd":false,"alert":true,"hud":"Break-in at your safe · PA","ui":false,"spots":["hN1","hN2"],"hit":1,"stay":3}
+PASS A is cracking D's safe; D is alerted and its turret/dog are biting A
+turret yaw D, C before/after 1 s [ -1.598, -1.598 ] [ -0.998, -0.998 ]
+PASS after A left the turret goes back to idle sweeping (D and watcher C)
+D 32 s after A left {"id":"agiv0jdakk","cash":100000,"game":false,"claim":null,"act":null,"cd":false,"alert":false,"hud":"","ui":false,"spots":["hN1","hN2"],"hit":1,"stay":3}
+PASS D: alert clears, cash intact after the robber left mid-crack
+FAIL D's turret/dog bite record for A is cleared (VK.hit size 1) 
+PASS C gets the crack prompt at D's safe
+PASS C is cracking
+PASS C's claim is posted
+C right after D left {"id":"wamz63d7og","cash":33000,"game":false,"claim":{"t":1767272455799.8638,"v":"agiv0jdakk"},"act":null,"cd":false,"alert":false,"hud":"Waiting for PD's safe…","ui":false,"spots":["hN1","hN2"],"hit":0,"stay":3}
+PASS C waits for the answer
+PASS still waiting at 40 s
+C at 48 s {"id":"wamz63d7og","cash":33000,"game":false,"claim":null,"act":null,"cd":false,"alert":false,"hud":"","ui":false,"spots":["hN1"],"hit":0,"stay":3} pend null
+PASS C's claim clears after 45 s, nothing paid, nothing pending
+presence max: [740,1007]
+PASS no page errors
+1 FAIL, 14 PASS

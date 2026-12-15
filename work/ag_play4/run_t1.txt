@@ -1,0 +1,20 @@
+loaded 16.242 s
+a at [ 1.8, -486.065470104535 ]
+k 4 {"a":{"x":1189.6,"y":8.2,"z":210.9,"hp":100,"ph":100,"dead":0},"b":{"x":1189.2,"y":8.2,"z":215,"hp":170,"ph":100,"dead":0},"c":{"x":1303.9,"y":8,"z":283.1,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":283.1,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 9 {"a":{"x":1188.3,"y":8.2,"z":193.6,"hp":100,"ph":100,"dead":0},"b":{"x":1188.3,"y":8.2,"z":200.8,"hp":170,"ph":100,"dead":0},"c":{"x":1303.9,"y":8,"z":211.6,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":211.6,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 14 {"a":{"x":1265.4,"y":8,"z":186.1,"hp":100,"ph":100,"dead":0},"b":{"x":1220.2,"y":8,"z":82.1,"hp":170,"ph":100,"dead":0},"c":{"x":1303.9,"y":8,"z":140,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":140,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 19 {"a":{"x":1333.4,"y":8,"z":334.1,"hp":100,"ph":100,"dead":0},"b":{"x":1189.4,"y":8.2,"z":60.6,"hp":170,"ph":100,"dead":0},"c":{"x":1303.9,"y":8,"z":68.5,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":68.5,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 24 {"a":{"x":1391.2,"y":8,"z":169.9,"hp":100,"ph":100,"dead":0},"b":{"x":1190,"y":8.2,"z":60.1,"hp":170,"ph":100,"dead":0},"c":{"x":1300.6,"y":8,"z":1,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":-3,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 29 {"a":{"x":1329,"y":8,"z":209.2,"hp":100,"ph":100,"dead":0},"b":{"x":1190.5,"y":8.1,"z":59.4,"hp":170,"ph":100,"dead":0},"c":{"x":1296,"y":8,"z":-66.5,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":-74.3,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 34 {"a":{"x":1394.5,"y":8,"z":198.7,"hp":100,"ph":100,"dead":0},"b":{"x":1190.7,"y":8.1,"z":58.7,"hp":170,"ph":100,"dead":0},"c":{"x":1296,"y":8,"z":-138,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":-145.8,"foot":true,"hp":100,"ph":100,"dead":0}}
+k 39 {"a":{"x":1338.8,"y":8,"z":176.3,"hp":100,"ph":100,"dead":0},"b":{"x":1190.8,"y":8.1,"z":58.4,"hp":170,"ph":100,"dead":0},"c":{"x":1296,"y":8,"z":-209.6,"foot":true,"hp":100,"ph":100,"dead":0},"d":{"x":1295.9,"y":8,"z":-217.3,"foot":true,"hp":100,"ph":100,"dead":0}}
+PASS every page sees exactly 3 others
+PASS names correct
+PASS positions within 6 m (max 0.72)
+presence [{"max":776,"now":757,"keys":47},{"max":778,"now":762,"keys":47},{"max":739,"now":675,"keys":47},{"max":739,"now":675,"keys":47}]
+PASS presence under 4 KiB and 64 keys
+drawcalls {"vis":[true,true,true],"with3":{"calls":172,"tris":350077,"geos":299,"tex":15,"progs":24},"without":{"calls":135,"tris":346147,"geos":299,"tex":15,"progs":24}}
+PASS draw calls added by 3 remote players: 37
+headless swiftshader draw rate (frames/s, flushed with readPixels): {"with3":7.3,"without":7.57} (not representative of a GPU; only the ratio means anything)
+PASS no page errors
+ALL PASS (6)

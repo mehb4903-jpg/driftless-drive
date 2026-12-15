@@ -1,0 +1,99 @@
+link {"a":{"ctl":{"id":"b","ok":true},"vic":null,"mo":null,"sh":0,"lock":false,"hud":true,"imm":false},"b":{"ctl":null,"vic":"a","mo":null,"sh":0,"lock":true,"hud":false,"imm":false},"c":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":null,"imm":false},"d":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":null,"imm":false}}
+PASS A controls B, B sees the lockout
+A {
+  x: 1300,
+  y: 8,
+  z: 354,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1300,
+  y: 8,
+  z: 354,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} B {
+  x: 1300,
+  y: 8,
+  z: 344,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1299.4,
+  y: 8,
+  z: 333.6,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+}
+PASS B walks under A's input (10.4 m)
+PASS A's own body stands still
+PASS C sees B moved and A in place
+PASS D sees B moved and A in place
+PASS C cannot take B while A has B; C's attempt clears {"c":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"b":{"ctl":null,"vic":"a","mo":null,"sh":0,"lock":true,"hud":false,"imm":false}}
+B freed after 10 frames after A let go
+release {"a":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"b":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":true},"c":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"d":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":null,"imm":false}}
+PASS release: link ends on both, B immune
+two {"a":{"ctl":{"id":"b","ok":true},"vic":null,"mo":null,"sh":0,"lock":false,"hud":true,"imm":false},"b":{"ctl":null,"vic":"a","mo":null,"sh":0,"lock":true,"hud":false,"imm":false},"c":{"ctl":{"id":"d","ok":true},"vic":null,"mo":null,"sh":0,"lock":false,"hud":true,"imm":false},"d":{"ctl":null,"vic":"c","mo":null,"sh":0,"lock":true,"hud":false,"imm":false}}
+PASS two links at once
+b {
+  x: 1300,
+  y: 8,
+  z: 344,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1299.6,
+  y: 8,
+  z: 336.9,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} d {
+  x: 1308,
+  y: 8,
+  z: 340,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+} {
+  x: 1302.7,
+  y: 8,
+  z: 335.3,
+  foot: true,
+  car: undefined,
+  hp: 100,
+  ph: 100,
+  dead: 0
+}
+PASS both victims move
+PASS idle links still held at ~14 s ["a","c"]
+timeout {"a":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"b":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":true},"c":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"d":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":true}}
+PASS both links run out cleanly
+mo {"a":{"ctl":null,"vic":null,"mo":1,"sh":0,"lock":false,"hud":true,"imm":false},"b":{"ctl":null,"vic":null,"mo":null,"sh":1,"lock":false,"hud":false,"imm":true},"c":{"ctl":null,"vic":null,"mo":null,"sh":1,"lock":false,"hud":false,"imm":false},"d":{"ctl":null,"vic":null,"mo":null,"sh":1,"lock":false,"hud":false,"imm":true}}
+PASS A becomes a person; B, C, D see A's trance body
+PASS A's name tag is hidden for all watchers
+PASS trance bodies gone for all {"a":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"b":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":true},"c":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":false},"d":{"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"imm":true}}
+PASS A's tag back
+presence max per page: [921,724,797,724]
+PASS presence under 4 KiB during mind links
+PASS no page errors
+ALL PASS (17)

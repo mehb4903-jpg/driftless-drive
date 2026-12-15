@@ -1,0 +1,19 @@
+PASS A has B
+B freed 2 frames after A left {"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"x":1299.9,"z":343}
+PASS B is freed within 2.5 s of A leaving (2 frames)
+PASS C has D
+C after D left 2 {"ctl":null,"vic":null,"mo":null,"sh":0,"lock":false,"hud":false,"x":1308,"z":350}
+PASS C's link ends when D leaves
+PASS C's camera is back on C
+PASS E has F
+F after E froze (sec, vic, x, z): [[1,"e",1330.4,360],[2,"e",1330.7,365.4],[3,"e",1331,370.8],[4,"e",1331.4,376.2],[5,"e",1331.7,381.6],[6,"e",1332,387],[7,"e",1332.4,392.4],[8,"e",1332.7,397.8],[9,"e",1333,403.2],[10,"e",1333.4,408.6],[11,"e",1333.7,413.9],[12,"e",1334,419.3],[13,"e",1334.4,424.7],[14,"e",1334.7,430.1],[15,"e",1335,435.5],[16,"e",1335.4,440.9],[17,"e",1335.7,446.3],[18,"e",1336,451.7],[19,"e",1336.4,457.1],[20,null,1336.5,459.8]]
+FAIL F is freed within ~3 s of E's tab freezing (freed after 20 s; walked 105 m on the frozen input) 
+PASS B sees C's trance body
+PASS B drops it when C leaves
+PASS no trance body left in B's scene
+PASS F has B {"ctl":{"id":"b","ok":true},"vic":null,"mo":null,"sh":0,"lock":false,"hud":true,"x":1300,"z":354}
+F after B froze (sec, ctl, hud): [[1,true,true],[2,true,true],[3,true,true],[4,true,true],[5,true,true],[6,true,true],[7,true,true],[8,true,true],[9,true,true],[10,true,true],[11,true,true],[12,true,true],[13,true,true],[14,true,true],[15,true,true],[16,true,true],[17,true,true],[18,true,true],[19,true,true],[20,true,true],[21,true,true],[22,false,false]]
+FAIL F's link ends within ~3 s of the victim's tab freezing (ended after 22 s) 
+presence max (main, casino) per page: [[786,0]]
+PASS no page errors
+2 FAIL, 11 PASS

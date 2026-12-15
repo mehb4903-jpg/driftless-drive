@@ -1,0 +1,25 @@
+PASS all four inside the mall true,true,true,true
+[[["b",true,-24026,34],["c",true,-24020,40],["d",true,-24020,34]],[["a",true,-24026,40],["c",true,-24020,40],["d",true,-24020,34]],[["a",true,-24026,40],["b",true,-24026,34],["d",true,-24020,34]],[["a",true,-24026,40],["b",true,-24026,34],["c",true,-24020,40]]]
+PASS each sees the other three in the mall
+emotes/pets seen [[["b",2,[2,true]],["c",3,[3,true]],["d",4,[4,true]]],[["a",1,[1,true]],["c",3,[3,true]],["d",4,[4,true]]],[["a",1,[1,true]],["b",2,[2,true]],["d",4,[4,true]]],[["a",1,[1,true]],["b",2,[2,true]],["c",3,[3,true]]]]
+PASS each sees the others' emotes
+PASS each sees the others' pets
+PASS four pets per page 4,4,4,4
+horn seq [{"b":0,"c":0,"d":0},{"a":0,"c":0,"d":0},{"a":0,"b":0,"d":0},{"a":0,"b":0,"c":0}] [{"b":0,"c":1,"d":0},{"a":1,"c":1,"d":0},{"a":1,"b":0,"d":0},{"a":1,"b":0,"c":1}]
+PASS horns heard by the others (seq +1), no phantom horns
+visible pets while all in cars [[],[],[],[]]
+PASS no pets shown while everyone is driving
+PASS all four joined the casino room true,true,true,true
+spin true {"sid":"nz79fagwry","seg":0,"st":1767272412833.302} [{"remote":true,"seg":0,"who":"PA"},{"remote":true,"seg":0,"who":"PA"},{"remote":true,"seg":0,"who":"PA"}]
+PASS B, C, D see A's spin, same segment, named
+after [{"anim":false,"seg":0,"saw":0,"cash":455000},{"anim":false,"seg":0,"saw":1,"cash":500000},{"anim":false,"seg":0,"saw":1,"cash":500000},{"anim":false,"seg":0,"saw":1,"cash":500000}]
+PASS every wheel ends on A's segment
+PASS only A's cash moved
+two spins: B seg 7 C seg 15 A/D watched [{"seg":15,"who":"PC"},{"seg":15,"who":"PC"}] [[[15,15]],[[0,0],[15,15]]]
+FAIL watchers see both simultaneous spins: A should log 2 (B, C), D 3 (A, B, C) [[[15,15]],[[0,0],[15,15]]]
+B/C own result [{"pay":[7],"seg":7},{"pay":[15],"seg":15}]
+PASS B and C are each paid on their own segment and their own wheels show it
+presence max (main, casino): [[765,70],[743,70],[765,71],[765,46]]
+PASS presence sizes under 4 KiB
+PASS no page errors
+1 FAIL, 14 PASS

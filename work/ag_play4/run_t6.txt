@@ -1,0 +1,18 @@
+PASS B, C, D see A as the jet sjet,sjet,sjet
+lock { t: 1.8666666666666691, id: 'b' }
+PASS A locks on to B
+PASS only B gets the lock warning 1,0,0
+PASS B, C, D all see the missile 1,1,1
+hp before [{"x":1300,"y":8,"z":184,"hp":100,"ph":100,"dead":0},{"x":1304,"y":8,"z":184,"foot":true,"hp":100,"ph":100,"dead":0},{"x":1300,"y":8,"z":114,"foot":true,"hp":100,"ph":100,"dead":0}] after [{"x":1300,"y":8,"z":184,"hp":9,"ph":100,"dead":0},{"x":1304,"y":8,"z":184,"foot":true,"hp":100,"ph":56,"dead":0},{"x":1300,"y":8,"z":114,"foot":true,"hp":100,"ph":100,"dead":0}] booms [ 1, 1, 1 ] A hits 1
+PASS B is hit
+PASS C (4 m from B, on foot) takes blast damage
+PASS D (70 m away) is unhurt
+PASS all watchers see the explosion 1,1,1
+PASS B, C, D get the sonic boom 1,1,1
+flares [ 1, 1, 1 ]
+PASS B, C, D see the flares 1,1,1
+bursts [ 2, 2, 2 ]
+PASS D sees the cannon
+fx rejected [ 0, 0, 0, 0 ]
+PASS no page errors
+ALL PASS (12)
