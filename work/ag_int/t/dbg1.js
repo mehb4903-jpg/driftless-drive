@@ -1,0 +1,11 @@
+const H = require('./ih.js');
+(async () => { const br = await H.chromium.launch(); const p = await H.page(br, {}); await H.start(p);
+  await H.wipe(p); await H.setCash(p, 500000); await p.evaluate(() => window.__biz.bzBuy('lot_mall')); await p.evaluate(() => window.__truck.ftBuy()); await p.waitForFunction(() => window.__truck.FTL.held);
+  await p.evaluate(() => window.__truck.ftRestock(0)); await p.evaluate(() => { window.__truck.ftDriveIt(); }); await H.tick(p, 3);
+  const q = await p.evaluate(() => window.__biz.bzPos(window.__biz.BZ.defs.get('lot_mall')));
+  await p.evaluate(() => { window.__vt += 3600000; }); await H.at(p, q.x, q.z, 0); await H.tick(p, 8);
+  await p.evaluate(() => window.__truck.ftServe(true)); await H.tick(p, 30);
+  await p.evaluate(() => { const D = window.__drive; D.P.vx = D.P.vz = 0; D.getOut(true); }); await H.tick(p, 4);
+  await p.evaluate(([x, z]) => { const D = window.__drive; D.teleport(x + 2.6, z, Math.PI / 2); D.P.vx = D.P.vz = 0; }, [q.x, q.z]); await H.tick(p, 8);
+  console.log(await p.evaluate(([x, z]) => { const D = window.__drive, B = window.__biz; return { P: [D.P.x, D.P.y, D.P.z], d: Math.hypot(D.P.x - x, D.P.z - z), here: B.bzHere('lot_mall'), busy: B.bzBusy(), y: B.bzYield(), ts: window.__int.glTruckSpot(), bw: window.__int.glBizWants(), act: B.BZ.act }; }, [q.x, q.z]));
+  await br.close(); })();
