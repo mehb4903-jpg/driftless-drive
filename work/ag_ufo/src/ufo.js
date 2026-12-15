@@ -12,7 +12,7 @@
    rank, once per assignment) or keep it in the HAUL (k 'photo') to sell at the night market. 'dd-news' = { v, acc (the assignment you hold), paid (last 80:
    'p:'+assignment), shot (last 60 subject keys already filed or kept: one photo per wreck, event, player or catch), pend (the photo waiting for a choice:
    metadata only), n }. The image itself goes only to 'dd-photos' (the album, last 4). Pay: the key and the cleared pend are saved, then rep, then addCash.
-   Night market: open after dark (from tod), at a spot by the docks or under a highway bridge picked per night (floor(NET.now() / 540000), one game day),
+   Night market: open after dark (from tod), at a spot by the docks (four, two per harbour: the highway bridges only cross wet river valleys) picked per night (floor(NET.now() / 540000), one game day),
    with four buyers paying 1.2..2x for fish, salvage, artifacts and photos, the same prices for everyone. Sales go through haulSellAt(id, mult, 'night'), once
    per item; a complete artifact set sold together gets x1.5 on top (folded into the mult, so it is still one payout per item).
    Presence: none. Draw calls: UFO event +3 (saucer, beam, one InstancedMesh), market +3 (stalls, lights, sign). Tests: window.__ufo. */
@@ -58,15 +58,16 @@ function ufSite(seed) {                                    // a spot on the high
     if (R() < 0.55) { const z = (R() * 2 - 1) * 2500, x = roadX(z) + (R() - 0.5) * 8;
       if (inCity(x, z, 90) || bridgeAt(z) > 0.02 || terrainH(x, z, 5) < 1.5 || nmSpots().some(s => Math.hypot(s.x - x, s.z - z) < 450)) continue; return { x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, nm: 'the highway' }; }
     const bi = 3 + Math.floor(R() * 15), bj = 3 + Math.floor(R() * 15); if (bi === 10) continue;
-    return { x: -CITY.E + bi * CITY.P, z: -CITY.E + bj * CITY.P, nm: 'downtown' };
+    return { x: -CITY.E + bi * CITY.P, z: -CITY.E + bj * CITY.P, nm: 'downtown', city: 1 };
   }
-  return { x: -CITY.E + 6 * CITY.P, z: -CITY.E + 6 * CITY.P, nm: 'downtown' };
+  return { x: -CITY.E + 6 * CITY.P, z: -CITY.E + 6 * CITY.P, nm: 'downtown', city: 1 };
 }
 function ufEvent(k) {                                      // slot k -> { k, a, b (ms), x, z, nm, drops [{ i, s, p, x, z, t, v }], peds }
   let e = UF.cache.get(k); if (e) return e;
   const R = fiRng(fiHash(k, 5150)), a = k * UFP + Math.floor(R() * UFJ), dur = 120000 + Math.floor(R() * 60000), s = ufSite(fiHash(k, 5151)), n = 4 + (R() < 0.5 ? 1 : 0), drops = [];
-  for (let i = 0; i < n; i++) { const si = fiPick(UFSW, R()), pi = fiPick(UFPW, R()), an = R() * TAU, rd = 6 + R() * 20, S = UFSETS[si], v = Math.round(Math.min(50000, S.b * UFPM[pi] * (1 + 0.15 * R())) / 10) * 10;
-    drops.push({ i, s: si, p: pi, x: Math.round((s.x + Math.cos(an) * rd) * 10) / 10, z: Math.round((s.z + Math.sin(an) * rd) * 10) / 10, t: a + 15000 + Math.round(i * (dur - 35000) / n), v }); }
+  for (let i = 0; i < n; i++) { const si = fiPick(UFSW, R()), pi = fiPick(UFPW, R()), an = R() * TAU, rd = 6 + R() * 20, S = UFSETS[si], v = Math.round(Math.min(50000, S.b * UFPM[pi] * (1 + 0.15 * R())) / 10) * 10, lat = (R() - 0.5) * 9;
+    const arm = Math.floor(an / TAU * 4) % 4, ax = [1, 0, -1, 0][arm], az = [0, 1, 0, -1][arm], x = s.city ? s.x + ax * rd - az * lat : s.x + Math.cos(an) * rd, z = s.city ? s.z + az * rd + ax * lat : s.z + Math.sin(an) * rd;   /* downtown: along the four streets */
+    drops.push({ i, s: si, p: pi, x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, t: a + 15000 + Math.round(i * (dur - 35000) / n), v }); }
   const peds = [0, 1].map(i => ({ t: a + 22000 + i * 45000 + Math.floor(R() * 8000), ox: (R() - 0.5) * 8, oz: (R() - 0.5) * 8, c: Math.floor(R() * 6) }));
   e = { k, a, b: a + dur, x: s.x, z: s.z, nm: s.nm, drops, peds }; if (UF.cache.size > 12) UF.cache.clear(); UF.cache.set(k, e); return e;
 }
@@ -112,7 +113,7 @@ function ufMeshes() {
   if (UF.box) return;
   const b = new GB(), hull = C('#9aa3ab'), dk = C('#3a4048'), rim = C('#cfd6dc'), dome = C('#5fd8e8'), glow = C('#bfffe9');
   prism(b, 0, 0, -1.6, 0, 3, 12, 28, dk); prism(b, 0, 0, 0, 1.0, 12, 12.4, 28, rim); prism(b, 0, 0, 1.0, 2.6, 12.4, 6, 28, hull); prism(b, 0, 0, 2.6, 4.6, 5.2, 4.2, 20, dome); prism(b, 0, 0, 4.6, 5.8, 4.2, 1.4, 20, dome);
-  prism(b, 0, 0, -2.2, -1.6, 2.4, 3, 16, glow);
+  prism(b, 0, 0, -2.2, -1.6, 2.4, 3, 16, glow); prism(b, 0, 0, -2.3, -2.2, 0.01, 2.4, 16, glow);
   const m = new T.Mesh(b.geo(), carMat); m.castShadow = m.receiveShadow = false; m.visible = false; m.frustumCulled = false; scene.add(m); UF.saucer = m;
   const bm = new T.Mesh(new T.CylinderGeometry(2.4, 14, 1, 28, 1, true).translate(0, -0.5, 0), new T.MeshBasicMaterial({ color: 0x9dffcf, transparent: true, opacity: 0.2, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide }));
   bm.visible = false; bm.renderOrder = 3; bm.frustumCulled = false; bm.castShadow = false; scene.add(bm); UF.beam = bm;
@@ -150,10 +151,10 @@ function ufStep(dt) {
 function nwKiosk() { if (!NW.kiosk) { const c = jbCurb(11, 9, 2, 0.72); NW.kiosk = { x: c.x - Math.sin(c.yaw) * 1.4, z: c.z - Math.cos(c.yaw) * 1.4, yaw: c.yaw, rx: c.rx, rz: c.rz, y: groundAt(c.x, c.z, CITY.y + 4) }; } return NW.kiosk; }
 /* ── photo jobs: the board, subjects, grading, the camera ── */
 function nwBoard(ms) {                                     // the three assignments of the 20 min window at ms (the same for everyone)
-  const w = Math.floor(ms / NWWIN), R = fiRng(fiHash(w, 8080)), ks = [], want = [];
-  for (const j of [Math.floor(w * NWWIN / UFP), Math.floor(((w + 1) * NWWIN) / UFP)]) { const e = ufEvent(j); if (e.a < (w + 2) * NWWIN && e.b > w * NWWIN) want.push('ufo'); }
-  if (want.length) ks.push('ufo');
-  for (let t = 0; ks.length < 3 && t < 30; t++) { const k = NWKS[fiPick(NWKS.map(q => NWKIND[q].w), R())]; if (!ks.includes(k)) ks.push(k); }
+  const w = Math.floor(ms / NWWIN), R = fiRng(fiHash(w, 8080)), ks = [], a0 = w * NWWIN, a1 = (w + 2) * NWWIN;   /* a UFO assignment only when an event falls inside its time */
+  let ufo = false; for (let j = Math.floor(a0 / UFP); j <= Math.floor(a1 / UFP); j++) { const e = ufEvent(j); if (e.a < a1 - 60000 && e.b > a0) ufo = true; }
+  if (ufo) ks.push('ufo'); const pool = NWKS.filter(k => k !== 'ufo');
+  for (let t = 0; ks.length < 3 && t < 30; t++) { const k = pool[fiPick(pool.map(q => NWKIND[q].w), R())]; if (!ks.includes(k)) ks.push(k); }
   return ks.map((k, i) => ({ id: 'a' + w + '-' + i, k, m: Math.round((0.85 + 0.3 * R()) * 100) / 100, until: (w + 2) * NWWIN }));
 }
 function nwSubjects() {                                    // [{ k, sk, x, y, z, m }] what is newsworthy right now
@@ -234,11 +235,10 @@ const nmOpen = () => nmNightness() >= 0.5;
 const nmNight = ms => Math.floor(ms / NMDAY);
 function nmSpots() {                                       // by the docks at both harbours, and under highway bridges on dry ground: static world functions only
   if (NM.spots) return NM.spots; const out = [];
-  for (const [id, nm] of [['harbourN', 'North Harbour docks'], ['harbourS', 'South Harbour docks']]) { const p = POI.find(q => q.id === id); if (!p) continue; const s = Math.sign(p.z) || 1;
-    for (const [dx, dz] of [[32, -22], [30, -30], [38, -16], [26, -36], [44, -26], [-30, 34], [36, 30]]) { const x = p.x + dx, z = p.z + s * dz, t = terrainH(x, z, 5);
-      if (t > 0.6 && t < p.h + 4 && Math.abs(terrainH(x + 8, z, 5) - t) < 1.6 && Math.abs(terrainH(x, z + 8, 5) - t) < 1.6 && Math.abs(terrainH(x - 8, z, 5) - t) < 1.6 && Math.abs(terrainH(x, z - 8, 5) - t) < 1.6) { out.push({ x, z, nm, yaw: s > 0 ? 0 : Math.PI }); break; } } }
-  let run = [], nb = 0; const flush = () => { if (run.length >= 4 && nb < 2) { const z = run[Math.floor(run.length / 2)], x = roadX(z); out.push({ x, z, nm: 'under the highway bridge', yaw: Math.atan2(1, 0) }); nb++; } run = []; };
-  for (let z = -3000; z <= 3000; z += 8) { const x = roadX(z), t = terrainH(x, z, 5); if (bridgeAt(z) > 0.95 && t > 0.8 && roadY(z) - t > 7.5 && Math.abs(terrainH(x + 9, z, 5) - t) < 2 && Math.abs(terrainH(x - 9, z, 5) - t) < 2) run.push(z); else flush(); } flush();
+  for (const [id, nm] of [['harbourN', 'North Harbour'], ['harbourS', 'South Harbour']]) { const p = POI.find(q => q.id === id); if (!p) continue; const s = Math.sign(p.z) || 1; let c = 0;
+    for (const [dx, dz, w] of [[32, -22, 'east docks'], [30, -30, 'east docks'], [-30, -40, 'container yard'], [44, -40, 'east docks'], [-46, -30, 'container yard'], [-40, -52, 'container yard']]) { const x = p.x + dx, z = p.z + s * dz, t = terrainH(x, z, 5);
+      if (c >= 2 || out.some(q => Math.hypot(q.x - x, q.z - z) < 30)) continue;
+      if (t > 0.6 && t < p.h + 4 && [[9, 0], [-9, 0], [0, 9], [0, -9]].every(d => Math.abs(terrainH(x + d[0], z + d[1], 5) - t) < 1.6)) { out.push({ x, z, nm: nm + ' ' + w, yaw: Math.atan2(p.z - z, p.x - x) }); c++; } } }   /* the entrance faces the harbour */
   NM.spots = out; return out;
 }
 function nmSpotOf(nid) { const L = nmSpots(); return L.length ? L[fiHash(nid, 6061) % L.length] : null; }
@@ -265,13 +265,13 @@ function nmBuild(sp) {
   for (let i = 0; i < lamps.length; i++) { const a = lamps[i], q = lamps[(i + 1) % lamps.length]; if (i % 2 === 0 && i + 1 < lamps.length) continue;
     for (let j = 0; j <= 6; j++) { const f = j / 6, x = a[0] + (q[0] - a[0]) * f, z = a[2] + (q[2] - a[2]) * f, y = a[1] + (q[1] - a[1]) * f - 0.9 * Math.sin(f * Math.PI); gl.box(x - 0.09, x + 0.09, y - 0.09, y + 0.09, z - 0.09, z + 0.09, warm[(i + j) % warm.length]); } }
   for (const a of lamps) gl.box(a[0] - 0.14, a[0] + 0.14, a[1] - 0.2, a[1] + 0.1, a[2] - 0.14, a[2] + 0.14, warm[0]);
-  const ex = cx + Math.cos(sp.yaw - Math.PI / 2) * 10.5, ez = cz + Math.sin(sp.yaw - Math.PI / 2) * 10.5, ey = nmGround(ex, ez), ux = -Math.sin(sp.yaw - Math.PI / 2), uz = Math.cos(sp.yaw - Math.PI / 2);
+  const ex = cx + Math.cos(sp.yaw) * 10.5, ez = cz + Math.sin(sp.yaw) * 10.5, ey = nmGround(ex, ez), ux = -Math.sin(sp.yaw), uz = Math.cos(sp.yaw);
   for (const g of [-1, 1]) b.obox(ex + ux * g * 2.9, ey, ey + 4.2, ez + uz * g * 2.9, ux, uz, 0.1, 0.1, dk);
   const m = new T.Mesh(b.geo(), propMat); m.castShadow = false; m.receiveShadow = true; scene.add(m); NM.mesh = m;
   const g2 = new T.Mesh(gl.geo(), new T.MeshBasicMaterial({ vertexColors: true })); g2.castShadow = g2.receiveShadow = false; scene.add(g2); NM.glow = g2;
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g = cv.getContext('2d'); g.fillStyle = '#1b0f2a'; g.fillRect(0, 0, 512, 96); g.strokeStyle = '#ff6ad5'; g.lineWidth = 6; g.strokeRect(5, 5, 502, 86);
   g.fillStyle = '#ffd27a'; g.font = '700 58px "Barlow Condensed","Arial Narrow",Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NIGHT MARKET', 256, 50, 480);
-  const sg = new T.Mesh(new T.PlaneGeometry(5.6, 1.05), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), side: T.DoubleSide })); sg.position.set(ex, ey + 3.7, ez); sg.rotation.y = -(sp.yaw - Math.PI / 2) + Math.PI / 2; sg.castShadow = false; scene.add(sg); NM.sign = sg;
+  const sg = new T.Mesh(new T.PlaneGeometry(5.6, 1.05), new T.MeshBasicMaterial({ map: new T.CanvasTexture(cv), side: T.DoubleSide })); sg.position.set(ex, ey + 3.7, ez); sg.rotation.y = Math.PI / 2 - sp.yaw; sg.castShadow = false; scene.add(sg); NM.sign = sg;
 }
 function nmStep() {
   const nid = nmNight(ufNow()), sp = nmSpotOf(nid), key = sp ? nid + ':' + sp.x + ':' + sp.z : '';
@@ -403,7 +403,7 @@ function nwJobRow() {
     if (ufPanOpen()) { if (ed(12) || ed(14)) ufNav(-1); if (ed(13) || ed(15)) ufNav(1); if (ed(0)) ufClick(); if (ed(1)) ufClose(); sup.push(0, 1, 2, 3, 12, 13, 14, 15); }
     else if (NW.cam) { if (ed(0)) nwShoot(); else if (ed(1) || ed(13)) nwCam(false); sup.push(0, 1, 13); }
     else if (ed(13) && !CAR.plane && !CAR.sjet && !onMoon(P.x) && !(VCH.on && VCH.on.id === 'club')) { if (nwCam(true)) sup.push(13); }
-    else if (ed(12) && UF.act && !ufBusy()) { ufDo(); sup.push(12); UF.padT = performance.now(); setTimeout(() => { if (auto && CAR.foot === false) setAuto(false); }, 0); }
+    else if (ed(12) && UF.act && !ufBusy()) { ufDo(); sup.push(12); UF.padT = performance.now(); }
     else if (ed(0) && window.__jobs && window.__jobs.JB.pan) { jbPanel(false); nwPanel(true); sup.push(0); }
     UF.gpPrev = gp.buttons.map((q, i) => B(i)); for (const i of sup) if (B(i)) gpPrev[i] = true;
   } else UF.gpPrev = [];
@@ -415,9 +415,9 @@ function nwJobRow() {
 /* ── the per-frame step ── */
 function ufFrame(dt) {
   UF.age += dt; if (!started) { $('ufP').hidden = true; $('nwCamB').hidden = true; return; }
-  UF.ready = true; if (!UF.boot) { UF.boot = true; ufLoad(); const o = nwLoad(); nwSave(); if (o.pend) { NW.img = ''; nwRes(true); } }
+  UF.ready = true; if (!UF.boot) { UF.boot = true; ufLoad(); const o = nwLoad(); if (o.pend) { NW.img = ''; nwRes(true); } }
   ufStep(dt); nmStep(); ufPrompt();
-  if (NW.cam) { if (!nwCamOK() || UF.act && false) nwCam(false); else if ((NW.camT -= dt) <= 0) { NW.camT = 0.15; nwVfDraw(); } }
+  if (NW.cam) { if (!nwCamOK()) nwCam(false); else if ((NW.camT -= dt) <= 0) { NW.camT = 0.15; nwVfDraw(); } }
   const cb = $('nwCamB'); cb.hidden = !touchMode || NW.cam || !nwCamOK() || !!UF.act;
   if (ufPanOpen() && (UF.uiT -= dt) <= 0) { UF.uiT = 0.5; ufPanDraw(); }
   ufDraw();
