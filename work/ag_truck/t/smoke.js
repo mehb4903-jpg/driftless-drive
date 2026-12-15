@@ -1,0 +1,10 @@
+const H = require('./th.js'), ok = H.ok;
+(async () => { const br = await H.chromium.launch(); const p = await H.open(br);
+  await H.wipe(p); await H.own(p); await H.drive(p, ...H.SPOT); await H.tick(p, 10);
+  await p.evaluate(() => { const X = window.__truck; for (let i = 0; i < 4; i++) { X.ftMenu(i, true); X.ftRestock(i); } X.ftPaint('#2f6fd1'); });
+  await p.evaluate(pr => window.__truck.ftProp(pr), +(process.env.PROP || 1));
+  console.log('pre', await H.st(p)); console.log('F', await H.key(p, 'KeyF')); await H.tick(p, 3); console.log('postF', await H.st(p)); await H.tick(p, 250, 1 / 10); console.log('serv', await H.st(p));
+  await p.evaluate(() => { const D = window.__drive; D.getOut(true); }); await H.tick(p, 3);
+  await p.evaluate(() => { const D = window.__drive, P = D.P; P.x += 9; P.z += 9; D.AIM.yaw = Math.atan2(9, 9); D.AIM.pitch = 0.1; }); await H.tick(p, 4);
+  console.log(await H.st(p)); await H.shot(p, 'smoke' + (process.env.PROP || 1) + '.png');
+  console.log(p.errs.slice(0, 5)); await br.close(); })();
