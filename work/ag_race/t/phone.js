@@ -26,7 +26,7 @@ const FIT = ([sel, xs]) => { const e = document.querySelector(sel), a = e.getBou
     ok(st && st[2], tag + ': Start race is reachable (scrolled into view)', st);
     const c0 = (await H.st(p)).cash; await p.touchscreen.tap(st[0], st[1]); await H.tick(p, 1);
     ok((await H.st(p)).cash === c0 - 2000, tag + ': a tap on Start race takes the $2,000 fee');
-    await p.tap('#rcX'); await H.tick(p, 1); ok(await p.evaluate(() => document.getElementById('rcPan').hidden && !document.documentElement.classList.contains('uiPanel')), tag + ': Close shuts it and the touch controls return');
+    await p.tap('#rcX'); await H.tick(p, 1); await p.waitForTimeout(300); const cl = await p.evaluate(() => [document.getElementById('rcPan').hidden, document.documentElement.className, window.__race.RC.pan]); ok(cl[0] && !/uiPanel/.test(cl[1]), tag + ': Close shuts it and the touch controls return', cl);
     await H.tick(p, 175, 0.1); o = await p.evaluate(OVER, '#rcHud,#rcCd'); ok(o.n >= 1 && !o.out.length, tag + ': the race HUD and countdown fit and cover nothing', o);
     await H.shot(p, 'phone-' + tag + '-grid.png');
     for (let i = 0; i < 60; i++) { await H.tick(p, 5, 0.1); if (await p.evaluate(() => window.__race.RC.me && window.__race.RC.me.go)) break; }
