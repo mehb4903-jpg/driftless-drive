@@ -6,7 +6,7 @@ const H = require('./fh.js'), ok = H.ok;
   const sync = async () => { const [pa, pb] = await Promise.all([A.evaluate(() => [window.__myPres, window.__vt]), B.evaluate(() => [window.__myPres, window.__vt])]);
     await Promise.all([B.evaluate(([pr, vt]) => { if (pr) window.__peers.pa = { peer: 'pa', sameTab: false, kind: 'viewer', presence: pr, updatedAt: vt }; }, pa), A.evaluate(([pr, vt]) => { if (pr) window.__peers.pb = { peer: 'pb', sameTab: false, kind: 'viewer', presence: pr, updatedAt: vt }; }, pb)]); };
   const step = async n => { for (let i = 0; i < n; i++) { await Promise.all([H.tick(A, 1), H.tick(B, 1)]); await sync(); } };
-  const q = await H.pier(A); await H.foot(B); await H.at(B, q.x - 14, q.z + 6, -Math.PI / 2 + 0.5);
+  const q = await H.pier(A); await H.foot(B); await H.at(B, q.x - 2, q.z + 14, 0);
   await step(10); ok(await A.evaluate(() => window.__myPres && !('fh' in window.__myPres)), 'not fishing: no fh key in the presence');
   const cashB = await H.cash(B), haulB = (await H.haul(B)).items.length;
   // A casts
@@ -15,7 +15,7 @@ const H = require('./fh.js'), ok = H.ok;
   let rem = await B.evaluate(() => window.__fish.FI.rem.slice()); const ap = await A.evaluate(() => [window.__drive.P.x, window.__drive.P.z]);
   ok(rem.length === 1 && rem[0].st === 2 && Math.hypot(rem[0].px - ap[0], rem[0].pz - ap[1]) < 4, 'B sees A\'s rod and line', rem);
   ok(await B.evaluate(() => { const X = window.__fish.FI; return X.box.visible && X.box.count >= 3 && X.st === 0; }), 'B draws them on its own instanced mesh (B is not fishing)');
-  await B.evaluate(() => { window.__drive.AIM.yaw = -Math.PI / 2 + 0.5; }); await step(4); await H.shot(B, 'mp-b-sees-rod.png');
+  await B.evaluate(() => { window.__drive.AIM.yaw = 0; }); await step(4); await H.shot(B, 'mp-b-sees-rod.png');
   // draw calls on B: everything of ours on vs off
   const calls = await B.evaluate(() => { const D = window.__drive, X = window.__fish.FI; D.draw(); const on = D.ri().calls; const v = [X.box.visible, X.stallMesh && X.stallMesh.visible]; X.box.visible = false; if (X.stallMesh) X.stallMesh.visible = false; D.draw(); const off = D.ri().calls; X.box.visible = v[0]; if (X.stallMesh) X.stallMesh.visible = v[1]; return { on, off, box: X.box.count, sh: X.box.castShadow || (X.stallMesh && X.stallMesh.castShadow) }; });
   ok(calls.on - calls.off <= 3 && !calls.sh, 'draw calls with a remote rod, stalls in view: +' + (calls.on - calls.off) + ' (' + calls.off + ' -> ' + calls.on + '), no shadows', calls);
