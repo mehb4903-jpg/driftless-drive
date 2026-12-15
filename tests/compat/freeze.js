@@ -16,7 +16,7 @@ main(async b => {
   await p.evaluate(() => { window.__car.frozen = 7; });                // same state freezeNpc sets
   await tick(20); const f0 = await pos(); await tick(40); const f1 = await pos();
   ck('frozen: the car stops dead (2 s later it has not moved)', dist(f0, f1) < 0.5 && f1.sp < 0.3, { moved: dist(f0, f1).toFixed(2), speed: f1.sp.toFixed(2) });
-  await p.evaluate(() => { window.__car.frozen = 0; }); await tick(60); const u1 = await pos(); await tick(20); const u2 = await pos();
+  await p.evaluate(() => { window.__car.frozen = 0; }); await tick(60); const u1 = await pos(); await tick(120); const u2 = await pos();   // longer window: a car that thaws at a red light still sets off within 6 s
   ck('after the ice melts it drives again', dist(u1, u2) > 2, { moved: dist(u1, u2).toFixed(1) });
   const nq = await p.evaluate(() => { window.__car.frozen = 7; const r = window.__drive.NET; return typeof window.__drive.netNq === 'function' ? window.__drive.netNq() : 'n/a'; }); console.log('netNq hook:', JSON.stringify(nq));
   ck('no page errors', errs.length === 0, errs);
