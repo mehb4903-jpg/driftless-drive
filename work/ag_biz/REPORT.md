@@ -159,7 +159,7 @@ Businesses registered later get their own group mesh on the next frame. Moving o
 
 | test | checks | result |
 |---|---|---|
-| flow.js | the extras' hourly bound (a 60-crash farm stops at $2,500/hr; crashes right after a collect earn 0); buy (prompt → panel → Enter), recorded once, accrual 1 h / 2 h, the 10 h cap (same at 11 h and 30 h), upkeep = gross − 10 × $90, collect by F, paid id + clock saved before dd-cash, double tap, reload, away = no collect, upgrade banks the old level, repair bay crashes (+150, cooldown, NPC +80), race crowd at the Speedway lot, sell 50% once, re-buy from zero, panel rows, map marker | ALL PASS (33) |
+| flow.js | the extras' hourly bound (a 60-crash farm stops at $2,500/hr; crashes right after a collect earn 0); buy (prompt → panel → Enter), recorded once, accrual 1 h / 2 h, the 10 h cap (same at 11 h and 30 h), upkeep = gross − 10 × $90, collect by F, paid id + clock saved before dd-cash, double tap, reload, away = no collect, upgrade banks the old level, repair bay crashes (+150, cooldown, NPC +80), race crowd at the Speedway lot, sell 50% once, re-buy from zero, panel rows, map marker | ALL PASS (36) |
 | wx.js | heat/rain/storm/fog ratios for ice cream and hot dogs, night, parking surge, casino at night, car wash in rain, after-rain ×2 (real schedule), crowds, the 1 h integral under each forced spell, the mid-level range | ALL PASS (12) |
 | tabs.js | two tabs, one profile: same pending, A collects, B pays 0 (API, F, again), dd-cash untouched, B reload shows A's cash, sell once across tabs, old record restored = no pay | ALL PASS (10) |
 | busy.js | rod out, taxi run, Jobs panel, Haul panel, race entry, UFO board, viewfinder, photo card, map: no prompt, no collect, no panel, O does nothing, the prompt comes back; our panel open hides the newsstand prompt, makes fishing busy and silences the horn, while its own Upgrade still works; yield order | ALL PASS (24) |
@@ -167,11 +167,19 @@ Businesses registered later get their own group mesh on the next frame. Moving o
 | draw.js | +0 away, +1 at each of the 7 sites, 1 shared material, no shadows; screenshots | ALL PASS (10) |
 | pad.js | gamepad: in a car at the wash D-pad up collects and auto-drive stays off; on foot it collects with no horn, a second press pays nothing; for sale it opens the panel on Buy; D-pad focus; driving input held; A buys; B closes; keyboard O, arrows, Esc | ALL PASS (14) |
 | api.js | register API: unknown ids kept, bad defs refused, a throwing or wild rate clamped, a moving food truck (pos function) accrues, prompts where it is, collects at its new spot; late registrants get a mesh; panel lists them; ownership without a device clock starts now | ALL PASS (13) |
-| world.js | each site: dry, off streets, clear of solids/boxes, ≥ 25 m from depots, newsstand, market docks, race starts and grids, fishing spots, ATMs; our prompt shows at all 7 (beaches also facing the water, with no Fish prompt over it) | ALL PASS (9) |
+| world.js | each site: dry, off streets, clear of solids/boxes, ≥ 25 m from depots, newsstand, market docks, race starts and grids, fishing spots, ATMs; our prompt shows at all 7 (beaches also facing the water, with no Fish prompt over it) | ALL PASS (18) |
 
 **Regressions.** The existing suites were run on `ag_biz/index.html`. Copies were run from `scratchpad/regr/` so their screenshots stayed out of the other agents' folders. See the results below.
 
-REGRESSION_RESULTS
+All of these were run on the final `index.html` (md5 e0806113…), one suite at a time:
+
+| suite | results |
+|---|---|
+| ag_ufo | busy 23, drawcalls 6, inputs 41, market 16, more 12, phone 63, photo 30, pickup 16, sched 16: **all pass** |
+| ag_jobs | flow 47, horn 5, merged 7, mp 9, phone 22, reload 24: **all pass** |
+| ag_fish | api 12, flow 49, inputs 28, mp 14, phone 36, world 43: **all pass** |
+
+My own 9 suites were also rerun on that same build: 176 checks, all pass.
 
 ## The `window.__biz` register API (for the food truck, mall units and billboards)
 
