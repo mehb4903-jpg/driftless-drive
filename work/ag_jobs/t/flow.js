@@ -3,7 +3,7 @@
 const H = require('./jh.js'), ok = H.ok;
 (async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p);
   const setRep = (j, xp) => p.evaluate(([j, xp]) => { const J = window.__jobs, o = J.jbLoad(); o.rep[j] = xp; J.jbSave(); }, [j, xp]);
-  const setWx = k => p.evaluate(k => { window.WX = k ? { k } : undefined; }, k);
+  const setWx = k => p.evaluate(k => { if (window.__wx) window.__wx.wxForce(k || null); else window.WX = k ? { k } : undefined; }, k);
   const finishAt = async () => { const r = await H.run(p); await H.at(p, r.to[0], r.to[1]); const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
   await p.evaluate(() => { const D = window.__drive; D.addCash(-D.MONEY.v); });
   // 1. a full taxi fare, keyboard
@@ -20,7 +20,7 @@ const H = require('./jh.js'), ok = H.ok;
   ok(f.a && f.a.k === 'drop', 'at the destination: the drop-off prompt', f.a);
   ok(f.got === H.expectPay(f.r) && f.got >= 200 && f.got <= 5000, 'fare pays the formula: ' + f.got + ' = ' + H.expectPay(f.r), f.r);
   ok(!f.left, 'the run is closed after paying');
-  let o = await p.evaluate(() => window.__jobs.jbLoad()); ok(o.paid.includes(f.r.id) && o.rep.taxi === 20, 'paid id recorded; rep +20 (fast and clean)', { rep: o.rep.taxi });
+  let o = await p.evaluate(() => window.__jobs.jbLoad()); ok(o.paid.includes(f.r.id) && o.rep.taxi === (f.r.tp ? 15 : 20) && (f.r.tp === 1 || !window.__wxTP), 'paid id recorded; rep +' + (f.r.tp ? '15 (the test teleports to the drop: speed bonus void, clean)' : '20 (fast and clean)'), { rep: o.rep.taxi });
   await H.tick(p, 1); ok(await p.evaluate(() => { const v = window.__jobs.JB.vis; return !v; }), 'the passenger is gone after the drop-off');
   // 2. rain surge, rank 5: expected pay, and the same run in the sun pays less
   await setRep('taxi', 240); await setWx('rain'); c = await H.fareHere(p, 'std', 7, 3, 2); await H.at(p, c.rx, c.rz); await H.pressF(p); await H.tick(p, 10);
@@ -69,7 +69,7 @@ const H = require('./jh.js'), ok = H.ok;
   ok(await p.evaluate(() => window.__drive.WANTED.lv) === 2, 'the crate gives 2 wanted stars');
   f = await finishAt(); ok(f.got === H.expectPay(f.r), 'crate pays 3x: ' + f.got, f.r);
   await p.evaluate(() => window.__drive.clearWanted(true)); await setWx('fog'); await H.at(p, d[0], d[1]); await H.pressF(p); await H.tick(p, 2);
-  ok(await p.evaluate(() => window.__drive.WANTED.lv) === 1, 'in fog the crate gives only 1 star'); await p.evaluate(() => { window.__jobs.jbFail('test'); window.__drive.clearWanted(true); window.WX = undefined; });
+  ok(await p.evaluate(() => window.__drive.WANTED.lv) === 1, 'in fog the crate gives only 1 star'); await p.evaluate(() => { window.__jobs.jbFail('test'); window.__drive.clearWanted(true); (window.__wx ? window.__wx.wxForce(null) : (window.WX = undefined)); });
   // 9. a mocked controller: D-pad up picks up the fare and leaves auto-drive as it was
   await p.evaluate(() => { const btn = () => ({ pressed: false, value: 0 }); window.__pad = { id: 'mock', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, btn), timestamp: 0 }; navigator.getGamepads = () => [window.__pad]; });
   c = await H.fareHere(p, 'std', 9, 3, 0); await H.at(p, c.rx, c.rz); ok(await p.evaluate(() => /D-pad up/.test(document.getElementById('jbP').textContent)), 'with a pad the prompt says D-pad up');

@@ -6702,7 +6702,7 @@ const WXNAME = { sun: 'Sunny', rain: 'Rain', fog: 'Fog', storm: 'Storm', heat: '
 const WXTOAST = { sun: 'The skies are clearing', rain: 'Rain rolling in: the roads are slippery', fog: 'Fog rolling in', storm: 'Storm warning: thunder and lightning', heat: 'Heat wave: scorching sun' };
 { const css = document.createElement('style'); css.id = 'wxCss';   /* the HUD icon sits in the top plate right after the clock; a fixed box so the plate never jumps */
   css.textContent = '#wxIc{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:14px;margin-left:-4px}#wxIc svg{width:16px;height:14px;display:block}'
-    + '.is-touch #wxIc{width:14px;height:12px;margin-left:-3px}.is-touch #wxIc svg{width:14px;height:12px}@media (max-width:640px){#wxIc{display:none}}';   /* the smallest phones: the toast still says it */
+    + '.is-touch #wxIc{width:14px;height:12px;margin-left:-3px}.is-touch #wxIc svg{width:14px;height:12px}@media (max-width:640px) and (orientation:landscape){#wxIc{display:none}}';   /* the smallest phones: the toast still says it */
   document.head.appendChild(css);
   const ic = document.createElement('span'); ic.id = 'wxIc'; ic.setAttribute('role', 'img'); const ck = $('clock'); if (ck) ck.after(ic); }
 /* rain: N streaks in a 56 x 34 x 56 m box that wraps round the camera, falling in the vertex shader (no per-frame buffer writes) */
@@ -10654,7 +10654,9 @@ addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.ta
 { const _sv = msSaveImg; msSaveImg = function (u, i) {   /* V122: inside the Claude viewer a plain download link does nothing, so ask its downloads service or say how to keep the photo */
   const C = window.claude; if (!(C && typeof C.use === 'function')) return _sv(u, i);
   C.use('downloads').then(d => { if (!d) { toast('Saving is off here: long-press or right-click the photo to keep it'); return; } return fetch(u).then(r => r.blob()).then(b => d.save({ filename: 'photo-' + (i + 1) + '.jpg', data: b })).then(() => toast('Saved'), () => toast('Not saved')); }).catch(() => toast('Could not save it here')); }; }
-{ const _mh = msHorn; msHorn = function () { const jp = document.getElementById('jbP'); if (jp && !jp.hidden && jp.offsetParent !== null) return; return _mh(); }; }   /* V123: D-pad up answers a job prompt instead of honking */
+{ const _jd = jbDo; jbDo = function () { JB.doT = performance.now(); return _jd(); }; }
+{ const _mh = msHorn; msHorn = function () { if (JB.act || performance.now() - (JB.doT || -1e9) < 400) return; return _mh(); }; }   /* V123: D-pad up answers a job prompt instead of honking */
+{ const _jf = jbFrame; let lx = null, lz = null; jbFrame = function (dt) { const r = jbLoad().run; if (r && lx !== null && Math.hypot(P.x - lx, P.z - lz) > 80 && !(r.t >= r.par)) { r.t = r.par; r.tp = 1; jbSave(); } lx = P.x; lz = P.z; return _jf(dt); }; }   /* V123: a teleport mid-job (travel, back to the road, respawn) voids the speed bonus */
 function msTouchFrame() { if (!SHOP.on && !$('msPic').hidden) $('msPic').hidden = true; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
   const e = $('msEmo'), h = $('msHorn'); e.hidden = busy || !CAR.foot || !!RIDE || !MLS.emo.length; h.hidden = busy || CAR.foot || CAR.plane || CAR.sjet || CAR.heli || CAR.ufo; }
 Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msBusy, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */
