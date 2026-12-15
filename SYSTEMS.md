@@ -960,3 +960,13 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Wraps netSend, drawMap, jbPanel (racing row), msHorn, jbFrame, respawn (back to last checkpoint), readInput (panel focus / grid freeze), morphFrame. Races menu button.
 - V124 merge glue: Jobs panel button row made sticky (`#jbPan>.jbRow`) so Close stays on screen at 844×390 with the racing row.
 - Tests: race solo 19, mp 22, hostleave 15, reload 16, cheat 14, odds 16, phone 48, inputs 35, plus every earlier suite.
+
+## V125: fishing, salvage diving, treasure map fragments (FUTURE phase 3a)
+- Block ag_fish/src/fish.js (500 lines) before the "multiplayer: everyone with the page open shares the island" comment. No shared line edited. Wraps netSend (presence `fh` = [state, x, z]), drawMap, jbPanel, msHorn, readInput, ocSwim, morphFrame (fiFrame).
+- Shared inventory `HAUL` / `window.__haul` (CAP 24 slots; maps take none): haulAdd(item) → id (k /^[a-z]{2,12}$/, t /^[a-z0-9_-]{1,24}$/, n ≤ 48; optional r, val, kg, x, z, w, sd, src; unknown fields dropped), haulList(k), haulTake(id) once, haulValue, haulSellAt(id, mult 0..5, where) pays once (key 's:'+id saved before addCash). Haul panel `#fiPan` (menu `#bHaul`, key I).
+- Save `dd-haul` {v, items, paid[160], frags, n, rod, tank, dh, sv, sc, sd}: money-like, device-local. Rep: dd-jobs rep.fishing / rep.diving now live.
+- Fishing: 15 species $50–$25k × jbMult; storm odds rare ×2.3, epic ×3, legendary ×6; rods Driftwood (free) / Fiberglass $1.5k / Graphite $6k / Carbon Pro $18k / Titan Marlin $50k; hold-to-cast, tension reel. Fish market North Harbour, scrap buyer South Harbour (base value).
+- Salvage: daily-seeded spots near the lake sloop, sea trawler and North Harbour, 4 depth bands; tanks 30 s/30 m (lungs), Steel $3k 60 s/45 m, Aluminium $10k 100 s/60 m, Rebreather $30k 150 s/90 m; double drain below rating (not within 10 m of the V114 chests). Divers only. Storm beach crates keyed by storm id.
+- Map fragments: drops 1–15% (fish), 5–11% (salvage), 8% (storm crate); a daily fragment seeded by date (same spot for all, once per device per day); 4 make a map with a seeded dig spot worth $10k–$100k (hold interact 2.6 s, pays once 'd:').
+- F sharing: `fiYield` yields F to a hard-coded prompt id list (ocAct, shopP, casP, atmP, gateP, safeP, homeP, moonP, atkP, venP, camP, jbP, rcP); new prompts must be added by wrapping.
+- Tests: fish flow 49, world 43, inputs 28, phone 36, mp 14, api 12; every earlier suite passes (Coming-soon count assertions relaxed in ag_jobs/t/flow.js and ag_race/t/solo.js).
