@@ -4,13 +4,20 @@ const H = require('./bh.js'), ok = H.ok, HR = H.HR;
 (async () => { const br = await H.chromium.launch(); const p = await H.open(br);
   // ── the repair bay and the crashes ──
   await H.setCash(p, 200000); await p.evaluate(() => { window.__biz.bzBuy('wash'); }); ok((await p.evaluate(() => window.__biz.bzAddon('wash'))) === 12000, 'the car wash repair bay add-on costs $12,000');
-  const bn0 = (await H.st(p)).L.b.wash.bn;
-  await H.at(p, -120, -300, 0); await H.tick(p, 30); ok(!(await p.evaluate(() => window.__drive.foot())), 'in a car for the crash test');
+  const bn0 = (await H.st(p)).L.b.wash.bn; const tw = (await H.st(p)).L.b.wash.lc;
+  ok((await p.evaluate(() => window.__biz.bzBonus('wash', 500))) === 0, 'extras right after buying: $0 (the hourly bound)');
+  await H.setT(p, tw + HR); await H.at(p, -120, -300, 0); await H.tick(p, 30); ok(!(await p.evaluate(() => window.__drive.foot())), 'in a car for the crash test');
   await p.evaluate(() => { window.__biz.hit(9); }); const bn1 = (await H.st(p)).L.b.wash.bn;
   await p.evaluate(() => { window.__biz.hit(9); }); const bn2 = (await H.st(p)).L.b.wash.bn;
   const n = await p.evaluate(() => { const D = window.__drive, n = D.npcs.find(q => q.live && !q.wreck); if (!n) return -1; window.__biz.wreckNpc(n); return 1; });
   const bn3 = (await H.st(p)).L.b.wash.bn;
   ok(bn1 - bn0 === 150 && bn2 === bn1 && (n < 0 || bn3 - bn2 === 80), 'your crash +$150 (a second inside 1.5 s does not count), a traffic wreck +$80', [bn0, bn1, bn2, bn3, n]);
+  /* a crash farm: 60 crashes in a minute (cooldown skipped) cannot pass $2,500 per hour since the last collect; a collect restarts the bound at zero */
+  const farm = await p.evaluate(() => { const B = window.__biz; for (let i = 0; i < 60; i++) { B.BZ.hitT = -1e9; B.hit(9); } return B.bzLocal().b.wash.bn; });
+  ok(farm <= 2500 + 10 && farm >= 2400, 'a crash farm stops at the hourly bound: $' + farm, farm);
+  { const q = await p.evaluate(() => window.__biz.bzPos(window.__biz.BZ.defs.get('wash'))); await H.at(p, q.x, q.z + 4, 0); await H.tick(p, 3);
+    const g = await p.evaluate(() => window.__biz.bzCollect('wash')); const after = await p.evaluate(() => { const B = window.__biz; for (let i = 0; i < 30; i++) { B.BZ.hitT = -1e9; B.hit(9); } return B.bzLocal().b.wash.bn; });
+    ok(g > 2400 && after === 0, 'collected ' + g + '; crashing on right after a collect earns nothing more', [g, after]); }
   await H.setCash(p, 200000); await H.foot(p);
   // ── buy at the stand ──
   await H.atBiz(p, 'ice_park'); let a = await p.evaluate(() => window.__biz.BZ.act);
@@ -53,7 +60,7 @@ const H = require('./bh.js'), ok = H.ok, HR = H.HR;
   const r = await p.evaluate(([t]) => { const B = window.__biz, d = B.BZ.defs.get('ice_park'); return [B.bzNetHr(d, 0, t), B.bzNetHr(d, 1, t)]; }, [t0 + 4 * HR]);
   ok(r[1] > r[0] * 1.3, 'level 2 earns more per hour', r);
   // ── race crowds: a race entry at the Speedway feeds the lot there ──
-  await p.evaluate(() => window.__biz.bzBuy('lot_race'));
+  await p.evaluate(() => window.__biz.bzBuy('lot_race')); await H.setT(p, (await H.now(p)) + HR / 2);
   const lb = await p.evaluate(() => { const B = window.__biz, R = window.__race, o = R.rcLoad(); o.ent = { rid: 'tz1', ro: 3, fee: 500, ti: 0, rank: 1, lk: 0, solo: 1, at: window.__vt }; R.rcSave();
     const before = B.bzLocal().b.lot_race.bn; B.BZ.liveT = 0; B.BZ.flushT = 0; for (let i = 0; i < 40; i++) { B.BZ.liveT = 0; B.bzLiveStep(1); } const after = B.bzLocal().b.lot_race.bn; o.ent = null; R.rcSave(); return [before, after, B.bzRaceLive().length]; });
   ok(lb[1] > lb[0], 'a race on at the Speedway adds to the lot there: ' + lb[0] + ' -> ' + lb[1], lb);

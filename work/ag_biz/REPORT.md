@@ -59,7 +59,7 @@ The car wash also gets ×2 during a dry spell whose previous spell was rain or a
 - a park: +0.25 by day;
 - a beach: +0.35 by day, −0.35 at night.
 
-**Live extras (bucket `bn`).** These are capped at $8k per collect window and stop at the 10 h cap:
+**Live extras (bucket `bn`).** These are capped at min($8k, $2,500 × hours since the last collect) (`BZBNHR`), so a crash farm, frequent collects or two tabs cannot outrun about $2.5k/hr of extras. They stop at the 10 h cap:
 - Race crowd: while a race lobby or race is running, read from `window.__race`. Stands and lots within 600 m of its start or finish line earn +60% of their rate; other lots earn +30%. It is credited once a second and flushed to the save every 10 s.
 - Repair bay: your own crash earns $150 × level multiplier. This comes through a `hit(s)` wrapper, with s ≥ 5, in a car, and a 1.5 s cooldown. A traffic wreck earns $80 × level multiplier, through a `wreckNpc(n)` wrapper.
 
@@ -97,6 +97,8 @@ I added one `storage` event listener for `dd-cash`. When another tab changes `dd
 
 **What to check.** Look at this at merge time. If it is not wanted, remove it, and `t/tabs.js` "tab B reloaded" will fail. That failure is the pre-existing bug coming back.
 
+**4-player harness.** I checked whether this sync breaks the 4-player harness. It does not: `ag_play4/h4.js` gives each player a new browser context, so their localStorage, and their cash, stay separate.
+
 ## Wrapped functions
 
 All are reassignments in the block, so no shared line is edited. Most are blocking guards or prompt glue:
@@ -120,7 +122,9 @@ There is also a capture-phase `keydown` listener and a `storage` listener (see a
 - `FI.st > 0` (rod out);
 - the UFO block's camera, board, card or market.
 
-**Prompt priority.** Our prompt yields to the job, race, UFO and fish prompts, the ocean, the shops and the `FIPROMPTS` list. Fishing yields to ours.
+**Prompt priority.** Our prompt yields to the job, race and UFO prompts, the fish block's non-fishing prompts (markets, the dig), the ocean, the shops and the `FIPROMPTS` list. The plain Fish prompt yields to ours, so at the beach stands, Collect shows even when you face the water (`t/world.js`).
+
+**Per-frame cost.** The prompt, the map labels and the live step read the saves through a 1 s display cache (`bzView`, `bzPendV`). Every mutation reads fresh. The panel's redraw signature leaves out the pending amount (it refreshes every 20 s), so a button is not replaced while you are tapping it.
 
 ## Controls
 
@@ -135,7 +139,7 @@ There is also a capture-phase `keydown` listener and a `storage` listener (see a
   - Keys: arrows/WASD move, Enter/Space press, Esc/F/O close. Pad: D-pad, A, B.
   - Close sits in a sticky bottom row (like `#jbPan>.jbRow`). The panel is `data-dock`, so the V117 phone docking applies.
 - **Map.** Owned sites are gold circles with a $; for sale is a dark circle in the kind's colour. On the big map they are labelled with the pending $.
-- **Touch menu.** The touch menu now scrolls when its rows outgrow the screen. At 568×320, the 7th row (Races, and now Business) was already off-screen in v126.
+- **Touch menu.** The touch menu now scrolls when its rows outgrow the screen. At 568×320, with Business added, it has 7 rows and the last row ended below the screen until the scroll was added. With v126's 13 buttons the 7th row (Races) should already have overflowed, but I measured that on my build only, not on v126.
 
 ## Draw calls
 
@@ -155,7 +159,7 @@ Businesses registered later get their own group mesh on the next frame. Moving o
 
 | test | checks | result |
 |---|---|---|
-| flow.js | buy (prompt → panel → Enter), recorded once, accrual 1 h / 2 h, the 10 h cap (same at 11 h and 30 h), upkeep = gross − 10 × $90, collect by F, paid id + clock saved before dd-cash, double tap, reload, away = no collect, upgrade banks the old level, repair bay crashes (+150, cooldown, NPC +80), race crowd at the Speedway lot, sell 50% once, re-buy from zero, panel rows, map marker | ALL PASS (33) |
+| flow.js | the extras' hourly bound (a 60-crash farm stops at $2,500/hr; crashes right after a collect earn 0); buy (prompt → panel → Enter), recorded once, accrual 1 h / 2 h, the 10 h cap (same at 11 h and 30 h), upkeep = gross − 10 × $90, collect by F, paid id + clock saved before dd-cash, double tap, reload, away = no collect, upgrade banks the old level, repair bay crashes (+150, cooldown, NPC +80), race crowd at the Speedway lot, sell 50% once, re-buy from zero, panel rows, map marker | ALL PASS (33) |
 | wx.js | heat/rain/storm/fog ratios for ice cream and hot dogs, night, parking surge, casino at night, car wash in rain, after-rain ×2 (real schedule), crowds, the 1 h integral under each forced spell, the mid-level range | ALL PASS (12) |
 | tabs.js | two tabs, one profile: same pending, A collects, B pays 0 (API, F, again), dd-cash untouched, B reload shows A's cash, sell once across tabs, old record restored = no pay | ALL PASS (10) |
 | busy.js | rod out, taxi run, Jobs panel, Haul panel, race entry, UFO board, viewfinder, photo card, map: no prompt, no collect, no panel, O does nothing, the prompt comes back; our panel open hides the newsstand prompt, makes fishing busy and silences the horn, while its own Upgrade still works; yield order | ALL PASS (24) |
@@ -163,7 +167,7 @@ Businesses registered later get their own group mesh on the next frame. Moving o
 | draw.js | +0 away, +1 at each of the 7 sites, 1 shared material, no shadows; screenshots | ALL PASS (10) |
 | pad.js | gamepad: in a car at the wash D-pad up collects and auto-drive stays off; on foot it collects with no horn, a second press pays nothing; for sale it opens the panel on Buy; D-pad focus; driving input held; A buys; B closes; keyboard O, arrows, Esc | ALL PASS (14) |
 | api.js | register API: unknown ids kept, bad defs refused, a throwing or wild rate clamped, a moving food truck (pos function) accrues, prompts where it is, collects at its new spot; late registrants get a mesh; panel lists them; ownership without a device clock starts now | ALL PASS (13) |
-| world.js | each site: dry, off streets, clear of solids/boxes, ≥ 25 m from depots, newsstand, market docks, race starts and grids, fishing spots, ATMs | ALL PASS (9) |
+| world.js | each site: dry, off streets, clear of solids/boxes, ≥ 25 m from depots, newsstand, market docks, race starts and grids, fishing spots, ATMs; our prompt shows at all 7 (beaches also facing the water, with no Fish prompt over it) | ALL PASS (9) |
 
 **Regressions.** The existing suites were run on `ag_biz/index.html`. Copies were run from `scratchpad/regr/` so their screenshots stayed out of the other agents' folders. See the results below.
 
@@ -205,7 +209,7 @@ window.__biz.bizRegister({
   - `bzAddon(id)`;
   - `bzSell(id)`;
   - `bzCollect(id)`: in person and not busy only.
-- Live-only income: `bzBonus(id, $)` adds to the capped `bn` bucket. Use it for things like "the truck is parked at a live race", credited while online.
+- Live-only income: `bzBonus(id, $)` adds to the capped `bn` bucket (at most `BZBNHR` = $2,500 per hour since the last collect, and $8k in all). Use it for things like "the truck is parked at a live race", credited while online.
 - State and UI: `bzBusy()`, `bzHere(id)`, `bzPanel(on, focusId)`, `BZ` (state; `BZ.pan` is the panel-open flag that the busy guards should check).
 
 **Notes for the next agent:**

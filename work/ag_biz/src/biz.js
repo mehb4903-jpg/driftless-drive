@@ -12,14 +12,14 @@
    calls addCash once. A collect pays id + ':' + lc once (the id is saved with the new lc before the money moves); a sale pays 's:' + id + ':' + at once.
    Collect in person (prompt, F / D-pad up / tap). The panel (O, the Business menu button) lists every business: pending $, cap, upgrade, add-on, sell (50%).
    Presence: none. Draw calls: one merged mesh per site group (shared propMat, no shadows), hidden far away: +1 in view, +0 elsewhere. Tests: window.__biz. */
-const BZK = 'dd-biz', BZLK = 'dd-bizc', BZCAP = 10 * 3600000, BZCELL = 60000, BZPAID = 120, BZBNCAP = 8000, BZSELL = 0.5;
+const BZK = 'dd-biz', BZLK = 'dd-bizc', BZCAP = 10 * 3600000, BZCELL = 60000, BZPAID = 120, BZBNCAP = 8000, BZBNHR = 2500, BZSELL = 0.5;   /* extras: at most $2,500 per hour since the last collect, $8k in all */
 const BZLV = [1, 1.35, 1.75, 2.2, 2.75], BZUPC = [0.5, 0.8, 1.2, 1.8], BZUPK = [1, 1.15, 1.3, 1.5, 1.7];
 const BZ = { defs: new Map(), order: [], pan: false, fi: 0, sig: '', act: null, ready: false, boot: false, grp: new Map(), gpPrev: [], uiT: 0, errs: 0, hitT: 0, liveT: 0, liveAcc: {}, flushT: 0, built: 0, done: null,
   sellAsk: '', sellT: 0, mem: {}, padT: -1e9, mapT: 0, focId: '', site: '' };
 const bzNow = () => Date.now();
 /* ── storage: always read fresh (another tab may have written); memory is the fallback when storage is unavailable ── */
 function bzRd(k) { try { const s = localStorage.getItem(k); if (s != null) return JSON.parse(s); } catch (e) { /* storage unavailable or junk */ } return BZ.mem[k] ? JSON.parse(BZ.mem[k]) : null; }
-function bzWr(k, o) { const s = JSON.stringify(o); BZ.mem[k] = s; try { localStorage.setItem(k, s); } catch (e) { /* memory still has it */ } BZ.sig = ''; }
+function bzWr(k, o) { const s = JSON.stringify(o); BZ.mem[k] = s; try { localStorage.setItem(k, s); } catch (e) { /* memory still has it */ } BZ.sig = ''; BZC.t = -1e9; }
 const bzI = (v, a, b, d) => Number.isFinite(v) ? clamp(Math.round(v), a, b) : d;
 function bzState() {                                        /* STATE: ownership and upgrades (unknown ids kept for blocks that register later) */
   let o = bzRd(BZK); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const out = { v: 1, ts: bzI(o.ts, 0, 9e15, 0), o: {} };
@@ -33,6 +33,9 @@ function bzLocal() {                                        /* MONEY-LIKE: colle
     out.b[id] = { lc: q.lc, seg: Number.isFinite(q.seg) ? q.seg : q.lc, bank: bzI(q.bank, 0, 1e7, 0), bn: bzI(q.bn, 0, BZBNCAP, 0) }; }
   return out;
 }
+const BZC = { t: -1e9, S: null, L: null, pend: new Map() };   /* display-only cache (1 s); every mutation reads fresh */
+function bzView() { const t = performance.now(); if (t - BZC.t > 1000 || !BZC.S) { BZC.t = t; BZC.S = bzState(); BZC.L = bzLocal(); BZC.pend.clear(); } return BZC; }
+function bzPendV(id) { const V = bzView(); if (!V.pend.has(id)) V.pend.set(id, bzCalc(id, bzNow(), V.S, V.L).pend); return V.pend.get(id); }
 function bzSaveS(o) { o.ts = Math.max(bzNow(), (o.ts || 0) + 1); bzWr(BZK, o); }
 function bzSaveL(o) { o.paid = o.paid.slice(-BZPAID); bzWr(BZLK, o); }
 /* ── the register ── */
@@ -74,7 +77,7 @@ function bzHere(id) {
 }
 function bzYield() {
   try { if (window.__jobs && window.__jobs.JB.act) return true; if (window.__race && window.__race.RC.act) return true; if (window.__ufo && window.__ufo.UF.act) return true; } catch (e) { /* optional */ }
-  if (OC.near || SHOPNEAR) return true; if (FI.act) return true;
+  if (OC.near || SHOPNEAR) return true; if (FI.act && FI.act.k !== 'fish') return true;   /* the plain Fish prompt yields to us (fiYield), not the other way */
   for (const id of FIPROMPTS) { const el = $(id); if (el && !el.hidden && el.style.display !== 'none') return true; } return false;
 }
 /* ── money: buy, upgrade, add-on, sell, collect (fresh read, save, then addCash) ── */
@@ -115,7 +118,7 @@ function bzCollect(id, quiet) {
 }
 function bzBonus(id, amt) {                                 /* live-only extras into bn (fresh read, capped) */
   if (!(amt > 0)) return 0; const S = bzState(); if (!S.o[id]) return 0; const L = bzLocal(), now = bzNow(), rec = L.b[id] || { lc: now, seg: now, bank: 0, bn: 0 };
-  if (now > rec.lc + BZCAP) return 0; const add = Math.min(BZBNCAP - rec.bn, Math.round(amt)); if (add <= 0) return 0; rec.bn += add; L.b[id] = rec; bzSaveL(L); return add;
+  if (now > rec.lc + BZCAP) return 0; const lim = Math.min(BZBNCAP, Math.floor(Math.max(0, now - rec.lc) / 3600000 * BZBNHR)), add = Math.min(lim - rec.bn, Math.round(amt));   /* a crash farm or two tabs cannot outrun the hourly bound */ if (add <= 0) return 0; rec.bn += add; L.b[id] = rec; bzSaveL(L); return add;
 }
 /* ── the world model: weather, time of day, crowds (pure functions of the clock) ── */
 const bzOff = () => { try { return NET.now() - Date.now(); } catch (e) { return 0; } };
@@ -155,7 +158,7 @@ function bzRaceLive() {                                     /* start/finish poin
   return out;
 }
 function bzLiveStep(dt) {
-  if ((BZ.liveT -= dt) > 0) return; BZ.liveT = 1; const pts = bzRaceLive(); const S = bzState(), now = bzNow();
+  if ((BZ.liveT -= dt) > 0) return; BZ.liveT = 1; const pts = bzRaceLive(); const S = bzView().S, now = bzNow();
   for (const id of BZ.order) { const def = BZ.defs.get(id), o = S.o[id]; if (!def || !o || !pts.length) continue; const p = bzPos(def); if (!p) continue;
     const near = pts.some(q => Math.hypot(q[0] - p.x, q[1] - p.z) < 600), k = near ? 0.6 : def.kind === 'lot' ? 0.3 : 0; if (!k) continue;
     BZ.liveAcc[id] = (BZ.liveAcc[id] || 0) + bzRate0(def, now) * BZLV[o.lv] * k / 3600; }
@@ -182,7 +185,8 @@ function bzBuildOne(b, def) {
     at(0, 0, 0, 2.4, 1.1, 1.1, C('#e9e6dc')); at(0, 0, 1.2, 2.0, 1.13, 0.9, C('#3f5a74')); at(0, 0, 2.4, 2.6, 1.3, 1.3, main); at(0, 1.6, 0, 1.0, 0.12, 0.12, dk);
     for (let k = 0; k < 6; k++) at(0, 1.9 + k * 0.6, 0.95, 1.1, 0.06, 0.3, k % 2 ? wh : C('#c8463a'));
     at(-1.6, -1.7, 0, 4.2, 0.08, 0.08, st); at(-1.6, -1.7, 3.0, 4.2, 0.06, 0.6, C('#2f5bd8')); at(-1.55, -1.7, 3.2, 4.0, 0.06, 0.12, wh); at(-1.55, -1.55, 3.85, 4.0, 0.06, 0.2, wh); at(-1.55, -1.55, 3.55, 3.65, 0.06, 0.2, wh); at(-1.55, -1.35, 3.6, 3.95, 0.06, 0.06, wh);
-    if (def.id === 'lot_race') { at(-14, 0, 0.0, 0.05, 12, 16, C('#3c3e44')); for (let k = -5; k <= 5; k++) at(-14, k * 3, 0.05, 0.07, 5, 0.07, wh); }
+    if (def.id === 'lot_race') { const g = (f, r) => { const x = p.x + s * f + c * r, z = p.z + c * f - s * r; return [x, groundAt(x, z, terrainH(x, z, 5) + 40) + 0.06, z]; }, asph = C('#3c3e44');   /* the lot surface follows the slope */
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { const f0 = -26 + i * 4, r0 = -16 + j * 4; b.quad(g(f0, r0), g(f0 + 4, r0), g(f0 + 4, r0 + 4), g(f0, r0 + 4), asph); } }
   }
 }
 function bzMeshes() {
@@ -200,9 +204,9 @@ function bzDraw() {
 /* ── the prompt ── */
 function bzPrompt() {
   let act = null;
-  if (!bzBusy() && !bzYield() && fiOut3()) { const S = bzState();
+  if (!bzBusy() && !bzYield() && fiOut3()) { const S = bzView().S;
     for (const id of BZ.order) { if (!bzHere(id)) continue; const def = BZ.defs.get(id), o = S.o[id];
-      act = o ? { k: 'collect', id, t: 'Collect · ' + def.name + ' · ' + $$(bzPending(id)) } : { k: 'buy', id, t: def.name + ' for sale · ' + $$(def.price) }; break; } }
+      act = o ? { k: 'collect', id, t: 'Collect · ' + def.name + ' · ' + $$(bzPendV(id)) } : { k: 'buy', id, t: def.name + ' for sale · ' + $$(def.price) }; break; } }
   BZ.act = act; const b = $('bzP'); b.hidden = !act || mapOpen || BZ.pan; if (act && !b.hidden) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; }
 }
 function bzDo() { const a = BZ.act; if (!a || bzBusy()) return false; if (a.k === 'collect') { bzCollect(a.id); return true; } if (a.k === 'buy') { bzPanel(true, a.id); return true; } return false; }
@@ -219,7 +223,7 @@ const bzHm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return Math.
 function bzPanDraw() {
   if (!BZ.pan) return; const now = bzNow(), S = bzState(), L = bzLocal(), rows = BZ.order.map(id => [id, bzCalc(id, now, S, L)]);
   if (BZ.sellAsk && now > BZ.sellT) BZ.sellAsk = '';
-  const sig = JSON.stringify([rows.map(r => [r[0], r[1].owned, r[1].pend, r[1].lv, r[1].ad, Math.round(r[1].cap * 100)]), MONEY.v, BZ.sellAsk, bzWx(now), Math.floor(now / 20000), BZ.order.map(id => bzHere(id))]);
+  const sig = JSON.stringify([rows.map(r => [r[0], r[1].owned, r[1].pend > 0, r[1].lv, r[1].ad, Math.round(r[1].cap * 100)]), MONEY.v, BZ.sellAsk, bzWx(now), Math.floor(now / 20000), BZ.order.map(id => bzHere(id))]);
   if (sig === BZ.sig) return; BZ.sig = sig; const box = $('bzB'); box.textContent = '';
   const own = rows.filter(r => r[1].owned), tot = own.reduce((a, r) => a + r[1].pend, 0), hr = own.reduce((a, r) => { const d = BZ.defs.get(r[0]); return a + bzNetHr(d, r[1].lv, now); }, 0);
   bzMk(box, 'div', 'fiI', own.length ? own.length + ' owned · ' + $$(tot) + ' waiting · about ' + $$(Math.round(hr)) + '/hr now. Collect in person; income stops 10 h after a collect.' : 'Buy a business and it earns while you play and while you are away (up to 10 h). Collect it in person.');
@@ -246,11 +250,11 @@ function bzFocus(d) { const L = bzFocL(); if (!L.length) return; if (BZ.focId) {
 function bzClick() { const b = bzFocL()[BZ.fi]; if (b) b.click(); }
 /* ── the map ── */
 function bzMap(g, k, labels) {
-  const S = bzState(), F = (12 / k) + 'px sans-serif'; BZ.mapN = (BZ.mapN || 0) + 1;
+  const S = bzView().S, F = (12 / k) + 'px sans-serif'; BZ.mapN = (BZ.mapN || 0) + 1;
   for (const id of BZ.order) { const def = BZ.defs.get(id), p = bzPos(def); if (!p) continue; const o = S.o[id], x = mpx(p.x), y = mpy(p.z);
     g.beginPath(); g.arc(x, y, (o ? 6 : 4.5) / k, 0, TAU); g.fillStyle = o ? '#ffd23a' : 'rgba(14,22,30,.75)'; g.fill(); g.lineWidth = 2 / k; g.strokeStyle = o ? '#0e161e' : def.col; g.stroke();
     if (o) { g.fillStyle = '#0e161e'; g.font = 'bold ' + (8 / k) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', x, y + 0.5 / k); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }
-    if (labels) { g.font = F; g.fillStyle = o ? '#ffe9a8' : '#c9d0d8'; g.fillText(def.name + (o ? ' · ' + $$(bzPending(id)) : ' · for sale'), x + 9 / k, y + 4 / k); } }
+    if (labels) { g.font = F; g.fillStyle = o ? '#ffe9a8' : '#c9d0d8'; g.fillText(def.name + (o ? ' · ' + $$(bzPendV(id)) : ' · for sale'), x + 9 / k, y + 4 / k); } }
 }
 { const _dm = drawMap; drawMap = function (g, k, labels) { const r = _dm(g, k, labels); try { if (BZ.ready && (MAPW || fiOut3())) bzMap(g, k, labels); } catch (e) { /* the map must draw */ } return r; }; }
 /* ── other prompts keep quiet while our panel is up; fishing yields to our prompt ── */
@@ -285,7 +289,7 @@ function bzAdopt() {                                       /* owned here by stat
   if (L && L.dirty) { delete L.dirty; bzSaveL(L); } }
 function bzWelcome() { bzAdopt(); const S = bzState(), now = bzNow(); let t = 0, n = 0; for (const id of BZ.order) if (S.o[id]) { t += bzPending(id, now); n++; } if (n && t > 0) setTimeout(() => toast('Your businesses have ' + $$(t) + ' waiting: collect in person (O lists them)'), 3500); }
 { const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); try { bzFrame(dt); } catch (e) { BZ.errs++; if (BZ.errs < 4) console.error('biz', e); } }; }
-addEventListener('storage', e => { if (e.key === BZK || e.key === BZLK) { BZ.sig = ''; if (e.key && e.newValue != null) BZ.mem[e.key] = e.newValue; } });
+addEventListener('storage', e => { if (e.key === BZK || e.key === BZLK) { BZ.sig = ''; BZC.t = -1e9; if (e.key && e.newValue != null) BZ.mem[e.key] = e.newValue; } });
 addEventListener('storage', e => {                          /* another tab changed dd-cash (a collect there): take it, so this tab's stale MONEY.v is not written back over it later (vkFlush on pagehide) */
   if (e.key !== 'dd-cash' || e.newValue == null) return; const v = parseInt(e.newValue, 10); if (!(v >= 0) || v === MONEY.v) return;
   MONEY.v = v; const el = $('cash'); if (el) el.textContent = '$' + v.toLocaleString('en-US'); });
@@ -319,6 +323,6 @@ addEventListener('keydown', e => {                          /* capture: the pane
   if (c === 'KeyF' && !e.repeat && !e.defaultPrevented && BZ.act && !bzBusy() && !bzYield()) { e.preventDefault(); e.stopImmediatePropagation(); bzDo(); return; }
   if (c === 'KeyO' && !e.repeat && !bzBusy()) { e.preventDefault(); bzPanel(true); }
 }, true);
-window.__biz = { BZ, BZK, BZLK, BZCAP, BZLV, BZUPC, BZUPK, BZSELL, BZBNCAP, BZSITES, bizRegister, bzState, bzLocal, bzCalc, bzPending, bzSeg, bzNetHr, bzRate0, bzBuy, bzUpgrade, bzAddon, bzSell, bzCollect, bzBonus, bzCrash,
+window.__biz = { BZ, BZK, BZLK, BZCAP, BZLV, BZUPC, BZUPK, BZSELL, BZBNCAP, BZBNHR, BZSITES, bizRegister, bzState, bzLocal, bzCalc, bzPending, bzSeg, bzNetHr, bzRate0, bzBuy, bzUpgrade, bzAddon, bzSell, bzCollect, bzBonus, bzCrash,
   bzBusy, bzHere, bzYield, bzPrompt, bzDo, bzPanel, bzPanDraw, bzFocus, bzClick, bzMap, bzDraw, bzMeshes, bzWx, bzNight, bzAfterRain, bzCrowd, bzRaceLive, bzLiveStep, bzAdopt, bzPos, bzUpCost, bzWorth, bzFrame,
   bizList: () => BZ.order.map(id => BZ.defs.get(id)), fiBusy: () => fiBusy(), fiYield: () => fiYield(), msHorn: () => msHorn(), hit: s => hit(s), wreckNpc: n => wreckNpc(n) };

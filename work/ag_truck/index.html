@@ -12548,6 +12548,7 @@ function ftOut() { if (CAR.id !== 'ftruck' || !ftOwned()) return null; const o =
     + '.ftG{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.ftC{background:rgba(255,177,58,.09);border-radius:6px;padding:4px 6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}.ftC b{font:700 13px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#ffd27a}.ftC small{font-size:11px;opacity:.85;text-align:right}'
     + '.ftP8{grid-template-columns:repeat(8,1fr)}.ftSw{min-height:36px!important;border:2px solid rgba(255,255,255,.35)!important;color:#fff!important;text-shadow:0 0 3px #000;padding:0!important}.ftSt{text-align:left}'
     + '@media (max-height:520px){#ftPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#ftB{gap:5px}#ftRow{bottom:-8px;margin:0 -8px -8px;padding:4px 0 6px}.ftG{grid-template-columns:repeat(4,1fr)}.ftC{grid-template-columns:1fr}.ftC small{text-align:left}.ftP8{grid-template-columns:repeat(8,1fr)}}'
+    + '@media (max-height:520px){.is-touch .tools.open .tmenu{max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain}}'   /* the touch menu grew past a 320 px screen (Races already did): it scrolls */
     + '@media (max-height:360px){#ftPan .ftFt{display:none}#ftPan .fiH{font-size:12.5px;margin-top:0}}';
   document.head.appendChild(css);
   const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };

@@ -18,4 +18,12 @@ const H = require('./bh.js'), ok = H.ok;
     return { out, n: spots.length }; });
   ok(r.n > 30, 'collected ' + r.n + ' other prompt spots');
   for (const q of r.out) ok(q.y > 0.6 && q.t > 0.3 && q.sd > 2 && q.box === 0 && q.nd > 25 && !q.street, q.id + ': dry (ground ' + q.y + '), ' + q.sd + ' m from the nearest solid, off the streets, ' + q.nd + ' m from the nearest other spot (' + q.near + ')', q);
+  // the prompt shows at every site on foot, facing the stand and (beaches) with your back to it, facing the water where the Fish prompt would be
+  await H.setCash(p, 1e6); await H.foot(p);
+  for (const q of r.out) for (const back of [0, 1]) {
+    const pos = await p.evaluate(id => window.__biz.bzPos(window.__biz.BZ.defs.get(id)), q.id), yaw = pos.yaw || 0;
+    if (back && !/beach/.test(q.id)) continue;
+    await H.at(p, pos.x + Math.sin(yaw) * 2.6, pos.z + Math.cos(yaw) * 2.6, back ? yaw + Math.PI : yaw); await H.tick(p, 4);
+    const s = await p.evaluate(() => ({ act: window.__biz.BZ.act && window.__biz.BZ.act.id, vis: !document.getElementById('bzP').hidden, fish: window.__fish.FI.act && window.__fish.FI.act.k, fishV: !!document.getElementById('fiP') && !document.getElementById('fiP').hidden }));
+    ok(s.act === q.id && s.vis && !s.fishV, q.id + (back ? ' facing the water' : '') + ': our prompt shows (and no Fish prompt over it)', s); }
   ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3)); await br.close(); H.done(); })();
