@@ -1,0 +1,10 @@
+PASS a person stands nearby
+PASS A becomes the person; A's body stays where A stood {"k":1,"at":[10.8,-2.7],"sh":true,"shAt":[0,0]}
+PASS no portal flash on A
+PASS B sees A's body standing where A was {"on":true,"x":1300,"z":344}
+PASS A snaps back into the body; the shell is gone {"back":0,"shells":0}
+PASS B no longer sees a shell
+PASS after 20 s A is back in the body and the shell is gone {"mo":false,"back":0,"shells":0}
+PASS A becomes the car; A's body stays put {"k":2,"sh":true,"d":0}
+PASS no page errors []
+ALL PASS (9)

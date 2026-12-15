@@ -6714,11 +6714,11 @@ const WXTOAST = { sun: 'The skies are clearing', rain: 'Rain rolling in: the roa
       idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(seed, 3)); g.setAttribute('aCorner', new T.BufferAttribute(cor, 2)); g.setIndex(new T.BufferAttribute(idx, 1)); g.setDrawRange(0, 0);
     const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, fog: false,
-      uniforms: { uCam: { value: new T.Vector3() }, uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new T.Color(0.7, 0.74, 0.8) }, uWind: { value: new T.Vector2(1.2, 0.5) }, uLen: { value: 0.9 } },
-      vertexShader: `uniform vec3 uCam; uniform float uT, uA, uLen; uniform vec2 uWind; attribute vec2 aCorner; varying float vA;
+      uniforms: { uT: { value: 0 }, uA: { value: 0 }, uCol: { value: new T.Color(0.7, 0.74, 0.8) }, uWind: { value: new T.Vector2(1.2, 0.5) }, uLen: { value: 0.9 } },
+      vertexShader: `uniform float uT, uA, uLen; uniform vec2 uWind; attribute vec2 aCorner; varying float vA;
         void main(){ const vec3 S=vec3(56.0,34.0,56.0); float sp=14.0+6.0*fract(position.x*91.7+position.z*13.1);
           vec3 p=position*S; p.y-=uT*sp; p.xz+=uWind*uT;
-          vec3 w=mod(p-uCam+S*0.5,S)-S*0.5+uCam; vec3 d=normalize(vec3(uWind.x,-sp,uWind.y)); float dist=length(w-cameraPosition);
+          vec3 w=mod(p-cameraPosition+S*0.5,S)-S*0.5+cameraPosition; vec3 d=normalize(vec3(uWind.x,-sp,uWind.y)); float dist=length(w-cameraPosition);
           vec3 sd=normalize(cross(d,normalize(cameraPosition-w)+vec3(0.0001)));
           w+=d*(aCorner.y-0.5)*uLen*(0.7+0.6*fract(position.y*37.3))+sd*aCorner.x*(0.012+dist*0.0016);
           vA=uA*(1.0-smoothstep(16.0,27.0,dist))*smoothstep(0.8,2.2,dist)*mix(1.0,0.25,aCorner.y);
@@ -6764,7 +6764,7 @@ function wxFrame(dt) {
   let fl = 0; if (V.storm * O > 0.2) { const s0 = Math.floor(now / 1000);
     for (let s = s0 - 1; s <= s0; s++) { if (rnd2(s, 777) > 0.13) continue; const at = s * 1000 + rnd2(s, 778) * 700, d = now - at; if (d < 0 || d > 900) continue;
       fl = Math.max(fl, Math.exp(-d / 70) + (d > 170 ? 0.7 * Math.exp(-(d - 170) / 110) : 0));
-      if (S.fid !== s) { S.fid = s; const a = rnd2(s, 779) * TAU, dist = 280 + rnd2(s, 780) * 900; S.bolt.position.set(camera.position.x + Math.cos(a) * dist, 0, camera.position.z + Math.sin(a) * dist); S.bolt.rotation.y = a; S.boltD = dist; wxThunder(dist); } } }
+      if (s > S.fid || s < S.fid - 5) { S.fid = s; const a = rnd2(s, 779) * TAU, dist = 280 + rnd2(s, 780) * 900; S.bolt.position.set(camera.position.x + Math.cos(a) * dist, 0, camera.position.z + Math.sin(a) * dist); S.bolt.rotation.y = a; S.boltD = dist; wxThunder(dist); } } }
   fl = Math.min(1, fl) * V.storm * O; S.flash = fl; S.bolt.visible = fl > 0.25; if (S.bolt.visible) S.bolt.material.opacity = Math.min(1, fl * 1.4);
   /* fog distance and colour (absolute values from the base every frame; the ocean code overrides them under water, later in the frame) */
   const nearK = 1 - 0.6 * V.rain - 0.8 * V.storm - 0.97 * V.fog - 0.3 * V.heat, farK = 1 - 0.42 * V.rain - 0.55 * V.storm - 0.8 * V.fog - 0.12 * V.heat;
@@ -6784,12 +6784,12 @@ function wxFrame(dt) {
   if (fl > 0) { hemi.intensity += fl * 1.4; hemi.color.lerp(WXB.flashC, fl); }
   /* wet roads: uniforms only (colour, roughness or shininess), never a rebuild */
   const wet = S.wet * O;
-  roadMat.color.setScalar(1 - 0.32 * wet); lineMat.color.setScalar(1 - 0.18 * wet); terrainMat.color.setScalar(1 - 0.1 * wet);
-  if (ULTRA) { roadMat.roughness = WXB.rough - 0.4 * wet; roadMat.envMapIntensity = WXB.env + 0.4 * wet; }
+  roadMat.color.setScalar(1 - 0.38 * wet); lineMat.color.setScalar(1 - 0.18 * wet); terrainMat.color.setScalar(1 - 0.1 * wet);
+  if (ULTRA) { roadMat.roughness = WXB.rough - 0.22 * wet; roadMat.envMapIntensity = WXB.env + 0.12 * wet; }
   else if (WXB.spec) { roadMat.shininess = WXB.shin + 46 * wet; roadMat.specular.copy(WXB.spec).addScalar(0.22 * wet); }
   /* the rain streaks */
   const R = S.rain; if (R) { const on = rainA > 0.02 && camera.position.y > -0.3; R.visible = on;
-    if (on) { const u = R.material.uniforms; S.rainT = (S.rainT + dt) % 600; u.uT.value = S.rainT; u.uCam.value.copy(camera.position); u.uA.value = 0.15 + 0.2 * Math.min(1, rainA);
+    if (on) { const u = R.material.uniforms; S.rainT = (S.rainT + dt) % 600; u.uT.value = S.rainT; u.uA.value = 0.15 + 0.2 * Math.min(1, rainA);
       u.uWind.value.set(1.2 + 3.5 * V.storm, 0.5 + 1.5 * V.storm); const lit = 0.22 + 0.78 * (1 - night); u.uCol.value.setRGB(0.66 * lit, 0.7 * lit, 0.76 * lit).lerp(WXB.flashC, fl);
       R.geometry.setDrawRange(0, Math.ceil(R.userData.n * Math.min(1, rainA)) * 6); } }
   /* the patter of rain: a quiet high hiss from the game's noise buffer */
@@ -6801,16 +6801,16 @@ function wxFrame(dt) {
 }
 { const _us = updateSky; updateSky = function (dt, brake) { _us(dt, brake); try { wxFrame(dt); } catch (e) { WXS.errs = (WXS.errs || 0) + 1; if (WXS.errs < 4) console.error('weather', e); } }; }
 { const _sp = stepPlayer; stepPlayer = function (dt) {                                      /* rain and storms: a little less tyre grip on wheels */
-  const c = CAR, f = WXS.grip; if (f >= 1 || !c || c.foot || c.boat || c.sub || c.ufo || c.heli) return _sp(dt);
+  const c = CAR, f = WXS.grip; if (f >= 1 || !c || c.foot || c.boat || c.sub || c.ufo || c.heli || c.plane) return _sp(dt);
   const g = c.grip, w = g * f; c.grip = w; try { return _sp(dt); } finally { if (c.grip === w) c.grip = g; } }; }
 { const _up = updatePlaces; updatePlaces = function (dt) {                                  /* fog: the minimap's outer ring greys out */
-  _up(dt); const a = WXS.fogA; if (!(a > 0.05) || placeT !== 0.15 || !started) return;
+  const p0 = placeT; _up(dt); const a = WXS.fogA; if (!(a > 0.05) || placeT !== 0.15 || (p0 === 0.15 && dt < 0.15) || !started) return;
   const c = mini.width / 2, gr = miniG.createRadialGradient(c, c, c * 0.42, c, c, c); gr.addColorStop(0, 'rgba(196,202,208,0)'); gr.addColorStop(1, 'rgba(196,202,208,' + (0.92 * a).toFixed(2) + ')');
   miniG.save(); miniG.setTransform(1, 0, 0, 1, 0, 0); miniG.beginPath(); miniG.arc(c, c, c - 1, 0, TAU); miniG.clip(); miniG.fillStyle = gr; miniG.fillRect(0, 0, mini.width, mini.height); miniG.restore(); }; }
 { const _nu = netUpdate; netUpdate = function (dt) {                                        /* fog: nametags show over a shorter range */
   _nu(dt); const a = WXS.fogA; if (!(a > 0.05)) return; const R2 = Math.pow(mix(1400, 520, a), 2);
   for (const r of NET.rem.values()) if (r.tag && r.tag.visible && r.pos && r.pos.distanceToSquared(playerMesh.position) > R2) r.tag.visible = false; }; }
-window.__wx = { WX, wxAt, wxForce, wxSpell, S: WXS, K: WXK };
+window.__wx = { WX, wxAt, wxForce, wxSpell, S: WXS, K: WXK, R: rnd2 };
 /* ───────────── audio ───────────── */
 let AC = null, master, eng, engG, engF, windG, skidG, noiseBuf;
 function initAudio() {
