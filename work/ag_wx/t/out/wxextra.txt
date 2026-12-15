@@ -1,0 +1,8 @@
+PASS found back-to-back flash seconds with overlapping windows: 1750000086
+PASS one flash (bolt + thunder) per flash second, never re-fired
+PASS wet road is darker than dry (road luminance 34.1 -> 31.6, wet 1.00)
+PASS fog hides the nametag of a player 800 m away; sun shows it again
+PASS a real flash reached 0.63
+PASS on the Moon: no rain, base fog, WX.k still storm
+PASS no page errors
+ALL PASS (7)
