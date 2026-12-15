@@ -278,7 +278,9 @@
    "dd-mall2",
    "dd-jobs",
    "dd-race",
-   "dd-haul"
+   "dd-haul",
+   "dd-ufo",
+   "dd-news"
   ],
   "device_only": [
    "dd-gfx",
