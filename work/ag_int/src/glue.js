@@ -14,7 +14,12 @@
       home vault (VK) keep their ledgers in memory, so a second tab that boots while a bet or a spin is open settles it from storage, and the first
       tab later settled its memory copy too. Before the listener the second credit was hidden by the first tab writing its stale cash back; with it
       both credits stuck (t/cash.js: a $500 roulette bet paid back twice). Each settle now re-reads its own key first and skips a hand, spin or
-      robbery claim that storage says another tab already settled (and a storage event on the key does the same at once). */
+      robbery claim that storage says another tab already settled (and a storage event on the key does the same at once).
+   4. Touch scrolling. Both blocks made the touch menu (#tMenu, .tmenu) overflow-y:auto (biz: always, 100vh - 64px; truck: max-height 520px, 100vh - 92px,
+      which wins there), but the base's `document.addEventListener('touchmove', ... preventDefault, { passive: false })` (only .cars and .tvin are let
+      through) cancels every finger drag, so the menu, and the long Business and Truck panels, never scrolled by touch: Truck and Business were out of
+      reach at 568x320. A passive touchmove listener on those three stops the event before it reaches the document (only while they can scroll), so the
+      browser scrolls them natively. Nothing else listens for touchmove. */
 const GL = { min: 100 };
 function glTruckSpot() {                                   /* the truck's prompt would show here (ignoring the business prompt) */
   try { return ftOwned() && !ftBusy() && !!(ftWhere() || (FT.srv.on && ftModel())); } catch (e) { return false; }
@@ -79,3 +84,7 @@ function glWhDone() {
   return _va(r, rid, st, now); }; }
 addEventListener('storage', e => { try { if (e.key === CASK) glCasDone(); else if (e.key === WHK) glWhDone(); } catch (err) { /* optional */ } });
 Object.assign(window.__drive, { wheelPay }); Object.assign(window.__int, { casSettle: q => casSettle(q), vkAnswer: (r, rid, st, now) => vkAnswer(r, rid, st, now), glCasDone, glWhDone });
+/* ── 4. touch scrolling of the menu and our two panels ── */
+for (const id of ['tMenu', 'bzPan', 'ftPan']) { const el = $(id); if (!el) continue;
+  el.addEventListener('touchmove', e => { if (el.scrollHeight > el.clientHeight + 1) e.stopPropagation(); }, { passive: true }); }
+{ const css = document.createElement('style'); css.id = 'glCss'; css.textContent = '#bzPan,#ftPan{overscroll-behavior:contain}'; document.head.appendChild(css); }
