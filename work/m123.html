@@ -6702,7 +6702,7 @@ const WXNAME = { sun: 'Sunny', rain: 'Rain', fog: 'Fog', storm: 'Storm', heat: '
 const WXTOAST = { sun: 'The skies are clearing', rain: 'Rain rolling in: the roads are slippery', fog: 'Fog rolling in', storm: 'Storm warning: thunder and lightning', heat: 'Heat wave: scorching sun' };
 { const css = document.createElement('style'); css.id = 'wxCss';   /* the HUD icon sits in the top plate right after the clock; a fixed box so the plate never jumps */
   css.textContent = '#wxIc{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:16px;height:14px;margin-left:-4px}#wxIc svg{width:16px;height:14px;display:block}'
-    + '.is-touch #wxIc{width:14px;height:12px;margin-left:-3px}.is-touch #wxIc svg{width:14px;height:12px}';
+    + '.is-touch #wxIc{width:14px;height:12px;margin-left:-3px}.is-touch #wxIc svg{width:14px;height:12px}@media (max-width:640px){#wxIc{display:none}}';   /* the smallest phones: the toast still says it */
   document.head.appendChild(css);
   const ic = document.createElement('span'); ic.id = 'wxIc'; ic.setAttribute('role', 'img'); const ck = $('clock'); if (ck) ck.after(ic); }
 /* rain: N streaks in a 56 x 34 x 56 m box that wraps round the camera, falling in the vertex shader (no per-frame buffer writes) */
