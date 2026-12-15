@@ -1,0 +1,24 @@
+V123 jobs (agent ag_jobs): job rep ranks, taxi fares, deliveries. Build: python3 apply.py [base] [out]  (base default ../v122.html). Source: src/jobs.js.
+Insert: ONE new block placed before "/* ── the photo booth: you (and your pet) drawn into a print ── */" (stores section). No shared line edited, no HTML/CSS source line edited.
+  Trial merge with ag_wx (inserted before the audio header): git merge-file clean, syntax OK, t/merged.js 7/7 on the merged file.
+Wrappers (reassigned bindings): hit (crash hits), morphFrame (jbFrame per frame), drawMap (map + minimap markers), netSend (proxy adds jb, like vt/ms).
+DOM made in JS: style #jbCss, button #jbP (data-touch-ctl), #jbHud, panel #jbPan (data-dock role=dialog), menu button #bJobs appended to #tMenu.
+Save: dd-jobs = { v, rep{taxi,delivery,photo,fishing,diving,racing: xp}, run (open job, saved when it starts), paid (last 40 ids), n }. Device-local.
+  Pay once: jbFinish clears run, skips a paid id, pushes id to paid + adds rep, saves dd-jobs, THEN addCash. In-memory record written through (like CASREC).
+  Load: a run < 15 min old with an unpaid id resumes (hits, time, value kept); otherwise it is dropped with no pay. No pagehide write of dd-cash added.
+  This artifact build has no save import/sync; if the GitHub copy has one, dd-jobs must be excluded from max-merge like dd-casino/dd-vault.
+Presence: jb = [job 1 taxi|2 delivery, variant index, seed%1000] only while a job runs (~12 B). Validated by jbOk; others see passenger (taxi) or cargo box + sign.
+Ranks: xp thresholds 0,30,80,150,240,350,480,630,800,1000 (ranks 1-10). mult = 1 + 1.5*(rank-1)/9 (x1.0 .. x2.5). xp/job = 10 +5 fast +5 clean, x2 limo/VIP/crate.
+Variants: taxi Fare r1, Rush r3 (x1.3, par x0.7), Limo r5 (x5, nice car), VIP r5 (x5, nice car, hits cost double).
+  delivery Pizza r1 (par x0.8), Package r1 (x1.2), Ice cream r2 (x1.1, +50% in heat), Fragile r3 (x1.8, loses value on hits), Don't-ask crate r6 (x3, 2 stars, 1 in fog).
+  Nice cars: coupe, hound, jet (Roadster), copycat, or any car with the limo tint. Photo/fishing/diving/racing: framework only, "Coming soon".
+Pay: base = taxi 150+0.6d | delivery 220+0.8d (d = straight metres pickup->drop); par = (25 + d/11) s x variant par.
+  pay = clamp(round(base x mult(rank) x variant x weather x (1 + speed + tip) x fragileValue), taxi 200..5000 | delivery 300..8000)  (range is AFTER multipliers)
+  weather (locked at pickup): taxi x1.5 in rain or storm; ice cream x1.5 in heat. speed = 0.3 x clamp((par - t)/par, 0, 1). tip = 0.2 x max(0, 1 - 0.25 x hits) (VIP 0.5/hit).
+  hit = a crash with strength >= 4, at most one per 0.8 s. fragile value x(1 - min(0.3, 0.06 + s/60)) per hit, floor 20%. Job fails: wrecked/down, a non-ground vehicle, or t > 3 par + 60 s.
+Places: fares (up to 4, device-local random) on city curbs 120-450 m away; drop-offs on curbs 250-2200 m. Depots: Tony's Slices [10,4], Coast Parcel Depot [5,9], Frosty's Ice Cream [8,9],
+  Fine Art Freight [14,9], Bunker loading bay at BUNK.out (rank 6+ only). Weather read: (typeof WX !== 'undefined' && WX.k) || 'sun', at runtime, in try/catch.
+Inputs: F (capture listener; only while a job prompt is up, so F stays auto-drive otherwise), pad D-pad up (auto-drive flip undone like the boats), touch: tap #jbP.
+  Blocked (jbBusy): not started, SHOP/CAS/HACK/SIT/map/wheel rig/MC.vic/MC.mo/MC.ctl/mining/truck/vault crack/respawning/orbital/morph menu, dead, riding.
+  Known: in a ground car D-pad up also sounds the V121 horn (msPadFrame); left as is (ms internals).
+Tests (t/, FILE required): flow 47, reload 24, mp 9, phone 22, merged 7 (needs a build with ag_wx). Shots in t/shots. Others on this build: ag_jet/smoke 4, ag_checks/become 9, ag_stores/t/lock 6, ag_ui/uiprobe 0 failures (t/uiprobe_jobs.txt).

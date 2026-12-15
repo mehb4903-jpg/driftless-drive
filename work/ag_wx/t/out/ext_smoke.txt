@@ -1,0 +1,5 @@
+PASS start screen has the Start button
+PASS sjet is a hidden aircraft entry
+PASS sjet is not in the garage
+PASS no page errors
+ALL PASS (4)

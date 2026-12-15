@@ -1,0 +1,19 @@
+PASS 844x390 sun: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 844x390 rain: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 844x390 fog: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 844x390 storm: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 844x390 heat: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 844x390: no page errors
+PASS 390x844 sun: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 390x844 rain: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 390x844 fog: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 390x844 storm: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 390x844 heat: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 390x844: no page errors
+PASS 1280x720 sun: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 1280x720 rain: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 1280x720 fog: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 1280x720 storm: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 1280x720 heat: icon inside the plate after the clock, plate fits, no clash with the tools
+PASS 1280x720: no page errors
+ALL PASS (18)

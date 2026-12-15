@@ -1,0 +1,26 @@
+PASS ultra: preset is ultra, 2600 rain streaks
+ultra {"sun":{"off":480,"on":480,"bolt":481,"objs":2,"rain":false},"rain":{"off":480,"on":481,"bolt":482,"objs":2,"rain":true},"fog":{"off":482,"on":482,"bolt":483,"objs":2,"rain":false},"storm":{"off":492,"on":493,"bolt":494,"objs":2,"rain":true},"heat":{"off":502,"on":502,"bolt":503,"objs":2,"rain":false}}
+PASS ultra: at most +2 draw calls in any weather (rain +1, bolt +1 only during a flash); weather objects: rain (if any) + bolt
+PASS ultra: sun, fog and heat add no draw calls
+PASS ultra: rain and storm streaks are exactly one draw call
+PASS ultra: no page errors
+PASS classic: preset is classic, 2000 rain streaks
+classic {"sun":{"off":358,"on":358,"bolt":359,"objs":2,"rain":false},"rain":{"off":358,"on":359,"bolt":360,"objs":2,"rain":true},"fog":{"off":358,"on":358,"bolt":359,"objs":2,"rain":false},"storm":{"off":358,"on":359,"bolt":360,"objs":2,"rain":true},"heat":{"off":367,"on":367,"bolt":368,"objs":2,"rain":false}}
+PASS classic: at most +2 draw calls in any weather (rain +1, bolt +1 only during a flash); weather objects: rain (if any) + bolt
+PASS classic: sun, fog and heat add no draw calls
+PASS classic: rain and storm streaks are exactly one draw call
+PASS classic: no page errors
+PASS light: preset is light, 0 rain streaks
+light {"sun":{"off":318,"on":318,"bolt":319,"objs":1,"rain":false},"rain":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"fog":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"storm":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"heat":{"off":322,"on":322,"bolt":323,"objs":1,"rain":false}}
+PASS light: at most +2 draw calls in any weather (rain +1, bolt +1 only during a flash); weather objects: rain (if any) + bolt
+PASS light: sun, fog and heat add no draw calls
+PASS light: no rain streaks on this preset (low-power PC)
+PASS light: no page errors
+PASS lighttouch: preset is light, 500 rain streaks
+lighttouch {"sun":{"off":355,"on":355,"bolt":356,"objs":2,"rain":false},"rain":{"off":350,"on":351,"bolt":352,"objs":2,"rain":true},"fog":{"off":351,"on":351,"bolt":352,"objs":2,"rain":false},"storm":{"off":355,"on":356,"bolt":357,"objs":2,"rain":true},"heat":{"off":365,"on":365,"bolt":366,"objs":2,"rain":false}}
+PASS lighttouch: at most +2 draw calls in any weather (rain +1, bolt +1 only during a flash); weather objects: rain (if any) + bolt
+PASS lighttouch: sun, fog and heat add no draw calls
+PASS lighttouch: rain and storm streaks are exactly one draw call
+PASS lighttouch: no page errors
+DRAWCALLS {"ultra":{"sun":{"off":480,"on":480,"bolt":481,"objs":2,"rain":false},"rain":{"off":480,"on":481,"bolt":482,"objs":2,"rain":true},"fog":{"off":482,"on":482,"bolt":483,"objs":2,"rain":false},"storm":{"off":492,"on":493,"bolt":494,"objs":2,"rain":true},"heat":{"off":502,"on":502,"bolt":503,"objs":2,"rain":false}},"classic":{"sun":{"off":358,"on":358,"bolt":359,"objs":2,"rain":false},"rain":{"off":358,"on":359,"bolt":360,"objs":2,"rain":true},"fog":{"off":358,"on":358,"bolt":359,"objs":2,"rain":false},"storm":{"off":358,"on":359,"bolt":360,"objs":2,"rain":true},"heat":{"off":367,"on":367,"bolt":368,"objs":2,"rain":false}},"light":{"sun":{"off":318,"on":318,"bolt":319,"objs":1,"rain":false},"rain":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"fog":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"storm":{"off":313,"on":313,"bolt":314,"objs":1,"rain":false},"heat":{"off":322,"on":322,"bolt":323,"objs":1,"rain":false}},"lighttouch":{"sun":{"off":355,"on":355,"bolt":356,"objs":2,"rain":false},"rain":{"off":350,"on":351,"bolt":352,"objs":2,"rain":true},"fog":{"off":351,"on":351,"bolt":352,"objs":2,"rain":false},"storm":{"off":355,"on":356,"bolt":357,"objs":2,"rain":true},"heat":{"off":365,"on":365,"bolt":366,"objs":2,"rain":false}}}
+ALL PASS (20)

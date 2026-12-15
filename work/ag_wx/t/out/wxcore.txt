@@ -1,0 +1,28 @@
+PASS wxAt agrees across two pages (2000 samples)
+PASS wxAt is deterministic on repeat calls (cache cleared or not)
+schedule {"min":6.00355,"max":11.998483333333333,"mean":8.931680255555573,"rep":0,"bad":0,"share":{"rain":0.212,"fog":0.172,"sun":0.316,"heat":0.15,"storm":0.15}}
+PASS every spell lasts 6-12 min
+PASS never the same kind twice in a row (incl. block edges)
+PASS spell edges, prev and next are consistent
+PASS sun is the most common, all five kinds occur
+PASS WX is identical on two pages at the same shared time {"k":"rain","t":25.105663818359375,"left":369.6153361816406,"next":"sun","i":0.37872716496399184}
+PASS no weather bytes in presence
+PASS spell change updates WX.k, t, i and the HUD icon
+PASS a toast announces the change: The skies are clearing
+PASS forced sun applies
+PASS forced rain applies
+PASS forced fog applies
+PASS forced storm applies
+PASS forced heat applies
+PASS storm: lightning flashes and the bolt shows within 12 s
+PASS wxForce(null) returns to the schedule
+grip runs {"sun":{"lat":1.322,"dh":-0.64,"grip":1,"carGrip":9.5},"rain":{"lat":1.329,"dh":-0.586,"grip":0.9,"carGrip":9.5},"sun2":{"lat":1.322,"dh":-0.642,"grip":1,"carGrip":9.5},"storm":{"lat":1.334,"dh":-0.553,"grip":0.84,"carGrip":9.5}}
+PASS grip run is repeatable in sun (within 0.01 rad)
+PASS rain and storm: the same full-lock turn at 108 km/h turns less (tyres let go sooner)
+PASS grip factor is modest (rain ~0.9, storm ~0.84)
+PASS CAR.grip is restored after each step (no drift of the shared constant)
+PASS fog: minimap/nametag fog factor is on outdoors
+PASS in the mall: no rain, no flashes, base fog, WX.k still storm
+PASS back outside: rain again
+PASS no page errors
+ALL PASS (25)
