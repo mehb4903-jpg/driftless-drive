@@ -14,7 +14,7 @@ const H = require('./jh.js'), ok = H.ok;
   ok(r && r.j === 'taxi' && r.vr === 'std' && r.d > 200, 'F picks the fare up: a run starts', r);
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('dd-jobs')).run.id) === r.id, 'the run is saved in dd-jobs the moment it starts');
   ok(!(await p.evaluate(() => window.__jobs.autoOn())), 'F used for the job did not switch auto-drive on');
-  ok(await p.evaluate(() => { const v = window.__jobs.JB.vis; return !!(v && v.g.visible && v.g.children.length >= 2); }), 'the passenger sits in your car with the TAXI sign');
+  ok(await p.evaluate(() => { const v = window.__jobs.JB.vis; return !!(v && v.g.visible && v.g.children.length >= 1); }), 'the passenger sits in your car (the sign is for other players)');
   ok(await p.evaluate(() => window.__jobs.JB.beacon && window.__jobs.JB.beacon.visible), 'the destination beacon is up');
   await H.tick(p, 30); let f = await finishAt();
   ok(f.a && f.a.k === 'drop', 'at the destination: the drop-off prompt', f.a);

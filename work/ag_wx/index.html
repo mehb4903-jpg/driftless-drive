@@ -6769,18 +6769,18 @@ function wxFrame(dt) {
   /* fog distance and colour (absolute values from the base every frame; the ocean code overrides them under water, later in the frame) */
   const nearK = 1 - 0.6 * V.rain - 0.8 * V.storm - 0.97 * V.fog - 0.3 * V.heat, farK = 1 - 0.42 * V.rain - 0.55 * V.storm - 0.8 * V.fog - 0.12 * V.heat;
   scene.fog.near = mix(WXB.near, WXB.near * Math.max(0.02, nearK), O); scene.fog.far = mix(WXB.far, WXB.far * Math.max(0.15, farK), O);
-  const fc = scene.fog.color, L = fc.r * 0.3 + fc.g * 0.59 + fc.b * 0.11, grey = (0.7 * V.rain + 0.85 * V.storm + 0.9 * V.fog) * O, gk = 1 + 0.18 * V.fog - 0.2 * V.rain - 0.45 * V.storm;
-  WXB.g.setRGB(L * gk * 0.97, L * gk, L * gk * 1.04); fc.lerp(WXB.g, Math.min(1, grey)); WXB.c.copy(WXB.warm).multiplyScalar(L * 1.08); fc.lerp(WXB.c, 0.35 * heat);
+  const fc = scene.fog.color, L = fc.r * 0.3 + fc.g * 0.59 + fc.b * 0.11, grey = (0.7 * V.rain + 0.85 * V.storm + 0.9 * V.fog) * O, gk = 1 + 0.18 * V.fog - 0.28 * V.rain - 0.58 * V.storm;
+  WXB.g.setRGB(L * gk * 0.97, L * gk, L * gk * 1.04); fc.lerp(WXB.g, Math.min(1, grey)); WXB.c.copy(WXB.warm).multiplyScalar(L * 1.08); fc.lerp(WXB.c, 0.55 * heat);
   /* the sky: more cloud, greyer, the horizon into the fog */
   skyU.uCover.value -= (0.5 * V.rain + 0.62 * V.storm + 0.3 * V.fog) * O; skyU.uCover.value += 0.25 * heat;
   skyU.uZen.value.lerp(fc, Math.min(1, (0.55 * V.rain + 0.75 * V.storm + 0.92 * V.fog) * O)); skyU.uHor.value.lerp(fc, Math.min(1, grey));
   skyU.uLit.value.multiplyScalar(1 - 0.35 * dark); skyU.uShade.value.multiplyScalar(1 - 0.45 * dark); skyU.uSunCol.value.multiplyScalar(1 - 0.6 * dark);
-  skyU.uHor.value.lerp(WXB.warm, 0.18 * heat * (1 - night));
+  WXB.sky.copy(WXB.warm).multiplyScalar(0.55 + 0.45 * (1 - night)); skyU.uHor.value.lerp(WXB.sky, 0.6 * heat); skyU.uZen.value.lerp(WXB.sky, 0.32 * heat);
   if (fl > 0) { skyU.uZen.value.lerp(WXB.flashC, fl * 0.6); skyU.uHor.value.lerp(WXB.flashC, fl * 0.5); skyU.uLit.value.lerp(WXB.flashC, fl * 0.7); fc.lerp(WXB.flashC, fl * 0.35); }
   renderer.setClearColor(fc);
   /* light: overcast dims the sun, heat warms it, a flash pops the ambient light */
-  sun.intensity *= 1 - (0.55 * V.rain + 0.75 * V.storm + 0.6 * V.fog) * O; sun.intensity *= 1 + 0.12 * heat; sun.color.lerp(WXB.warm, 0.3 * heat);
-  hemi.intensity *= 1 - (0.1 * V.rain + 0.22 * V.storm) * O; hemi.color.lerp(WXB.warm, 0.15 * heat);
+  sun.intensity *= 1 - (0.6 * V.rain + 0.85 * V.storm + 0.6 * V.fog) * O; sun.intensity *= 1 + 0.12 * heat; sun.color.lerp(WXB.warm, 0.6 * heat);
+  hemi.intensity *= 1 - (0.18 * V.rain + 0.35 * V.storm) * O; hemi.color.lerp(WXB.warm, 0.55 * heat);
   if (fl > 0) { hemi.intensity += fl * 1.4; hemi.color.lerp(WXB.flashC, fl); }
   /* wet roads: uniforms only (colour, roughness or shininess), never a rebuild */
   const wet = S.wet * O;
@@ -6789,7 +6789,7 @@ function wxFrame(dt) {
   else if (WXB.spec) { roadMat.shininess = WXB.shin + 46 * wet; roadMat.specular.copy(WXB.spec).addScalar(0.22 * wet); }
   /* the rain streaks */
   const R = S.rain; if (R) { const on = rainA > 0.02 && camera.position.y > -0.3; R.visible = on;
-    if (on) { const u = R.material.uniforms; S.rainT = (S.rainT + dt) % 600; u.uT.value = S.rainT; u.uCam.value.copy(camera.position); u.uA.value = 0.18 + 0.22 * Math.min(1, rainA);
+    if (on) { const u = R.material.uniforms; S.rainT = (S.rainT + dt) % 600; u.uT.value = S.rainT; u.uCam.value.copy(camera.position); u.uA.value = 0.15 + 0.2 * Math.min(1, rainA);
       u.uWind.value.set(1.2 + 3.5 * V.storm, 0.5 + 1.5 * V.storm); const lit = 0.22 + 0.78 * (1 - night); u.uCol.value.setRGB(0.66 * lit, 0.7 * lit, 0.76 * lit).lerp(WXB.flashC, fl);
       R.geometry.setDrawRange(0, Math.ceil(R.userData.n * Math.min(1, rainA)) * 6); } }
   /* the patter of rain: a quiet high hiss from the game's noise buffer */

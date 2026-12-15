@@ -23,4 +23,5 @@ const run = p => p.evaluate(() => { const r = window.__jobs.jbLoad().run; return
 const cash = p => p.evaluate(() => window.__drive.MONEY.v);
 const act = p => p.evaluate(() => { const a = window.__jobs.JB.act; return a ? { k: a.k, t: a.t, off: !!a.off } : null; });
 async function pressF(p) { await p.keyboard.press('KeyF'); }
-module.exports = Object.assign({}, H, { expectPay, ground, at, fareHere, run, cash, act, pressF });
+async function shot(p, name) { await p.evaluate(() => window.__drive.draw()); await p.screenshot({ path: H.path.join(__dirname, 'shots', name) }); }
+module.exports = Object.assign({}, H, { shot, expectPay, ground, at, fareHere, run, cash, act, pressF });

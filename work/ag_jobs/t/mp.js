@@ -15,7 +15,7 @@ const H = require('./jh.js'), ok = H.ok;
   const ap = await A.evaluate(() => [window.__drive.P.x, window.__drive.P.z]);
   ok(v && v.vis && v.mesh >= 1 && v.spr === 1 && Math.hypot(v.x - ap[0], v.z - ap[1]) < 4, 'B sees A\'s passenger and the TAXI sign on A\'s car', v);
   ok(await B.evaluate(() => !window.__jobs.jbLoad().run && window.__jobs.JB.fares.every(f => !f.m || f.m.parent)) && await H.cash(B) === cashB, 'B has no job and no cash from A\'s fare');
-  await B.evaluate(() => window.__drive.draw()); await B.screenshot({ path: __dirname + '/mp-b-sees-taxi.png' });
+  await B.evaluate(() => window.__drive.draw()); await B.screenshot({ path: __dirname + '/shots/mp-b-sees-taxi.png' });
   await A.evaluate(() => window.__jobs.jbFail('test')); await step(6);
   ok(await B.evaluate(() => !window.__jobs.JB.rem.get('pa')), 'A\'s job ends: B\'s marker goes');
   // a delivery box

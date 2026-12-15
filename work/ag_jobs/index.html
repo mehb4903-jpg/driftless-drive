@@ -10263,10 +10263,11 @@ function jbBeacon(run) {
   JB.beacon.visible = !!run && !inMall(P.x); if (run) JB.beacon.position.set(run.to[0], groundAt(run.to[0], run.to[1], CITY.y + 50), run.to[1]);
 }
 /* your passenger or cargo, and the job sign, on a car (yours or another player's): a group that follows the car's chassis */
-function jbCarVis(j, vi, seed) {
+function jbCarVis(j, vi, seed, mine) {
   const g = new T.Group(), v = JBVARS[j === 1 ? 'taxi' : 'delivery'][vi] || JBVARS.taxi[0]; g.matrixAutoUpdate = false;
   if (j === 1) { const dg = new GB(), L = lookOf(seed); sitMan(dg, 0, 0, 0, 0, -1, v.nice ? C('#16171a') : L.sh, L.pa, L.sk, L.ha, L.cap, {}); const geo = dg.geo(); geo.scale(0.36, 0.36, 0.36); const m = new T.Mesh(geo, carMat); m.position.set(0.42, 1.0, 0.32); g.add(m); }
   else { const b = new GB(), col = C(v.crate ? '#5d6b3a' : v.frag ? '#c77dff' : v.id === 'ice' ? '#8fd8ff' : v.id === 'pizza' ? '#e2483a' : '#b08a52'); b.box(-0.35, 0.35, 0.9, 1.45, 0.6, 1.3, col); const m = new T.Mesh(b.geo(), carMat); g.add(m); }
+  if (mine) { scene.add(g); return g; }   /* your own car: the sign is for the others; you have the HUD line */
   const s = jbSprite(v.vip ? 'VIP' : v.nice ? 'LIMO' : j === 1 ? 'TAXI' : v.n.toUpperCase(), j === 1 ? '#ffd23a' : '#e2b33c', '#16171a'); s.position.set(0, 2.9, 0); s.scale.set(2.6, 0.65, 1); g.add(s);
   scene.add(g); return g;
 }
@@ -10343,7 +10344,7 @@ function jbPadFrame() {
 }
 function jbVisFrame() {
   const r = jbLoad().run, j = r && r.j === 'taxi' ? 1 : r ? 2 : 0, key = r ? r.id : '';
-  if (!JB.vis || JB.vis.key !== key) { if (JB.vis) jbFreeVis(JB.vis.g); JB.vis = r ? { key, g: jbCarVis(j, JBVARS[r.j].findIndex(v => v.id === r.vr), r.seed) } : null; }
+  if (!JB.vis || JB.vis.key !== key) { if (JB.vis) jbFreeVis(JB.vis.g); JB.vis = r ? { key, g: jbCarVis(j, JBVARS[r.j].findIndex(v => v.id === r.vr), r.seed, true) } : null; }
   if (JB.vis) jbFollow(JB.vis.g, playerModel, !CAR.foot && !RIDE);
   const seen = new Set();
   for (const rr of NET.rem.values()) { if (!rr.init || !rr.mesh || !rr.pres) continue; const q = jbOk(rr.pres.jb); if (!q) continue; seen.add(rr.id); const k = q.join(',');
@@ -10381,14 +10382,14 @@ function jbPanel(on) {
   $('jbCx').hidden = !r;
 }
 { const css = document.createElement('style'); css.id = 'jbCss';
-  css.textContent = '#jbP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#ffd23a;border:0;border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#jbP.off{background:#8a9098}#jbP[hidden]{display:none}'
-    + '#jbHud{position:fixed;left:50%;top:calc(54px + env(safe-area-inset-top,0px));transform:translateX(-50%);font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#eaffef;background:rgba(14,22,30,.85);border:1px solid #5cff8a;border-radius:6px;padding:4px 12px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:9;box-sizing:border-box}#jbHud[hidden]{display:none}'
+  css.textContent = '#jbP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#ffd23a;border:0;border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#jbP.off{background:#8a9098}#jbP[hidden]{display:none}html.menuOn #jbP{display:none!important}'
+    + '#jbHud{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(100px + env(safe-area-inset-top,0px));font:600 14px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#eaffef;background:rgba(14,22,30,.85);border:1px solid #5cff8a;border-radius:6px;padding:4px 12px;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:9;box-sizing:border-box}.is-touch #jbHud{top:calc(56px + env(safe-area-inset-top,0px))}#jbHud[hidden]{display:none}'
     + '#jbPan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.95);border:1px solid #ffd23a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif)}#jbPan[hidden]{display:none}'
     + '#jbPan .jbT{font:700 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#ffd23a;text-align:center}#jbL{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}#jbL li{background:rgba(255,255,255,.05);border-radius:6px;padding:6px 8px}#jbL li.soon{opacity:.5}'
     + '.jbN{font:700 15px var(--display);letter-spacing:.05em;text-transform:uppercase}.jbS{font-size:12px;opacity:.8;line-height:1.35}#jbL u{display:block;height:5px;background:#2b3440;border-radius:3px;margin:3px 0}#jbL u s{display:block;height:100%;background:#ffd23a;border-radius:3px}'
     + '#jbCur{font-size:12px;opacity:.8;text-align:center;line-height:1.35}.jbRow{display:flex;gap:10px;justify-content:center}.jbB{font:700 15px var(--display);letter-spacing:.08em;text-transform:uppercase;background:#ffd23a;color:#0e161e;border:0;border-radius:8px;padding:8px 18px;min-height:44px;min-width:96px;cursor:pointer}.jbB.sec{background:#3a4450;color:#e9e6dc}.jbB[hidden]{display:none}'
-    + '@media (max-height:520px){#jbPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#jbL{display:grid;grid-template-columns:1fr 1fr;gap:4px}#jbL li{padding:4px 6px}.jbS{font-size:11px}#jbHud{top:calc(44px + env(safe-area-inset-top,0px));font-size:12px}}'
-    + '@media (orientation:portrait){.is-touch #jbP{bottom:auto;top:30%;font-size:15px}.is-touch #jbHud{top:calc(130px + env(safe-area-inset-top,0px))}}';
+    + '@media (max-height:520px){#jbPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#jbL{display:grid;grid-template-columns:1fr 1fr;gap:4px}#jbL li{padding:4px 6px}.jbS{font-size:11px}#jbHud{font-size:12px}}'
+    + '@media (orientation:portrait){.is-touch #jbP{bottom:auto;top:30%;font-size:15px}.is-touch #jbHud{max-width:calc(100vw - 150px)}}';
   document.head.appendChild(css);
   const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };
   add('<button id="jbP" type="button" data-touch-ctl hidden>Job</button>'); add('<div id="jbHud" hidden></div>');
