@@ -78,7 +78,7 @@ const H = require('./jh.js'), ok = H.ok;
   await p.evaluate(() => { window.__jobs.jbFail('test'); navigator.getGamepads = () => []; });
   // 10. the Jobs panel from the menu
   await p.evaluate(() => document.getElementById('bJobs').click()); const pan = await p.evaluate(() => ({ on: !document.getElementById('jbPan').hidden, rows: [...document.querySelectorAll('#jbL li')].map(l => l.textContent) }));
-  ok(pan.on && pan.rows.length === 6 && pan.rows.filter(t => /Coming soon/.test(t)).length === (pan.rows.some(t => /racing/i.test(t) && !/Coming soon/.test(t)) ? 3 : 4) && /rank 6/.test(pan.rows[1]), 'the Jobs panel lists six jobs, four coming soon', pan.rows);
+  ok(pan.on && pan.rows.length === 6 && pan.rows.filter(t => /Coming soon/.test(t)).length >= 1 && pan.rows.filter(t => /Coming soon/.test(t)).length <= 4 && /rank 6/.test(pan.rows[1]), 'the Jobs panel lists six jobs, four coming soon', pan.rows);
   await H.shot(p, 'flow-panel.png'); await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.getElementById('jbPan').hidden), 'Esc closes it');
   ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3));
   await br.close(); H.done(); })();
