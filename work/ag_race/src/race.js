@@ -34,7 +34,7 @@ function rcLoad() {
   return RC.rec;
 }
 function rcSave() { const o = rcLoad(); try { localStorage.setItem(RCK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } }
-const rcId = () => NET.now().toString(36) + '-' + Math.floor(Math.random() * 2e9).toString(36);
+const rcId = () => Math.floor(Math.abs(NET.now())).toString(36) + '-' + Math.floor(Math.random() * 2e9).toString(36);
 const rcFmt = ms => { const t = Math.max(0, ms) / 1000; return Math.floor(t / 60) + ':' + (t % 60).toFixed(2).padStart(5, '0'); };
 const rcWx = () => { try { return (typeof WX !== 'undefined' && WX && WX.k) || 'sun'; } catch (e) { return 'sun'; } };
 function rcRep(xp) {                                        // racing rep goes into dd-jobs, exactly as the jobs block writes it
@@ -78,7 +78,7 @@ function rcRoutes() { if (!RC.built) { RC.built = true; for (const R of RCR) rcB
 function rcAt(R, s, lat) {                                  // [x, z, heading] on the path at distance s, lat metres to the right
   let x, z, h; const N = R.X.length;
   if (R.loop) s = ((s % R.Lp) + R.Lp) % R.Lp;
-  if (s <= 0) { h = R.sh; x = R.X[0] + Math.sin(h) * s * -1 * -1 * 0 - Math.sin(h) * s; z = R.Z[0] - Math.cos(h) * s; }
+  if (s <= 0) { h = R.sh; x = R.X[0] - Math.sin(h) * s; z = R.Z[0] - Math.cos(h) * s; }
   else if (s >= R.S[N - 1]) { const i = N - 2; h = Math.atan2(-(R.X[i + 1] - R.X[i]), -(R.Z[i + 1] - R.Z[i])); x = R.X[N - 1]; z = R.Z[N - 1]; }
   else { let lo = 0, hi = N - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (R.S[m] <= s) lo = m; else hi = m; }
     const f = (s - R.S[lo]) / Math.max(1e-6, R.S[hi] - R.S[lo]); x = R.X[lo] + (R.X[hi] - R.X[lo]) * f; z = R.Z[lo] + (R.Z[hi] - R.Z[lo]) * f; h = Math.atan2(-(R.X[hi] - R.X[lo]), -(R.Z[hi] - R.Z[lo])); }
@@ -133,12 +133,13 @@ function rcPeers() {
 }
 { const _ns = netSend; let rr = null, px = null; netSend = function () { const r = NET.room; if (!r) return _ns(); try { if (rr !== r) { rr = r; px = Object.create(r, { presence: { value: o => { const v = rcOut(); if (v) o.rc = v; return r.presence(o); } } }); } NET.room = px; } catch (e) { return _ns(); } try { return _ns(); } finally { if (NET.room === px) NET.room = r; } }; }   /* V124: presence carries rc (proxy built once per room, like jb, ms and vt) */
 /* ── who runs each race: the live host with the highest epoch (ties: lowest id), as casTable ── */
-function rcFresh(T, rid) { if (T.s.rid !== rid) { T.fin = new Map(); T.rej = new Set(); T.ack = new Set(); T.names = new Map(); T.fe = 0; } }
+function rcFresh(T, rid) { if (T.s.rid !== rid) { T.fin = new Map(); T.rej = new Set(); T.ack = new Set(); T.names = new Map(); T.fe = 0; T.lent = null; } }
+const rcEnt = T => T.lent || T.s.ent;   /* the grid as first seen locked: a later host cannot rewrite who raced */
 const rcMineIn = T => { const e = rcLoad().ent; return !!(e && e.ro === T.ro && e.rid === T.s.rid && e.lk); };
 function rcElect(T, dt, peers) {
   const s = T.s, me = myId(), now = NET.now(); let best = null;
   for (const p of peers) for (const q of p.h) { if (q.ro !== T.ro) continue; let h = T.rh.get(p.id); if (!h || h.hb !== q.hb || h.e !== q.e) { h = { hb: q.hb, e: q.e, at: now }; T.rh.set(p.id, h); }
-    T.maxE = Math.max(T.maxE, q.e); if (q.ph === 2 && q.res) rcDoneSeen(T, q, p.id);
+    T.maxE = Math.max(T.maxE, q.e); if (q.ph === 2 && q.res) rcDoneSeen(T, q);
     if (now - h.at < 3000 && (!best || q.e > best.q.e || (q.e === best.q.e && p.id < best.id))) best = { id: p.id, q }; }   /* a host whose heartbeat stopped is not live */
   if (T.host === 'me' && best && (best.q.e > s.e || (best.q.e === s.e && best.id < me))) { T.host = null; if (s.ph === 0 && best.q.rid !== s.rid) { s.ph = 3; rcDoneSet(s.rid, { ab: 1, ro: T.ro }); } }   /* someone newer runs it: hand over */
   if (T.host !== 'me' && best) { const q = best.q; rcFresh(T, q.rid);
@@ -189,10 +190,9 @@ function rcRun(T, dt, peers) {
         s.lk = 1; s.npc = s.ent.length === 1 ? 1 : 0; if (s.npc) rcNpcInit(T); } }
     if (s.lk && s.tl <= 0) { s.ph = 1; s.el = 0; s.tl = 0; T.fe = 0; } return; }
   if (s.ph === 1) { s.el += dt; if (s.npc) rcNpcStep(T, dt);
-    const st = s.ent.map(id => { if (id === me) { const M = RC.me; return M && M.rid === s.rid && (M.ft || M.dq) ? 1 : mine ? 0 : 1; }
+    const st = rcEnt(T).map(id => { if (id === me) { const M = RC.me; return M && M.rid === s.rid && (M.ft || M.dq) ? 1 : mine ? 0 : 1; }
       const p = peers.find(q => q.id === id); if (!p) return 1; if (T.fin.has(id) || T.rej.has(id)) return 1; return p.r && p.r.rid === s.rid && p.r.dq ? 1 : 0; });   /* 1: finished, out or gone */
-    const npcDone = !s.npc || RC.npcs.every(n => n.ft > 0);
-    if ((st.every(v => v) && (npcDone || s.npc)) || (T.fe && s.el > T.fe + 45) || s.el > R.maxT) rcSettle(T); return; }
+    if (st.every(v => v) || (T.fe && s.el > T.fe + 45) || s.el > R.maxT) rcSettle(T); return; }
   s.tl -= dt; if (s.tl <= 0) { T.s = rcBlank(); T.host = null; rcFresh(T, ''); }
 }
 function rcSettle(T) {
@@ -215,34 +215,36 @@ function rcNpcStep(T, dt) {
 function rcNpcPub(T) { T.s.np = RC.npcs.map(n => Math.round(Math.min(n.s, RCR[T.ro].L + 50))); }
 /* ── results: valid finishes (seen in presence and checked here) plus what the host reports for the NPCs, by time, ties by id ── */
 function rcScan(T, peers) {
-  const s = T.s, R = RCR[T.ro], me = myId(); if (!s.rid || s.ph < 0) return;
-  for (const p of peers) { if (s.ent.includes(p.id)) T.names.set(p.id, p.n); const r = p.r; if (!r || r.ro !== T.ro || r.rid !== s.rid || !s.ent.includes(p.id)) continue;
+  const s = T.s, R = RCR[T.ro], me = myId(); if (!s.rid || s.ph < 0) return; if (s.lk && !T.lent) T.lent = s.ent.slice(); const ent = rcEnt(T);
+  for (const p of peers) { if (ent.includes(p.id)) T.names.set(p.id, p.n); const r = p.r; if (!r || r.ro !== T.ro || r.rid !== s.rid || !ent.includes(p.id)) continue;
     if (r.ak === 2 && s.lk) T.ack.add(p.id);
     if (r.ft > 0 && !T.fin.has(p.id) && !T.rej.has(p.id)) { if (rcCheck(R, r.sp, r.ft, r.car, r.vm)) { T.fin.set(p.id, r.ft); T.fe = T.fe || s.el; } else { T.rej.add(p.id); if (T.host === 'me' || rcLoad().ent) console.warn('race: finish rejected for', p.n); } } }
   const e = rcLoad().ent, M = RC.me; T.names.set(me, NET.name);
-  if (e && e.rid === s.rid && e.lk && s.ent.includes(me)) T.ack.add(me);
+  if (e && e.rid === s.rid && e.lk && ent.includes(me)) T.ack.add(me);
   if (M && M.rid === s.rid && M.ft && !T.fin.has(me) && !T.rej.has(me)) { if (rcCheck(R, M.sp, M.ft, M.car, Math.round(M.vm * 10))) { T.fin.set(me, M.ft); T.fe = T.fe || s.el; } else T.rej.add(me); }
 }
 function rcVerdict(T) {
-  const s = T.s, R = RCR[T.ro], out = [], seen = new Set();
-  for (const [id, ft] of T.fin) if (s.ent.includes(id)) { out.push([id, ft]); seen.add(id); }
+  const s = T.s, R = RCR[T.ro], out = [], seen = new Set(), ent = rcEnt(T);
+  for (const [id, ft] of T.fin) if (ent.includes(id)) { out.push([id, ft]); seen.add(id); }
   if (s.npc) { const host = T.host === 'me'; if (host) for (const n of RC.npcs) { if (n.ft && rcNpcOk(R, n.ft)) { out.push(['npc:' + n.k, n.ft]); seen.add('npc:' + n.k); } } }
   if (Array.isArray(s.res)) for (const [id, ft] of s.res) { if (seen.has(id) || T.rej.has(id)) continue; seen.add(id);
-    if (id.startsWith('npc:')) { if (s.npc && s.nn.includes(+id.slice(4)) && rcNpcOk(R, ft)) out.push([id, ft]); } else if (s.ent.includes(id) && rcAnyOk(R, ft)) out.push([id, ft]); }
+    if (id.startsWith('npc:')) { if (s.npc && s.nn.includes(+id.slice(4)) && rcNpcOk(R, ft)) out.push([id, ft]); } else if (ent.includes(id) && rcAnyOk(R, ft)) out.push([id, ft]); }
   return out.sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 const rcName = (T, id) => id.startsWith('npc:') ? (RCNPC[+id.slice(4)] || { n: 'NPC' }).n : id === myId() ? NET.name : T.names.get(id) || 'Driver';
 function rcDoneSet(rid, d) { if (!rid || RC.done.has(rid)) return; RC.done.set(rid, d); if (RC.done.size > 30) RC.done.delete(RC.done.keys().next().value); }
-function rcDoneSeen(T, q, hid) {                            // a result from any host (also one that is no longer the current race on this route)
+function rcDoneSeen(T, q) {                            // a result from any host (also one that is no longer the current race on this route)
   if (RC.done.has(q.rid)) return; if (T.s.rid === q.rid) return;   /* the current race is settled by rcObserve with our own checks */
   const R = RCR[T.ro], v = q.res.filter(([id, ft]) => id.startsWith('npc:') ? q.npc && rcNpcOk(R, ft) : q.ent.includes(id) && rcAnyOk(R, ft)).slice().sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1));
-  rcDoneSet(q.rid, { ro: T.ro, v, ent: q.ent.slice(), npc: q.npc, nn: q.nn.slice(), names: q.ent.map(id => [id, id === hid ? '' : '']), late: 1 });
+  rcDoneSet(q.rid, { ro: T.ro, v, ent: q.ent.slice(), npc: q.npc, nn: q.nn.slice(), names: [], late: 1 });
 }
 function rcObserve(T) {                                     // the race we follow settled or was called off: remember it once, count it in the history
   const s = T.s; if (!s.rid || RC.done.has(s.rid) && !(s.ph === 2 && RC.done.get(s.rid).late)) return;
   if (s.ph === 3) { rcDoneSet(s.rid, { ab: 1, ro: T.ro }); return; }
-  if (s.ph !== 2 || !s.res) return; const v = rcVerdict(T), field = s.ent.concat(s.npc ? s.nn.map(k => 'npc:' + k) : []);
-  RC.done.delete(s.rid); rcDoneSet(s.rid, { ro: T.ro, v, ent: s.ent.slice(), npc: s.npc, nn: s.nn.slice(), ack: s.ent.filter(id => T.ack.has(id)).length, names: field.map(id => [id, rcName(T, id)]) });
+  if (s.ph !== 2 || !s.res) return; const e = rcLoad().ent, M = RC.me, R = RCR[T.ro];
+  if (e && e.rid === s.rid && M && M.rid === s.rid && M.go && !M.ft && !M.dq && M.el < R.maxT && !(T.fe && s.el - T.fe > 40)) return;   /* still racing it: a result that comes too soon (a lying host) waits */
+  const ent = rcEnt(T), v = rcVerdict(T), field = ent.concat(s.npc ? s.nn.map(k => 'npc:' + k) : []);
+  RC.done.delete(s.rid); rcDoneSet(s.rid, { ro: T.ro, v, ent: ent.slice(), npc: s.npc, nn: s.nn.slice(), ack: ent.filter(id => T.ack.has(id)).length, names: field.map(id => [id, rcName(T, id)]) });
   const o = rcLoad(); if (!o.hs.includes(s.rid)) { o.hs.push(s.rid); o.hs = o.hs.slice(-40);   /* win history per racer name: the odds come from it */
     for (const [id, nm] of field.map(id => [id, rcName(T, id)])) { const h = o.hist[nm] || [0, 0]; h[1]++; if (v.length && v[0][0] === id) h[0]++; delete o.hist[nm]; o.hist[nm] = h; }
     const ks = Object.keys(o.hist); for (const k of ks.slice(0, Math.max(0, ks.length - 60))) delete o.hist[k]; rcSave(); }
@@ -290,7 +292,7 @@ function rcResult(T, e, d) {
 }
 /* ── bets: placed in the countdown, closed at the green light, paid once by bet id when the result is in, refunded once if the race is off ── */
 function rcField(T) {
-  const s = T.s, hum = s.ent.slice(), out = hum.map(id => ({ id, nm: rcName(T, id) }));
+  const s = T.s, hum = rcEnt(T).slice(), out = hum.map(id => ({ id, nm: rcName(T, id) }));
   if (s.lk ? s.npc : hum.length === 1) for (const k of s.nn) out.push({ id: 'npc:' + k, nm: RCNPC[k].n, npc: 1 });
   return out;
 }
@@ -329,13 +331,13 @@ function rcBets(dt) {
 { const o = rcLoad(), e = o.ent; if (e) { if (o.paid.includes('e:' + e.rid)) { o.ent = null; rcSave(); } else if (!e.lk || e.solo) rcClose(e, 'refund', null); else rcClose(e, 'dnf', null);
   RC.boot = e.lk && !e.solo ? 'Your race was left mid-way: DNF' : 'Race left: ' + $$(e.fee) + ' refunded'; } }
 /* ── the per-frame step ── */
-const rcBusy = () => jbBusy() || CAR.foot || !jbGround() || !!jbLoad().run || !!(window.__jobs && window.__jobs.JB && window.__jobs.JB.act && jbLoad().run);
+const rcBusy = () => jbBusy() || CAR.foot || !jbGround() || !!jbLoad().run;   /* also: mind control, casino, shops, dead, riding (jbBusy), the jet (jbGround) */
 function rcFrame(dt) {
   RC.age += dt; if (!started) { $('rcP').hidden = true; $('rcHud').hidden = true; $('rcCd').hidden = true; return; }
   if (RC.boot && RC.age > 1) { toast(RC.boot); RC.boot = null; }
   rcRoutes(); const peers = RC.peers = NET.room ? rcPeers() : [];
   const e = rcLoad().ent; RC.rdy = e && !rcBusy() && Math.hypot(P.x - RCR[e.ro].W[0][0], P.z - RCR[e.ro].W[0][1]) < 45 ? 1 : 0;
-  for (const T of RC.T) { try { rcElect(T, dt, peers); if (T.host === 'me') rcRun(T, dt, peers); rcScan(T, peers); rcObserve(T); } catch (err) { RC.errs++; if (RC.errs < 4) console.error('race', err); } }
+  for (const T of RC.T) { try { rcElect(T, dt, peers); rcScan(T, peers); if (T.host === 'me') rcRun(T, dt, peers); rcObserve(T); } catch (err) { RC.errs++; if (RC.errs < 4) console.error('race', err); } }
   rcMine(dt); rcBets(dt); rcAutoDrive(dt); rcPrompt(); rcHud(dt); rcPad(); rcDraw();
   if (RC.pan && (RC.uiT -= dt) <= 0) { RC.uiT = 0.25; rcPanDraw(); }
   for (const T of RC.T) { const s = T.s; if (s.ph === 0 && !s.lk && T.host && T.host !== 'me' && !RC.toasted.has(s.rid) && !(e && e.rid === s.rid)) { RC.toasted.add(s.rid); toast('Street race lobby open: ' + RCR[T.ro].n + ' · bets in the Races menu'); } }
@@ -359,7 +361,7 @@ function rcPad() {                                          // D-pad up at a rac
 /* ── HUD: position, lap, time and an arrow to the next checkpoint; the countdown ── */
 function rcStand(T) {                                       // [{ id, prog, ft }] best first
   const s = T.s, R = RCR[T.ro], me = myId(), out = [];
-  for (const id of s.ent) { if (id === me) { const M = RC.me; out.push({ id, ft: M && M.ft || 0, dq: M && M.dq, pr: M && M.go ? (M.ft ? R.L : rcProg(R, M.p, P.x, P.z)) : -50 }); continue; }
+  for (const id of rcEnt(T)) { if (id === me) { const M = RC.me; out.push({ id, ft: M && M.ft || 0, dq: M && M.dq, pr: M && M.go ? (M.ft ? R.L : rcProg(R, M.p, P.x, P.z)) : -50 }); continue; }
     const p = RC.peers.find(q => q.id === id), r = p && p.r && p.r.rid === s.rid ? p.r : null; out.push({ id, ft: T.fin.get(id) || 0, dq: !p || (r && r.dq) || T.rej.has(id), pr: r ? (r.ft ? R.L : r.d) : -50 }); }
   if (s.npc) s.nn.forEach((k, i) => { const n = T.host === 'me' ? RC.npcs[i] : null; out.push({ id: 'npc:' + k, ft: n ? n.ft : 0, pr: n ? n.s : (s.np[i] || 0) }); });
   return out.sort((a, b) => (!!a.dq - !!b.dq) || ((a.ft ? 0 : 1) - (b.ft ? 0 : 1)) || (a.ft && b.ft ? a.ft - b.ft : b.pr - a.pr));
@@ -380,10 +382,10 @@ function rcHud(dt) {
 const RCDUMMY = new T.Object3D(), RCCOL = new T.Color();
 function rcMeshes() {
   if (RC.arch) return; const ag = new T.TorusGeometry(1, 0.05, 6, 28, Math.PI), am = new T.MeshBasicMaterial({ color: 0xffffff });
-  RC.arch = new T.InstancedMesh(ag, am, 8); RC.arch.frustumCulled = false; RC.arch.count = 0; RC.arch.visible = false; RC.arch.castShadow = RC.arch.receiveShadow = false; scene.add(RC.arch);
-  RC.arch.setColorAt(0, RCCOL.set(0xffffff));
-  const cp = carParts('sport', C('#f4f4f4'), false, false, 2), cg = cp.body.geo(); RC.cars = new T.InstancedMesh(cg, carMat, 4); RC.cars.frustumCulled = false; RC.cars.count = 0; RC.cars.visible = false;
-  RC.cars.setColorAt(0, RCCOL.set(0xffffff)); scene.add(RC.cars);
+  RC.arch = new T.InstancedMesh(ag, am, 8); for (let i = 0; i < 8; i++) RC.arch.setColorAt(i, RCCOL.set(0xffffff));   /* the colour buffer is sized by count: fill it before count drops */
+  RC.arch.frustumCulled = false; RC.arch.count = 0; RC.arch.visible = false; RC.arch.castShadow = RC.arch.receiveShadow = false; scene.add(RC.arch);
+  const cp = carParts('sport', C('#f4f4f4'), false, false, 2), cg = cp.body.geo(); RC.cars = new T.InstancedMesh(cg, carMat, 4); for (let i = 0; i < 4; i++) RC.cars.setColorAt(i, RCCOL.set(0xffffff));
+  RC.cars.frustumCulled = false; RC.cars.count = 0; RC.cars.visible = false; scene.add(RC.cars);
 }
 function rcDraw() {
   rcMeshes(); const out = !(inMall(P.x) || inBank(P.x, P.z) || inSpace(P.x) || onMoon(P.x) || inBunk(P.x, P.z)); let n = 0; const e = rcLoad().ent, M = RC.me;
@@ -422,7 +424,7 @@ function rcPanDraw() {
   if (!RC.pan) return; rcRoutes(); const o = rcLoad(), e = o.ent, ro = RC.pro, me = myId();
   const bt = RC.T.filter(T => T.s.ph === 0 && T.s.rid && !(e && e.rid === T.s.rid) && T.s.tl > 0.5 && (T.host !== 'me'));
   if (!bt.some(T => T.ro === RC.bro)) RC.bro = bt.length ? bt[0].ro : -1;
-  const sig = JSON.stringify([ro, e && [e.rid, e.lk], RC.T.map(T => [T.s.rid, T.s.ph, T.s.lk, T.s.ent, Math.ceil(T.s.tl), T.host === 'me']), RC.ti, RC.bi, RC.bro, o.bets.map(b => b.id), MONEY.v >= 0, rcWx()]);
+  const sig = JSON.stringify([ro, e && [e.rid, e.lk], RC.T.map(T => [T.s.rid, T.s.ph, T.s.lk, T.s.ent, Math.ceil(T.s.tl), T.host === 'me']), RC.ti, RC.bi, RC.bro, o.bets.map(b => b.id), MONEY.v, rcWx()]);
   if (sig === RC.sig) return; RC.sig = sig;
   const box = $('rcBody'); box.textContent = ''; const add = (tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; box.appendChild(el); return el; };
   if (ro >= 0) { const R = RCR[ro], T = RC.T[ro], s = T.s, mine = !!(e && e.rid === s.rid && s.rid);
@@ -434,7 +436,7 @@ function rcPanDraw() {
     if (mine && !e.lk) { const r = add('div', 'rcRow'); r.appendChild(rcBtn('Leave · refund ' + $$(e.fee), () => rcLeave(), 'sec')); }
     else if (!e && lobby && live) { const r = add('div', 'rcRow'); r.appendChild(rcBtn('Join · ' + $$(RCTIER[s.ti]), () => { if (rcJoin(ro)) toast('You are in: stay by the start line'); }, '', s.tl <= RCLOCK + 0.5)); }
     else if (!e && !rcLive(T)) { const near = Math.hypot(P.x - R.W[0][0], P.z - R.W[0][1]) < 30, rk = jbRankOf('racing');
-      const r = add('div', 'rcRow rcTier'); r.appendChild(rcBtn('−', () => { RC.ti = Math.max(0, RC.ti - 1); }, 'sec sm')); add('span', '', ''); const sp = document.createElement('span'); sp.className = 'rcV'; sp.textContent = $$(RCTIER[RC.ti]) + (rk < RCTIERR[RC.ti] ? ' · rank ' + RCTIERR[RC.ti] : ''); r.appendChild(sp); r.appendChild(rcBtn('+', () => { RC.ti = Math.min(RCTIER.length - 1, RC.ti + 1); }, 'sec sm')); box.lastChild.remove();
+      const r = add('div', 'rcRow rcTier'); r.appendChild(rcBtn('−', () => { RC.ti = Math.max(0, RC.ti - 1); }, 'sec sm')); const sp = document.createElement('span'); sp.className = 'rcV'; sp.textContent = $$(RCTIER[RC.ti]) + (rk < RCTIERR[RC.ti] ? ' · rank ' + RCTIERR[RC.ti] : ''); r.appendChild(sp); r.appendChild(rcBtn('+', () => { RC.ti = Math.min(RCTIER.length - 1, RC.ti + 1); }, 'sec sm'));
       const r2 = add('div', 'rcRow'); r2.appendChild(rcBtn(near ? 'Start race · ' + $$(RCTIER[RC.ti]) : 'Drive to the start line', () => { if (rcBusy()) { toast('Not now'); return; } if (rcStartLobby(ro, RC.ti)) toast('Lobby open: 20 s for others to join'); }, '', !near || rk < RCTIERR[RC.ti] || MONEY.v < RCTIER[RC.ti])); }
   } else $('rcTt').textContent = 'Street races';
   add('div', 'rcH', 'Bets');
