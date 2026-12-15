@@ -4744,7 +4744,7 @@ function casTable(T, dt, peers, now) {                    /* who runs this table
   if (T.host === 'me' && best && (best.e > T.s.e || (best.e === T.s.e && (best.q[2] > T.s.r || (best.q[2] === T.s.r && best.id < me))))) T.host = null;   /* same epoch: the table further along wins */   /* someone newer runs it: hand over */
   if (T.host !== 'me' && best) { const s = T.s, q = best.q; if (q[2] !== s.r || q[3] !== s.ph || T.host !== best.id) s.tl = q[4]; else s.tl = Math.max(0, s.tl - dt);
     T.host = best.id; s.e = q[0]; s.hb = q[1]; s.r = q[2]; s.ph = q[3]; s.seed = q[5]; s.who = q[6].slice(); if (T.L.g === 'pk') { const S = pkUnpack(best.pk); if (S) T.pk = S; } return; }
-  if (T.host !== 'me') { if (mine && CAS.rm && NET.now() - CAS.rmT > 2500 && now - (T.resumeT || -1e9) > 4000) { T.host = 'me'; T.s.e = Math.max(T.maxE, T.s.e) + 1; T.maxE = T.s.e; if (T.pk) pkResume(T); } else T.host = 'local'; }
+  if (T.host !== 'me') { if (mine && CAS.rm && NET.now() - CAS.rmT > 2500 && now - (T.resumeT || -1e9) > 4000) { const fresh = T.s.e === 0 && T.maxE === 0; T.host = 'me'; T.s.e = Math.max(T.maxE, T.s.e) + 1; T.maxE = T.s.e; if (T.pk) pkResume(T); else if (fresh) { if (T.s.ph !== 0) T.s.r++; T.s.ph = 0; T.s.seed = 0; T.s.tl = T.L.g !== 'bj' ? 15 : 12; T.s.who = T.s.who.map(w => w === '' ? 0 : w); }   /* fix BJ-1 */ } else T.host = 'local'; }
   else if (!mine || !CAS.rm) T.host = 'local';
   if (T.L.g === 'pk') pkRun(T, dt, peers, now, mine); else casRun(T, dt, peers, now);
 }
@@ -5023,7 +5023,7 @@ function wheelBanner(msg, sub, pz) {
 function wheelPeers() {                                   /* other players' spins: the wheel lands where theirs did; nothing pays here */
   if (!CAS.rm) return; let list = []; try { list = CAS.rm.peers(); } catch (e) { return; }
   for (const pr of list) { if (pr.sameTab || pr.kind !== 'viewer') continue; const s = pr.presence; if (!s || s.v !== 1 || typeof s.id !== 'string' || !s.id || s.id.length > 64 || s.id === myId() || !whWhOk(s.wh)) continue;
-    const w = s.wh; if (WHEEL.seen.get(s.id) === w[0]) continue; WHEEL.seen.set(s.id, w[0]); if (WHEEL.seen.size > 64) WHEEL.seen.delete(WHEEL.seen.keys().next().value);
+    let w = s.wh; if (WHEEL.seen.get(s.id) === w[0]) continue; if (WHEEL.anim && WHEEL.anim.remote && WHEEL.anim.sid !== w[0]) { WHEEL.q = w[0]; continue; }   /* WH-1: another spin is showing; play this one after it */ WHEEL.seen.set(s.id, w[0]); if (WHEEL.q === w[0] && w[2] >= WHDUR) { WHEEL.q = null; w = [w[0], w[1], WHDUR - 2]; } if (WHEEL.seen.size > 64) WHEEL.seen.delete(WHEEL.seen.keys().next().value);
     if (WHEEL.anim && !WHEEL.anim.remote) continue; const who = (NET.rem.get(s.id) && NET.rem.get(s.id).name) || 'Someone';
     let h = 7; for (const ch of w[0]) h = (h * 31 + ch.charCodeAt(0)) % 2147483647;
     if (w[2] >= WHDUR) { WHEEL.anim = null; WHEEL.ang = whTarget(w[1], h, WHEEL.ang % TAU, 0); continue; }
@@ -8635,8 +8635,8 @@ function mcStIn(r, e, now) {
 function mcInput(dt) {
   if (MC.vic) {                                        /* we are being driven: only the controller's published inputs count */
     const v = MC.vic, r = NET.rem.get(v.from), w = r && r.pres && r.pres.xw, mc = w && Array.isArray(w.mc) && w.mc.length === 9 && w.mc[0] === String(NET.me) && w.mc.slice(1).every(num) ? w.mc : null, now = NET.now();
-    if (mc) v.last = now; v.t = (v.end - now) / 1000;
-    if (!r || v.t <= 0 || now - v.last > 2000 || HP.dead > 0) { mcEndVic(v.t <= 0 ? 'Your mind is your own again' : 'The link broke'); }
+    { const hq = w && Number.isInteger(w.mq) ? w.mq : null; if (mc && (hq === null || hq !== v.hq)) { v.hq = hq; v.last = now; } if (mc) v.mcP = r.pres; else if (r && v.mcP && r.pres !== v.mcP && hq === null) v.rel = true; }   /* fix MC-1/MC-2 */ v.t = (v.end - now) / 1000;
+    if (!r || v.t <= 0 || v.rel || now - v.last > 2000 || HP.dead > 0) { mcEndVic(v.t <= 0 || v.rel ? 'Your mind is your own again' : 'The link broke'); }
     else { inp.steer = clamp(mc ? mc[1] : 0, -1, 1); inp.thr = clamp(mc ? mc[2] : 0, 0, 1); inp.brk = clamp(mc ? mc[3] : 0, 0, 1); inp.hb = mc && mc[4] ? 1 : 0; inp.boost = mc && mc[5] ? 1 : 0; inp.jump = mc && mc[6] ? 1 : 0; inp.roll = 0; inp.pitch = 0;
       if (mc && CAR.foot) { AIM.yaw = mc[7]; AIM.pitch = clamp(mc[8], -1.2, 1.2); } }
     mcLockUi(!!MC.vic, MC.vic ? MC.vic.name : '', MC.vic ? Math.max(0, Math.ceil(MC.vic.t)) : 0); return;
@@ -8650,7 +8650,7 @@ function mcFrame(dt) {
   const now = NET.now();
   if (!OWN.has(XG.mind) && inMall(P.x)) mcPickup(dt); else if (MC.pick) MC.pick.visible = false;
   if (MC.ctl) { const c = MC.ctl, r = NET.rem.get(c.id), w = r && r.pres && r.pres.xw, mv = w && Array.isArray(w.mv) && w.mv[0] === String(NET.me);
-    if (mv) { if (!c.ok) toast('You have ' + c.name + '. Drive them'); c.ok = true; c.lastMv = now; }
+    if (mv) { const hq = Number.isInteger(w.mq) ? w.mq : null; if (!c.ok) toast('You have ' + c.name + '. Drive them'); c.ok = true; if (hq === null || hq !== c.hq) { c.hq = hq; c.lastMv = now; } }   /* fix MC-1 */
     c.t -= dt;
     if (!r || HP.dead > 0) mcEndCtl('The link broke'); else if (!c.ok && now - c.t0 > 2500) mcEndCtl(c.name + ' shook it off'); else if (c.ok && now - c.lastMv > 2000) mcEndCtl('The link broke'); else if (c.t <= -1.5) mcEndCtl('The link ran out');
     else if (Math.hypot(r.pred.x - P.x, r.pred.z - P.z) > 350) mcEndCtl('Out of range');
@@ -8672,6 +8672,7 @@ function mcOut() {                                     /* what goes into xw: our
   if (MC.ctl) { o.mc = [MC.ctl.id].concat(MC.cin.slice(0, 8)); any = true; }
   if (MC.vic) { o.mv = [MC.vic.from, Math.max(0, Math.round(MC.vic.t))]; any = true; }
   if (MC.mo && MC.mo.k !== 3) { o.mo = MC.mo.k; any = true; }
+  if (any) { MC.hq = ((MC.hq || 0) + 1) % 1000000; o.mq = MC.hq; }   /* fix MC-1: a heartbeat that changes every send, so a frozen tab reads as silence */
   return any ? o : null;
 }
 
@@ -9660,6 +9661,7 @@ function vkVictim(peers, now) {
     if (k[2] === 1 && !done) vkAnswer(r, rid, st, now);
   }
 }
+{ const _vv = vkVictim; vkVictim = function (peers, now) { _vv(peers, now); const ids = new Set(), vids = new Set(); for (const r of peers) { ids.add(r.id); if (r.vt) vids.add(r.vt.i); } for (const k of [...VK.hit.keys()]) if (!ids.has(k)) VK.hit.delete(k); for (const [k, st] of [...VK.stay]) if (!vids.has(k) && (st.in == null || st.out != null && now - st.out > VKC.AWAY)) VK.stay.delete(k); }; }   /* VK-1: forget robbers who left */
 function vkAnswer(r, rid, st, now) {                     // one synchronous call: the ledger first, then the money
   const dwell = vkDwell(st, now), need = vkNeed(VK.d), nm = r.name || 'Someone'; let code = 0, debit = 0, pay = 0;
   if (VK.cd > now) code = 1; else if (dwell < need) code = 2; else if (MONEY.v <= 0) code = 3;
@@ -10864,7 +10866,7 @@ function msPhoto(kind) {
     const top = kind === 'Wanted poster' ? 64 : 20; g.fillStyle = gr; g.fillRect(20, top, 300, 360 - (top - 20)); g.drawImage(MSPH.cv, 0, 0, W, H - (top - 20), 20, top, 300, 360 - (top - 20));
     g.fillStyle = '#1a1a1a'; g.textAlign = 'center';
     if (kind === 'Wanted poster') { g.font = '700 46px ' + F; g.fillText('WANTED', 170, 54); g.font = '700 26px ' + F; g.fillText(NET.name.toUpperCase(), 170, 408); g.font = '600 15px ' + F; g.fillText('REWARD ' + $$(Math.max(1000, Math.round(MONEY.v / 10 / 1000) * 1000)) + ' · DEAD OR ALIVE', 170, 428); }
-    else { g.font = '700 24px ' + F; g.fillText(NET.name, 170, 408); g.font = '600 13px ' + F; g.fillStyle = '#6a6f78'; g.fillText('SNAP SHACK · RAMPAGE MALL · ' + new Date().toLocaleDateString('en-GB'), 170, 428); }
+    else { g.font = '700 24px ' + F; g.fillText(NET.name, 170, 408); g.font = '600 13px ' + F; g.fillStyle = '#6a6f78'; g.fillText('SNAP SHACK · CHAOS MALL · ' + new Date().toLocaleDateString('en-GB'), 170, 428); }
     const u = cv.toDataURL('image/jpeg', 0.8), L = msPhotos(); L.unshift({ u, w: kind }); try { localStorage.setItem('dd-photos', JSON.stringify(L.slice(0, 4))); } catch (e) { try { localStorage.setItem('dd-photos', JSON.stringify(L.slice(0, 1))); } catch (e2) { /* full */ } }
     return u;
   } catch (e) { console.error('photo', e); return null; }
@@ -10931,6 +10933,9 @@ addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.ta
   document.head.appendChild(css); { const pic = document.createElement('img'); pic.id = 'msPic'; pic.alt = 'Your photo'; pic.hidden = true; document.body.appendChild(pic); }
   for (const [id, txt, f] of [['msEmo', 'Emote', () => msEmoMenu()], ['msHorn', 'Horn', () => msHorn()]]) { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'msT'; b.hidden = true; b.textContent = txt; b.setAttribute('data-touch-ctl', ''); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); f(); }); b.addEventListener('click', e => e.stopPropagation()); document.body.appendChild(b); }
 }
+{ const _sv = msSaveImg; msSaveImg = function (u, i) {   /* V122: inside the Claude viewer a plain download link does nothing, so ask its downloads service or say how to keep the photo */
+  const C = window.claude; if (!(C && typeof C.use === 'function')) return _sv(u, i);
+  C.use('downloads').then(d => { if (!d) { toast('Saving is off here: long-press or right-click the photo to keep it'); return; } return fetch(u).then(r => r.blob()).then(b => d.save({ filename: 'photo-' + (i + 1) + '.jpg', data: b })).then(() => toast('Saved'), () => toast('Not saved')); }).catch(() => toast('Could not save it here')); }; }
 function msTouchFrame() { if (!SHOP.on && !$('msPic').hidden) $('msPic').hidden = true; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
   const e = $('msEmo'), h = $('msHorn'); e.hidden = busy || !CAR.foot || !!RIDE || !MLS.emo.length; h.hidden = busy || CAR.foot || CAR.plane || CAR.sjet || CAR.heli || CAR.ufo; }
 Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msBusy, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */

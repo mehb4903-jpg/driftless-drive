@@ -1,3 +1,3 @@
-artifact-61120224-1797292987-40eb.html
-label V121 (mall stores batches 2-5, 14 stores), merged into main
-sha256 379645360b1951b62975ec29551ea73a6987e2d7e327ba35e37db3f58820d360
+artifact-61120224-1797297290-3699.html
+label V122 (4-player playtest fixes, photo-save fix), merged into main
+sha256 37fb22af2b4c7ab36a14f36af76a85677940e26a78f287776bbb28d09b105e10
