@@ -24,7 +24,7 @@ const H = require('./mh.js'), ok = H.ok;
   ok(!(await A.evaluate(() => !!window.__race.rcBet(0, 'b', 100))), 'an entrant cannot bet on its own race');
   ok(!(await D.evaluate(() => !!window.__race.rcBet(0, 'b', 9500))), 'the $10,000 cap per race holds');
   // to the lock and the green light
-  for (let i = 0; i < 40; i++) { await W.step(5, 0.1); s = await Promise.all(W.P.map(H.st)); if (s[0].T[0].ph === 1) break; }
+  for (let i = 0; i < 40; i++) { await W.step(5, 0.1); s = await Promise.all(W.P.map(H.st)); if (s.every(x => x.T[0].ph === 1)) break; }
   ok(s.slice(0, 3).every(x => x.ent && x.ent.lk === 1 && x.ent.solo === 0), 'all three are locked in (not solo)');
   ok(s.every(x => x.T[0].ph === 1 && x.T[0].lk === 1), 'every page sees the race running');
   ok(!(await D.evaluate(() => !!window.__race.rcBet(0, 'a', 100))), 'bets are closed once the race starts');

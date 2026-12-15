@@ -10795,7 +10795,8 @@ function rcPeers() {
 }
 { const _ns = netSend; let rr = null, px = null; netSend = function () { const r = NET.room; if (!r) return _ns(); try { if (rr !== r) { rr = r; px = Object.create(r, { presence: { value: o => { const v = rcOut(); if (v) o.rc = v; return r.presence(o); } } }); } NET.room = px; } catch (e) { return _ns(); } try { return _ns(); } finally { if (NET.room === px) NET.room = r; } }; }   /* V124: presence carries rc (proxy built once per room, like jb, ms and vt) */
 /* ── who runs each race: the live host with the highest epoch (ties: lowest id), as casTable ── */
-function rcFresh(T, rid) { if (T.s.rid !== rid) { T.fin = new Map(); T.rej = new Set(); T.ack = new Set(); T.names = new Map(); T.fe = 0; } }
+function rcFresh(T, rid) { if (T.s.rid !== rid) { T.fin = new Map(); T.rej = new Set(); T.ack = new Set(); T.names = new Map(); T.fe = 0; T.lent = null; } }
+const rcEnt = T => T.lent || T.s.ent;   /* the grid as first seen locked: a later host cannot rewrite who raced */
 const rcMineIn = T => { const e = rcLoad().ent; return !!(e && e.ro === T.ro && e.rid === T.s.rid && e.lk); };
 function rcElect(T, dt, peers) {
   const s = T.s, me = myId(), now = NET.now(); let best = null;
@@ -10851,7 +10852,7 @@ function rcRun(T, dt, peers) {
         s.lk = 1; s.npc = s.ent.length === 1 ? 1 : 0; if (s.npc) rcNpcInit(T); } }
     if (s.lk && s.tl <= 0) { s.ph = 1; s.el = 0; s.tl = 0; T.fe = 0; } return; }
   if (s.ph === 1) { s.el += dt; if (s.npc) rcNpcStep(T, dt);
-    const st = s.ent.map(id => { if (id === me) { const M = RC.me; return M && M.rid === s.rid && (M.ft || M.dq) ? 1 : mine ? 0 : 1; }
+    const st = rcEnt(T).map(id => { if (id === me) { const M = RC.me; return M && M.rid === s.rid && (M.ft || M.dq) ? 1 : mine ? 0 : 1; }
       const p = peers.find(q => q.id === id); if (!p) return 1; if (T.fin.has(id) || T.rej.has(id)) return 1; return p.r && p.r.rid === s.rid && p.r.dq ? 1 : 0; });   /* 1: finished, out or gone */
     if (st.every(v => v) || (T.fe && s.el > T.fe + 45) || s.el > R.maxT) rcSettle(T); return; }
   s.tl -= dt; if (s.tl <= 0) { T.s = rcBlank(); T.host = null; rcFresh(T, ''); }
@@ -10876,20 +10877,20 @@ function rcNpcStep(T, dt) {
 function rcNpcPub(T) { T.s.np = RC.npcs.map(n => Math.round(Math.min(n.s, RCR[T.ro].L + 50))); }
 /* ── results: valid finishes (seen in presence and checked here) plus what the host reports for the NPCs, by time, ties by id ── */
 function rcScan(T, peers) {
-  const s = T.s, R = RCR[T.ro], me = myId(); if (!s.rid || s.ph < 0) return;
-  for (const p of peers) { if (s.ent.includes(p.id)) T.names.set(p.id, p.n); const r = p.r; if (!r || r.ro !== T.ro || r.rid !== s.rid || !s.ent.includes(p.id)) continue;
+  const s = T.s, R = RCR[T.ro], me = myId(); if (!s.rid || s.ph < 0) return; if (s.lk && !T.lent) T.lent = s.ent.slice(); const ent = rcEnt(T);
+  for (const p of peers) { if (ent.includes(p.id)) T.names.set(p.id, p.n); const r = p.r; if (!r || r.ro !== T.ro || r.rid !== s.rid || !ent.includes(p.id)) continue;
     if (r.ak === 2 && s.lk) T.ack.add(p.id);
     if (r.ft > 0 && !T.fin.has(p.id) && !T.rej.has(p.id)) { if (rcCheck(R, r.sp, r.ft, r.car, r.vm)) { T.fin.set(p.id, r.ft); T.fe = T.fe || s.el; } else { T.rej.add(p.id); if (T.host === 'me' || rcLoad().ent) console.warn('race: finish rejected for', p.n); } } }
   const e = rcLoad().ent, M = RC.me; T.names.set(me, NET.name);
-  if (e && e.rid === s.rid && e.lk && s.ent.includes(me)) T.ack.add(me);
+  if (e && e.rid === s.rid && e.lk && ent.includes(me)) T.ack.add(me);
   if (M && M.rid === s.rid && M.ft && !T.fin.has(me) && !T.rej.has(me)) { if (rcCheck(R, M.sp, M.ft, M.car, Math.round(M.vm * 10))) { T.fin.set(me, M.ft); T.fe = T.fe || s.el; } else T.rej.add(me); }
 }
 function rcVerdict(T) {
-  const s = T.s, R = RCR[T.ro], out = [], seen = new Set();
-  for (const [id, ft] of T.fin) if (s.ent.includes(id)) { out.push([id, ft]); seen.add(id); }
+  const s = T.s, R = RCR[T.ro], out = [], seen = new Set(), ent = rcEnt(T);
+  for (const [id, ft] of T.fin) if (ent.includes(id)) { out.push([id, ft]); seen.add(id); }
   if (s.npc) { const host = T.host === 'me'; if (host) for (const n of RC.npcs) { if (n.ft && rcNpcOk(R, n.ft)) { out.push(['npc:' + n.k, n.ft]); seen.add('npc:' + n.k); } } }
   if (Array.isArray(s.res)) for (const [id, ft] of s.res) { if (seen.has(id) || T.rej.has(id)) continue; seen.add(id);
-    if (id.startsWith('npc:')) { if (s.npc && s.nn.includes(+id.slice(4)) && rcNpcOk(R, ft)) out.push([id, ft]); } else if (s.ent.includes(id) && rcAnyOk(R, ft)) out.push([id, ft]); }
+    if (id.startsWith('npc:')) { if (s.npc && s.nn.includes(+id.slice(4)) && rcNpcOk(R, ft)) out.push([id, ft]); } else if (ent.includes(id) && rcAnyOk(R, ft)) out.push([id, ft]); }
   return out.sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 }
 const rcName = (T, id) => id.startsWith('npc:') ? (RCNPC[+id.slice(4)] || { n: 'NPC' }).n : id === myId() ? NET.name : T.names.get(id) || 'Driver';
@@ -10902,8 +10903,10 @@ function rcDoneSeen(T, q) {                            // a result from any host
 function rcObserve(T) {                                     // the race we follow settled or was called off: remember it once, count it in the history
   const s = T.s; if (!s.rid || RC.done.has(s.rid) && !(s.ph === 2 && RC.done.get(s.rid).late)) return;
   if (s.ph === 3) { rcDoneSet(s.rid, { ab: 1, ro: T.ro }); return; }
-  if (s.ph !== 2 || !s.res) return; const v = rcVerdict(T), field = s.ent.concat(s.npc ? s.nn.map(k => 'npc:' + k) : []);
-  RC.done.delete(s.rid); rcDoneSet(s.rid, { ro: T.ro, v, ent: s.ent.slice(), npc: s.npc, nn: s.nn.slice(), ack: s.ent.filter(id => T.ack.has(id)).length, names: field.map(id => [id, rcName(T, id)]) });
+  if (s.ph !== 2 || !s.res) return; const e = rcLoad().ent, M = RC.me, R = RCR[T.ro];
+  if (e && e.rid === s.rid && M && M.rid === s.rid && M.go && !M.ft && !M.dq && M.el < R.maxT && !(T.fe && s.el - T.fe > 40)) return;   /* still racing it: a result that comes too soon (a lying host) waits */
+  const ent = rcEnt(T), v = rcVerdict(T), field = ent.concat(s.npc ? s.nn.map(k => 'npc:' + k) : []);
+  RC.done.delete(s.rid); rcDoneSet(s.rid, { ro: T.ro, v, ent: ent.slice(), npc: s.npc, nn: s.nn.slice(), ack: ent.filter(id => T.ack.has(id)).length, names: field.map(id => [id, rcName(T, id)]) });
   const o = rcLoad(); if (!o.hs.includes(s.rid)) { o.hs.push(s.rid); o.hs = o.hs.slice(-40);   /* win history per racer name: the odds come from it */
     for (const [id, nm] of field.map(id => [id, rcName(T, id)])) { const h = o.hist[nm] || [0, 0]; h[1]++; if (v.length && v[0][0] === id) h[0]++; delete o.hist[nm]; o.hist[nm] = h; }
     const ks = Object.keys(o.hist); for (const k of ks.slice(0, Math.max(0, ks.length - 60))) delete o.hist[k]; rcSave(); }
@@ -10951,7 +10954,7 @@ function rcResult(T, e, d) {
 }
 /* ── bets: placed in the countdown, closed at the green light, paid once by bet id when the result is in, refunded once if the race is off ── */
 function rcField(T) {
-  const s = T.s, hum = s.ent.slice(), out = hum.map(id => ({ id, nm: rcName(T, id) }));
+  const s = T.s, hum = rcEnt(T).slice(), out = hum.map(id => ({ id, nm: rcName(T, id) }));
   if (s.lk ? s.npc : hum.length === 1) for (const k of s.nn) out.push({ id: 'npc:' + k, nm: RCNPC[k].n, npc: 1 });
   return out;
 }
@@ -11020,7 +11023,7 @@ function rcPad() {                                          // D-pad up at a rac
 /* ── HUD: position, lap, time and an arrow to the next checkpoint; the countdown ── */
 function rcStand(T) {                                       // [{ id, prog, ft }] best first
   const s = T.s, R = RCR[T.ro], me = myId(), out = [];
-  for (const id of s.ent) { if (id === me) { const M = RC.me; out.push({ id, ft: M && M.ft || 0, dq: M && M.dq, pr: M && M.go ? (M.ft ? R.L : rcProg(R, M.p, P.x, P.z)) : -50 }); continue; }
+  for (const id of rcEnt(T)) { if (id === me) { const M = RC.me; out.push({ id, ft: M && M.ft || 0, dq: M && M.dq, pr: M && M.go ? (M.ft ? R.L : rcProg(R, M.p, P.x, P.z)) : -50 }); continue; }
     const p = RC.peers.find(q => q.id === id), r = p && p.r && p.r.rid === s.rid ? p.r : null; out.push({ id, ft: T.fin.get(id) || 0, dq: !p || (r && r.dq) || T.rej.has(id), pr: r ? (r.ft ? R.L : r.d) : -50 }); }
   if (s.npc) s.nn.forEach((k, i) => { const n = T.host === 'me' ? RC.npcs[i] : null; out.push({ id: 'npc:' + k, ft: n ? n.ft : 0, pr: n ? n.s : (s.np[i] || 0) }); });
   return out.sort((a, b) => (!!a.dq - !!b.dq) || ((a.ft ? 0 : 1) - (b.ft ? 0 : 1)) || (a.ft && b.ft ? a.ft - b.ft : b.pr - a.pr));
