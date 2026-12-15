@@ -79,7 +79,7 @@ line, and every pattern in `tools/github_only_markers.json`, survives the merge.
 | synced STATE | dd-fit dd-att dd-upg dd-dec dd-inv dd-furn dd-sat dd-mine dd-atk dd-xam dd-xunlock | newer wins (+ keepPaid for dd-xam) |
 | synced NUM | dd-cash dd-armour dd-rockets dd-xheists | max on first sign-in and on Import 'add', else newer wins; capped (cash 1e9) |
 | synced other | dd-unlock dd-car dd-name dd-lap dd-laps dd-qs | newer wins |
-| device-local | dd-casino (casino escrow + paid list), dd-casbet, dd-noads, dd-wreck (V114 daily wreck chests, money-like), dd-wheel (V115 prize-wheel escrow), dd-vault (V118 home vault state), dd-bank (V121 loan), dd-pawn (V121 pawn receipts), dd-photos, dd-mall2 (V121 mall cosmetics; not synced yet) | never exported, never imported, never synced |
+| device-local | dd-casino (casino escrow + paid list), dd-casbet, dd-noads, dd-wreck (V114 daily wreck chests, money-like), dd-wheel (V115 prize-wheel escrow), dd-vault (V118 home vault state), dd-bank (V121 loan), dd-pawn (V121 pawn receipts), dd-photos, dd-jobs (V123 job ranks, money-like), dd-mall2 (V121 mall cosmetics; not synced yet) | never exported, never imported, never synced |
 | device-only | dd-gfx (graphics level), dd-acct*, dd-auth-nonce, dd-mesh-<code> | never leaves the device |
 
 `dd-cash` max-merging is a deliberate, capped legacy exception; do not add new keys to NUM. Rules: a new key you add is **not** synced or exported on GitHub until it is classified, so say which class it is. Anything that

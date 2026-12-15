@@ -1,3 +1,3 @@
-artifact-61120224-1797297290-3699.html
-label V122 (4-player playtest fixes, photo-save fix), merged into main
-sha256 37fb22af2b4c7ab36a14f36af76a85677940e26a78f287776bbb28d09b105e10
+artifact-61120224-1797324808-3edb.html
+label V123 (weather, job ranks, taxi and deliveries), merged into main
+sha256 16fae6a0dde6ff2d05c870cbc119d0e7f5265654c6ab3ef55273dfa297323cba

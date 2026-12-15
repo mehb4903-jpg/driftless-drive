@@ -31,6 +31,7 @@ async function load(p, { touch = false, ctx = null, wait = 3500 } = {}) {
   await p.goto(URL0, { timeout: 180000 }); await p.waitForSelector('#go', { timeout: 180000 });
   if (touch) { const cdp = await ctx.newCDPSession(p); const bb = await p.locator('#go').boundingBox(); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2, id: 0 }] }); await sleep(40); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   else await p.click('#go', { noWaitAfter: true, timeout: 120000 });
+  await p.evaluate(() => { try { if (window.__wx && __wx.wxForce) __wx.wxForce('sun'); } catch (e) { /* older build */ } }).catch(() => {});   // V123 weather follows the clock: pin it so the tests are stable
   await sleep(wait);
 }
 // RGB of pixel (x, y) (or of each [x, y] in an array x) of a PNG screenshot, decoded in a blank page (no npm image library needed)
