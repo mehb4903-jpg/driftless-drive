@@ -970,3 +970,13 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Map fragments: drops 1–15% (fish), 5–11% (salvage), 8% (storm crate); a daily fragment seeded by date (same spot for all, once per device per day); 4 make a map with a seeded dig spot worth $10k–$100k (hold interact 2.6 s, pays once 'd:').
 - F sharing: `fiYield` yields F to a hard-coded prompt id list (ocAct, shopP, casP, atmP, gateP, safeP, homeP, moonP, atkP, venP, camP, jbP, rcP); new prompts must be added by wrapping.
 - Tests: fish flow 49, world 43, inputs 28, phone 36, mp 14, api 12; every earlier suite passes (Coming-soon count assertions relaxed in ag_jobs/t/flow.js and ag_race/t/solo.js).
+
+## V126: UFO nights, photo jobs, night market (FUTURE phase 3b)
+- Block ag_ufo/src/ufo.js before the "V124 street races and race betting" header. No shared line edited. Wraps updateHeld, fiBusy, fiYield, fiLanded, jbFrame, rcFrame, drawMap, jbPanel, readInput, msHorn, morphFrame; capture-phase keydown listener.
+- No presence: UFO schedule, drops, newsstand assignments and market prices all come from the shared clock (Date.now()).
+- UFO: one event per 30-min slot at a seeded time (gaps 20–40 min, 2–3 min long), ~60% downtown junctions; 4–5 seeded artifact drops for 15 min, each claimed once per player; 4 sets × 5 pieces, $2k–$48.85k, set completion saved (the crawler mech will need it). The beam lifts cruising traffic and two seeded pedestrians (cars go back to the pool).
+- Photo jobs: newsstand at a downtown curb (~200, -8), 3 assignments per 20-min window (crash, UFO, wanted player, racer near the finish, rare catch for 60 s); camera P / hold Y / touch Camera; graded framing 55% + distance 45%, D–S; $200–$15k × photo rank; pays once by id. Keep → HAUL k:'photo' + album print. Photo rep live; no "Coming soon" rows left.
+- Night market: open while the game sky is dark (~135 s of each 540 s day), seeded dock spot per night; one buyer per category ×1.2–2.0 seeded per game day; sells via haulSellAt(id, m, 'night'); complete set ×1.5 (≤ ×5 per piece); refused by day, away, or busy.
+- Saves: `dd-ufo` (claims, pieces, done mask, completions, set sales) and `dd-news` (assignment, paid ids, subjects, pending photo metadata; no image): money-like, device-local.
+- Draw calls: UFO in view +3, market +2, newsstand +1.
+- Tests: ufo sched 16, pickup 16, photo 30, market 16, drawcalls 6, phone 63, inputs 41, busy 23, more 12; every earlier suite passes.
