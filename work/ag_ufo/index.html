@@ -11446,14 +11446,15 @@ function nmStep() {
 }
 function nmHere() { const sp = nmSpotOf(nmNight(ufNow())); return !!sp && nmOpen() && fiOut3() && Math.hypot(P.x - sp.x, P.z - sp.z) < 14; }
 function nmMult(it) { const pr = nmPrices(nmNight(ufNow()))[it.k]; return pr ? pr.m : 0; }
-function nmSell(id) { if (!nmHere()) return 0; const it = haulList().find(q => q.id === id); if (!it) return 0; const m = nmMult(it); if (!(m > 0)) return 0; return haulSellAt(id, m, 'night'); }
+function nmCan() { return nmHere() && !_fiBusy0() && !(FI.st > 0); }   /* sales only at the stalls, after dark, and not mid-job, mid-race or with the rod out */
+function nmSell(id) { if (!nmCan()) return 0; const it = haulList().find(q => q.id === id); if (!it) return 0; const m = nmMult(it); if (!(m > 0)) return 0; return haulSellAt(id, m, 'night'); }
 function nmSellSet(s) {                                    // the five pieces of a complete set, each at the night's artifact price x1.5 (each still pays once by its id)
-  if (!nmHere()) return 0; const h = ufHeld(s); if (h.size < 5) return 0; const m = Math.min(5, nmPrices(nmNight(ufNow())).ufo.m * UFSETX); let t = 0;
+  if (!nmCan()) return 0; const h = ufHeld(s); if (h.size < 5) return 0; const m = Math.min(5, nmPrices(nmNight(ufNow())).ufo.m * UFSETX); let t = 0;
   for (const id of h.values()) t += haulSellAt(id, m, 'night');
   if (t > 0) { const o = ufLoad(); o.sold[s]++; ufSave(); toast('Sold the ' + UFSETS[s].n + ' set for ' + $$(t) + ' (set bonus ×' + UFSETX + ')'); personSound(P.x, P.z, 0.4, 2800); }
   return t;
 }
-function nmSellAll() { if (!nmHere()) return 0; let t = 0, c = 0; for (let s = 0; s < UFSETS.length; s++) if (ufHeld(s).size === 5) { t += nmSellSet(s); c += 5; }
+function nmSellAll() { if (!nmCan()) return 0; let t = 0, c = 0; for (let s = 0; s < UFSETS.length; s++) if (ufHeld(s).size === 5) { t += nmSellSet(s); c += 5; }
   for (const it of haulList()) { if (!NMCATS.some(q => q[0] === it.k)) continue; const a = nmSell(it.id); if (a > 0) { t += a; c++; } }
   if (c) toast('Sold ' + c + ' items for ' + $$(t)); return t; }
 /* ── prompts ── */
