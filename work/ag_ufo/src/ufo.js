@@ -195,7 +195,7 @@ function ufBusy() { return _fiBusy0() || FI.st > 0 || NW.pan || NM.pan || NW.res
 function nwCamOK() { return started && !ufBusy() && fiOut3() && HP.dead <= 0 && !RIDE && !mapOpen; }
 function nwCam(on) {
   if (on && !nwCamOK()) { if (started && !fiOut3()) toast('No photos here'); return false; }
-  NW.cam = !!on; NW.camT = 0; $('nwVf').hidden = !on; $('nwCtl').hidden = !on || !touchMode; if (on) { NW.hintT = 0; nwVfDraw(); } return true;
+  NW.cam = !!on; NW.camT = 0; document.documentElement.classList.toggle('nwCamOn', !!on); $('nwVf').hidden = !on; $('nwCtl').hidden = !on || !touchMode; if (on) { NW.hintT = 0; nwVfDraw(); } return true;
 }
 function nwCapture(cap) {                                 // the game camera into a small print (jpeg data url), as msPhoto reads its render target
   try { const W = 384, H = clamp(Math.round(W * innerHeight / Math.max(1, innerWidth)), 160, 520);
@@ -427,7 +427,7 @@ function ufFrame(dt) {
 { const css = document.createElement('style'); css.id = 'ufCss';
   css.textContent = '#ufP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#9dffcf;border:0;border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#ufP[hidden]{display:none}html.menuOn #ufP,html.menuOn #nwCamB,html.menuOn #nwCtl{display:none!important}'
     + '#nwCamB{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(50% + 30px);z-index:5;min-width:56px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.35);background:rgba(14,22,30,.72);color:#fff;font:700 15px var(--display,sans-serif);letter-spacing:.06em;text-transform:uppercase;touch-action:manipulation}#nwCamB[hidden]{display:none}#nwCamB:active{background:#2f7fbf}'
-    + '@media (orientation:landscape) and (max-height:520px){#nwCamB{right:auto;left:max(16px,env(safe-area-inset-left,0px));top:calc(50% + 12px)}}html.uiPanel #nwCamB{display:none}'
+    + '@media (orientation:landscape) and (max-height:520px){#nwCamB{right:auto;left:max(16px,env(safe-area-inset-left,0px));top:auto;bottom:calc(140px + env(safe-area-inset-bottom,0px))}}html.uiPanel #nwCamB{display:none}'
     + '#nwVf{position:fixed;inset:0;pointer-events:none;z-index:7;--vc:#f2f2ee}#nwVf[hidden]{display:none}#nwVf.ok{--vc:#5cff8a}#nwVf.mid{--vc:#ffd23a}'
     + '#nwVf i{position:absolute;width:44px;height:44px;border:3px solid var(--vc);opacity:.9}#nwVf .a{left:12%;top:16%;border-right:0;border-bottom:0}#nwVf .b{right:12%;top:16%;border-left:0;border-bottom:0}#nwVf .c{left:12%;bottom:18%;border-right:0;border-top:0}#nwVf .d{right:12%;bottom:18%;border-left:0;border-top:0}'
     + '#nwVf u{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:2px solid var(--vc);border-radius:50%;opacity:.85}#nwVf u::after{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--vc);border-radius:50%}'
@@ -436,8 +436,8 @@ function ufFrame(dt) {
     + '#nwVf b{position:absolute;left:12%;right:12%;top:16%;bottom:18%;border:1px solid rgba(255,255,255,.18)}'
     + '#nwCtl{position:fixed;left:50%;bottom:calc(18% - 56px);transform:translateX(-50%);display:flex;gap:10px;z-index:8;pointer-events:auto}#nwCtl[hidden]{display:none}#nwCtl button{font:700 16px var(--display);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:8px;min-height:52px;min-width:88px;padding:8px 14px;cursor:pointer;touch-action:manipulation}#nwShoot{background:#5cff8a;color:#0e161e;min-width:132px!important}#nwX{background:#3a4450;color:#e9e6dc}'
     + '@media (max-height:520px){#nwVf .a,#nwVf .b{top:20%}#nwVf b{top:20%;bottom:22%}#nwVf .c,#nwVf .d{bottom:22%}#nwVfT{top:calc(20% + 6px);font-size:13px}#nwVfA{display:none}#nwCtl{bottom:8px}#nwCtl button{min-height:46px}}'
-    + '@media (orientation:portrait){.is-touch #nwCtl{bottom:calc(18% - 60px)}}'
-    + '#nwPan,#nmPan,#nwRes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.95);border:1px solid #9dffcf;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif)}'
+    + '@media (orientation:portrait){.is-touch #nwCtl{left:auto;right:max(16px,env(safe-area-inset-right,0px));transform:none;bottom:calc(28px + env(safe-area-inset-bottom,0px))}}html.nwCamOn #mini,html.nwCamOn.is-touch #pad,html.nwCamOn.is-touch #qbar,html.nwCamOn.is-touch #wbar,html.nwCamOn.is-touch #tExit,html.nwCamOn.is-touch #tMorph{visibility:hidden!important}'
+    + '#nwPan,#nmPan,#nwRes{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.95);border:1px solid #9dffcf;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif);scroll-padding-bottom:64px}'
     + '#nmPan{border-color:#ff6ad5}#nwRes{border-color:#f4efe2}#nwPan[hidden],#nmPan[hidden],#nwRes[hidden]{display:none}#nwPan .fiT{color:#9dffcf}#nmPan .fiT{color:#ff6ad5}#nwRes .fiT{color:#f4efe2}#nwB,#nmB,#nwRB{display:flex;flex-direction:column;gap:7px}'
     + '#nwImg{display:block;max-width:100%;max-height:min(34vh,300px);margin:0 auto;border-radius:3px;box-shadow:0 4px 12px rgba(0,0,0,.5)}#nwImg[hidden]{display:none}'
     + '#nwPan>.fiRow:last-child,#nmPan>.fiRow:last-child,#nwRes>.fiRow:last-child{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:6px 0 8px;background:rgb(14,22,30);border-radius:0 0 10px 10px}#nwRB .fiRow{flex-wrap:wrap}'
@@ -456,8 +456,9 @@ function ufFrame(dt) {
   add('<div id="nmPan" data-dock role="dialog" aria-label="Night market" hidden><div class="fiT" id="nmT">Night market</div><div id="nmB"></div><div class="fiRow"><button id="nmPx" class="fiB sec" type="button">Close</button></div></div>');
   const on = (id, f) => $(id).addEventListener('click', ev => { ev.stopPropagation(); f(); ev.currentTarget.blur(); });
   on('ufP', () => ufDo()); on('nwPx', () => nwPanel(false)); on('nmPx', () => nmPanel(false)); on('nwRx', () => nwDiscard()); on('nwX', () => nwCam(false));
-  $('nwShoot').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); nwShoot(); }); $('nwShoot').addEventListener('click', ev => ev.stopPropagation());
-  $('nwCamB').addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); nwCam(true); }); $('nwCamB').addEventListener('click', ev => ev.stopPropagation());
+  const fast = (id, f) => { let t = -1e9; $(id).addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); t = performance.now(); f(); });   /* acts on touch-down; a click without one (keyboard, assistive tech) acts too */
+    $(id).addEventListener('click', ev => { ev.stopPropagation(); if (performance.now() - t > 700) f(); }); };
+  fast('nwShoot', () => nwShoot()); fast('nwCamB', () => nwCam(true));
   for (const id of ['nwPan', 'nmPan', 'nwRes', 'nwCtl']) for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $(id).addEventListener(ev, e => e.stopPropagation(), { passive: true });
   const k = document.querySelector('.keys'); if (k) { const b = document.createElement('b'), s = document.createElement('span'); b.textContent = 'P'; s.textContent = 'Camera: photo jobs (Space or F shoots)'; k.append(b, s); }
 }
@@ -471,7 +472,7 @@ addEventListener('keydown', e => {                          /* capture: our pane
     if (c === 'Escape' || c === 'KeyP') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) nwCam(false); return; } return; }
   if (c === 'KeyF' && !e.repeat && !e.defaultPrevented && UF.act && !ufBusy() && !ufYield()) { e.preventDefault(); e.stopImmediatePropagation(); ufDo(); return; }
   if (c === 'KeyP' && !e.repeat && !SIT.on) { if (window.__jobs && window.__jobs.JB.pan) return; e.preventDefault(); nwCam(true); return; }
-  if ((c === 'Enter' || c === 'NumpadEnter') && !e.repeat && window.__jobs && window.__jobs.JB.pan) { e.preventDefault(); e.stopImmediatePropagation(); jbPanel(false); nwPanel(true); }
+  if ((c === 'Enter' || c === 'NumpadEnter') && !e.repeat && window.__jobs && window.__jobs.JB.pan && !(document.activeElement && document.activeElement.tagName === 'BUTTON' && $('jbPan').contains(document.activeElement))) { e.preventDefault(); e.stopImmediatePropagation(); jbPanel(false); nwPanel(true); }
 }, true);
 window.__ufo = { UF, NW, NM, UFSETS, UFP, UFKEEP, NWKIND, NWWIN, NMDAY, ufLoad, ufSave, ufEvent, ufAt, ufNext, ufOn, ufSaucer, ufSite, ufClaim, ufHeld, ufSets, ufStep, ufDraw, ufAbduct, ufYield, ufBusy, ufPrompt, ufDo, ufPanDraw, ufNav, ufClick, ufClose,
   nwLoad, nwSave, nwKiosk, nwBoard, nwSubjects, nwGrade, nwBest, nwPay, nwVal, nwTake, nwDrop, nwAcc, nwCam, nwShoot, nwTurnIn, nwKeep, nwDiscard, nwPanel, nwRes, nwJobRow, nwCapture,

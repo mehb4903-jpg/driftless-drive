@@ -34,14 +34,14 @@ const tappable = (p, sel) => p.evaluate(sel => { const b = [...document.querySel
     ok((await tappable(p, '#nwShoot')) === true && (await tappable(p, '#nwX')) === true, tag + ': Shoot and Close are tappable');
     await p.tap('#nwShoot'); await H.tick(p, 3);
     ok(await p.evaluate(() => window.__ufo.NW.res && !window.__ufo.NW.cam), tag + ': Shoot takes the picture; the card shows'); await run('card', true);
-    ok((await tappable(p, '#nwRes button:last-of-type')) === true, tag + ': the card\'s buttons are tappable');
+    ok((await tappable(p, '#nwRx')) === true, tag + ': the card\'s buttons are tappable');
     await p.evaluate(() => window.__ufo.nwDiscard()); await H.tick(p, 2);
     // the newsstand
     const k = await p.evaluate(() => window.__ufo.nwKiosk()); await H.at(p, k.x - Math.sin(k.yaw) * 2.4, k.z - Math.cos(k.yaw) * 2.4, k.yaw); await H.tick(p, 4);
     ok(await p.evaluate(() => !document.getElementById('ufP').hidden && window.__ufo.UF.act && window.__ufo.UF.act.k === 'news'), tag + ': the newsstand prompt shows'); await run('kiosk');
     await p.tap('#ufP'); await H.tick(p, 3);
     ok(await p.evaluate(() => window.__ufo.NW.pan), tag + ': tapping the prompt opens the board'); await run('board', true);
-    ok((await tappable(p, '#nwPan .fiFt button')) === true, tag + ': the board\'s Close is tappable');
+    ok((await tappable(p, '#nwPx')) === true, tag + ': the board\'s Close is tappable');
     await p.evaluate(() => window.__ufo.nwPanel(false)); await H.tick(p, 2);
     // the night market, with a full haul to scroll
     await p.evaluate(() => { const A = window.__haul.haulAdd; for (let i = 0; i < 20; i++) A({ k: ['fish', 'salvage', 'ufo', 'photo'][i % 4], t: i % 4 === 2 ? 'relay-' + (i % 5) : 'perch', n: 'Item number ' + i + ' · long name here', r: i % 5, val: 400 + i * 250 }); window.__drive.setTod(0.02); });
@@ -49,7 +49,7 @@ const tappable = (p, sel) => p.evaluate(sel => { const b = [...document.querySel
     await H.at(p, sp.x + Math.cos(sp.yaw) * 4, sp.z + Math.sin(sp.yaw) * 4, 0); await H.tick(p, 6);
     ok(await p.evaluate(() => window.__ufo.UF.act && window.__ufo.UF.act.k === 'market'), tag + ': the market prompt shows'); await run('mprompt');
     await p.tap('#ufP'); await H.tick(p, 3); ok(await p.evaluate(() => window.__ufo.NM.pan), tag + ': the market panel opens'); await run('market', true);
-    ok((await tappable(p, '#nmPan .fiFt button')) === true, tag + ': the market Close is tappable');
+    ok((await tappable(p, '#nmPx')) === true, tag + ': the market Close is tappable');
     ok((await tappable(p, '#nmPan .fiL li:last-child button')) === true, tag + ': the last Sell row can be reached');
     await p.evaluate(() => window.__ufo.nmPanel(false));
     ok(p.errs.length === 0, tag + ': no page errors', p.errs.slice(0, 3)); await p.context().close();
