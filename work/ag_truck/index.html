@@ -12200,7 +12200,7 @@ function ftClean(o) {
 function ftLoad() { if (FT.rec) return FT.rec; let o = null; try { o = JSON.parse(localStorage.getItem(FTK) || 'null'); } catch (e) { o = null; } FT.rec = ftClean(o); return FT.rec; }
 function ftSave(bump) { const o = ftLoad(); if (bump) o.t = Math.max(Date.now(), o.t + 1); try { localStorage.setItem(FTK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } FT.sig = ''; }
 const ftMerge = (a, b) => (b && b.t > a.t ? b : a);          /* STATE: the newer record wins as a whole */
-addEventListener('storage', e => { if (e.key !== FTK) return; try { const o = ftClean(JSON.parse(e.newValue || 'null')); const m = ftMerge(ftLoad(), o); if (m !== FT.rec) { FT.rec = m; FT.sig = ''; ftCardShow(); } } catch (err) { /* ignore */ } });
+addEventListener('storage', e => { if (e.key !== FTK) return; try { const o = ftClean(JSON.parse(e.newValue || 'null')); const m = ftMerge(ftLoad(), o); if (m !== FT.rec) { FT.rec = m; FTCAR.color = m.col; FT.sig = ''; ftCardShow(); } } catch (err) { /* ignore */ } });
 const ftOwned = () => !!ftLoad().own;
 /* ── money-like: dd-ftill (device-local; re-read from storage before every change, so two tabs never pay one till twice) ── */
 function tmClean(o) {
@@ -12333,7 +12333,7 @@ function ftStep(dt) {                                        /* the queue: arriv
   const c = FT.ctx; S.arr += c.lam / 60 * dt;
   while (S.arr >= 1) { S.arr -= 1; if (S.q.length >= ftQMax()) { S.lost++; continue; }
     const f = c.f || [1, 1, 1, 1], tw = f.reduce((a, b) => a + b, 0); if (!(tw > 0)) break; let r = ftRnd() * tw, i = 0; while (i < 3 && r >= f[i]) { r -= f[i]; i++; }
-    const n = 1 + (ftRnd() < Math.min(0.75, 0.25 * (c.m - 1)) ? 1 : 0), sd = Math.floor(ftRnd() * 1e6);
+    const n = 1 + (ftRnd() < Math.min(0.75, 0.25 * (c.m - 1)) ? 1 : 0) + (ftRnd() < Math.min(0.5, 0.15 * (c.m - 1.5)) ? 1 : 0), sd = Math.floor(ftRnd() * 1e6);
     S.q.push({ i, n, w: 0, sd, p: 1, x: 0, z: 0, sp: 0.9 + ftRnd() * 0.5 }); }
   for (const q of S.q) { q.w += dt; if (q.p < 1) q.p = Math.min(1, q.p + dt * q.sp / 12); }
   const h = S.q[0]; if (h && h.p >= 1) { S.svcT += dt; if (S.svcT >= ftSvc()) { S.svcT = 0; const a = ftSale(h.i, h.n, c.m); S.q.shift(); S.gone.push(Object.assign(h, { a, g: 0 })); if (!a) S.lost++; } } else S.svcT = 0;
@@ -12542,6 +12542,7 @@ addEventListener('keydown', e => {                          /* capture: our pane
 { const o = ftLoad(); FTCAR.color = o.col; if (o.own && o.drv) { try { setCar(FTI); } catch (e) { /* back in the last car */ } } }   /* a reload puts you back in the truck if you were driving it */
 window.__truck = { FT, FTM, FTWX, FTPAINT, FTPROPS, FTUP, FTCAR, FTI, FTPRICE, FTK, FTMK, ftLoad, ftSave, ftClean, ftMerge, tmLoad, tmSave, ftCap, ftTill, ftCashOut, ftBuy, ftPaint, ftProp, ftMenu, ftUpgrade, ftRestock,
   ftFishLot, ftAddFish, ftCrowd, ftDemand, ftWrecksScan, ftSvc, ftQMax, ftSurge, ftModel, ftBusy, ftYield, ftWhere, ftServe, ftSale, ftStep, ftSim, ftDress, ftPrompt, ftDo, ftDriveIt, ftPanel, ftPanDraw, ftFocus, ftClick, ftOut,
+  doors: () => ({ cas: CASDOOR && { x: CASDOOR.x, z: CASDOOR.z }, mall: MALLDOOR && { x: MALLDOOR.x, z: MALLDOOR.z } }), ftCustDraw, ftHard,
   fiBusy: () => fiBusy(), fiYield: () => fiYield(), ufYield: () => ufYield(), msHorn: () => msHorn(), setCar: i => setCar(i), netUpdate: dt => netUpdate(dt) };
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };

@@ -11,7 +11,7 @@ const wipe = p => p.evaluate(() => { for (const k of ['dd-truck', 'dd-ftill', 'd
 async function own(p, cash) { await U.setCash(p, cash || 200000); await p.evaluate(() => window.__truck.ftBuy()); }
 async function drive(p, x, z, hd) { await p.evaluate(() => { const D = window.__drive; if (D.foot()) D.getIn && D.getIn(); window.__truck.ftDriveIt(); }); await U.tick(p, 2); if (x != null) await U.at(p, x, z, hd || 0); }
 const st = p => p.evaluate(() => { const X = window.__truck, F = X.FT; return { act: F.act && F.act.k, pan: F.pan, on: F.srv.on, q: F.srv.q.length, sold: F.srv.sold, earn: F.srv.earn, till: X.ftTill(), car: window.__drive.car(), own: X.ftLoad().own }; });
-const key = (p, code) => p.evaluate(code => { const e = new KeyboardEvent('keydown', { code, key: code.slice(-1).toLowerCase(), bubbles: true, cancelable: true }); window.dispatchEvent(e); window.dispatchEvent(new KeyboardEvent('keyup', { code, key: code.slice(-1).toLowerCase(), bubbles: true })); return e.defaultPrevented; }, code);
+const key = (p, code) => p.evaluate(code => { const e = new KeyboardEvent('keydown', { code, key: code.slice(-1).toLowerCase(), bubbles: true, cancelable: true }); const t = document.activeElement || document.body; t.dispatchEvent(e); t.dispatchEvent(new KeyboardEvent('keyup', { code, key: code.slice(-1).toLowerCase(), bubbles: true })); return e.defaultPrevented; }, code);
 async function shot(p, name) { await p.evaluate(() => window.__drive.draw()); await p.screenshot({ path: path.join(__dirname, 'shots', name) }); }
 /* a downtown street spot with nothing else around (no curb fare, no kiosk) */
 const SPOT = [-600, -240, 0];

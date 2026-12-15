@@ -23,7 +23,7 @@ async function at(p, x, z, hd, y) {
 }
 /* stand at a business (on foot), facing it */
 async function atBiz(p, id, off) { const q = await p.evaluate(id => window.__biz.bzPos(window.__biz.BZ.defs.get(id)), id); const yaw = q.yaw || 0, o = off == null ? 2.6 : off;
-  await at(p, q.x + Math.sin(yaw) * o, q.z + Math.cos(yaw) * o, yaw + Math.PI); return q; }
+  await at(p, q.x + Math.sin(yaw) * o, q.z + Math.cos(yaw) * o, yaw); return q; }
 const setT = (p, ms) => p.evaluate(ms => { window.__vt = ms; }, ms);
 const now = p => p.evaluate(() => Date.now());
 const cash = p => p.evaluate(() => window.__drive.MONEY.v);

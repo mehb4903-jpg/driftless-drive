@@ -14,8 +14,8 @@
    Presence: none. Draw calls: one merged mesh per site group (shared propMat, no shadows), hidden far away: +1 in view, +0 elsewhere. Tests: window.__biz. */
 const BZK = 'dd-biz', BZLK = 'dd-bizc', BZCAP = 10 * 3600000, BZCELL = 60000, BZPAID = 120, BZBNCAP = 8000, BZSELL = 0.5;
 const BZLV = [1, 1.35, 1.75, 2.2, 2.75], BZUPC = [0.5, 0.8, 1.2, 1.8], BZUPK = [1, 1.15, 1.3, 1.5, 1.7];
-const BZ = { defs: new Map(), order: [], pan: false, fi: 0, sig: '', act: null, ready: false, boot: false, grp: new Map(), gpPrev: [], uiT: 0, errs: 0, hitT: 0, liveT: 0, liveAcc: {}, flushT: 0,
-  sellAsk: '', sellT: 0, mem: {}, padT: -1e9, mapT: 0, built: false, focId: '', site: '' };
+const BZ = { defs: new Map(), order: [], pan: false, fi: 0, sig: '', act: null, ready: false, boot: false, grp: new Map(), gpPrev: [], uiT: 0, errs: 0, hitT: 0, liveT: 0, liveAcc: {}, flushT: 0, built: 0, done: null,
+  sellAsk: '', sellT: 0, mem: {}, padT: -1e9, mapT: 0, focId: '', site: '' };
 const bzNow = () => Date.now();
 /* ── storage: always read fresh (another tab may have written); memory is the fallback when storage is unavailable ── */
 function bzRd(k) { try { const s = localStorage.getItem(k); if (s != null) return JSON.parse(s); } catch (e) { /* storage unavailable or junk */ } return BZ.mem[k] ? JSON.parse(BZ.mem[k]) : null; }
@@ -186,8 +186,8 @@ function bzBuildOne(b, def) {
   }
 }
 function bzMeshes() {
-  if (BZ.built) return; BZ.built = true; const G = new Map();
-  for (const id of BZ.order) { const def = BZ.defs.get(id); if (typeof def.pos === 'function') continue; const g = def.grp; if (!G.has(g)) G.set(g, []); G.get(g).push(def); }
+  if (BZ.built === BZ.order.length) return; BZ.built = BZ.order.length; const G = new Map(), done = BZ.done || (BZ.done = new Set());   /* businesses registered later get their own group mesh on the next frame */
+  for (const id of BZ.order) { const def = BZ.defs.get(id); if (done.has(id) || typeof def.pos === 'function' || def.mesh === false) continue; done.add(id); let g = def.grp; while (BZ.grp.has(g)) g += '+'; if (!G.has(g)) G.set(g, []); G.get(g).push(def); }
   for (const [g, L] of G) { const b = new GB(); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const def of L) { try { if (def.build) def.build(b, bzPos(def)); else bzBuildOne(b, def); } catch (e) { /* a bad builder must not stop the rest */ } const p = bzPos(def); if (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); } }
     if (b.empty) continue; const m = new T.Mesh(b.geo(), propMat); m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m);
@@ -276,10 +276,14 @@ function bzFrame(dt) {
   if (!started) { $('bzP').hidden = true; return; }
   BZ.ready = true; if (!BZ.boot) { BZ.boot = true; bzWelcome(); }
   if (BZ.pan && bzBusy()) bzPanel(false);
+  if ((BZ.adoptT = (BZ.adoptT || 0) - dt) <= 0) { BZ.adoptT = 5; bzAdopt(); }
   bzLiveStep(dt); bzPrompt(); bzDraw();
   if (BZ.pan && (BZ.uiT -= dt) <= 0) { BZ.uiT = 0.5; bzPanDraw(); }
 }
-function bzWelcome() { const S = bzState(), now = bzNow(); let t = 0, n = 0; for (const id of BZ.order) if (S.o[id]) { t += bzPending(id, now); n++; } if (n && t > 0) setTimeout(() => toast('Your businesses have ' + $$(t) + ' waiting: collect in person (O lists them)'), 3500); }
+function bzAdopt() {                                       /* owned here by state (another device, a cleared key) but no clock on this device: the clock starts now (nothing back-paid) */
+  const S = bzState(); let L = null; for (const id of Object.keys(S.o)) { if (!BZ.defs.has(id)) continue; L = L || bzLocal(); if (!L.b[id]) { const now = bzNow(); L.b[id] = { lc: now, seg: now, bank: 0, bn: 0 }; L.dirty = 1; } }
+  if (L && L.dirty) { delete L.dirty; bzSaveL(L); } }
+function bzWelcome() { bzAdopt(); const S = bzState(), now = bzNow(); let t = 0, n = 0; for (const id of BZ.order) if (S.o[id]) { t += bzPending(id, now); n++; } if (n && t > 0) setTimeout(() => toast('Your businesses have ' + $$(t) + ' waiting: collect in person (O lists them)'), 3500); }
 { const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); try { bzFrame(dt); } catch (e) { BZ.errs++; if (BZ.errs < 4) console.error('biz', e); } }; }
 addEventListener('storage', e => { if (e.key === BZK || e.key === BZLK) { BZ.sig = ''; if (e.key && e.newValue != null) BZ.mem[e.key] = e.newValue; } });
 addEventListener('storage', e => {                          /* another tab changed dd-cash (a collect there): take it, so this tab's stale MONEY.v is not written back over it later (vkFlush on pagehide) */
@@ -294,7 +298,8 @@ addEventListener('storage', e => {                          /* another tab chang
     + '#bzPan>.fiRow:last-child{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:6px 0 8px;background:rgb(14,22,30);border-radius:0 0 10px 10px;z-index:1}'
     + '@media (max-height:520px){#bzPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#bzPan>.fiRow:last-child{bottom:-8px;margin:0 -8px -8px;padding:4px 0 6px}.bzL li{padding:3px 5px 3px 7px}}'
     + '@media (max-height:360px){#bzPan .fiFt{display:none}#bzPan .fiT{font-size:15px}}'
-    + '@media (orientation:portrait){.is-touch #bzP{bottom:auto;top:30%;font-size:15px}}';
+    + '@media (orientation:portrait){.is-touch #bzP{bottom:auto;top:30%;font-size:15px}}'
+    + '.is-touch .tools.open .tmenu{max-height:calc(100vh - 64px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}';   /* the touch menu scrolls when its rows outgrow a short screen (7 rows at 568x320) */
   document.head.appendChild(css);
   const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };
   add('<button id="bzP" type="button" data-touch-ctl hidden>Business</button>');
@@ -315,5 +320,5 @@ addEventListener('keydown', e => {                          /* capture: the pane
   if (c === 'KeyO' && !e.repeat && !bzBusy()) { e.preventDefault(); bzPanel(true); }
 }, true);
 window.__biz = { BZ, BZK, BZLK, BZCAP, BZLV, BZUPC, BZUPK, BZSELL, BZBNCAP, BZSITES, bizRegister, bzState, bzLocal, bzCalc, bzPending, bzSeg, bzNetHr, bzRate0, bzBuy, bzUpgrade, bzAddon, bzSell, bzCollect, bzBonus, bzCrash,
-  bzBusy, bzHere, bzYield, bzPrompt, bzDo, bzPanel, bzPanDraw, bzFocus, bzClick, bzMap, bzDraw, bzMeshes, bzWx, bzNight, bzAfterRain, bzCrowd, bzRaceLive, bzLiveStep, bzPos, bzUpCost, bzWorth, bzFrame,
+  bzBusy, bzHere, bzYield, bzPrompt, bzDo, bzPanel, bzPanDraw, bzFocus, bzClick, bzMap, bzDraw, bzMeshes, bzWx, bzNight, bzAfterRain, bzCrowd, bzRaceLive, bzLiveStep, bzAdopt, bzPos, bzUpCost, bzWorth, bzFrame,
   bizList: () => BZ.order.map(id => BZ.defs.get(id)), fiBusy: () => fiBusy(), fiYield: () => fiYield(), msHorn: () => msHorn(), hit: s => hit(s), wreckNpc: n => wreckNpc(n) };
