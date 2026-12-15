@@ -931,3 +931,12 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Mall cops: routing and stuck probes pass on the merged build with the V120 casino colliders; rifle cops halt ~15 m away by design.
 - Known: photo-booth Save uses an <a download> link, which does nothing inside the artifact viewer (works on GitHub Pages/Android).
 - Tests on the merged build: stores 55, mp 11, phone 9, lock 6, copprobe, copstuck; plus all V120 suites, vault t_rob/t_def/t_extra/t_input/t_modes, uiprobe 0. Draw calls on the casino floor 108→113.
+
+## V122: 4-player playtest fixes, photo save
+- 4-player playtest (ag_play4, harness h4.js, tests t1–t8): session health, combat, Mind Remote, mall, blackjack, jet, vault, disconnects. Presence peak ~780 B / 47 keys.
+- MC-1: a frozen controller or victim tab kept the link for the full 20 s. Each side now sends a heartbeat `xw.mq` that changes every send while a link runs; the other side counts the link live only while `mq` changes (its own clock). Peers without `mq` behave as before.
+- MC-2: releasing the remote freed the victim only after the 2 s silence timeout; a newer controller presence without `mc` now ends it at once.
+- BJ-1: players sitting at an empty table in the same frame each claimed host and dealt their own seed. A first claim on a never-hosted table (epoch 0) now restarts betting with no seed, so the host is settled before any card. Applies to blackjack, roulette and baccarat. Money: bets lock only at a seeded deal and settle once by their own seed.
+- WH-1: two simultaneous wheel spins showed as one; the second is now queued (`WHEEL.q`, one slot) and played after the first. A third at once still snaps without a toast.
+- VK-1: `VK.hit` kept robbers who left; a vkVictim wrapper prunes `VK.hit` for absent peers and empty `VK.stay` entries.
+- Photo booth Save: a msSaveImg wrapper uses the viewer's downloads service when `window.claude` exists, else the hint "long-press or right-click the photo"; without `window.claude` (GitHub/Android) the old download link runs.
