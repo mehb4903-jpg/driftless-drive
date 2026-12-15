@@ -19,7 +19,7 @@ const H = require('./ih.js'), ok = H.ok;
   let pr = await A.evaluate(() => window.__myPres); ok(pr.c === 'ftruck' && /^[0-9a-f]{6}[01][0-4]$/.test(pr.ftk), 'A in the truck: presence c=ftruck, ftk=' + pr.ftk, { c: pr.c, ftk: pr.ftk });
   let rb = await remA(B); ok(rb && rb.mesh && rb.vis && rb.car === 'coupe' && Math.abs(rb.x - X) < 3 && Math.abs(rb.z - Z) < 3, 'v126 draws A in its fallback car (CARS[1] = ' + (rb && rb.car) + ') at A\'s spot', rb);
   let rc = await remA(C); ok(rc && rc.car === 'ftruck' && rc.col === '#2f6fd1' && rc.deco, 'a merged client sees the dressed truck', rc);
-  ok(await A.evaluate(() => window.__truck.ftServe(true)), 'A opens the serving window'); await step(30 * 8);
+  ok(await A.evaluate(() => window.__truck.ftServe(true)), 'A opens the serving window'); await H.tick(A, 30 * 60); await step(6);
   const till = await A.evaluate(() => window.__truck.ftTill()); rb = await remA(B); rc = await remA(C);
   ok(till > 0 && rb && rb.vis && rc && rc.srv, 'A serves (till ' + till + '): v126 still draws A, the merged client sees the open hatch', [rb, rc]);
   await H.shot(B, 'mp-v126-sees-truck.png'); await H.shot(C, 'mp-m127-sees-truck.png');
