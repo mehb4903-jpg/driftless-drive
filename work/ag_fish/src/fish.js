@@ -4,7 +4,7 @@
    Fifteen species, common to legendary ($50 to $25k). Storms raise the rare, epic and legendary odds; night and dusk shift them a little; deep water from the boat helps.
    Rods (Bait & Tackle stalls at both harbours): five tiers, the first free. Better rods: better odds, a wider green window, faster bites, longer casts.
    Salvage: spots on the sea floor around the two V114 wrecks and off North Harbour, new each day (device-local, like dd-wreck). Swim to one to pick it up.
-   Deeper spots give better loot. Air tanks (three tiers) raise the Air meter (OC.AIRMAX) and the depth you can work at; below it air drains twice as fast.
+   Deeper spots give better loot. Air tanks (three tiers) raise the Air meter (OC.AIRMAX) and the depth you can work at; below it air drains twice as fast (not within 10 m of the V114 wreck chests, which stay as they were).
    Divers only: the submarine cannot pick salvage up. Storms wash 1 to 3 salvage crates onto the beaches, once per storm (keyed by the weather spell).
    Treasure maps: fragments drop rarely from fish and salvage, and one is hidden somewhere each day (the same spot for everyone: seeded from the UTC day,
    on static terrain only); each player claims it once. Four fragments make a map with its own seeded dig spot; dig there on foot (F) for $10k to $100k, once.
@@ -422,7 +422,7 @@ function fiJobRows() {
 }
 { const _jp = jbPanel; jbPanel = function (on) { const v = _jp(on); try { if (on) fiJobRows(); } catch (e) { /* the jobs panel must open */ } return v; }; }
 /* ── wrappers: air and depth, the horn, the pad, the per-frame step ── */
-{ const _os = ocSwim; ocSwim = function (dt) { try { if (FI.ready) fiAir(); } catch (e) { /* optional */ } const r = _os(dt); try { if (FI.ready && OC.under && OC.air > 0 && -P.y > FITANKS[haulLoad().tank].dep) OC.air = Math.max(0, OC.air - (FIDEEP - 1) * dt); } catch (e) { /* the swim must go on */ } return r; }; }
+{ const _os = ocSwim; ocSwim = function (dt) { try { if (FI.ready) fiAir(); } catch (e) { /* optional */ } const r = _os(dt); try { if (FI.ready && OC.under && OC.air > 0 && -P.y > FITANKS[haulLoad().tank].dep && !OC.wrecks.some(w => Math.hypot(P.x - w.cw.x, P.z - w.cw.z) < 10)) OC.air = Math.max(0, OC.air - (FIDEEP - 1) * dt); } catch (e) { /* the swim must go on */ } return r; }; }
 { const _mh = msHorn; msHorn = function () { if (FI.act || FI.st || FI.pan || performance.now() - FI.padT < 400) return; return _mh(); }; }   /* D-pad up at a fishing prompt (or while fishing) is not the horn */
 { const _ri = readInput; readInput = function (dt) {
   if (!FI.ready || !started) return _ri(dt);
