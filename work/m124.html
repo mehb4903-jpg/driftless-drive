@@ -11175,6 +11175,7 @@ addEventListener('keydown', e => {                          /* capture: F opens 
 }, true);
 window.__race = { RC, RCR, RCK, RCTIER, RCTIERR, RCBET, RCBETCAP, RCCUT, RCNPC, RCRAD, rcLoad, rcSave, rcRoutes, rcBuild, rcAt, rcProg, rcSlot, rcCheck, rcOdds, rcVerdict, rcStand, rcField, rcStartLobby, rcJoin, rcLeave, rcEnter, rcBet, rcPanel, rcResShow, rcOut, rcPeers, rcHUn, rcRUn, rcBusy, rcFocus, rcClick, rcRep, rcJobRow,
   jbPanel: v => jbPanel(v), respawn: () => respawn(), msHorn: () => msHorn(), busy: () => rcBusy() };
+{ const st = document.createElement('style'); st.textContent = '#jbPan>.jbRow{position:sticky;bottom:-8px;z-index:1;background:rgba(14,22,30,.98);padding:4px 0 8px;margin-bottom:-8px}'; document.head.appendChild(st); }   /* V124: the Jobs panel grew a racing row; keep Close on screen on short landscape phones */
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
 Object.assign(window.__drive, { SJ, PL, PLJ, MORPH_EXTRA, sjToggle, sjMissile, sjFlares, sjBoom, sjHover, sjPadPlace, mmExtras, morphTo, morphPick, morphOpen, damage, explode, MSL, XNET, XPLAY, xFx });   // the Supersonic Jet
