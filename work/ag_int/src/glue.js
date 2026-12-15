@@ -9,7 +9,12 @@
       - a business sold on this device ('s:' + id + ':' + at in sold, or still in dd-bizc's paid ring) that an older save brings back is dropped again
         (dd-biz is saved with a newer ts, so the sale also wins the next sync): no second refund, and no income from a business that was refunded;
       - a level that changed outside this device's own upgrade (an import or a sync) banks what was earned here at the old level and restarts the level
-        clock, as bzUpgrade does, instead of repricing up to 10 h retroactively. */
+        clock, as bzUpgrade does, instead of repricing up to 10 h retroactively.
+   3. The business block's dd-cash storage listener makes each tab adopt the other tab's cash. The casino (CASREC), the prize wheel (WHREC) and the
+      home vault (VK) keep their ledgers in memory, so a second tab that boots while a bet or a spin is open settles it from storage, and the first
+      tab later settled its memory copy too. Before the listener the second credit was hidden by the first tab writing its stale cash back; with it
+      both credits stuck (t/cash.js: a $500 roulette bet paid back twice). Each settle now re-reads its own key first and skips a hand, spin or
+      robbery claim that storage says another tab already settled (and a storage event on the key does the same at once). */
 const GL = { min: 100 };
 function glTruckSpot() {                                   /* the truck's prompt would show here (ignoring the business prompt) */
   try { return ftOwned() && !ftBusy() && !!(ftWhere() || (FT.srv.on && ftModel())); } catch (e) { return false; }
@@ -54,3 +59,23 @@ const glSafe = () => { try { glFix(); } catch (e) { if ((GL.errs = (GL.errs || 0
   const sid = 's:' + id + ':' + o.at, r = _bs(id); if (r > 0) { const G = glRd(); if (!G.sold.includes(sid)) G.sold.push(sid); delete G.lv[id]; glWr(G); } return r; }; }
 addEventListener('storage', e => { if (e.key === GLK) GL.mem = e.newValue; });
 Object.assign(window.__biz, { bzAdopt, bzCollect, bzUpgrade, bzAddon, bzBuy, bzSell }); Object.assign(window.__int, { GLK, glRd, glFix });
+/* ── 3. memory ledgers vs. the cross-tab dd-cash listener ── */
+function glJson(k) { try { const s = localStorage.getItem(k); if (s == null) return null; const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } }
+const glCasKey = q => q ? (q.kind === 'pk' ? 'pk:' + q.sid : q.t + ':' + q.r + ':' + q.seed) : '';
+function glCasDone() {                                     /* the open hand in memory was settled by another tab: take the stored record */
+  const m = CASREC, q = m && m.open; if (!q) return false; const o = glJson(CASK); if (!o || !Array.isArray(o.paid)) return false;
+  const k = glCasKey(q); if (!o.paid.includes(k) || (o.open && glCasKey(o.open) === k)) return false;
+  CASREC = o; CAS.last = null; GL.casSkip = (GL.casSkip || 0) + 1; return true;
+}
+{ const _cs = casSettle; casSettle = function (quiet) { try { if (glCasDone()) return; } catch (e) { /* settle as before */ } return _cs(quiet); }; }
+function glWhDone() {
+  const m = WHREC, q = m && m.open; if (!q) return false; const o = glJson(WHK); if (!o || !Array.isArray(o.paid) || !o.paid.includes(q.sid) || (o.open && o.open.sid === q.sid)) return false;
+  WHREC = null; whLoad(); if (WHEEL.mine && WHEEL.mine.sid === q.sid) WHEEL.mine = null; GL.whSkip = (GL.whSkip || 0) + 1; return true;
+}
+{ const _wp = wheelPay; wheelPay = function () { try { if (glWhDone()) return null; } catch (e) { /* pay as before */ } return _wp(); }; }
+{ const _va = vkAnswer; vkAnswer = function (r, rid, st, now) {
+  try { const o = glJson('dd-vault'); if (o) { if (Number.isFinite(o.cd) && o.cd > VK.cd) VK.cd = o.cd;
+    const a = Array.isArray(o.ans) && o.ans.find(x => Array.isArray(x) && x[1] === rid); if (a) { if (!VK.ans.some(x => x[1] === rid)) { VK.ans.push(a); if (VK.ans.length > 40) VK.ans.splice(0, VK.ans.length - 40); } GL.vkSkip = (GL.vkSkip || 0) + 1; return; } } } catch (e) { /* answer as before */ }
+  return _va(r, rid, st, now); }; }
+addEventListener('storage', e => { try { if (e.key === CASK) glCasDone(); else if (e.key === WHK) glWhDone(); } catch (err) { /* optional */ } });
+Object.assign(window.__drive, { wheelPay }); Object.assign(window.__int, { casSettle: q => casSettle(q), vkAnswer: (r, rid, st, now) => vkAnswer(r, rid, st, now), glCasDone, glWhDone });
