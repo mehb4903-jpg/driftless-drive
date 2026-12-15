@@ -21,6 +21,8 @@ const FIT = ([sel, xs]) => { const e = document.querySelector(sel), a = e.getBou
     let f = await p.evaluate(FIT, ['#rcPan', '#rcX']); ok(f.on && f.fit && f.ui, tag + ': a tap opens the race panel; it fits with a 44 px Close; touch controls step aside', f);
     ok(await p.evaluate(() => { const b = document.getElementById('rcP'); return b.hidden || getComputedStyle(b).display === 'none'; }), tag + ': the prompt hides while the panel is open');
     const tall = await p.evaluate(() => [...document.querySelectorAll('#rcPan button')].filter(b => b.getClientRects().length).map(b => Math.round(b.getBoundingClientRect().height))); ok(tall.every(h => h >= 40), tag + ': panel buttons are finger-sized (≥ 40 px)', tall);
+    const vis = await p.evaluate(() => { const b = [...document.querySelectorAll('#rcPan button')].find(b => /^Start race/.test(b.textContent)), a = b.getBoundingClientRect(), x = document.getElementById('rcX').closest('.rcRow').getBoundingClientRect(); return [Math.round(a.top), Math.round(a.bottom), Math.round(x.top)]; });
+    ok(vis[1] <= vis[2] + 1, tag + ': on open, Start race is fully visible above the Close row', vis);
     await H.shot(p, 'phone-' + tag + '-panel.png');
     const st = await p.evaluate(() => { const b = [...document.querySelectorAll('#rcPan button')].find(b => /^Start race/.test(b.textContent)); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const a = b.getBoundingClientRect(); return [a.left + a.width / 2, a.top + a.height / 2, a.bottom <= innerHeight]; });
     ok(st && st[2], tag + ': Start race is reachable (scrolled into view)', st);
@@ -35,6 +37,8 @@ const FIT = ([sel, xs]) => { const e = document.querySelector(sel), a = e.getBou
     await H.shot(p, 'phone-' + tag + '-race.png');
     for (let i = 0; i < 200; i++) { await H.tick(p, 5, 0.1); if (await p.evaluate(() => window.__race.RC.resOn)) break; }
     f = await p.evaluate(FIT, ['#rcRes', '#rcRx']); ok(f.on && f.fit, tag + ': the results screen fits with a 44 px Close', f);
+    const rv = await p.evaluate(() => [Math.round(document.getElementById('rcRs').getBoundingClientRect().bottom), Math.round(document.getElementById('rcRx').closest('.rcRow').getBoundingClientRect().top)]);
+    ok(rv[0] <= rv[1] + 1, tag + ': the results summary line is not under the Close row', rv);
     await H.shot(p, 'phone-' + tag + '-results.png');
     await p.tap('#rcRx'); await H.tick(p, 1); ok(await p.evaluate(() => !window.__race.RC.resOn && document.getElementById('rcRes').hidden), tag + ': a tap closes the results');
     ok(p.errs.length === 0, tag + ': no page errors', p.errs.slice(0, 3)); await p.context().close(); }
