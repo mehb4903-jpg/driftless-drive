@@ -920,3 +920,14 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Slots: 6 existing CASSLOTS on the west wall, 3×23 stops, 95.22% return. Video poker: 4 cabinets east wall, 9/6 Jacks or Better, 99.54%. Craps: table at (X−24, Z−129); Pass, Don't Pass, Field, Pass Odds.
 - Mind Remote: mcCanUse/mcCanBe already refuse `CAS.on`, so a seated player can't fire or be taken (t/mcgame.js 4/4).
 - Tests on the merged build: engine 15, play 39, inputs 36 (incl. the owed blackjack hand), phone 26, room 3, mcgame 4; become 9, mcjet 3, walk 3, wheel suites, jet suites 47/24/16/12, ghost 16, uiprobe 0 failures, t_rob pass. uix soak check flaky on V119 as well.
+
+## V121: mall stores, batches 2–5 (14 stores)
+- Source ag_stores: `src/early.js` (before the police-station comment: SHOPDEF entries, shopProps wrapper) and `src/main.js` (before `const _sjUpdateMissiles = updateMissiles;`; export via a Promise.resolve().then Object.assign on `__drive`).
+- Units: 2 Gizmo Depot, 3 Lucky Pawn, 6 Velocity Motors, 7 Pixel Palace, 8 Wax Records, 9 Grill Court (jukebox), 12 Rampage Rx, 14 Snap Shack, 15 Fade & Ink, 18 Atlas Intel, 19 Savings Branch (loan), 20 Paws & Claws, 21 Honk & Gloss, 24 Move Studio. Units 1 and 13 still to let; SafeHaus stays unit 23.
+- Wraps (chain safely): shopStock, drawShop, pay (receipts), damage, stepFoot, drawMap, netSend (presence proxy adding `ms`), morphFrame. One shared line edited: atrium sign text.
+- Saves: dd-mall2 (owned/worn cosmetics, ownership like OWN), dd-pawn (receipts, device-only), dd-bank (loan, money-like), dd-photos (device-local). Presence `ms` = 9 small ints.
+- Bank: $5k→$5,750 or $25k→$28,750, one at a time, due 30 min, then taken from MONEY.v (which is the home safe) as cash comes in. Pawn pays 40% once per receipt, receipt removed before cash moves.
+- Inputs: J emotes / H horn (ground cars, not sjet); pad LB+RB on foot emotes, D-pad up horn; touch Emote/Horn 44 px. `msBusy()` refuses both while mind-controlled, being someone, controlling, at the rig, sitting, mining, cracking a truck or safe, in a shop/casino/hack/map/morph menu.
+- Mall cops: routing and stuck probes pass on the merged build with the V120 casino colliders; rifle cops halt ~15 m away by design.
+- Known: photo-booth Save uses an <a download> link, which does nothing inside the artifact viewer (works on GitHub Pages/Android).
+- Tests on the merged build: stores 55, mp 11, phone 9, lock 6, copprobe, copstuck; plus all V120 suites, vault t_rob/t_def/t_extra/t_input/t_modes, uiprobe 0. Draw calls on the casino floor 108→113.
