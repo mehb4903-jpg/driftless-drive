@@ -39,7 +39,7 @@ function ftClean(o) {
 function ftLoad() { if (FT.rec) return FT.rec; let o = null; try { o = JSON.parse(localStorage.getItem(FTK) || 'null'); } catch (e) { o = null; } FT.rec = ftClean(o); return FT.rec; }
 function ftSave(bump) { const o = ftLoad(); if (bump) o.t = Math.max(Date.now(), o.t + 1); try { localStorage.setItem(FTK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } FT.sig = ''; }
 const ftMerge = (a, b) => (b && b.t > a.t ? b : a);          /* STATE: the newer record wins as a whole */
-addEventListener('storage', e => { if (e.key !== FTK) return; try { const o = ftClean(JSON.parse(e.newValue || 'null')); const m = ftMerge(ftLoad(), o); if (m !== FT.rec) { FT.rec = m; FTCAR.color = m.col; FT.sig = ''; ftCardShow(); } } catch (err) { /* ignore */ } });
+addEventListener('storage', e => { if (e.key !== FTK) return; try { const o = ftClean(JSON.parse(e.newValue || 'null')); const m = ftMerge(ftLoad(), o); if (m !== FT.rec) { FT.rec = m; FTCAR.color = m.col; FT.sig = ''; ftCardShow(); if (m.own && document.visibilityState !== 'hidden') ftLockAsk(); } } catch (err) { /* ignore */ } });
 const ftOwned = () => !!ftLoad().own;
 /* ── money-like: dd-ftill (device-local; re-read from storage before every change, so two tabs never pay one till twice) ── */
 function tmClean(o) {
@@ -58,8 +58,38 @@ function tmSave(o) { FT.tm = o; try { localStorage.setItem(FTMK, JSON.stringify(
 const ftCap = () => 30 + 25 * ftLoad().up[1];
 const ftTill = () => { const o = tmLoad(true); let s = 0; for (const k in o.open) if (!o.paid.includes(k)) s += o.open[k]; return s; };
 const ftNewTill = () => 't' + Math.floor(Date.now()).toString(36) + Math.floor(Math.random() * 2e9).toString(36);
+/* ── one tab runs the truck: localStorage is copied between tabs with a delay, so two tabs that both wrote stock or paid tills could each act on a stale copy.
+   The money-like actions (serve, restock, fish onto the menu, cash out) need the 'dd-ftruck' Web Lock (held while the tab is visible or serving; let go when hidden,
+   freed by the browser when the tab closes or reloads). Without Web Locks: a heartbeat in 'dd-ftlock' { tab, hb } (the tab id lives in sessionStorage, so a reload keeps it). ── */
+const FTL = { held: false, want: false, rel: null, mode: '', tab: '', hbT: 0 };
+function ftTab() {
+  if (FTL.tab) return FTL.tab; let t = ''; try { t = sessionStorage.getItem('dd-ftab') || ''; } catch (e) { t = ''; }
+  if (!/^[a-z0-9]{6,24}$/.test(t)) { t = Math.floor(Math.random() * 2e9).toString(36) + Date.now().toString(36).slice(-5); try { sessionStorage.setItem('dd-ftab', t); } catch (e) { /* optional */ } } return (FTL.tab = t);
+}
+function ftLockGot() { FTL.held = true; FTL.want = false; FT.tm = null; tmLoad(true); FT.sig = ''; }
+function ftHbTry() {
+  let o = null; try { o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); } catch (e) { o = null; } const now = Date.now();
+  if (!o || typeof o !== 'object' || o.tab === ftTab() || !(now - o.hb < 15000)) { try { localStorage.setItem('dd-ftlock', JSON.stringify({ tab: ftTab(), hb: now })); } catch (e) { /* storage unavailable: this tab runs it */ } ftLockGot(); FTL.hbT = 4; }
+}
+function ftLockAsk() {                                       /* queue for the lock: granted at once, or when the tab that holds it lets go */
+  if (FTL.held || FTL.want) return; FTL.want = true;
+  try { if (navigator.locks && navigator.locks.request) { FTL.mode = 'locks'; navigator.locks.request('dd-ftruck', () => { if (!FTL.want) return null; ftLockGot(); return new Promise(res => { FTL.rel = res; }); }).catch(() => { FTL.want = false; }); return; } } catch (e) { /* no Web Locks */ }
+  FTL.mode = 'hb'; FTL.want = false; ftHbTry();
+}
+function ftLockDrop() {
+  FTL.want = false; if (!FTL.held) return; FTL.held = false;
+  if (FTL.rel) { const r = FTL.rel; FTL.rel = null; r(); } else if (FTL.mode === 'hb') { try { const o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); if (o && o.tab === ftTab()) localStorage.setItem('dd-ftlock', JSON.stringify({ tab: '', hb: 0 })); } catch (e) { /* optional */ } }
+}
+function ftLockFrame(dt) {                                   /* heartbeat mode: refresh, or notice another tab took over */
+  if (FTL.mode !== 'hb') return; if (!FTL.held) { if ((FTL.hbT -= dt) <= 0) { FTL.hbT = 3; if (ftOwned() && document.visibilityState !== 'hidden') ftHbTry(); } return; }
+  if ((FTL.hbT -= dt) > 0) return; FTL.hbT = 4; let o = null; try { o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); } catch (e) { o = null; }
+  if (o && o.tab && o.tab !== ftTab() && Date.now() - o.hb < 15000) { FTL.held = false; if (FT.srv.on) { FT.srv.on = false; FT.srv.q = []; toast('Your food truck opened in another tab'); } return; }
+  try { localStorage.setItem('dd-ftlock', JSON.stringify({ tab: ftTab(), hb: Date.now() })); } catch (e) { /* optional */ }
+}
+function ftRun(quiet) { if (FTL.held) return true; if (!quiet) toast('Your food truck is open in another tab: close it there to use it here'); if (ftOwned() && document.visibilityState !== 'hidden') ftLockAsk(); return false; }
+document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') { if (!FT.srv.on) ftLockDrop(); } else if (ftOwned()) ftLockAsk(); } catch (e) { /* optional */ } });
 function ftCashOut(quiet) {                                  /* pays every open till once: the ids are saved as paid first, then the cash moves */
-  const o = tmLoad(true); let sum = 0;
+  if (!ftRun(quiet)) return 0; const o = tmLoad(true); let sum = 0;
   for (const id of Object.keys(o.open)) { const a = o.open[id]; delete o.open[id]; if (o.paid.includes(id)) continue; o.paid.push(id); sum += a; }
   if (o.paid.length > FTPAID) o.paid = o.paid.slice(-FTPAID); tmSave(o); if (FT.tillId && o.paid.includes(FT.tillId)) FT.tillId = null;
   if (sum > 0) { addCash(sum); if (!quiet) toast('Till cashed out: ' + $$(sum)); } return sum;
@@ -68,7 +98,7 @@ function ftCashOut(quiet) {                                  /* pays every open 
 function ftCardShow() { if (FT.card) FT.card.hidden = !ftOwned(); }
 function ftBuy() {
   if (ftOwned()) { toast('You already own the food truck'); return false; }
-  if (!pay(FTPRICE, 'the Food Truck')) return false; const o = ftLoad(); o.own = 1; ftSave(true); ftCardShow();
+  if (!pay(FTPRICE, 'the Food Truck')) return false; const o = ftLoad(); o.own = 1; ftSave(true); ftCardShow(); ftLockAsk();
   toast('The food truck is yours! Drive it from the Truck panel or the Garage'); return true;
 }
 function ftPaint(col) { const o = ftLoad(); if (!o.own || !hexOK(col)) return false; col = col.toLowerCase(); if (o.col === col) return true; if (!pay(FTPAINTP, 'a paint job')) return false; o.col = col; FTCAR.color = col; ftSave(true); toast('Fresh paint'); return true; }
@@ -83,13 +113,13 @@ function ftUpgrade(k) {
   if (!pay(u.p[lv], u.n + ' upgrade')) return false; o.up[k] = lv + 1; ftSave(true); toast(u.n + ' level ' + (lv + 1) + ': ' + u.d); return true;
 }
 function ftRestock(i) {                                      /* fills item i to the fridge's capacity, or as much as you can pay for (money leaves first) */
-  if (!ftOwned() || !FTM[i]) return 0; const o = tmLoad(true), need = ftCap() - o.st[i]; if (need <= 0) { toast(FTM[i].n + ': the fridge is full'); return 0; }
+  if (!ftOwned() || !FTM[i] || !ftRun()) return 0; const o = tmLoad(true), need = ftCap() - o.st[i]; if (need <= 0) { toast(FTM[i].n + ': the fridge is full'); return 0; }
   const k = Math.min(need, Math.floor(MONEY.v / FTM[i].c)); if (k <= 0) { toast('Not enough cash for ' + FTM[i].n.toLowerCase()); return 0; }
   if (!pay(k * FTM[i].c, FTM[i].n + ' stock')) return 0; const o2 = tmLoad(true); o2.st[i] = Math.min(1000, o2.st[i] + k); tmSave(o2); toast(FTM[i].n + ' +' + k + ' (' + $$(k * FTM[i].c) + ')'); return k;
 }
 function ftFishLot(it) { const val = Math.max(1, haulValue(it)), left = clamp(Math.round(val / 60), 1, 40), p = clamp(Math.round(val * 1.3 / left), 30, 2000); return { left, p }; }
 function ftAddFish(id) {                                     /* a caught fish goes on the menu as premium fish & chips: out of the HAUL first, then the portions are saved */
-  if (!ftOwned()) return 0; const it0 = haulList('fish').find(q => q.id === id); if (!it0) return 0;
+  if (!ftOwned() || !ftRun()) return 0; const it0 = haulList('fish').find(q => q.id === id); if (!it0) return 0;
   if (tmLoad(true).fish.length >= 12) { toast('The fridge has no room for more fish'); return 0; }
   const it = haulTake(id); if (!it) return 0; const lot = ftFishLot(it), o = tmLoad(true);
   o.fish.push({ id: it.id, n: it.n.slice(0, 32), left: lot.left, p: lot.p }); tmSave(o);
@@ -148,7 +178,7 @@ function ftWhere() {                                         /* -> { m, foot } w
 function ftServe(on) {
   const S = FT.srv;
   if (on) {
-    if (S.on) return true; if (!ftOwned() || ftBusy()) return false; const w = ftWhere(); if (!w) { toast(CAR.id === 'ftruck' ? 'Stop the truck first' : 'Get to your food truck first'); return false; }
+    if (S.on) return true; if (!ftOwned() || ftBusy() || !ftRun()) return false; const w = ftWhere(); if (!w) { toast(CAR.id === 'ftruck' ? 'Stop the truck first' : 'Get to your food truck first'); return false; }
     if (!ftAvail().some(v => v > 0)) { toast('Nothing to sell: restock in the Truck panel'); ftPanel(true); return false; }
     w.m.updateMatrixWorld(true); const xz = ftXZ(w.m); S.on = true; S.ax = xz.x; S.az = xz.z; S.onFoot = w.foot; S.q = []; S.gone = []; S.arr = 0.6; S.svcT = 0; S.t = 0; S.sold = 0; S.earn = 0; S.lost = 0;
     S.seed = (Math.floor(ftNow() / 1000) ^ 0x5bd1e995) >>> 0; FT.ctx.t = -1e9; toast('Serving window open'); return true;
@@ -157,7 +187,7 @@ function ftServe(on) {
   toast('Window closed' + (S.sold ? ' · ' + S.sold + ' orders' : '') + (paid ? ' · ' + $$(paid) + ' into your cash' : '')); return true;
 }
 function ftSale(i, n, m) {                                   /* one order: stock out, money into this tab's till (one save) -> $ */
-  const o = tmLoad(true); let amt = 0, got = 0;
+  if (!FTL.held) return 0; const o = tmLoad(true); let amt = 0, got = 0;
   for (let k = 0; k < n; k++) {
     if (i === 2) { const f = o.fish.find(q => q.left > 0); if (f) { f.left--; amt += f.p; got++; continue; } }
     if (o.st[i] > 0) { o.st[i]--; amt += Math.round(FTM[i].p * ftSurge(m)); got++; }
@@ -263,12 +293,13 @@ const ftMk = (box, tag, cls, txt) => { const el = document.createElement(tag); i
 function ftPanDraw() {
   if (!FT.pan) return; const o = ftLoad(), s = tmLoad(true), S = FT.srv, till = ftTill(), fishes = haulList('fish');
   const d = S.on ? FT.ctx : (() => { const m = ftModel(), xz = m ? ftXZ(m) : { x: P.x, z: P.z }, q = ftDemand(xz.x, xz.z); return { m: q.m, why: q.why, wx: q.wx, lam: q.lam }; })();
-  const sig = JSON.stringify([o, s.st, s.fish, till, S.on, S.q.length, S.sold, Math.round(d.lam * 10), d.why, d.wx, fishes.map(f => f.id), MONEY.v >= FTPRICE, CAR.id === 'ftruck']); if (sig === FT.sig) return; FT.sig = sig;
+  const sig = JSON.stringify([FTL.held, o, s.st, s.fish, till, S.on, S.q.length, S.sold, Math.round(d.lam * 10), d.why, d.wx, fishes.map(f => f.id), MONEY.v >= FTPRICE, CAR.id === 'ftruck']); if (sig === FT.sig) return; FT.sig = sig;
   const box = $('ftB'); box.textContent = '';
   if (!o.own) {
     ftMk(box, 'div', 'fiH', 'Food truck · ' + $$(FTPRICE)); ftMk(box, 'div', 'fiI', 'Your own kitchen on wheels. Paint it, pick the menu, put a giant burger on the roof, then park where the crowds are: race lines, the casino at night, the mall, crash scenes. Heat waves sell ice cream; rain keeps people home.');
     const r = ftMk(box, 'div', 'fiRow'); r.appendChild(ftBtn('Buy it · ' + $$(FTPRICE), () => ftBuy())); ftFootRow(); ftFocus(0); return;
   }
+  if (!FTL.held) ftMk(box, 'div', 'fiI', 'Your food truck is open in another tab. Close it there (or hide it) to serve, stock or cash out here.');
   const st = ftMk(box, 'div', 'fiI ftSt'); st.textContent = (S.on ? 'Serving · ' + S.q.length + ' in line · ' + S.sold + ' orders' : 'Window closed') + ' · till ' + $$(till) + ' · crowd ×' + d.m.toFixed(1) + ' (' + d.why.join(', ') + ') · ' + ({ sun: 'Sunny', fog: 'Fog', rain: 'Rain', storm: 'Storm', heat: 'Heat wave' }[d.wx] || 'Sunny') + ' · ~' + Math.round(d.lam) + ' customers/min';
   { const r = ftMk(box, 'div', 'fiRow'); if (CAR.id !== 'ftruck') r.appendChild(ftBtn('Drive it', () => ftDriveIt())); if (!S.on && ftWhere()) r.appendChild(ftBtn('Open window', () => ftServe(true))); if (till > 0) r.appendChild(ftBtn('Cash out ' + $$(till), () => ftCashOut())); }
   ftMk(box, 'div', 'fiH', 'Menu & stock (fridge ' + ftCap() + ' each)'); const g = ftMk(box, 'div', 'ftG');
@@ -294,6 +325,7 @@ function ftClick() { const b = ftFocL()[FT.fi]; if (b) b.click(); }
 /* ── the per-frame step ── */
 function ftFrame(dt) {
   if (!started) { $('ftP').hidden = true; return; }
+  ftLockFrame(dt);
   if (!FT.boot) { FT.boot = true; ftLoad(); tmLoad(); const t = ftTill(); if (t > 0) setTimeout(() => toast('Your food truck till holds ' + $$(t) + ': cash out in the Truck panel'), 3000); }
   if ((FT.mapT -= dt) <= 0) { FT.mapT = 0.5; ftWrecksScan(); }
   ftDressMine();
@@ -378,8 +410,8 @@ addEventListener('keydown', e => {                          /* capture: our pane
   if (!started) return;
   if (c === 'KeyF' && !e.repeat && !e.defaultPrevented && FT.act && !ftBusy() && !ftYield()) { e.preventDefault(); e.stopImmediatePropagation(); ftDo(); }
 }, true);
-{ const o = ftLoad(); FTCAR.color = o.col; if (o.own && o.drv) { try { setCar(FTI); } catch (e) { /* back in the last car */ } } }   /* a reload puts you back in the truck if you were driving it */
-window.__truck = { FT, FTM, FTWX, FTPAINT, FTPROPS, FTUP, FTCAR, FTI, FTPRICE, FTK, FTMK, ftLoad, ftSave, ftClean, ftMerge, tmLoad, tmSave, ftCap, ftTill, ftCashOut, ftBuy, ftPaint, ftProp, ftMenu, ftUpgrade, ftRestock,
+{ const o = ftLoad(); FTCAR.color = o.col; if (o.own) ftLockAsk(); if (o.own && o.drv) { try { setCar(FTI); } catch (e) { /* back in the last car */ } } }   /* a reload puts you back in the truck if you were driving it */
+window.__truck = { FT, FTL, ftTab, ftLockAsk, ftLockDrop, ftRun, FTM, FTWX, FTPAINT, FTPROPS, FTUP, FTCAR, FTI, FTPRICE, FTK, FTMK, ftLoad, ftSave, ftClean, ftMerge, tmLoad, tmSave, ftCap, ftTill, ftCashOut, ftBuy, ftPaint, ftProp, ftMenu, ftUpgrade, ftRestock,
   ftFishLot, ftAddFish, ftCrowd, ftDemand, ftWrecksScan, ftSvc, ftQMax, ftSurge, ftModel, ftBusy, ftYield, ftWhere, ftServe, ftSale, ftStep, ftSim, ftDress, ftPrompt, ftDo, ftDriveIt, ftPanel, ftPanDraw, ftFocus, ftClick, ftOut,
   doors: () => ({ cas: CASDOOR && { x: CASDOOR.x, z: CASDOOR.z }, mall: MALLDOOR && { x: MALLDOOR.x, z: MALLDOOR.z } }), ftCustDraw, ftHard,
   fiBusy: () => fiBusy(), fiYield: () => fiYield(), ufYield: () => ufYield(), msHorn: () => msHorn(), setCar: i => setCar(i), netUpdate: dt => netUpdate(dt) };
