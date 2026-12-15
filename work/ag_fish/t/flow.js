@@ -76,9 +76,9 @@ const H = require('./fh.js'), ok = H.ok;
   ok(hwv[1] > hwv[0], 'a better rod widens the green window', hwv);
   await p.keyboard.press('Escape'); await H.tick(p, 2);
   // the Jobs panel: fishing and diving rows are live
-  await p.evaluate(() => window.__jobs.jbPanel(true)); await H.tick(p, 1);
+  await p.evaluate(() => document.getElementById('bJobs').click()); await H.tick(p, 1);
   const rows = await p.evaluate(() => [...document.querySelectorAll('#jbL li')].map(li => [li.className, li.textContent.slice(0, 40)]));
-  ok(rows[3] && rows[3][0] !== 'soon' && /Fishing · rank/.test(rows[3][1]) && rows[4] && /Salvage diving · rank/.test(rows[4][1]) && /Street racing/.test(rows[5][1]), 'Jobs panel: fishing and diving rows are on (racing still drawn)', rows);
+  ok(rows[3] && rows[3][0] !== 'soon' && /Fishing · rank/.test(rows[3][1]) && rows[4] && /Salvage diving · rank/.test(rows[4][1]) && /Street racing · rank/.test(rows[5][1]), 'Jobs panel: fishing and diving rows are on (racing still drawn)', rows);
   await H.shot(p, 'flow-jobs.png'); await p.evaluate(() => window.__jobs.jbPanel(false));
   // the menu's Haul button and I
   await p.evaluate(() => document.getElementById('bHaul').click()); await H.tick(p, 1); ok((await H.F(p)).pan, 'the Haul menu button opens the panel'); await p.keyboard.press('KeyI'); await H.tick(p, 1); ok(!(await H.F(p)).pan, 'I closes it');
