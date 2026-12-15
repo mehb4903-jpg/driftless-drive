@@ -180,4 +180,7 @@ Run with `FILE=<abs path to index.html> node t/<name>.js`.
 
 `t/smoke.js` is a development helper that prints state. It is not a test.
 
-**Regression suites run against `index.html`:** see below.
+**Regression suites run against `index.html`:** all pass, 21 of 21 files.
+- ag_ufo: busy 23, drawcalls 6, inputs 41, market 16, more 12, phone 63, photo 30, pickup 16, sched 16
+- ag_fish: api 12, flow 49, inputs 28, mp 14, phone 36, world 43
+- ag_jobs: flow 47, horn 5, merged 7, mp 9, phone 22, reload 24
