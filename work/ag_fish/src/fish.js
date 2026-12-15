@@ -91,7 +91,7 @@ const fiRank = j => { try { return jbRank(jbLoad().rep[j] || 0); } catch (e) { r
 function fiWeights(c) {                                     // c = { rod, wx, night, deep, rank }: rarity weights common..legendary
   const w = FIRW.slice(), t = c.rod | 0;
   w[2] *= 1 + 0.3 * t; w[3] *= 1 + 0.5 * t; w[4] *= 1 + 0.8 * t;
-  if (c.wx === 'storm') { w[2] *= 2; w[3] *= 3; w[4] *= 6; } else if (c.wx === 'rain') { w[2] *= 1.3; w[3] *= 1.2; }
+  if (c.wx === 'storm') { w[2] *= 2.3; w[3] *= 3; w[4] *= 6; } else if (c.wx === 'rain') { w[2] *= 1.3; w[3] *= 1.2; }
   const nt = c.night || 0; if (nt > 0.6) { w[1] *= 1.15; w[2] *= 1.25; } else if (nt > 0.15) { w[1] *= 1.2; w[2] *= 1.1; }   /* night, and dusk or dawn */
   if (c.deep) { w[3] *= 1.5; w[4] *= 1.5; }
   const rk = 1 + 0.04 * ((c.rank || 1) - 1); w[2] *= rk; w[3] *= rk; w[4] *= rk; return w;
@@ -110,9 +110,15 @@ function fiLand(seed) {                                      // a dry, open, gen
   const R = fiRng(seed); for (let k = 0; k < 600; k++) { const x = (R() * 2 - 1) * 2850, z = (R() * 2 - 1) * 2850, t = terrainH(x, z, 5);
     if (!(t > 2 && t < 80) || inCity(x, z, 70) || Math.abs(x - roadX(z)) < 30) continue;
     if (Math.abs(terrainH(x + 4, z, 5) - t) > 2.5 || Math.abs(terrainH(x, z + 4, 5) - t) > 2.5) continue;
-    if (POI.some(p => Number.isFinite(p.x) && Number.isFinite(p.z) && Math.hypot(p.x - x, p.z - z) < 70)) continue;
+    if (POI.some(p => Number.isFinite(p.x) && Number.isFinite(p.z) && Math.hypot(p.x - x, p.z - z) < 70) || fiTree(x, z)) continue;
     return { x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, u: R() }; }
   return { x: 900, z: -1800, u: R() };
+}
+function fiTree(x, z) {                                    // a tree or rock from buildProps' grid within 4 m (same seeds, so every client agrees)
+  const sp = CH / 16, gx0 = Math.floor(x / sp), gz0 = Math.floor(z / sp);
+  for (let gx = gx0 - 1; gx <= gx0 + 1; gx++) for (let gz = gz0 - 1; gz <= gz0 + 1; gz++) { const tx = (gx + rnd2(gx + 911, gz)) * sp, tz = (gz + rnd2(gx, gz + 577)) * sp;
+    if (Math.hypot(tx - x, tz - z) < 4.5 && rnd2(gx, gz) <= 0.05 + 0.8 * forestD(tx, tz)) return true; }
+  return false;
 }
 function fiFrag(src) {
   const o = haulLoad(); o.frags++; if (o.frags < 4) { haulSave(); toast('Treasure map fragment! (' + o.frags + '/4)'); personSound(P.x, P.z, 0.4, 1800); return null; }
@@ -421,11 +427,12 @@ function fiJobRows() {
 { const _ri = readInput; readInput = function (dt) {
   if (!FI.ready || !started) return _ri(dt);
   const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !FI.gpPrev[i], sup = [];
-    if (FI.pan) { if (ed(12) || ed(14)) fiFocus(-1); if (ed(13) || ed(15)) fiFocus(1); if (ed(0)) fiClick(); if (ed(1)) fiPanel(false); FI.gpPrev = gp.buttons.map((q, i) => B(i)); GP.pad = gp; gpPrev = gp.buttons.map((q, i) => B(i)); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
-    if ((FI.st >= 1 && FI.st <= 7) || FI.st === 9) { FI.pHold = B(0); if (ed(1)) { if (FI.st === 9) { FI.st = 0; FI.dig = null; } else fiStop('You put the rod away'); } sup.push(0, 1, 12); }
+    if (FI.pan) { if (ed(12) || ed(14)) fiFocus(-1); if (ed(13) || ed(15)) fiFocus(1); if (ed(0)) fiClick(); if (ed(1)) fiPanel(false); FI.gpPrev = gp.buttons.map((q, i) => B(i)); GP.pad = gp; gpPrev = gp.buttons.map((q, i) => B(i)); }
+    else if ((FI.st >= 1 && FI.st <= 7) || FI.st === 9) { FI.pHold = B(0); if (ed(1)) { if (FI.st === 9) { FI.st = 0; FI.dig = null; } else fiStop('You put the rod away'); } sup.push(0, 1, 12); }
     else { FI.pHold = false; if (FI.act && ed(12) && !fiBusy()) { fiDo(false); sup.push(12); FI.padT = performance.now(); } }
     FI.gpPrev = gp.buttons.map((q, i) => B(i)); for (const i of sup) if (B(i)) gpPrev[i] = true;
   } else FI.pHold = false;
+  if (FI.pan) { inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }   /* the Haul panel: no driving behind it */
   _ri(dt);
   if ((FI.st >= 1 && FI.st <= 7) || FI.st === 9) { inp.jump = 0; inp.hb = 0; inp.boost = 0; }
 }; }
