@@ -20,9 +20,10 @@ const INIT = ([tag, gfx]) => {
 async function page(br, opt) {
   opt = opt || {}; const ctx = await br.newContext(Object.assign({ viewport: { width: 1280, height: 720 } }, opt.ctx || {}));
   if (THREE) await ctx.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' }));
+  await ctx.route(/^https?:\/\/(?!cdnjs\.cloudflare\.com\/ajax\/libs\/three)/, r => /fonts\.googleapis/.test(r.request().url()) ? r.fulfill({ body: '', contentType: 'text/css' }) : r.abort());   // no outside network in tests
   const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.stack || e))); p.on('console', m => { if (m.type() === 'error') p.errs.push('console: ' + m.text()); });
   await p.addInitScript(INIT, [opt.room || null, opt.gfx || process.env.GFX || 'ultra']);
-  await p.goto('file://' + FILE); await p.waitForFunction(() => window.__drive && window.__wx, null, { timeout: 90000 }); return p;
+  await p.goto('file://' + FILE, { timeout: 90000 }); await p.waitForFunction(() => window.__drive && window.__wx, null, { timeout: 90000 }); return p;
 }
 async function start(p, vt) {
   await p.evaluate((vt) => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = vt || 1.7e12; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); }, vt || 0);

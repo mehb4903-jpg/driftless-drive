@@ -6755,7 +6755,7 @@ function wxFrame(dt) {
   const tgt = { sun: 0, rain: 0, fog: 0, storm: 0, heat: 0 };
   if (S.force) tgt[S.force] = 1;
   else { const x = (now - sp.a) / 1000, y = (sp.b - now) / 1000, sx = sstep(-WXF / 2, WXF / 2, x), sy = sstep(-WXF / 2, WXF / 2, y); tgt[sp.k] += sx * sy; tgt[sp.prev] += 1 - sx; tgt[sp.next] += 1 - sy; }
-  const kk = S.init ? 1 - Math.exp(-dt * 1.5) : 1; for (const k of WXK) V[k] += (tgt[k] - V[k]) * kk; S.init = true;
+  const kk = S.init ? 1 - Math.exp(-dt * (S.force ? 2.5 : 1.5)) : 1; for (const k of WXK) { V[k] += (tgt[k] - V[k]) * kk; if (Math.abs(tgt[k] - V[k]) < 0.004) V[k] = tgt[k]; } S.init = true;
   const O = wxOut(), uw = OC.uw || 0; S.out = O;
   const rainA = (0.6 * V.rain + V.storm) * O * (1 - uw), dark = (0.45 * V.rain + 0.75 * V.storm + 0.3 * V.fog) * O, fogA = V.fog * O, heat = V.heat * O;
   S.fogA = fogA; S.grip = P.x > -12000 && P.x < 12000 ? 1 - 0.10 * V.rain - 0.16 * V.storm : 1;
@@ -6788,7 +6788,7 @@ function wxFrame(dt) {
   if (ULTRA) { roadMat.roughness = WXB.rough - 0.4 * wet; roadMat.envMapIntensity = WXB.env + 0.4 * wet; }
   else if (WXB.spec) { roadMat.shininess = WXB.shin + 46 * wet; roadMat.specular.copy(WXB.spec).addScalar(0.22 * wet); }
   /* the rain streaks */
-  const R = S.rain; if (R) { const on = rainA > 0.01 && camera.position.y > -0.3; R.visible = on;
+  const R = S.rain; if (R) { const on = rainA > 0.02 && camera.position.y > -0.3; R.visible = on;
     if (on) { const u = R.material.uniforms; S.rainT = (S.rainT + dt) % 600; u.uT.value = S.rainT; u.uCam.value.copy(camera.position); u.uA.value = 0.18 + 0.22 * Math.min(1, rainA);
       u.uWind.value.set(1.2 + 3.5 * V.storm, 0.5 + 1.5 * V.storm); const lit = 0.22 + 0.78 * (1 - night); u.uCol.value.setRGB(0.66 * lit, 0.7 * lit, 0.76 * lit).lerp(WXB.flashC, fl);
       R.geometry.setDrawRange(0, Math.ceil(R.userData.n * Math.min(1, rainA)) * 6); } }
