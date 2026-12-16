@@ -287,7 +287,9 @@
    "dd-ftill",
    "dd-bizg",
    "dd-mallu",
-   "dd-mallr"
+   "dd-mallr",
+   "dd-stocks",
+   "dd-stockn"
   ],
   "device_only": [
    "dd-gfx",
