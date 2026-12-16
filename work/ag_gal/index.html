@@ -14511,7 +14511,7 @@ function gnFrame(dt) {
   if (!started) { $('gnP').hidden = true; $('gnHud').hidden = true; return; } GN.ready = true; GN.age += dt;
   gnPryStep(dt); gnCarryStep(dt); gnPrompt(); gnHud(); gnDraw();
   const now = gnNow(), w = gnCur(now); if (w && !GN.toasted.has(w.id) && GN.age > 3) { GN.toasted.add(w.id); const R = gnRd(); if (gnRank() >= GNRANK || R.paid.includes('p:' + w.id)) toast('A galleon storm! The sunken galleon shows off South Harbour (the gold circle on the map)'); }
-  if (FI.pan && (GN.secT -= dt) <= 0) { GN.secT = 0.5; if (FI.mode === 'bag' || FI.mode === 'tackle') { if (!$('gnSec') || gnSecSig(now) !== GN.secSig) gnSecDraw(); } }
+  if (FI.pan && (FI.mode === 'bag' || FI.mode === 'tackle')) { GN.secT -= dt; if (!$('gnSec')) gnSecDraw(); else if (GN.secT <= 0) { GN.secT = 0.5; if (gnSecSig(now) !== GN.secSig) gnSecDraw(); } }
   if ((GN.clampT -= dt) <= 0) { GN.clampT = 0.15; gnClampDock(); }
 }
 { const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); try { gnFrame(dt); } catch (e) { if (GN.errs++ < 4) console.error('galleon', e); } }; }

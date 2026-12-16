@@ -1,0 +1,10 @@
+const H = require('./gh');
+(async () => { const br = await H.chromium.launch(); const vp = { width: 568, height: 320 };
+  const p = await H.open(br, 'a', { vp, ctx: { hasTouch: true, isMobile: true, deviceScaleFactor: 1 } }); await H.clearGal(p);
+  await p.evaluate(() => window.__drive.setTouchMode(true, true)); await H.foot(p); await H.tick(p, 4);
+  await p.evaluate(() => { for (let i = 0; i < 12; i++) window.__haul.haulAdd({ k: 'ufo', t: 'artifact', n: 'Shard ' + i, r: 1, val: 100 }); });
+  const kids = () => p.evaluate(() => [...document.getElementById('fiPan').querySelectorAll('#fiBody > *, #fiPan > *')].map(e => (e.id || e.className) + ':' + Math.round(e.getBoundingClientRect().height)).join(' '));
+  await p.evaluate(() => window.__haul.panel(true, 'bag')); await H.tick(p, 4); await p.waitForTimeout(300); console.log('A', await kids(), await p.evaluate(() => document.getElementById('fiPan').scrollHeight));
+  await p.evaluate(() => { window.__haul.haulAdd({ k: 'ufo', t: 'artifact', n: 'Late shard', r: 1, val: 100 }); window.__fish.FI.sig = ''; window.__fish.fiPanDraw(); }); await H.tick(p, 4); await p.waitForTimeout(300);
+  console.log('B', await kids(), await p.evaluate(() => document.getElementById('fiPan').scrollHeight));
+  await br.close(); })();
