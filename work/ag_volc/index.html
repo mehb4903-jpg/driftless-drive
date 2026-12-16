@@ -15039,7 +15039,7 @@ const VCK = 'dd-volc', VCHR = 3600000, VCMIN = 60000, VCSLOT = 3 * VCHR, VCOFF0 
   VCFLOW = 150000, VCSPD = 300, VCWK = 7 * 24 * VCHR, VCW0 = 4 * 24 * VCHR, VCDAY = 24 * VCHR, VCBACK = 120000, VCCAP = 999999999, VCPERMIT = 15000, VCPDAY = 2, VCPWK = 6,
   VCOZ = 2000, VCHALF = 45 * VCMIN, VCFLOOR = 0.3, VCNV = 6, VCNF = 4, VCHOLD = { hand: 5, drill: 2.5, crawler: 1.5 }, VCNEAR = 3.4, VCNEARCW = 10, VCNAME = 'Mount Cinderback',
   VCSUM0 = [2515, -650], VCDMG = { foot: 26, car: 34, cool: 8, pool: 40, poolLow: 12 }, VCSK = 2.5;
-const VC = { ready: false, mem: null, errs: 0, why: '', age: 0, busy: false, last: null, act: null, mt: 0, mi: -1, kHold: false, pHold: false, tHold: false, gpPrev: [], padT: -1e9,
+const VC = { ready: false, dn: 0, grace: 0, mem: null, errs: 0, why: '', age: 0, busy: false, last: null, act: null, mt: 0, mi: -1, kHold: false, pHold: false, tHold: false, gpPrev: [], padT: -1e9,
   site0: null, siteFn: null, ext: null, fc: new Map(), ac: new Map(), secSig: '', secT: 0, toasted: new Set(), inLava: 0, lavaToastT: 0, rdS: undefined, rdO: null, outS: undefined, outV: null, phT: -1, ph: null,
   crown: null, lava: null, lavaId: '', glow: null, plume: null, pn: 0, veins: null, veinSig: '', uP: { value: 1 }, uHot: { value: 0 }, uPool: { value: 0 }, uT: { value: 0 }, pt: 0, skE: null, puffT: 0 };
 const vcNow = () => NET.now();
@@ -15266,7 +15266,10 @@ function vcLavaAt(x, z, y, now) {                                   /* 0 = safe,
   return 0;
 }
 function vcLavaStep(dt, now) {
-  VC.inLava = 0; if (!started || HP.dead > 0 || respawning || RIDE || VC.age < 3 || !fiOut3()) return; if (CAR.plane || CAR.sjet || CAR.heli) return;
+  VC.inLava = 0; if (!started) return; if (HP.dead > 0 || respawning) { VC.dn = 1; return; }
+  if (VC.dn) { VC.dn = 0; VC.grace = 5; if (vcLavaAt(P.x, P.z, P.y, now)) { placeOnRoad(P.z, 1); camSnap = true; toast('Pulled out of the lava'); } }   /* respawn safety: never back into the lava, and 5 s to walk out */
+  if (VC.grace > 0) { VC.grace -= dt; return; }
+  if (RIDE || VC.age < 3 || !fiOut3()) return; if (CAR.plane || CAR.sjet || CAR.heli) return;
   const r = vcLavaAt(P.x, P.z, P.y, now); if (!r) return; VC.inLava = r; damage((CAR.foot ? r : r * VCDMG.car / VCDMG.foot) * dt);
   if (performance.now() - VC.lavaToastT > 4000) { VC.lavaToastT = performance.now(); toast('Lava! Get out of it'); }
 }
