@@ -24,6 +24,10 @@ const H = require('./mk'); const { ok, done } = H;
   const spent = (await H.rd(A)).used; await B.evaluate(ids => { const F = window.__fish; F.FI.rec = null; const h = F.haulLoad(); ids.forEach((id, i) => { if (!h.items.some(q => q.id === id)) h.items.push({ id, k: 'ufo', t: (i < 5 ? 'pilot-' : 'relay-') + (i % 5), n: 'x', r: 1, val: 2000, at: 0 }); }); }, spent);
   const g = await B.evaluate(() => [window.__mech.cwSetFor(), window.__mech.ufHeld(0).size, window.__mech.ufHeld(3).size]); ok(g[0] < 0 && g[1] === 0 && g[2] === 0, 'a stale cached haul with the spent pieces: no set to build or sell', g);
   await B.evaluate(() => { window.__fish.FI.rec = null; });
+  /* B switches cars while A sells: the drv flag is written inside the lock, the sale is kept */
+  { await A.evaluate(() => { const M = window.__mech, R = M.cwRd(); R.done = []; R.last = 0; M.cwWr(R); }); const ra = { ok: (await H.rd(A)).mk.st === 'built' };   /* the relay crawler B built above waits; the first-sale tier is reopened */
+    const sw = await Promise.all([A.evaluate(() => window.__mech.cwSell('gov')), B.evaluate(() => { const D = window.__drive, M = window.__mech; D.unlock(M.CWCAR.id); D.setCar(M.CWI); D.setCar(1); D.setCar(M.CWI); return 1; })]); await A.waitForTimeout(300); await H.tick(A, 2); await H.tick(B, 2);
+    const R = await H.rd(A); ok(ra.ok && sw[0].ok && R.paid.includes('s:' + R.mk.id) && R.done.includes('F') && R.drv === 1, 'B switches cars while A sells: the sale (s:id, F) and B\'s drv flag both kept', [ra, sw[0], R.paid.slice(-3), R.done, R.drv]); }
   /* no Web Locks */
   for (const x of [A, B]) await x.evaluate(() => { try { Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); } catch (e) {} });
   const m0 = await A.evaluate(() => localStorage.getItem('dd-mech')), c1 = (await cashSt())[0][1];

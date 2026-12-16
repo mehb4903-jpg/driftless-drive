@@ -1,4 +1,4 @@
-// gamepad and keyboard. In the crawler: pad X fires the chest cannon (one rocket, then nothing for 3 s, then again), keyboard X the same; pad A and Space
+// gamepad and keyboard. In the crawler: pad X fires the chest cannon (one rocket, then nothing for 3 s, then again), keyboard X the same, neither with a panel open; pad A and Space
 // leap; the triggers walk; pad B and Z get out (and back in). At the hangar D-pad up (or F) opens the Haul panel with the focus in the crawler section
 // (no auto-drive toggle, no horn); D-pad down walks the focus, A presses the button (the assembly). Away from the hangar D-pad up does what v131 does in a car.
 const H = require('./mk'); const { ok, done } = H;
@@ -14,6 +14,9 @@ const mock = p => p.evaluate(() => { const btn = () => ({ pressed: false, value:
   ok(r1 === r0 + 1 && r2 === r1 && r3 === r2 + 1, 'pad X fires the chest cannon: one rocket, none within 3 s, then again (' + [r0, r1, r2, r3] + ')', [r0, r1, r2, r3]);
   await H.tick(p, 95); r0 = await rk(); await H.key(p, 'KeyX'); await H.tick(p, 2); r1 = await rk(); ok(r1 === r0 + 1, 'keyboard X fires it too', [r0, r1]); ok(await M(() => window.__mech.D.rockets() >= 1), 'a real rocket is in the air (launchRocket)');
   ok(await M(() => window.__mech.CWGUN >= 2.4), 'the cannon reloads no faster than the bazooka (3 s >= 2.4 s)');
+  for (const [nm, on, off] of [['Grand Prix', () => window.__gp.gxPanel(true), () => window.__gp.gxPanel(false)], ['market', () => window.__stock.skPanel(true), () => window.__stock.skPanel(false)], ['Haul', () => window.__haul.panel(true, 'bag'), () => window.__haul.panel(false)]]) {
+    await H.tick(p, 95); await p.evaluate(`(${on})()`); await H.tick(p, 3); const q0 = await rk(); await press(2); await H.key(p, 'KeyX'); await H.tick(p, 2); const q1 = await rk(); await p.evaluate(`(${off})()`); await H.tick(p, 3);
+    ok(q1 === q0, 'with the ' + nm + ' panel open, pad X and keyboard X do not fire the cannon', [q0, q1]); }
   /* walking with the trigger, leaping with A */
   const z0 = await M(() => window.__drive.P.z); await M(() => { window.__pad.buttons[7] = { pressed: true, value: 1 }; }); await H.tick(p, 30); await set(7, false); await H.tick(p, 2); const z1 = await M(() => window.__drive.P.z);
   ok(z0 - z1 > 5, 'the right trigger walks (' + (z0 - z1).toFixed(1) + ' m)'); await H.tick(p, 30);
@@ -27,7 +30,7 @@ const mock = p => p.evaluate(() => { const btn = () => ({ pressed: false, value:
   const s0 = await st(); await press(12); await H.tick(p, 3); s = await st(); const foc = await M(() => { const b = document.querySelector('#fiPan button.foc'); return b ? [!!b.closest('#cwSec'), b.textContent] : null; });
   ok(s.pan && s.auto === s0.auto && s.horn === s0.horn && foc && foc[0], 'D-pad up at the hangar opens the Haul panel, focus in the crawler section; no auto-drive toggle, no horn (' + (foc && foc[1]) + ')', [s0, s, foc]);
   for (let i = 0; i < 12; i++) { const f = await M(() => { const b = document.querySelector('#fiPan button.foc'); return b ? b.textContent : ''; }); if (/Assemble/.test(f)) break; await press(13); }
-  const c0 = await H.cash(p); await press(0); await p.waitForTimeout(200); await H.tick(p, 3); ok((await H.cash(p)) === c0 - 60000 && (await H.rd(p)).mk && (await H.rd(p)).mk.st === 'built', 'A presses Assemble: the crawler is built ($60,000)', await H.rd(p));
+  const c0 = await H.cash(p); await press(0); const mA = await M(() => window.__mech.CW.m); await p.waitForTimeout(200); await H.tick(p, 3); ok(mA === 'g', 'pad A on a panel button does not leap', mA); ok((await H.cash(p)) === c0 - 60000 && (await H.rd(p)).mk && (await H.rd(p)).mk.st === 'built', 'A presses Assemble: the crawler is built ($60,000)', await H.rd(p));
   await press(1); await H.tick(p, 2); ok(!(await st()).pan, 'B closes the panel');
   await H.key(p, 'KeyF'); await H.tick(p, 3); ok((await st()).pan, 'F at the hangar opens the panel'); await M(() => window.__haul.panel(false)); await H.tick(p, 2);
   /* away from the hangar, D-pad up does what v131 does in a car */

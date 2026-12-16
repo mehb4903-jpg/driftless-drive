@@ -14566,7 +14566,7 @@ const CWCAR = { id: 'crawler', name: 'Starhull Crawler', type: 'crawler', color:
   secret: true, hidden: true, blurb: 'Six-legged alien crawler. Walks into walls and up them, over roofs and traffic. Space leaps, X fires the chest cannon.' };
 CARS.push(CWCAR); const CWI = CARS.length - 1;
 const CW = { ready: false, mem: null, errs: 0, why: '', busy: false, last: null, age: 0, act: null, gpPrev: [], padT: -1e9, secSig: '', secT: 0, siteFn: null,
-  m: 'g', v: 0, pit: 0, wall: null, lx: null, lz: null, hb: false, gun: 0, leapReq: false, fireReq: false, cam: new T.Vector3(), camOk: false, smooth: 0, deepT: 0,
+  m: 'g', v: 0, pit: 0, wall: null, lx: null, lz: null, hb: false, gun: 0, leapReq: false, fireReq: false, cam: new T.Vector3(), camOk: false, smooth: 0, deepT: 0, wetT: 0, shots: 0,
   hangar: null, disp: null, dispId: '', usedS: undefined, used: null, keysOn: null, padKey: '', card: null, toastT: 0 };
 const cwNow = () => NET.now();
 const cwWk = t => Math.floor((t - CWW0) / CWWK);
@@ -14770,12 +14770,12 @@ function cwGrab(q, x, z) {                                        /* onto the fa
 function cwStep(dt) {
   hcStep(dt); try { netBeamPull(dt); } catch (e) { /* the saucer beam is optional */ }
   if (CW.lx !== null && Math.hypot(P.x - CW.lx, P.z - CW.lz) > 25) { CW.m = 'g'; CW.wall = null; CW.v = 0; P.vy = 0; const g = groundAt(P.x, P.z, 1e4); if (P.y < g) P.y = g; }   /* a jump (respawn, travel): start again on the ground */
-  const lead = inp.hb > 0, leap = (lead && !CW.hb) || CW.leapReq; CW.hb = lead; CW.leapReq = false;
-  const fx0 = -Math.sin(P.heading), fz0 = -Math.cos(P.heading), vmax = Math.max(8, CAR.vmax || 30), acc = Math.max(6, CAR.accel || 16);
-  if (P.frozenT > 0) { P.frozenT -= dt; CW.v *= Math.exp(-3 * dt); }
+  const fr = P.frozenT > 0, lead = inp.hb > 0, leap = ((lead && !CW.hb) || CW.leapReq) && !fr && !cwPanelOn(); CW.hb = lead; CW.leapReq = false;
+  const fx0 = -Math.sin(P.heading), fz0 = -Math.cos(P.heading), vmax = Math.max(8, CAR.vmax || 30), acc = Math.max(6, CAR.accel || 16) * (fr ? 0.3 : 1);
+  if (fr) { P.frozenT -= dt; if (Math.abs(CW.v) > 4) CW.v *= Math.exp(-3 * dt); }   /* iced by another player's missile: it crawls until it thaws (as a car) */
   if (CW.m === 'w') {
     const W = CW.wall, q = W && W.q; if (!q) { CW.m = 'a'; }
-    else { const up = (inp.thr - inp.brk) * CWCLIMB * vmax / 30, side = clamp(inp.steer, -1, 1) * 7, rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
+    else { const up = (inp.thr - inp.brk) * CWCLIMB * vmax / 30 * (fr ? 0.3 : 1), side = clamp(inp.steer, -1, 1) * 7, rx = Math.cos(P.heading), rz = -Math.sin(P.heading);
       P.y += up * dt; let nx = P.x + rx * side * dt, nz = P.z + rz * side * dt; if (W.nx) nz = clamp(nz, q[2] + 0.4, q[3] - 0.4); else nx = clamp(nx, q[0] + 0.4, q[1] - 0.4); P.x = nx; P.z = nz;
       CW.v = up; P.vx = rx * side; P.vz = rz * side; P.vy = up;
       const top = q[4]; const fy = cwG(P.x + W.nx * CWR, P.z + W.nz * CWR, P.y);
@@ -14796,7 +14796,7 @@ function cwStep(dt) {
     else { P.vy -= 26 * dt; if (inp.thr > 0) { P.vx += fx * 3 * dt; P.vz += fz * 3 * dt; } }
     const nx = P.x + P.vx * dt, nz = P.z + P.vz * dt, ny = P.y + (CW.m === 'a' ? P.vy * dt : 0);
     const gn = cwG(nx, nz, Math.max(ny, P.y));
-    if (CW.m === 'g' && gn < -3.5 && !(P.x > 12000)) { CW.v = 0; P.vx = P.vz = 0; if ((CW.deepT -= dt) <= 0) { CW.deepT = 4; toast('Too deep for the crawler'); } }   /* it wades, it does not swim */
+    if (CW.m === 'g' && gn < -3.5 && gn < P.y - 0.3 && OC_EARTH(P.x)) { CW.v = 0; P.vx = P.vz = 0; if ((CW.deepT -= dt) <= 0) { CW.deepT = 4; toast('Too deep for the crawler'); } }   /* it wades, it does not swim: no step deeper */
     else { const q = cwBoxAt(nx, nz, Math.max(ny, P.y), CWR);
       if (q) { const f = cwFace(q, P.x, P.z), into = -(fx * f.nx + fz * f.nz), vin = -(P.vx * f.nx + P.vz * f.nz);
         if ((CW.m === 'g' && CW.v > 0.5 && into > 0.45) || (CW.m === 'a' && vin > 0.5 && ny < q[4] - 1)) cwGrab(q, P.x, P.z);
@@ -14816,6 +14816,7 @@ function cwStep(dt) {
   if (!Number.isFinite(P.x) || !Number.isFinite(P.y) || !Number.isFinite(P.z) || P.y < -500) { CW.m = 'g'; CW.wall = null; CW.v = 0; P.vx = P.vy = P.vz = 0; if (!Number.isFinite(P.x) || !Number.isFinite(P.z)) placeOnRoad(0, 1); P.y = groundAt(P.x, P.z, 1e4); }
   if (CW.m !== 'w') { const g0 = groundAt(P.x, P.z, P.y + 0.5); if (P.y < g0 - 0.05) P.y = g0; }
   else if (CW.wall) { const q = CW.wall.q; P.y = Math.min(P.y, q[4]); }
+  if (CW.m !== 'w' && OC_EARTH(P.x) && P.y < -3.5 && groundAt(P.x, P.z, P.y + 0.5) < -3.5) { CW.wetT += dt; if (CW.wetT > 1.5) { CW.wetT = 0; respawn(false); return; } } else CW.wetT = 0;   /* in the sea (a leap, a pier): back to the road, as a car */
   CW.lx = P.x; CW.lz = P.z;
   P.vf = CW.m === 'w' ? CW.v : CW.m === 'g' ? CW.v : P.vx * fx0 + P.vz * fz0; P.odo += Math.abs(P.vf) * dt; P.grounded = CW.m !== 'a'; P.air = false; P.gy = CW.m === 'w' ? P.y : groundAt(P.x, P.z, P.y + 0.5);
   P.surf = 0; P.waterT = 0; P.onHC = false; P.drift = P.slip = 0; P.boosting = P.hover = P.burn = false; P.steer = 0; P.yawR = 0;
@@ -14849,13 +14850,18 @@ const _cwC = new T.Vector3(), _cwE = new T.Vector3(), _cwF = new T.Vector3();
   if (isCw() && !CAR.foot && CW.m === 'w' && CW.wall) { const W = CW.wall; P.x += W.nx * (CWR + 0.4); P.z += W.nz * (CWR + 0.4); P.y = groundAt(P.x, P.z, P.y + 0.5); CW.m = 'g'; CW.wall = null; CW.v = 0; P.vx = P.vy = P.vz = 0; CW.pit = 0; P.pitch = P.roll = 0; cwPose(); }
   if (isCw() && !CAR.foot) { P.pitch = P.roll = 0; CW.pit = 0; }
   return _go(force); }; }
-{ const _sc = setCar; setCar = function (i) { const r = _sc(i); try { CW.m = 'g'; CW.wall = null; CW.v = 0; CW.pit = 0; CW.lx = null; const d = isCw() ? 1 : 0, R = cwRd(); if (R.drv !== d && (d || localStorage.getItem(CWK) != null)) { R.drv = d; cwWr(R); } } catch (e) { /* the car is set */ } return r; }; }
+{ const _sc = setCar; setCar = function (i) { const r = _sc(i); try { CW.m = 'g'; CW.wall = null; CW.v = 0; CW.pit = 0; CW.lx = null; const d = isCw() ? 1 : 0;   /* the 'riding it' flag, written inside the lock (the ledger is money-like) */
+  if (cwRd().drv !== d) cwLocked(() => { const R = cwRd(); if (R.drv === d || (!d && localStorage.getItem(CWK) == null)) return { ok: true }; R.drv = d; cwWr(R); return { ok: true }; }); } catch (e) { /* the car is set */ } return r; }; }
 { const _re = rcEnter; rcEnter = function (ro, rid, ti) { if (isCw() && !CAR.foot) { toast('The crawler cannot race: take a road car'); return false; } return _re(ro, rid, ti); }; }   /* it walks over buildings: no street races, */
 { const _ge = gxCanEnter; gxCanEnter = function (now) { if (isCw() && !CAR.foot) return 'The crawler cannot race: take a road car'; return _ge(now); }; }   /* and no Grand Prix */
+const cwReset = () => { CW.m = 'g'; CW.wall = null; CW.v = 0; CW.pit = 0; CW.lx = null; CW.wetT = 0; CW.smooth = 0; };
+{ const _rs = respawn; respawn = function (b) { if (isCw()) cwReset(); return _rs(b); }; }   /* respawn, travel and the road snap start on the ground, level */
+{ const _tp = teleport; teleport = function (x, z, h) { if (isCw()) cwReset(); return _tp(x, z, h); }; }
+{ const _pr = placeOnRoad; placeOnRoad = function (z, d) { if (isCw()) cwReset(); return _pr(z, d); }; }
 { const _dm = damage; damage = function (d) { return _dm(isCw() && !CAR.foot && d > 0 && d < 5000 ? d * 0.5 : d); }; }   /* alien armour: half damage */
 /* the chest cannon: the bazooka's rocket from the chest, one every 3 s */
 function cwFire() {
-  if (!isCw() || CAR.foot || !started || HP.dead > 0 || CW.gun > 0) return false; CW.gun = CWGUN; CW.shots = (CW.shots || 0) + 1; playerMesh.updateMatrixWorld(true);
+  if (!isCw() || CAR.foot || !started || HP.dead > 0 || CW.gun > 0) return false; CW.gun = CWGUN; CW.shots++; playerMesh.updateMatrixWorld(true);
   _cwE.set(0, 6.05, -5.4); playerMesh.localToWorld(_cwE); _cwF.set(0, -0.05, -1).applyQuaternion(playerMesh.quaternion).normalize();
   launchRocket(_cwE.x, _cwE.y, _cwE.z, _cwF.x, _cwF.y, _cwF.z); shake = Math.min(1, shake + 0.3); personSound(P.x, P.z, 0.6, 200); return true;
 }
@@ -14914,6 +14920,11 @@ function cwAct(fn) { if (CW.busy || !started) return; CW.busy = true; Promise.re
 { const _uh = ufHeld; ufHeld = function (s) { const m = _uh(s); try { const U = cwUsed(); if (!U.size) return m; let bad = false; for (const id of m.values()) if (U.has(id)) bad = true; return bad ? cwHeld(s, U) : m; } catch (e) { return m; } }; }
 /* ── prompt, HUD, touch pad ── */
 const cwBlocked = () => { try { return bzBusy() || BZ.pan || fiBusy(); } catch (e) { return true; } };
+const CWPANEL = '[role=dialog],[data-dock],[data-modal],#cas,#shop,#hack,#mineUI,#atkUI,#orb,#map,#travel,#tvRemote,#morph';   /* the UI layer's own panel list */
+function cwPanelOn() {                                            /* a panel or menu is open: the cannon and the leap stay quiet (its buttons take X, A and taps) */
+  if (FI.pan || mapOpen || MM.on || SHOP.on || CAS.on || HACK.on || ORB.on || cwBlocked()) return true;
+  for (const e of document.querySelectorAll(CWPANEL)) if (e.id !== 'plBar' && e.id !== 'tvFrame' && !e.hidden && e.getClientRects().length) return true; return false;
+}
 function cwPrompt() {
   let act = null; if (started && !mapOpen && !cwBlocked() && !FI.pan && cwAtSite()) { const R = cwRd(); act = { t: R.mk && R.mk.st === 'built' ? 'Your crawler · sell or keep' : 'Hidden hangar · alien tech' }; }
   CW.act = act; const b = $('cwP'); b.hidden = !act; if (act) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; }
@@ -14945,7 +14956,7 @@ function cwKeysShow() { const on = isCw() && !CAR.foot; if (CW.keysOn === on) re
   if (!CW.ready || !started) return _ri(dt);
   const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !CW.gpPrev[i];
     if (!FI.pan && CW.act && ed(12)) { cwDo(); CW.padT = performance.now(); gpPrev[12] = true; try { FI.gpPrev[12] = true; OC.gpPrev[12] = true; } catch (e) { /* optional */ } }
-    if (isCw() && !CAR.foot && ed(2) && !FI.pan && !mapOpen) CW.fireReq = true;
+    if (isCw() && !CAR.foot && ed(2) && !cwPanelOn()) CW.fireReq = true;
     CW.gpPrev = gp.buttons.map((q, i) => B(i)); } else CW.gpPrev = [];
   const r = _ri(dt); if (isCw() && !CAR.foot && touch.sy && !MM.on && !SHOP.on && !CAS.on) { inp.thr = Math.max(inp.thr, touch.sy); inp.brk = Math.max(inp.brk, -touch.sy); }   /* touch: the stick walks and climbs it too (as on foot) */
   return r;
@@ -14954,7 +14965,7 @@ function cwKeysShow() { const on = isCw() && !CAR.foot; if (CW.keysOn === on) re
   _cwF.set(0, 0, -1).applyQuaternion(r.quat); const sp = r.sv.length(), sg = r.sv.dot(_cwF) < -0.3 ? -1 : 1; cwLegs(r.mesh, sp > 0.3 ? sp * sg : 0, dt); r.tag.position.y = r.pos.y + 10.2; } } catch (e) { if (CW.errs++ < 4) console.error('crawler', e); } }; }
 function cwFrame(dt) {
   if (!started) { $('cwP').hidden = true; $('cwHud').hidden = true; $('cwPad').hidden = true; return; } CW.ready = true; CW.age += dt;
-  if (CW.gun > 0) CW.gun = Math.max(0, CW.gun - dt); if (CW.fireReq) { CW.fireReq = false; cwFire(); }
+  if (CW.gun > 0) CW.gun = Math.max(0, CW.gun - dt); if (CW.fireReq) { CW.fireReq = false; if (!cwPanelOn()) cwFire(); }
   if (isCw() && !CAR.foot) { cwPoseStep(dt); cwPose(); P.pitch = P.roll = 0; const tr = CW.m === 'g' ? inp.steer : 0; cwLegs(playerModel, CW.m === 'a' ? 0 : P.vf, dt, tr); const U = playerModel.userData.cw; if (U && CW.smooth) { U.sm += CW.smooth; CW.smooth = 0; U.sm = clamp(U.sm, -4, 4); } }
   if (PARK && PARK.car === CWCAR && PARK.model.userData.cw) cwLegs(PARK.model, 0, dt);
   cwPrompt(); cwHud(); cwDraw(); cwPadPlace(); cwKeysShow();
@@ -14979,8 +14990,8 @@ function cwCard() { const el = CW.card; if (!el) return; const own = !!UNL[CWCAR
   add('<div id="cwPad" role="group" aria-label="Crawler" hidden><button id="tCwJ" type="button" aria-label="Leap">Leap</button><button id="tCwF" type="button" aria-label="Chest cannon">Cannon</button></div>');
   $('cwP').addEventListener('click', ev => { ev.stopPropagation(); cwDo(); ev.currentTarget.blur(); });
   for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $('cwP').addEventListener(ev, e => e.stopPropagation(), { passive: true });
-  $('tCwJ').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CW.leapReq = true; if (auto && started) setAuto(false); });
-  $('tCwF').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); CW.fireReq = true; });
+  $('tCwJ').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (cwPanelOn()) return; CW.leapReq = true; if (auto && started) setAuto(false); });
+  $('tCwF').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (!cwPanelOn()) CW.fireReq = true; });
   for (const id of ['tCwJ', 'tCwF']) $(id).addEventListener('contextmenu', e => e.preventDefault());
   const box = $('cars'); if (box) { const el = document.createElement('button'); el.type = 'button'; el.className = 'car'; el.id = 'car-' + CWCAR.id; el.dataset.i = CWI; el.setAttribute('role', 'radio');
     el.addEventListener('click', () => { if (!UNL[CWCAR.id]) toast('Assemble a full UFO artifact set at the hidden hangar, then keep the crawler'); else if (started && HP.carT > 0) toast('New car in ' + Math.ceil(HP.carT) + ' s'); else setCar(CWI); }); box.appendChild(el); CW.card = el; cwCard(); }
@@ -14990,14 +15001,14 @@ function cwCard() { const el = CW.card; if (!el) return; const own = !!UNL[CWCAR
 addEventListener('keydown', e => {                                /* capture: F at the hangar opens the panel; X in the crawler fires */
   if (e.target && e.target.tagName === 'INPUT') return; if (!started || FI.pan || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.code === 'KeyF' && CW.act) { e.preventDefault(); e.stopImmediatePropagation(); cwDo(); }
-  else if (e.code === 'KeyX' && isCw() && !CAR.foot && !mapOpen && !MM.on && !SHOP.on && !CAS.on && !HACK.on && !ORB.on) { e.preventDefault(); cwFire(); }
+  else if (e.code === 'KeyX' && isCw() && !CAR.foot && !cwPanelOn()) { e.preventDefault(); cwFire(); }
 }, true);
 { const R = cwRd(); if (R.drv && UNL[CWCAR.id]) { try { setCar(CWI); } catch (e) { /* back in the last car */ } } }   /* a reload puts you back in the crawler if you were riding it */
 window.__mech = { CW, CWK, CWCAR, CWI, CWFEE, CWGOV, CWXV, CWNM, CWNMMAX, CWPART, CWSTING, CWPARTP, CWWK, CWW0, CWCOOL, CWGUN, CWSTEP, CWR,
   cwNow, cwWk, cwRd, cwWr, cwLocked, cwUsed, cwHeld, cwSetFor, cwSite, cwSiteBase, cwSetSite, setSite: fn => cwSetSite(fn), cwAtSite, cwTier, cwGovPay, cwNmPay, cwBuyer, cwBuildWhy, cwDecideWhy,
-  cwAssemble, cwSell, cwKeep, cwModel, cwLegs, cwBoxAt, cwFace, cwStep, cwPose, cwFire, cwDraw, cwHangarBuild, cwSecDraw, cwPrompt, cwDo, cwBlocked, cwCard, cwPadPlace, cwMapDraw,
+  cwAssemble, cwSell, cwKeep, cwModel, cwLegs, cwBoxAt, cwFace, cwStep, cwPose, cwFire, cwPanelOn, cwDraw, cwHangarBuild, cwSecDraw, cwPrompt, cwDo, cwBlocked, cwCard, cwPadPlace, cwMapDraw,
   haulSellAt: (id, m, w) => haulSellAt(id, m, w), ufHeld: s => ufHeld(s), isCw,
-  D: { car: () => CAR, CARS, mesh: () => playerMesh, model: () => playerModel, park: () => PARK, respawn: t => respawn(t), cam: () => camera.position, rem: () => NET.rem, rockets: () => ROCKETS.length, getIn: () => getIn(), shadows: o => { let n = 0; o.traverse(c => { if (c.castShadow) n++; }); return n; } } };
+  D: { car: () => CAR, CARS, mesh: () => playerMesh, model: () => playerModel, park: () => PARK, respawn: t => respawn(t), teleport: (x, z, h) => teleport(x, z, h), cam: () => camera.position, rem: () => NET.rem, rockets: () => ROCKETS.length, getIn: () => getIn(), shadows: o => { let n = 0; o.traverse(c => { if (c.castShadow) n++; }); return n; } } };
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
 Object.assign(window.__drive, { SJ, PL, PLJ, MORPH_EXTRA, sjToggle, sjMissile, sjFlares, sjBoom, sjHover, sjPadPlace, mmExtras, morphTo, morphPick, morphOpen, damage, explode, MSL, XNET, XPLAY, xFx });   // the Supersonic Jet

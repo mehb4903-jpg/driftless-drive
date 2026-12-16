@@ -1,7 +1,8 @@
 // movement: in the crawler W walks; into a tall building it climbs the wall (pitched up the face), keeps climbing, pulls itself over the edge and walks the
 // roof (never below the roof top while on it), then walks off the far edge and lands on the street. S climbs down; Space leaps off a wall. It steps onto a
 // car-height block and over traffic (NPC cars do not stop it). It never ends below the ground: random drops over city, hills, sea edge and the crater
-// keep P.y >= ground; a NaN or a deep fall is rescued. R / respawn puts it back on a road, on the ground. Getting out on a wall drops it to the foot.
+// keep P.y >= ground; a NaN or a deep fall is rescued; dropped in the sea it is back on a road. Respawn (R, D-pad down) or a short teleport off a
+// wall: on the ground, level. Frozen, it crawls. R / respawn puts it back on a road, on the ground. Getting out on a wall drops it to the foot.
 const H = require('./mk'); const { ok, done } = H;
 (async () => { const br = await H.chromium.launch(); const p = await H.open(br, 'a'); await H.clearMech(p); await H.at(p, 0, 420, 0); await H.ride(p);
   const M = (f, a) => p.evaluate(f, a); const st = () => M(() => { const D = window.__drive, C = window.__mech.CW; return { x: D.P.x, y: D.P.y, z: D.P.z, m: C.m, pit: C.pit, g: D.groundAt(D.P.x, D.P.z, D.P.y + 0.5), h: D.P.heading }; });
@@ -42,6 +43,20 @@ const H = require('./mk'); const { ok, done } = H;
   await H.keyDown(p, 'KeyW', false); ok(bad.length === 0, 'drops and walks over city, hills, the crater and the coast: never below the ground (' + pts.length + ' places)', bad.slice(0, 3));
   await M(() => { window.__drive.P.y = NaN; }); await H.tick(p, 3); s = await st(); ok(Number.isFinite(s.y) && Math.abs(s.y - s.g) < 0.5 && s.m === 'g', 'a NaN height is rescued onto the ground', s);
   await M(() => { window.__drive.P.y = -900; }); await H.tick(p, 3); s = await st(); ok(s.y >= s.g - 0.05, 'a fall below the world is rescued', s);
+  /* the sea: a leap off the coast lands it in deep water; it is back on a road soon (as a car) */
+  { const sea = await M(() => { const D = window.__drive; for (let x = -1200; x > -6000; x -= 40) { const g = D.groundAt(x, 200, 50); if (g < -8) return { x, g }; } for (let z = 1300; z < 6000; z += 40) { const g = D.groundAt(0, z, 50); if (g < -8) return { x: 0, z, g }; } return null; });
+    ok(!!sea, 'deep sea found', sea); await M(s => { const D = window.__drive; D.teleport(s.x, s.z || 200, 0); D.P.y = 6; window.__mech.CW.m = 'a'; }, sea); for (let i = 0; i < 40; i++) await H.tick(p, 3); s = await st();
+    ok(s.y > -1 && s.m === 'g' && Math.abs(s.y - s.g) < 0.6, 'dropped into deep sea: back on a road within seconds, on the ground', s); }
+  /* respawn from a wall (R and the pad's D-pad down), and a short teleport from a wall */
+  for (const how of ['R', 'pad', 'tp']) { await H.tick(p, 30); await H.at(p, w.x, w.z, -Math.PI / 2); await H.keyDown(p, 'KeyW', true); for (let i = 0; i < 70; i++) { await H.tick(p, 2); s = await st(); if (s.m === 'w' && s.y > 15) break; }
+    const on = s.m === 'w' && s.y > 15; if (!on) console.log('not on wall', how, JSON.stringify(s), await M(() => [document.getElementById('bAuto').getAttribute('aria-pressed'), window.__drive.inp.thr, window.__mech.D.car().id, window.__drive.foot()]));
+    if (how === 'R') await H.key(p, 'KeyR'); else if (how === 'pad') { await M(() => { const b = () => ({ pressed: false, value: 0 }); window.__pad = { id: 'mock', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, b), timestamp: 0 }; navigator.getGamepads = () => [window.__pad]; window.__pad.buttons[13] = { pressed: true, value: 1 }; }); await H.tick(p, 1); await M(() => { window.__pad.buttons[13] = { pressed: false, value: 0 }; }); }
+    else await M(([x, z]) => window.__mech.D.teleport(x - 10, z, 0), [w.x, w.z]);   /* the in-game binding (travel, the GP grid), not __drive's copy */
+    await H.keyDown(p, 'KeyW', false); await H.tick(p, 70); s = await st(); await M(() => { navigator.getGamepads = () => []; });
+    ok(on && s.m === 'g' && Math.abs(s.y - s.g) < 0.6 && Math.abs(s.pit) < 0.05, (how === 'tp' ? 'a short teleport' : how === 'R' ? 'R' : 'D-pad down') + ' from high on a wall: on the ground, level', [on, s]); }
+  /* frozen: it crawls (as a car) */
+  await H.at(p, 0, 420, 0); await M(() => { window.__drive.P.frozenT = 3; }); const zf0 = (await st()).z; await H.keyDown(p, 'KeyW', true); await H.tick(p, 60); await H.keyDown(p, 'KeyW', false); const zf1 = (await st()).z;
+  ok(zf0 - zf1 < 9 && zf0 - zf1 > 0.2, 'iced by a missile: it crawls (' + (zf0 - zf1).toFixed(1) + ' m in 2 s, about 30 m when thawed)', [zf0, zf1]); await M(() => { window.__drive.P.frozenT = 0; });
   /* respawn */
   await M(() => window.__mech.D.respawn(false)); await H.tick(p, 60); s = await st(); const rd = await M(() => { const D = window.__drive; return window.__mech.isCw() && !D.foot(); });
   ok(rd && s.m === 'g' && Math.abs(s.y - s.g) < 0.6, 'respawn: back on the road, on the ground, still the crawler', s);
