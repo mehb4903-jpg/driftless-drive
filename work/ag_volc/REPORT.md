@@ -131,6 +131,12 @@ Triangles: crown 456, lava 296, veins 24 x 8.
 
 All pass. They were added to `$S/runall.sh` (backup `runall.sh.bak132`).
 
+Full run on the final build (md5 f6526db7…): all 134 suites pass (`$S/rvolc.txt`), so nothing needed a rerun on v132. Also:
+- the `ag_stock` suites (price, smoke, trade, div, busy) and the suites that cover the wrapped paths pass;
+- the syntax check is OK;
+- the forbidden-token grep finds 0;
+- preflight prints RESULT OK, and its only warning is the new key `dd-volc`.
+
 ## Decisions for the coordinator
 
 1. Classify `dd-volc` as device-local (money-like) in the GitHub merge table.
