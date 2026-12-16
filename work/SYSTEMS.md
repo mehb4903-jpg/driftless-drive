@@ -1093,9 +1093,31 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Wrapped functions:** netSend, bzRaceLive, ftCrowd, mlBoardText, drawMap, bzBusy, fiBusy, ufBusy, ftYield, jbFrame, rcFrame, msHorn, msEmoMenu, skPanel, respawn, readInput, morphFrame.
 - **Controls:** `.` key, the "Grand Prix" menu button, LB+RB in a road car.
 - **Old peers:** a V129 peer draws a gptrophy driver in CARS[1] (fallback at remote car lookup).
-- **Known issue, also on V129:** at 568x320, opening the Haul panel with the I key after the jobs panel leaves #fiPan with a max-height of about 1,000 px. It then runs off-screen without scrolling. Opened from the bHaul button it is fine (max-height 216 px). Fix pending.
+- **Known issue, also on V129, fixed in V131:** at 568x320, a real key press (I) turns touch mode off. The desktop dock then counts the off-screen `.speed` readout as an obstacle, and #fiPan gets a max-height of about 1,000 px and runs off-screen. It only affects a small screen with a keyboard. Opened from the bHaul tap it is fine.
 - **Test changes:**
   - `ag_mall2/t/touch.js`: the filler is taller than the panel's max-height, and CLOSE removes `.__fill`.
   - `runall.sh` adds 10 ag_gp suites, for 101 in total; the backup is runall.sh.bak129.
 - **Flake:** `ag_int/t/mp` page.goto load timeouts happen on both v129 and m130 (harness).
 - **Tests:** the full 101-suite run passes. Preflight vs V129: OK.
+
+## V131: sunken galleon (FUTURE phase 6, step 2) (1797431825-8f72)
+- **Block** `ag_gal/src/gal.js`, `window.__gal`, prefix gn/GN. It goes after the `window.__gp = {…};` statement and before `const _sjUpdateMissiles`.
+- **Site:** the deep channel off South Harbour, centre about (−150, 3760), radius 110 m, floor about −60 m. The wreck pose (spot, heading, list) is seeded per storm. The map shows a dashed circle.
+- **Schedule:** from the clock alone. Each 8 h cycle has one galleon storm: the first weather storm after a seeded start time. That is 3 a day, each lasting 6–12 min. The Haul panel shows when the next one starts.
+- **Gating:** dive rank 10, a whole treasure chart (spent when the hold opens), a galleon storm up now, and a $25k permit for that storm (it can be bought ahead, and one is needed for each storm).
+- **Dive:** six chests (a strongbox at about −52 m, five in the hold at about −59 m). Pry one with F, D-pad up or a tap, staying close for 2.5 s. Carry 2 per trip; they pay when you surface. Death, blackout, teleport or leaving the water drops what you carry.
+- **Payouts:**
+  - "The Mother Lode", once ever: $400k plus one of 6 legendary relics (lab range $200k–$800k).
+  - "The weekly hoard": $150k, once per calendar week, with a 72 h cooldown.
+- **Hooks for the volcano and lab:** `__gal.relic()`, `relicId()`, `GNREL[].lab`, `GNTIER`, `gnWindows(a,b)`.
+- **Saves:** `dd-gal` is money-like and device-local, never synced or imported. It holds permits `p:<win>`, chests `c:<claim>:<i>`, spent charts `mu`, `done`, the open claim `cl`, and the relic `rel`.
+  - Every money step runs inside the Web Lock `dd-stocks` (a copy of skLocked) and adopts the stored dd-cash first.
+  - A clock more than 2 min behind `seen` moves no money.
+  - The spent chart is wrapped in fiMaps/fiDigPay, so an old dd-haul cannot dig it.
+- **Controls:** no new binding, menu button or presence field (still 48 keys). F at a chest uses a capture-phase keydown with stopImmediatePropagation. D-pad up is handled in a readInput wrapper. The Haul panel gets a "Sunken galleon" section with a permit button.
+- **Wrapped functions:** fiMaps, fiDigPay, ocWashUp, msHorn, readInput, morphFrame, drawMap, fiPanDraw.
+- **Dock clamp:** `gnClampDock` clamps every `[data-ui-dock]` panel to innerHeight−6 and makes it scroll. It runs on dock changes, on resize, and every 0.15 s.
+  - The proper fix belongs in base `UIP.freeRect`, which takes off-screen obstacle tops as the bottom edge unclamped.
+- **Known limitation:** `JB.rec` is cached per tab, so a second tab opened before rank 10 refuses the galleon until it reloads. It fails closed.
+- **Draw calls:** +0 away, +1 at the surface (merged wreck, 780 triangles), +2 under water.
+- **Tests:** ag_gal/t has 11 suites. `runall.sh` now has 112 suites (backup runall.sh.bak130); the full run passes. Preflight vs V130: OK.
