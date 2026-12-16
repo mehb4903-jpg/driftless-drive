@@ -108,7 +108,8 @@ function mlBank(id, now) {                                  /* bank what the run
 }
 function mlFix() {                                          /* fresh reads: register what is owned; a type or security change from a sync or an import banks and restarts the clock instead of repricing the past */
   const S = bzState(); let R = null, dR = false;
-  for (const id of MLIDS) if (S.o[id] && !BZ.defs.has(id)) mlReg(id);
+  let nw = 0; for (const id of MLIDS) if (S.o[id] && !BZ.defs.has(id)) { mlReg(id); nw++; }
+  if (nw) bzAdopt();                                        /* owned here by state but new to this session: the clock starts now if this device has none */
   R = mlRd(); mlDefSync(R); const X = mlUs();
   for (const U of MLU) { const o = S.o[U.id]; if (!o || !BZ.defs.has(U.id)) continue; const s = X.u[U.id] && X.u[U.id].at === o.at ? X.u[U.id] : null, g = R.g[U.id] && R.g[U.id].at === o.at ? R.g[U.id] : null;
     const want = { at: o.at, ty: s ? s.ty : g ? g.ty : 'cafe', sec: s ? s.sec : g ? g.sec : 0 };
