@@ -4,7 +4,8 @@ const H = require('./jh.js'), ok = H.ok;
 (async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, 1767225600000 + 13 * 3600000); await p.evaluate(() => { if (window.__wx) window.__wx.wxForce('sun'); });   /* a fixed clock and sun: no wall-clock weather, UFO or traffic */
   const setRep = (j, xp) => p.evaluate(([j, xp]) => { const J = window.__jobs, o = J.jbLoad(); o.rep[j] = xp; J.jbSave(); }, [j, xp]);
   const setWx = k => p.evaluate(k => { if (window.__wx) window.__wx.wxForce(k || null); else window.WX = k ? { k } : undefined; }, k);
-  const finishAt = async () => { const r = await H.run(p); await H.at(p, r.to[0], r.to[1]); const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
+  const finishAt = async () => { const r = await H.run(p); for (let k = 0; k < 3; k++) { await H.at(p, r.to[0], r.to[1]); if (await H.act(p)) break; }   /* a traffic car on the drop can knock the teleported car off it: teleport again */
+    const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
   await p.evaluate(() => { const D = window.__drive; D.addCash(-D.MONEY.v); });
   // 1. a full taxi fare, keyboard
   await H.ground(p); let c = await H.fareHere(p, 'std'); await H.at(p, c.rx, c.rz);

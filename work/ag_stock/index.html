@@ -13610,6 +13610,11 @@ function skCash() {                                         /* adopt the stored 
   try { const v = parseInt(localStorage.getItem('dd-cash'), 10); if (v >= 0 && v !== MONEY.v) { MONEY.v = v; addCash(0); } } catch (e) { /* storage unavailable */ }
   return MONEY.v;
 }
+/* V129: the V127 dd-cash listener takes e.newValue, but a storage event can arrive after this tab has written a newer dd-cash itself (two tabs
+   trading at once: B's event is delivered after A's own later step), so MONEY.v went back to the older value (tabs.js: 292221 vs stored 293290),
+   and the next plain addCash or vkFlush would write that stale value back. Registered after it, this listener re-reads what is stored now. */
+addEventListener('storage', e => { if (e.key !== 'dd-cash') return; try { const v = parseInt(localStorage.getItem('dd-cash'), 10);
+  if (v >= 0 && v !== MONEY.v) { MONEY.v = v; const el = $('cash'); if (el) el.textContent = '$' + v.toLocaleString('en-US'); } } catch (e2) { /* storage unavailable */ } });
 function skShared() { try { void localStorage.length; return true; } catch (e) { return false; } }   /* storage other tabs can see (else every tab is on its own) */
 const skCanLock = () => { try { return !!(navigator.locks && navigator.locks.request); } catch (e) { return false; } };
 const SKNOLOCK = 'this browser has no Web Locks, so trading is off here (two tabs could otherwise make money from nothing)';

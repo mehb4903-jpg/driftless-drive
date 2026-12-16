@@ -37,6 +37,9 @@ const H = require('./sh'); const { ok, done } = H;
       ok(okN > 0 && s3[0][1] === start + net + dv && hOk && R.fee === fee, 'locks: exact: stored cash = start + the ' + okN + ' orders\' own nets (' + (start + net + dv) + '), holdings = their shares, ledger fees = their fees (' + fee + ')', [s3[0][1], start + net + dv, R.h, sh, R.fee, fee]); }
     else ok(okN === 0 && s3[0][1] === start && (await A.evaluate(() => localStorage.getItem('dd-stocks'))) === sk0 && [...why].every(w => /Web Locks/.test(w)), 'no locks: all 24 orders refused (no lock, no trade): cash ' + start + ' and dd-stocks unchanged', [okN, s3, [...why]]); }
   for (const x of [A, B]) await x.evaluate(() => { delete navigator.locks; });   /* locks back for the rest */
+  // a late storage event: B's older dd-cash value delivered to A after A's own newer write (the V127 listener takes e.newValue)
+  const stNow = await A.evaluate(() => localStorage.getItem('dd-cash')); const late = await A.evaluate(() => { dispatchEvent(new StorageEvent('storage', { key: 'dd-cash', oldValue: '1', newValue: '123', storageArea: localStorage })); return [window.__drive.MONEY.v, +localStorage.getItem('dd-cash')]; });
+  ok(late[0] === +stNow && late[1] === +stNow, 'a late dd-cash storage event with an older value: MONEY.v stays at the stored ' + stNow + ' (V129 listener re-reads storage)', late);
   // reload right after a sale
   await H.setCash(A, 100000); await H.trade(A, 'b', 2, 10); const sid = 'zz99yy'; await H.trade(A, 's', 2, 10, sid); const cA = await H.cash(A); await H.reload(A); await H.tick(A, 10);
   const again = await H.trade(A, 's', 2, 10, sid); ok(!again.ok && (await H.cash(A)) === cA, 'after a reload the same sale is refused (' + again.why + '), cash unchanged');
