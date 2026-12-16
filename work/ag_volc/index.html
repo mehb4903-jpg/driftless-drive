@@ -15198,7 +15198,7 @@ vcLavaMat.onBeforeCompile = sh => { sh.uniforms.uP = VC.uP; sh.uniforms.uHot = V
   sh.vertexShader = 'attribute float aS;\nvarying float vS;\nvarying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vS = aS; vWp = position;');
   sh.fragmentShader = 'uniform float uP;\nuniform float uHot;\nuniform float uPool;\nuniform float uT;\nvarying float vS;\nvarying vec3 vWp;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
     'if (vS > uP) discard;\n  float n = 0.5 + 0.5 * sin(vWp.x * 0.37 + vWp.z * 0.29 + uT * 1.7) * sin(vWp.z * 0.23 - vWp.x * 0.11 - uT * 1.1);\n  float hh = vS < -0.5 ? uPool : uHot * (0.7 + 0.3 * clamp((uP - vS) * 30.0, 0.0, 1.0));\n'
-    + '  vec3 hot = mix(vec3(1.0, 0.26, 0.02), vec3(1.0, 0.8, 0.25), n);\n  vec3 crust = mix(vec3(0.08, 0.07, 0.065), vec3(0.42, 0.1, 0.03), n * n * 0.5 * max(hh, 0.12));\n  vec4 diffuseColor = vec4(mix(crust, hot, hh), opacity);'); };
+    + '  vec3 hot = mix(vec3(1.0, 0.26, 0.02), vec3(1.0, 0.8, 0.25), n);\n  vec3 crust = mix(vec3(0.13, 0.115, 0.105), vec3(0.42, 0.1, 0.03), n * n * 0.5 * max(hh, 0.12));\n  vec4 diffuseColor = vec4(mix(crust, hot, hh), opacity);'); };
 vcLavaMat.customProgramCacheKey = () => 'vclava1';
 function vcLavaGeo(F) {
   const S = vcSite(), pos = [], aS = [], idx = []; let n = 0;
@@ -15222,15 +15222,16 @@ function vcBuild() {
   const N = LIGHT ? 36 : 72, pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); pg.setDrawRange(0, 0);
   const pts = new T.Points(pg, new T.PointsMaterial({ map: vcPuffTex(), color: 0x8a8480, size: 30, sizeAttenuation: true, transparent: true, opacity: 0.6, depthWrite: false, fog: false }));
   pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 3; scene.add(pts); VC.plume = pts; VC.pn = N;
-  const vm = new T.InstancedMesh(new T.OctahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x4a3200 }), VCNV * 4); vm.count = 0; vm.visible = false; vm.frustumCulled = false; vm.castShadow = vm.receiveShadow = false;
-  vm.setColorAt(0, new T.Color(1, 1, 1)); scene.add(vm); VC.veins = vm;
+  const vmat = new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x9a7010 }); vmat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive;\n#ifdef USE_COLOR\n  totalEmissiveRadiance *= vColor * vColor;\n#endif'); }; vmat.customProgramCacheKey = () => 'vcvein1';
+  const vm = new T.InstancedMesh(new T.OctahedronGeometry(1, 0), vmat, VCNV * 4); vm.setColorAt(0, new T.Color(1, 1, 1)); vm.count = 0; vm.visible = false; vm.frustumCulled = false; vm.castShadow = vm.receiveShadow = false;
+  scene.add(vm); VC.veins = vm;   /* the colour buffer is made at full size before count drops to 0 */
 }
 const VCDM = new T.Object3D(), VCCOL = new T.Color(), VCCAM = new T.Vector3();
 function vcVeinsDraw(F, show) {
   const B = VC.veins; B.visible = show; if (!show) return; const R = vcRdC(), m = R.ms[F.id] | 0, sig = F.key + ':' + m; if (sig === VC.veinSig) return; VC.veinSig = sig; let n = 0;
   const put = (x, y, z, sx, sy, sz, rx, ry, col) => { VCDM.position.set(x, y, z); VCDM.rotation.set(rx, ry, 0); VCDM.scale.set(sx, sy, sz); VCDM.updateMatrix(); B.setMatrixAt(n, VCDM.matrix); B.setColorAt(n, VCCOL.set(col)); n++; };
-  for (const v of F.veins) { const done = !!(m & (1 << v.i)), sp = rnd2(F.k, 7450 + v.i) * TAU; put(v.x, v.y + 0.1, v.z, 1.7, 0.55, 1.5, 0, sp, '#2b2420');
-    for (let c = 0; c < 3; c++) { const a = sp + c * 2.1, r = 0.45 + 0.2 * c, s = done ? 0.22 : 0.34 + 0.08 * c; put(v.x + Math.cos(a) * r, v.y + 0.45 + (done ? -0.15 : 0.08 * c), v.z + Math.sin(a) * r, s, done ? 0.3 : 0.6 + 0.15 * c, s, 0.3 * Math.cos(a), a, done ? '#5a4a30' : '#ffcf3a'); } }
+  for (const v of F.veins) { const done = !!(m & (1 << v.i)), sp = rnd2(F.k, 7450 + v.i) * TAU; put(v.x, v.y + 0.05, v.z, 1.3, 0.35, 1.1, 0, sp, '#2b2420');
+    for (let c = 0; c < 3; c++) { const a = sp + c * 2.1, r = 0.35 + 0.15 * c, s = done ? 0.16 : 0.27 + 0.06 * c; put(v.x + Math.cos(a) * r, v.y + 0.36 + (done ? -0.18 : 0.06 * c), v.z + Math.sin(a) * r, s, done ? 0.2 : 0.5 + 0.12 * c, s, 0.3 * Math.cos(a), a, done ? '#5a4a30' : '#ffcf3a'); } }
   B.count = n; B.instanceMatrix.needsUpdate = true; if (B.instanceColor) B.instanceColor.needsUpdate = true;
 }
 function vcDraw(dt, now, p) {
