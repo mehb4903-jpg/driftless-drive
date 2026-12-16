@@ -99,4 +99,32 @@ Nothing was published and git was not touched. `v127.html` was not edited. `ag_f
 
 The suites were run one at a time. Outputs are in `scratchpad/regr128/out/`. Fish flow, jobs flow and cash were run from copies, so the shots of other folders were not overwritten.
 
-REGRESSION_TABLE
+All suites exited 0, with no FAIL lines, and every count matches ag_mall2/REPORT.md:
+
+| suite | result |
+|---|---|
+| ag_mall2/t rob | ALL PASS (21) |
+| ag_mall2/t ads | ALL PASS (21) |
+| ag_mall2/t sec | ALL PASS (13) |
+| ag_mall2/t mixed, with B = v127 | ALL PASS (8) |
+| ag_mall2/t mixed, with `OLD=v126.html` | ALL PASS (8) |
+| ag_mall2/t smoke | ALL PASS (8) |
+| ag_mall2/t unit | ALL PASS (22) |
+| ag_mall2/t compat | ALL PASS (16) |
+| ag_mall2/t touch | ALL PASS (22) |
+| ag_mall2/t draw | ALL PASS (9) |
+| ag_mall2/t pad | ALL PASS (13) |
+| ag_mall2/t phone | ALL PASS (33) |
+| ag_mall2/t world | ALL PASS (14) |
+| ag_mall2/t tabs2 (new) | ALL PASS (64) |
+| ag_fish/t/flow (with the line-59 fix) | ALL PASS (49) |
+| ag_jobs/t/flow (with the line-67 fix) | ALL PASS (47) |
+| ag_int/t/cash | ALL PASS (9) |
+
+## Files changed
+
+- `ag_mall2/src/mall2.js`: `mlRobber` and `mlBuyer` peer lookup (two lines). It was rebuilt into `ag_mall2/index.html` and `m128.html`.
+- `ag_fish/t/flow.js` line 59, and `ag_jobs/t/flow.js` line 67: the test fixes.
+- New: `ag_int/t/fishloop.js`, `ag_mall2/t/tabs2.js` (and its output, `ag_mall2/t/tabs2.out`).
+- Deleted: `ag_fish/t/flowdbg.js`.
+- **For the coordinator:** `ag_mall2/REPORT.md` was not edited. Its test table can take a tabs2.js row (64 checks), and its Wrapped/Notes section can note the multi-tab peer lookup.

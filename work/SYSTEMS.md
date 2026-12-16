@@ -1012,3 +1012,29 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - ag_int/t: park, mp, imp, cash and menu.
   - All 69 suites pass; uiprobe has 0 failures.
   - Preflight vs V126: OK, 0 conflicts.
+
+## V128: mall units, billboards, panel touch-scroll (1797390090-058e)
+- **Block** `ag_mall2/src/mall2.js`, `window.__mall2`. It goes after the V127 glue and before `const _sjUpdateMissiles`.
+- **Mall units:** two empty units can be leased as a coffee bar, phone repair, jeweller or toy store. Each unit registers through bizRegister only once owned.
+  - **Robbery** follows the vault rules:
+    - The owner's game decides from the stay it saw.
+    - The ledger is written first, then the take comes out of pending; the collect clock never moves.
+    - The robber is paid once per raid id.
+    - A 15-minute cover follows a raid, including one refused by the guard or alarm.
+    - The owner must be online.
+  - **Shop security:** alarm, guard and floor safe. Each adds upkeep.
+  - **NPC shoplifters:** small seeded takes in 20-minute slots, each slot paid once.
+- **Billboards:** six spots beside the coast highway.
+  - NPC advertisers pay rent.
+  - Player ads use an offer → accept → pay → credit handshake, paid once by id on each side.
+  - Faces are 3 shared CanvasTextures, drawn with fillText. Peer text is regex-checked and limited to a safe charset.
+- **Touch scroll:** a passive touchmove listener on #jbPan, #fiPan, #nmPan, #nwPan, #rcPan, #cas, #shop and #mlPan.
+- **Saves:**
+  - `dd-mallu`: shop type and security, tied to the dd-biz buy time. STATE here; GitHub keeps it device-local, like dd-biz.
+  - `dd-mallr`: money-like and device-local, never imported.
+- **Presence:** `m2`, at most 39 B.
+- **Multi-tab fix:** mlRobber and mlBuyer scan every tab of the owner for the answer.
+- **Test fixes for old flakes:**
+  - fish flow line 59 sets `FI.ph=0; FI.surgeT=9`. The reel window's random phase was failing about 14% of above-common fish.
+  - jobs flow line 67 calls `setWx('sun')`. Fog gives 1 star instead of 2.
+- **Tests:** ag_mall2/t has 13 suites, including tabs2 (64 checks). The full 80-suite run plus reruns all pass. Preflight vs V127: OK, 0 conflicts.
