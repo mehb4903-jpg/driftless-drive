@@ -75,3 +75,24 @@ All pass.
 - **Draw calls:** +0 away from the site and outside a window; +1 at the surface (one merged mesh, 780 triangles); +2 under water (plus one InstancedMesh, 18 x 12 triangles); no shadows.
 - **Mixed room:** presence max 755 B, 48 keys.
 - **The full runall** results are in the final report.
+
+## Full regression
+`runall.sh` (backup at runall.sh.bak130, plus the 11 ag_gal suites) ran on the final index.html and wrote `$S/rgal.txt`.
+- It ran 112 suites and ended with DONE.
+- The awk summary printed nothing: 0 failures. ag_int/t/mp also passed.
+- Preflight printed RESULT OK. Its only warning is that dd-gal is not in the key table. Its class is device-local and money-like.
+- The syntax check passed, and the private-token count is 0.
+
+## Decisions for the coordinator
+1. Gold goes straight to cash, not into haul items.
+2. The relic lives in dd-gal, not dd-haul, so it cannot be sold and is not synced.
+3. "All fragments" is read as one whole chart, and opening the hold spends it.
+4. Three galleon storms a day (8 h cycles), not every storm.
+5. A $25k permit is needed for every storm, including return trips on an open claim.
+6. A weekly claim expires at the end of its week.
+7. Weekly hoard net is $150k − $25k × trips.
+8. gnClampDock clamps every docked panel. The root cause is base UIP.freeRect (y2 not clamped to the area bottom), so a base fix could replace it later.
+9. Base behaviours left unchanged:
+   - vkFlush writes MONEY.v on pagehide.
+   - JB.rec is cached per tab, so a second tab that is not yet rank 10 refuses until reload.
+10. The F capture handler only fires while the chest prompt is up (stopImmediatePropagation). That the base F action is suppressed is not asserted separately.
