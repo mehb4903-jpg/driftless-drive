@@ -211,7 +211,7 @@ function gnDraw() {
   gnBuild(); const now = gnNow(), w = gnCur(now), cam = camera.position, M = GN.mesh, B = GN.box;
   if (!w || !OC_EARTH(cam.x) || !started) { M.visible = false; B.visible = false; return; }
   const p = gnPose(w), d = Math.hypot(cam.x - p.x, cam.z - p.z); if (GN.meshP !== p.id) { GN.meshP = p.id; M.matrix.copy(p.m); M.matrixWorldNeedsUpdate = true; }
-  M.visible = d < 650; B.visible = d < 140 && cam.y < 2;
+  M.visible = d < 650; B.visible = d < 140 && cam.y < -1;   /* the chests only once the camera is under water */
   if (!B.visible) return; const R = gnRd(), cl = gnClaimOpen(R, now) ? R.cl.id : '', sig = w.id + cl + R.paid.length + ':' + (GN.carry ? GN.carry.ii.join('') : '');
   if (sig === GN.boxSig) return; GN.boxSig = sig; let n = 0;
   const put = (lx, ly, lz, sx, sy, sz, col, rx) => { GNDM.position.set(lx, ly, lz); GNDM.rotation.set(rx || 0, 0, 0); GNDM.scale.set(sx, sy, sz); GNDM.updateMatrix(); GNM.multiplyMatrices(p.m, GNDM.matrix); B.setMatrixAt(n, GNM); B.setColorAt(n, GNCOL.set(col)); n++; };
