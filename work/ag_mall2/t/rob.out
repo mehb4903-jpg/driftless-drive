@@ -1,26 +1,26 @@
 PASS A leases unit 1 as a coffee bar
-A {"cash":60000,"pend":2139,"ra":0,"rg":0,"rp":null,"raid":false,"act":null,"pt":"","lc":1767272400233,"m2":"ws240100","cd":{}} 
-B {"cash":5000,"pend":null,"ra":0,"rg":0,"rp":null,"raid":false,"act":"rob","pt":"Rob the till · PA's shop  (F)","m2":"130d0000","cd":{}}
-PASS A presence advertises unit 1 (m2 ws240100)
+A {"cash":60000,"pend":2139,"ra":0,"rg":0,"rp":null,"raid":false,"act":null,"pt":"","lc":1767272400233,"m2":"9nd60100","cd":{}} 
+B {"cash":5000,"pend":null,"ra":0,"rg":0,"rp":null,"raid":false,"act":"rob","pt":"Rob the till · PA's shop  (F)","m2":"tedu0000","cd":{}}
+PASS A presence advertises unit 1 (m2 9nd60100)
 PASS B gets "Rob the till" at A's counter: Rob the till · PA's shop  (F)
 PASS F starts the raid (HUD: Emptying PA's till · 10 s · stay at the counter)
-after raid steps 97 A 60000 1606 B 5428 ledger [["130d","ncjk",0,0,428,1767283211899.9983,535]]
+after raid steps 97 A 60000 1606 B 5428 ledger [["tedu","3q08",0,0,428,1767283211899.9983,535]]
 PASS A's game answered once: took 25% of ~2139 = 535, sent 428 (after 97 steps of 0.1 s)
 PASS B +428 once; C and A's cash unchanged (the loss is from the till, not the safe)
 PASS A's pending fell by the take (2139 -> 1606) and the collect clock did not move
 PASS no second payout after 4 more seconds
-PASS B's prompt shows the cover: Rob the till · PA's shop (robbed lately)  (F)
+PASS B's prompt shows the cover: Rob the till · PA's shop (on alert)  (F)
 PASS B cannot start another raid during the cover
 PASS a forced claim during the cover: A answers "covered" (code 1), nothing moves
 PASS cover over after 15 min
 PASS B's claim posted
-after robber reload 0 5788 5428 ["130d","ac8z",0,0,360,1767284197533.3293,450]
+after robber reload 0 5788 5428 ["tedu","eh3r",0,0,360,1767284197533.3293,450]
 PASS B reloaded after its claim: credited once (+360)
 PASS another reload of B pays nothing more
 PASS A reloaded after answering: the answer comes from its ledger, taken once, paid once (+308)
 PASS B walked away mid-raid: cancelled, nothing claimed
 PASS A left: no rob prompt at the counter (owner offline): Mall unit 1 to lease · $40,000  (F)
-B 50 s after A left {"cash":6096,"pend":null,"ra":0,"rg":3,"rp":null,"raid":false,"act":"lease","pt":"Mall unit 1 to lease · $40,000  (F)","m2":"130d0000","cd":{}}
+B 50 s after A left {"cash":6096,"pend":null,"ra":0,"rg":3,"rp":null,"raid":false,"act":"lease","pt":"Mall unit 1 to lease · $40,000  (F)","m2":"tedu0000","cd":{}}
 PASS the claim A never answered clears after 45 s; nothing paid
 presence max / keys / m2 bytes: [[725,48,25],[755,48,25]]
 PASS m2 under 40 B in flight
