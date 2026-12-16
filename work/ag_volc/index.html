@@ -15193,7 +15193,7 @@ function vcCrownBuild() {
   { const x = S.x + 2, z = S.z - 3, y = terrainH(x, z, 5); b.obox(x, y - 1, y + 3.2, z, 1, 0, 2.2, 2.2, RU); b.obox(x, y + 3.2, y + 3.6, z, 0.7, 0.7, 1.5, 1.5, BA); }   /* the vent */
   const m = new T.Mesh(b.geo(), propMat); m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false; scene.add(m); VC.crown = m;
 }
-const vcLavaMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+const vcLavaMat = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
 vcLavaMat.onBeforeCompile = sh => { sh.uniforms.uP = VC.uP; sh.uniforms.uHot = VC.uHot; sh.uniforms.uPool = VC.uPool; sh.uniforms.uT = VC.uT;
   sh.vertexShader = 'attribute float aS;\nvarying float vS;\nvarying vec3 vWp;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vS = aS; vWp = position;');
   sh.fragmentShader = 'uniform float uP;\nuniform float uHot;\nuniform float uPool;\nuniform float uT;\nvarying float vS;\nvarying vec3 vWp;\n' + sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );',
@@ -15222,15 +15222,15 @@ function vcBuild() {
   const N = LIGHT ? 36 : 72, pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 3), 3)); pg.setDrawRange(0, 0);
   const pts = new T.Points(pg, new T.PointsMaterial({ map: vcPuffTex(), color: 0x8a8480, size: 30, sizeAttenuation: true, transparent: true, opacity: 0.6, depthWrite: false, fog: false }));
   pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 3; scene.add(pts); VC.plume = pts; VC.pn = N;
-  const vm = new T.InstancedMesh(new T.OctahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x2a1c00 }), VCNV * 4); vm.count = 0; vm.visible = false; vm.frustumCulled = false; vm.castShadow = vm.receiveShadow = false;
+  const vm = new T.InstancedMesh(new T.OctahedronGeometry(1, 0), new T.MeshLambertMaterial({ color: 0xffffff, emissive: 0x4a3200 }), VCNV * 4); vm.count = 0; vm.visible = false; vm.frustumCulled = false; vm.castShadow = vm.receiveShadow = false;
   vm.setColorAt(0, new T.Color(1, 1, 1)); scene.add(vm); VC.veins = vm;
 }
 const VCDM = new T.Object3D(), VCCOL = new T.Color(), VCCAM = new T.Vector3();
 function vcVeinsDraw(F, show) {
   const B = VC.veins; B.visible = show; if (!show) return; const R = vcRdC(), m = R.ms[F.id] | 0, sig = F.key + ':' + m; if (sig === VC.veinSig) return; VC.veinSig = sig; let n = 0;
   const put = (x, y, z, sx, sy, sz, rx, ry, col) => { VCDM.position.set(x, y, z); VCDM.rotation.set(rx, ry, 0); VCDM.scale.set(sx, sy, sz); VCDM.updateMatrix(); B.setMatrixAt(n, VCDM.matrix); B.setColorAt(n, VCCOL.set(col)); n++; };
-  for (const v of F.veins) { const done = !!(m & (1 << v.i)), sp = rnd2(F.k, 7450 + v.i) * TAU; put(v.x, v.y + 0.15, v.z, 2.2, 0.8, 1.9, 0, sp, '#2b2420');
-    for (let c = 0; c < 3; c++) { const a = sp + c * 2.1, r = 0.55 + 0.25 * c, s = done ? 0.25 : 0.42 + 0.12 * c; put(v.x + Math.cos(a) * r, v.y + 0.7 + (done ? -0.2 : 0.25 * c), v.z + Math.sin(a) * r, s, done ? 0.35 : 1.05 + 0.3 * c, s, 0.25 * Math.cos(a), a, done ? '#5a4a30' : '#ffcf3a'); } }
+  for (const v of F.veins) { const done = !!(m & (1 << v.i)), sp = rnd2(F.k, 7450 + v.i) * TAU; put(v.x, v.y + 0.1, v.z, 1.7, 0.55, 1.5, 0, sp, '#2b2420');
+    for (let c = 0; c < 3; c++) { const a = sp + c * 2.1, r = 0.45 + 0.2 * c, s = done ? 0.22 : 0.34 + 0.08 * c; put(v.x + Math.cos(a) * r, v.y + 0.45 + (done ? -0.15 : 0.08 * c), v.z + Math.sin(a) * r, s, done ? 0.3 : 0.6 + 0.15 * c, s, 0.3 * Math.cos(a), a, done ? '#5a4a30' : '#ffcf3a'); } }
   B.count = n; B.instanceMatrix.needsUpdate = true; if (B.instanceColor) B.instanceColor.needsUpdate = true;
 }
 function vcDraw(dt, now, p) {
