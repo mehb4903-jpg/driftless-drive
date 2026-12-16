@@ -1121,3 +1121,34 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Known limitation:** `JB.rec` is cached per tab, so a second tab opened before rank 10 refuses the galleon until it reloads. It fails closed.
 - **Draw calls:** +0 away, +1 at the surface (merged wreck, 780 triangles), +2 under water.
 - **Tests:** ag_gal/t has 11 suites. `runall.sh` now has 112 suites (backup runall.sh.bak130); the full run passes. Preflight vs V130: OK.
+
+## V132: alien tech deal and the Starhull Crawler (FUTURE phase 6, step 3) (1797450007-973f)
+- **Block** `ag_mech/src/mech.js`, `window.__mech`. It goes after the `window.__gal = {…};` statement and before `const _sjUpdateMissiles`.
+- **Site:** a hidden hangar about 45 m from the UFO Crash Site (POI ufo2); the prompt works within 13 m. `__mech.setSite(fn)` is the hook for the future war-room bunker, and `setSite(null)` restores the hangar.
+- **Assembly:** needs a full UFO artifact set held now (five pieces; the cheapest set is used first) plus a $60k fee. It is refused while a built crawler is still waiting for a decision.
+- **Look:** an original six-legged crawler about 10 m tall: red visor, mandibles, spiked pauldrons, five back spines, blade claws and a chest cannon. The tentacle legs walk in a tripod gait. It costs 3 draw calls with no shadows; the hangar adds 1 within 500 m.
+- **Movement:**
+  - It climbs walls, walks roofs, steps over car-height blocks and ignores traffic.
+  - Towers and the lighthouse push it out.
+  - Sea, respawn, teleport and road placement reset it to the ground, level, and a NaN height is rescued.
+  - It takes half damage.
+  - rcEnter and gxCanEnter refuse it.
+- **Cannon:** the bazooka rocket through launchRocket, one shot per 3 s, not while a panel is open. Ammo is unlimited.
+- **Payouts** (each crawler is decided once):
+  - Government: the first sale ever pays max($450k, 3.6 × piece value); later ones pay max($150k, 3.6 ×). At most one a week, 72 h apart.
+  - Night market: 1.65 × the government price, capped at $1M, after dark only. The buyer is seeded at build time: 55% pay in full, 25% pay 55%, 20% are a sting (pay $0, crawler seized, three stars).
+  - Keep: base unlock('crawler'); one kept crawler at a time.
+- **Saves:** `dd-mech` is money-like and device-local.
+  - Paid once by id, with the ledger written first.
+  - Every step runs inside the Web Lock `dd-stocks` (a copy of skLocked), adopts the stored dd-cash first, and has a clock-back guard.
+  - Spent artifact ids are kept in the ledger; haulSellAt and ufHeld are wrapped so the pieces can't be sold or reused.
+  - A decided crawler is marked `m:<id>` in dd-haul's paid list. That list keeps only the last 160 entries, so a mark can eventually drop off.
+- **Presence:** no new field. The walk comes from `vel` and the climb from `q`. V131 peers see a Coupe (the CARS[1] fallback), standing vertical while the crawler is on a wall.
+- **Wrapped functions:** makeCar, stepPlayer, netSend, updateCamera, getOut, setCar, rcEnter, gxCanEnter, respawn, teleport, placeOnRoad, damage, drawMap, fiPanDraw, haulSellAt (+HAUL.haulSellAt), ufHeld, msHorn, readInput, netUpdate, morphFrame. Capture-phase key handlers for F (at the hangar) and X (in the crawler).
+- **Controls:**
+  - Walk / climb: W/S/A/D, the triggers and stick, or Gas/Brake and the stick on touch.
+  - Leap: Space/E, A, or the touch Leap button.
+  - Cannon: X, X, or the touch Cannon button.
+  - Get out: Z, B, or Get out.
+  - Hangar: F or D-pad up.
+- **Tests:** ag_mech/t has 10 suites; `runall.sh` now has 122 (backup runall.sh.bak131). The full run passes, after fixing a test-timing problem in move.js. Preflight vs V131: OK.

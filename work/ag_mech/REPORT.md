@@ -95,7 +95,12 @@ Capture-phase keydown handlers: F at the hangar, and X in the crawler.
 ## Tests (t/, harness t/mk.js = ag_mall2/t/mh.js with OLD = v131.html)
 
 smoke 14, gate 13, pay 24, tabs 9, move 23, pad 22, phone 22, draw 7, mixed 11, compat 9: all pass. shots.js writes shots/crawler_walk.png, shots/crawler_climb.png and shots/crawler_hangar.png (deviceScaleFactor 2).
-These suites are in runall.sh (backup: runall.sh.bak131). The full-run result is below.
+These suites are in runall.sh (backup: runall.sh.bak131).
+
+**Full runall on the final build** ($S/rmech.txt): 122 suites, and 121 passed.
+- The one failure was ag_mech/t/move ("dropped into deep sea"). The test checked too early: base `respawn()` waits 380 ms of real time in a `setTimeout`, and the virtual ticks can finish first. I fixed the test (it now waits 700 ms of real time) without changing the build, and it passed three times in a row.
+- An earlier full run, before the last build change, had other failures. ag_biz/t/tabs and ag_gp/t/pad were flakes: they passed when rerun on both v131 and this build. ag_int/t/mp was the known goto-timeout flake.
+- That run also found a real problem: ag_gal/t/phone failed at 568x320, because the crawler section pushed the galleon permit button 0.4 px off the screen. The crawler section now goes above the galleon section, and ag_gal/t/phone passes 30/30.
 
 ## Notes for the coordinator
 
