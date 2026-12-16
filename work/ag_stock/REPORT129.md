@@ -64,4 +64,30 @@ All runs used copies outside the agent folders (`scratchpad/run/m129.html`, `scr
 - Debug scripts are only in `scratchpad/run/` (stress.js, fares.js, drop.js, late.js). Originals are saved there as `*.orig`.
 
 ## Final run on the rebuilt m129 (one at a time)
-RESULTS
+All 25 suites ALL PASS, 484 checks, 0 FAIL:
+
+- `ag_stock/smoke`: ALL PASS (8)
+- `ag_stock/price`: ALL PASS (19)
+- `ag_stock/trade`: ALL PASS (25)
+- `ag_stock/div`: ALL PASS (11)
+- `ag_stock/tabs`: ALL PASS (13)
+- `ag_stock/busy`: ALL PASS (28)
+- `ag_stock/pad`: ALL PASS (14)
+- `ag_stock/draw`: ALL PASS (6)
+- `ag_stock/phone`: ALL PASS (33)
+- `ag_stock/mixed`: ALL PASS (7)
+- `ag_mall2/ads`: ALL PASS (21)
+- `ag_mall2/compat`: ALL PASS (16)
+- `ag_mall2/draw`: ALL PASS (9)
+- `ag_mall2/mixed`: ALL PASS (8)
+- `ag_mall2/pad`: ALL PASS (13)
+- `ag_mall2/phone`: ALL PASS (33)
+- `ag_mall2/rob`: ALL PASS (21)
+- `ag_mall2/sec`: ALL PASS (13)
+- `ag_mall2/smoke`: ALL PASS (8)
+- `ag_mall2/tabs2`: ALL PASS (64)
+- `ag_mall2/touch`: ALL PASS (22)
+- `ag_mall2/unit`: ALL PASS (22)
+- `ag_mall2/world`: ALL PASS (14)
+- `ag_jobs/flow`: ALL PASS (47)
+- `ag_int/cash`: ALL PASS (9)
