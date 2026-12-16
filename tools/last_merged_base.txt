@@ -1,3 +1,3 @@
-artifact-61120224-1797450007-973f.html
-label V132 (alien tech deal and the Starhull Crawler), merged into main
-sha256 05195465826b2b59800a601fe018e8b27cea0ea19c218e8e34ccf88291ada897
+artifact-61120224-1797456020-2776.html
+label V133 (volcano gold rush), merged into main
+sha256 fe3ea22ea719aa98e43bb9147c23c80f521ba0fa3900c18226bf54d028b746fb

@@ -292,7 +292,8 @@
    "dd-stockn",
    "dd-gp",
    "dd-gal",
-   "dd-mech"
+   "dd-mech",
+   "dd-volc"
   ],
   "device_only": [
    "dd-gfx",
