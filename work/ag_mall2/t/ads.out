@@ -1,10 +1,10 @@
 PASS A rents the billboard at the south edge of town ($24,000)
 PASS NPC rent after 2 h: 1007 (net 540/hr = 620 - 80 upkeep)
 PASS A's board shows an NPC advertiser; C's world shows it to rent
-PASS B's panel offers A's billboard: ad:s5mp:3
-PASS B offered (nothing paid yet): [["zmcx",0,2400]]
+PASS B's panel offers A's billboard: ad:k3tl:3
+PASS B offered (nothing paid yet): [["rw4r",0,2400]]
 PASS A's game accepted (ledger), not credited yet
-ad 1 5 {"cash":78400,"ao":[["zmcx",3,2400]],"ab":[],"m2":"s5mp2000"} {"cash":17600,"ao":[],"ab":[["zmcx",3,2400]],"m2":"er6y0000A3s5mpBo's Burgers"}
+ad 1 5 {"cash":78400,"ao":[["rw4r",3,2400]],"ab":[],"m2":"k3tl2000"} {"cash":17600,"ao":[],"ab":[["rw4r",3,2400]],"m2":"vj3i0000A3k3tlBo's Burgers"}
 PASS paid once on both sides with A reloaded after accepting: B -2400, A +2400
 PASS A's board shows B's business; so does B's world
 PASS C (a third player) sees the ad from B's presence: BO'S BURGERS
@@ -16,8 +16,8 @@ PASS B reloaded after paying: debited once, A credited once
 PASS B could not pay at accept: withdrawn, A not credited
 PASS offer waits while the owner is away
 PASS the offer to an owner who left expires after 60 s; nothing paid
-presence max / keys / m2 [[742,48,32],[766,48,15]] worst m2 39
-PASS m2 worst case 39 B (< 40); presence peak 766 B, 48 keys
+presence max / keys / m2 [[742,48,32],[757,48,15]] worst m2 39
+PASS m2 worst case 39 B (< 40); presence peak 757 B, 48 keys
 [["<img src=x onerror=window.__pwned=1>","THIS SPACE TO RENT"],["AAAAAAAAAAAAAAAAAAAAAA","THIS SPACE TO RENT"],["‮evil\u0000","THIS SPACE TO RENT"],["ok\"},{\"x\":1","THIS SPACE TO RENT"],["Fine Tacos","FINE TACOS"]] {"pwned":false,"imgs":0,"html":false}
 PASS peer text: markup, over-long, control and quote text are ignored; a clean name shows
 PASS nothing from the peer reached the DOM as markup

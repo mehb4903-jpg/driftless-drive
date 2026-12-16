@@ -15,8 +15,8 @@ PASS alarm fitted: -$9,000, STATE + device agree, upkeep +$60, what had built up
 PASS the next hour earns $60 less than it would have (1210 vs 1270); the past is not repriced
 PASS guard and floor safe too: upkeep $480/hr
 PASS a second guard is refused
-PASS a shoplifter slot found ahead: {"s":1472737,"te":1767284682344}
-PASS the shoplifter took $92 (with the safe: at most $150), recorded by slot id
+PASS a shoplifter slot found ahead: {"s":1472739,"te":1767287456033}
+PASS the shoplifter took $71 (with the safe: at most $150), recorded by slot id
 PASS after a reload the same slot does not take again
 PASS sold for 50% of $77,000 (lease + security) once; records cleared
 PASS a new lease starts with no security and nothing waiting

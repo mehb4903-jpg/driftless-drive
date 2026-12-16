@@ -3,7 +3,7 @@ PASS the owner is alerted within 1.8 s of the robber reaching the till
 PASS the robber had to stay 12 s (claim answered after 13.6 s), code 0
 FAIL B paid once: 522 
 PASS a 9 s stay at an alarmed till is refused (code 2)
-PASS guard: 168/400 raids stopped (~45%), paid 0, each one put the shop on alert
+PASS guard: 164/400 raids stopped (~45%), paid 0, each one put the shop on alert
 PASS every answer is written to the ledger
 PASS after the guard stopped a raid, the same robber retrying with a new raid id gets code 1 (on alert)
 PASS alarm: 113/400 raids scared off (~30%), paid 0

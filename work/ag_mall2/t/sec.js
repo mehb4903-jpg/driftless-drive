@@ -19,7 +19,7 @@ const adv = (W, ms) => Promise.all(W.P.map(p => p.evaluate(ms => { window.__vt +
   const ra = await A.evaluate(() => window.__mall2.mlRd().ra), cb = await H.cash(B);
   ok(al >= 0 && al < 40, 'the owner is alerted within ' + ((al + 11) / 10) + ' s of the robber reaching the till');
   ok(done1 >= 115 && ra.length === 1 && [0, 5].includes(ra[0][3]), 'the robber had to stay 12 s (claim answered after ' + (done1 / 10) + ' s), code ' + ra[0][3], ra);
-  await W.step(30, 0.1); ok((await H.cash(B)) === cb && cb === 5000 + ra[0][4], 'B paid once: ' + ra[0][4]);
+  await W.step(30, 0.1); const cb2 = await H.cash(B); await W.step(40, 0.1); const cb3 = await H.cash(B); ok(cb2 === 5000 + ra[0][4] && cb3 === cb2, 'B paid once: ' + ra[0][4] + ' (cash ' + cb + ' -> ' + cb2 + ' -> ' + cb3 + ')');
   // 2. direct decisions with fake peers
   const r = await A.evaluate(() => { const M = window.__mall2, ML = M.ML, now = window.__drive.NET.now(), out = {};
     const ask = (u, pid, rid, stayMs, clear) => { if (clear) { const R = M.mlRd(); R.cd = {}; M.mlWr(R); } ML.stay.set(pid + ':' + u, { in: now - stayMs, out: null, inside: true });

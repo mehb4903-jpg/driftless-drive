@@ -3,7 +3,7 @@ PASS cafe with alarm + guard + safe: upkeep $370
 PASS older dd-mallu (sec 0) imported live: device follows from now on, pending 1389 -> 1389 (not repriced), cash unchanged
 PASS newer dd-mallu (jeweller) imported + reload: banked 1389, jeweller from now (1389)
 PASS a dd-mallu record from an older lease (other at) is ignored
-PASS junk dd-mallr / dd-mallu are cleaned (new device id 40v7)
+PASS junk dd-mallr / dd-mallu are cleaned (new device id 8jil)
 PASS fresh device: the unit is registered with the imported type/security, pending $0 (no 9 h back-pay)
 PASS one hour later it pays one hour (1360 ~ 1360)
 PASS an answer of $1.68M is clamped to $20,000, paid once (20000)
