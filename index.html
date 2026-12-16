@@ -11827,6 +11827,334 @@ addEventListener('keydown', e => { if (e.repeat || !started || (e.target && e.ta
 function msTouchFrame() { if (!SHOP.on && !$('msPic').hidden) $('msPic').hidden = true; const busy = !started || !touchMode || SHOP.on || CAS.on || HACK.on || mapOpen || HP.dead > 0;
   const e = $('msEmo'), h = $('msHorn'); e.hidden = busy || !CAR.foot || !!RIDE || !MLS.emo.length; h.hidden = busy || CAR.foot || CAR.plane || CAR.sjet || CAR.heli || CAR.ufo; }
 Promise.resolve().then(() => Object.assign(window.__drive, { MLS, MLR, PAWN, BANKL, EMOTES, HAIRS, HCOLS, TATS, HORNS, PAINTS, TRACKS, PETS, SECRETP, msStock, shopStock, drawShop, msEmote, msEmoMenu, msHorn, msBusy, msOut, msOk, msScan, msPhoto, msPhotos, msArcStart, msArcStop, msJuke, msPaint, msDress, damage, stepFoot, pay, SHOPS, shopFrame }));   /* V119: the mall stores (after the main export object exists) */
+/* ── V127 businesses: stands, the car wash and parking lots (agent ag_biz, FUTURE phase 4a) ──
+   A shared business core, window.__biz, that later blocks register into (food truck, mall units, billboards):
+     bizRegister({ id, name, kind, price, upkeepPerHr, ratePerHr(ms) => $/hr at level 0, pos: {x, z[, yaw]} or () => {x, z[, yaw]}, ... }).
+   Income is worked out, not stepped: for each business the device keeps lc (last collect, Date.now() ms), seg (start of the current level) and bank (income
+   banked at an older level when it was upgraded). Pending = bank + bn + max(0, integral of (rate x level mult - upkeep) over [max(lc, seg), min(now, lc + 10 h)]),
+   in 1-minute cells on the absolute clock, so it is the same in every tab and after a reload, and it builds up while the game is closed. 10 h after the last
+   collect it stops. Upkeep comes off the income (a money sink). bn = live-only extras (crash repairs at the car wash, crowds while a race is live), capped.
+   Saves:
+     'dd-biz'  = { v, ts, o: { id: { lv, ad, at, bid } } }   STATE (what you own, upgrades, add-ons), newer wins by ts; ids not registered (yet) are kept.
+     'dd-bizc' = { v, b: { id: { lc, seg, bank, bn } }, paid [last 120 collect / sale ids], n }   MONEY-LIKE, device-local.
+   Every buy, upgrade, sale and collect re-reads both keys from storage (no memory copy that a second tab could make stale), writes the save first, then
+   calls addCash once. A collect pays id + ':' + lc once (the id is saved with the new lc before the money moves); a sale pays 's:' + id + ':' + at once.
+   Collect in person (prompt, F / D-pad up / tap). The panel (O, the Business menu button) lists every business: pending $, cap, upgrade, add-on, sell (50%).
+   Presence: none. Draw calls: one merged mesh per site group (shared propMat, no shadows), hidden far away: +1 in view, +0 elsewhere. Tests: window.__biz. */
+const BZK = 'dd-biz', BZLK = 'dd-bizc', BZCAP = 10 * 3600000, BZCELL = 60000, BZPAID = 120, BZBNCAP = 8000, BZBNHR = 2500, BZSELL = 0.5;   /* extras: at most $2,500 per hour since the last collect, $8k in all */
+const BZLV = [1, 1.35, 1.75, 2.2, 2.75], BZUPC = [0.5, 0.8, 1.2, 1.8], BZUPK = [1, 1.15, 1.3, 1.5, 1.7];
+const BZ = { defs: new Map(), order: [], pan: false, fi: 0, sig: '', act: null, ready: false, boot: false, grp: new Map(), gpPrev: [], uiT: 0, errs: 0, hitT: 0, liveT: 0, liveAcc: {}, flushT: 0, built: 0, done: null,
+  sellAsk: '', sellT: 0, mem: {}, padT: -1e9, mapT: 0, focId: '', site: '' };
+const bzNow = () => Date.now();
+/* ── storage: always read fresh (another tab may have written); memory is the fallback when storage is unavailable ── */
+function bzRd(k) { try { const s = localStorage.getItem(k); if (s != null) return JSON.parse(s); } catch (e) { /* storage unavailable or junk */ } return BZ.mem[k] ? JSON.parse(BZ.mem[k]) : null; }
+function bzWr(k, o) { const s = JSON.stringify(o); BZ.mem[k] = s; try { localStorage.setItem(k, s); } catch (e) { /* memory still has it */ } BZ.sig = ''; BZC.t = -1e9; }
+const bzI = (v, a, b, d) => Number.isFinite(v) ? clamp(Math.round(v), a, b) : d;
+function bzState() {                                        /* STATE: ownership and upgrades (unknown ids kept for blocks that register later) */
+  let o = bzRd(BZK); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const out = { v: 1, ts: bzI(o.ts, 0, 9e15, 0), o: {} };
+  if (o.o && typeof o.o === 'object') for (const id of Object.keys(o.o).slice(0, 64)) { const q = o.o[id]; if (!/^[a-z][a-z0-9_-]{1,23}$/.test(id) || !q || typeof q !== 'object') continue;
+    out.o[id] = { lv: bzI(q.lv, 0, BZLV.length - 1, 0), ad: q.ad ? 1 : 0, at: bzI(q.at, 0, 9e15, 0), bid: typeof q.bid === 'string' ? q.bid.slice(0, 24) : '' }; }
+  return out;
+}
+function bzLocal() {                                        /* MONEY-LIKE: collect clocks, banked income, paid ids */
+  let o = bzRd(BZLK); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const out = { v: 1, b: {}, paid: Array.isArray(o.paid) ? o.paid.filter(x => typeof x === 'string' && x.length <= 64).slice(-BZPAID) : [], n: bzI(o.n, 0, 1e9, 0) };
+  if (o.b && typeof o.b === 'object') for (const id of Object.keys(o.b).slice(0, 64)) { const q = o.b[id]; if (!/^[a-z][a-z0-9_-]{1,23}$/.test(id) || !q || typeof q !== 'object' || !Number.isFinite(q.lc)) continue;
+    out.b[id] = { lc: q.lc, seg: Number.isFinite(q.seg) ? q.seg : q.lc, bank: bzI(q.bank, 0, 1e7, 0), bn: bzI(q.bn, 0, BZBNCAP, 0) }; }
+  return out;
+}
+const BZC = { t: -1e9, S: null, L: null, pend: new Map() };   /* display-only cache (1 s); every mutation reads fresh */
+function bzView() { const t = performance.now(); if (t - BZC.t > 1000 || !BZC.S) { BZC.t = t; BZC.S = bzState(); BZC.L = bzLocal(); BZC.pend.clear(); } return BZC; }
+function bzPendV(id) { const V = bzView(); if (!V.pend.has(id)) V.pend.set(id, bzCalc(id, bzNow(), V.S, V.L).pend); return V.pend.get(id); }
+function bzSaveS(o) { o.ts = Math.max(bzNow(), (o.ts || 0) + 1); bzWr(BZK, o); }
+function bzSaveL(o) { o.paid = o.paid.slice(-BZPAID); bzWr(BZLK, o); }
+/* ── the register ── */
+function bizRegister(d) {
+  if (!d || typeof d.id !== 'string' || !/^[a-z][a-z0-9_-]{1,23}$/.test(d.id) || typeof d.ratePerHr !== 'function') throw new Error('bizRegister: bad def');
+  const def = Object.assign({ name: d.id, kind: 'other', where: '', price: 10000, upkeepPerHr: 0, rad: 4.5, radCar: 9, col: '#ffd23a', grp: d.id, upg: null, addon: null, info: null, build: null }, d);
+  def.price = clamp(Math.round(+def.price || 0), 100, 5e6); def.upkeepPerHr = clamp(+def.upkeepPerHr || 0, 0, 1e5);
+  if (!BZ.defs.has(def.id)) BZ.order.push(def.id); BZ.defs.set(def.id, def); BZ.sig = ''; return def;
+}
+function bzPos(def) { let p = null; try { p = typeof def.pos === 'function' ? def.pos() : def.pos; } catch (e) { p = null; } return p && Number.isFinite(p.x) && Number.isFinite(p.z) ? p : null; }
+function bzRate0(def, ms) { let r = 0; try { r = +def.ratePerHr(ms); } catch (e) { r = 0; } return Number.isFinite(r) ? clamp(r, 0, 1e5) : 0; }   /* a registrant's rate, clamped */
+function bzNetHr(def, lv, ms) { return bzRate0(def, ms) * BZLV[lv] - def.upkeepPerHr * BZUPK[lv]; }
+/* ── pending income: a pure function of the saved times ── */
+function bzSeg(def, lv, a, b) {                             /* net $ over [a, b] at level lv, in cells on the absolute clock (the same value whatever a is) */
+  if (!(b > a)) return 0; let t = a, s = 0, n = 0;
+  while (t < b && n < 2000) { const c0 = Math.floor(t / BZCELL) * BZCELL, t2 = Math.min(b, c0 + BZCELL); s += bzNetHr(def, lv, c0 + BZCELL / 2) * (t2 - t) / 3600000; t = t2; n++; }
+  return s;
+}
+function bzCalc(id, now, S, L) {                            /* { owned, pend, gross part, cap 0..1, capAt, rec } */
+  S = S || bzState(); L = L || bzLocal(); now = now == null ? bzNow() : now; const def = BZ.defs.get(id), o = S.o[id];
+  if (!def || !o) return { owned: !!o, pend: 0, cap: 0, capAt: 0, rec: null };
+  const rec = L.b[id] || { lc: now, seg: now, bank: 0, bn: 0, fresh: 1 }, end = Math.min(now, rec.lc + BZCAP), a = Math.max(rec.lc, rec.seg);
+  const run = Math.max(0, bzSeg(def, o.lv, a, end)), pend = Math.max(0, Math.floor(rec.bank + rec.bn + run));
+  return { owned: true, pend, run, cap: clamp((now - rec.lc) / BZCAP, 0, 1), capAt: rec.lc + BZCAP, rec, lv: o.lv, ad: o.ad };
+}
+const bzPending = (id, now) => bzCalc(id, now).pend;
+/* ── where you are, and what blocks it ── */
+function bzBusy() {
+  if (!started || msBusy() || HP.dead > 0 || RIDE) return true;
+  try { if (_bzFb0()) return true; } catch (e) { return true; }
+  if (FI.st > 0) return true;
+  try { const U = window.__ufo; if (U && (U.NW.cam || U.NW.pan || U.NW.res || U.NM.pan)) return true; } catch (e) { /* optional */ }
+  return false;
+}
+function bzHere(id) {
+  const def = BZ.defs.get(id); if (!def || !fiOut3()) return false; const p = bzPos(def); if (!p) return false;
+  const d = Math.hypot(P.x - p.x, P.z - p.z); if (CAR.foot) return d < def.rad && Math.abs(P.y - groundAt(p.x, p.z, P.y + 4)) < 4;
+  return jbGround() && Math.hypot(P.vx, P.vz) < 4 && d < def.radCar;
+}
+function bzYield() {
+  try { if (window.__jobs && window.__jobs.JB.act) return true; if (window.__race && window.__race.RC.act) return true; if (window.__ufo && window.__ufo.UF.act) return true; } catch (e) { /* optional */ }
+  if (OC.near || SHOPNEAR) return true; if (FI.act && FI.act.k !== 'fish') return true;   /* the plain Fish prompt yields to us (fiYield), not the other way */
+  for (const id of FIPROMPTS) { const el = $(id); if (el && !el.hidden && el.style.display !== 'none') return true; } return false;
+}
+/* ── money: buy, upgrade, add-on, sell, collect (fresh read, save, then addCash) ── */
+const bzBid = () => Math.floor(bzNow()).toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+function bzBuy(id) {
+  const def = BZ.defs.get(id); if (!def || !started) return 0; const S = bzState(); if (S.o[id]) return 0;
+  if (MONEY.v < def.price) { toast('Not enough cash: ' + def.name + ' costs ' + $$(def.price)); return 0; }
+  const now = bzNow(), L = bzLocal(); S.o[id] = { lv: 0, ad: 0, at: now, bid: bzBid() }; bzSaveS(S); L.b[id] = { lc: now, seg: now, bank: 0, bn: 0 }; bzSaveL(L);
+  addCash(-def.price); toast('You bought the ' + def.name + (def.where ? ' · ' + def.where : '') + '! Income builds up: collect it there'); personSound(P.x, P.z, 0.35, 2400); return def.price;
+}
+function bzUpCost(def, lv) { return lv < BZUPC.length ? Math.round(def.price * BZUPC[lv] / 50) * 50 : 0; }
+function bzUpgrade(id) {
+  const def = BZ.defs.get(id); if (!def || !started) return 0; const S = bzState(), o = S.o[id]; if (!o || o.lv >= BZLV.length - 1) return 0; const cost = bzUpCost(def, o.lv);
+  if (MONEY.v < cost) { toast('Not enough cash: the upgrade costs ' + $$(cost)); return 0; }
+  const now = bzNow(), L = bzLocal(), rec = L.b[id] || { lc: now, seg: now, bank: 0, bn: 0 };   /* bank what built up at the old level, then the new level runs from now */
+  rec.bank = clamp(Math.floor(rec.bank + Math.max(0, bzSeg(def, o.lv, Math.max(rec.lc, rec.seg), Math.min(now, rec.lc + BZCAP)))), 0, 1e7); rec.seg = Math.max(now, rec.lc); L.b[id] = rec; bzSaveL(L);
+  o.lv++; bzSaveS(S); addCash(-cost); toast(def.name + ' upgraded to level ' + (o.lv + 1) + ' · income ×' + BZLV[o.lv]); return cost;
+}
+function bzAddon(id) {
+  const def = BZ.defs.get(id); if (!def || !def.addon || !started) return 0; const S = bzState(), o = S.o[id]; if (!o || o.ad) return 0; const cost = def.addon.price;
+  if (MONEY.v < cost) { toast('Not enough cash: ' + def.addon.n + ' costs ' + $$(cost)); return 0; }
+  o.ad = 1; bzSaveS(S); addCash(-cost); toast(def.addon.n + ' added to the ' + def.name); return cost;
+}
+function bzWorth(def, o) { let t = def.price; for (let i = 0; i < o.lv; i++) t += bzUpCost(def, i); if (o.ad && def.addon) t += def.addon.price; return t; }
+function bzSell(id) {
+  const def = BZ.defs.get(id); if (!def || !started) return 0; if (bzHere(id) && !bzBusy()) bzCollect(id, true);   /* at the business: collect first */
+  const S = bzState(), o = S.o[id]; if (!o) return 0; const L = bzLocal(), sid = 's:' + id + ':' + o.at; if (L.paid.includes(sid)) return 0;
+  const pay = Math.floor(bzWorth(def, o) * BZSELL / 10) * 10; delete L.b[id]; L.paid.push(sid); L.n++; bzSaveL(L); delete S.o[id]; bzSaveS(S);
+  addCash(pay); toast('Sold the ' + def.name + ' for ' + $$(pay)); return pay;
+}
+function bzCollect(id, quiet) {
+  const def = BZ.defs.get(id); if (!def || !started || bzBusy() || !bzHere(id)) return 0; const now = bzNow(), S = bzState(); if (!S.o[id]) return 0;
+  const L = bzLocal(), c = bzCalc(id, now, S, L), rec = c.rec, cid = id + ':' + rec.lc;
+  if (rec.fresh) { L.b[id] = { lc: now, seg: now, bank: 0, bn: 0 }; bzSaveL(L); if (!quiet) toast('Nothing to collect yet'); return 0; }
+  if (L.paid.includes(cid) || !(c.pend > 0)) { if (!quiet) toast('Nothing to collect yet'); return 0; }
+  L.b[id] = { lc: now, seg: now, bank: 0, bn: 0 }; L.paid.push(cid); L.n++; bzSaveL(L); delete BZ.liveAcc[id];   /* the paid id and the new clock are saved before the money moves */
+  addCash(c.pend); if (!quiet) toast('Collected ' + $$(c.pend) + ' from the ' + def.name); personSound(P.x, P.z, 0.35, 2600); return c.pend;
+}
+function bzBonus(id, amt) {                                 /* live-only extras into bn (fresh read, capped) */
+  if (!(amt > 0)) return 0; const S = bzState(); if (!S.o[id]) return 0; const L = bzLocal(), now = bzNow(), rec = L.b[id] || { lc: now, seg: now, bank: 0, bn: 0 };
+  if (now > rec.lc + BZCAP) return 0; const lim = Math.min(BZBNCAP, Math.floor(Math.max(0, now - rec.lc) / 3600000 * BZBNHR)), add = Math.min(lim - rec.bn, Math.round(amt));   /* a crash farm or two tabs cannot outrun the hourly bound */ if (add <= 0) return 0; rec.bn += add; L.b[id] = rec; bzSaveL(L); return add;
+}
+/* ── the world model: weather, time of day, crowds (pure functions of the clock) ── */
+const bzOff = () => { try { return NET.now() - Date.now(); } catch (e) { return 0; } };
+function bzWx(ms) { if (WXS.force) return WXS.force; try { return wxAt(ms + bzOff()); } catch (e) { return 'sun'; } }
+function bzAfterRain(ms) { if (WXS.force) return false; try { const s = wxSpell(ms + bzOff()); return (s.k === 'sun' || s.k === 'heat' || s.k === 'fog') && (s.prev === 'rain' || s.prev === 'storm'); } catch (e) { return false; } }
+const bzNight = ms => ((ms + bzOff()) / 1000 % 540 + 540) % 540 >= 400;   /* the game's 540 s day: the last 140 s are night */
+const BZCROWD = { race: [[-840, 720], [-120, -480], [720, 480], [840, 480], [-1, 1300], [-174, 2900], [-1270, -580]], mall: [300, -180], club: [-86, 274] };   /* race start/finish lines, the mall and casino, the club */
+function bzCrowdOf(x, z) { return { race: BZCROWD.race.some(q => Math.hypot(q[0] - x, q[1] - z) < 600), mall: Math.hypot(BZCROWD.mall[0] - x, BZCROWD.mall[1] - z) < 700, club: Math.hypot(BZCROWD.club[0] - x, BZCROWD.club[1] - z) < 450 }; }
+function bzCrowd(def, ms) {                                 /* 1 + who is around: park strollers by day, beach-goers by day, race fans, mall shoppers by day, the casino and the club at night */
+  const c = def.crowd || (def.crowd = (() => { const p = bzPos(def) || { x: 0, z: 0 }; return bzCrowdOf(p.x, p.z); })()), n = bzNight(ms); let m = 1;
+  if (def.where && /park/i.test(def.where)) m += n ? -0.1 : 0.25; if (def.where && /beach/i.test(def.where)) m += n ? -0.35 : 0.35;
+  if (c.race) m += 0.3; if (c.mall) m += n ? 0.5 : 0.3; if (c.club && n) m += 0.4; return m;
+}
+const BZWXM = { ice: { sun: 1, heat: 1.9, fog: 0.6, rain: 0.3, storm: 0.15 }, dog: { sun: 1, heat: 0.8, fog: 1.35, rain: 0.55, storm: 0.45 }, wash: { sun: 1, heat: 1.05, fog: 0.9, rain: 0.35, storm: 0.2 }, lot: { sun: 1, heat: 1, fog: 0.95, rain: 1.3, storm: 1.3 } };
+function bzStandRate(kind, base) { return function (ms) { const w = bzWx(ms), n = bzNight(ms); return base * BZWXM[kind][w] * (kind === 'dog' ? (n ? 1.15 : 1) : (n ? 0.55 : 1)) * bzCrowd(this, ms); }; }
+function bzWashRate(base) { return function (ms) { const w = bzWx(ms); return base * BZWXM.wash[w] * (bzAfterRain(ms) ? 2 : 1) * (bzNight(ms) ? 0.6 : 1); }; }
+function bzLotRate(base, casino) { return function (ms) { const n = bzNight(ms); bzCrowd(this, ms); return base * BZWXM.lot[bzWx(ms)] * (n ? 0.65 * (casino ? 1.6 : 1) : 1) * (this.crowd.race ? 1.15 : 1); }; }   /* traffic by day; the casino keeps the mall lot busy at night; rain = taxi surge */
+/* ── the businesses of this block ── */
+const BZSITES = [
+  { id: 'ice_park', name: 'Ice cream stand', kind: 'ice', where: 'Central Park', price: 6500, upkeepPerHr: 90, pos: { x: -44, z: -76, yaw: -Math.PI / 2 }, col: '#ff9ad5', grp: 'city', base: 520 },
+  { id: 'dog_look', name: 'Hot dog stand', kind: 'dog', where: 'Lookout Park', price: 6000, upkeepPerHr: 90, pos: { x: 194, z: 314, yaw: Math.PI }, col: '#ff7a3d', grp: 'city', base: 480 },
+  { id: 'ice_beach', name: 'Ice cream stand', kind: 'ice', where: 'South Beach', price: 8000, upkeepPerHr: 110, pos: { x: 0, z: 3021, yaw: 0 }, col: '#ff9ad5', grp: 'beachS', base: 560 },
+  { id: 'dog_beach', name: 'Hot dog stand', kind: 'dog', where: 'North Beach', price: 7500, upkeepPerHr: 110, pos: { x: 222, z: -2539, yaw: Math.atan2(0.087, -0.996) }, col: '#ff7a3d', grp: 'beachN', base: 520 },
+  { id: 'wash', name: 'Car wash', kind: 'wash', where: 'by the Halfway Diner', price: 24000, upkeepPerHr: 220, pos: { x: 95, z: -565, yaw: 0 }, col: '#35c9ff', grp: 'city', base: 1000, rad: 6, radCar: 9,
+    addon: { id: 'repair', n: 'Repair bay', price: 12000, blurb: 'earns from every crash: yours $150, traffic $80 (× level)' } },
+  { id: 'lot_mall', name: 'Parking lot', kind: 'lot', where: 'Mall & casino', price: 30000, upkeepPerHr: 180, pos: { x: 256, z: -136, yaw: Math.PI / 2 }, col: '#5c8bff', grp: 'city', base: 900, casino: 1, rad: 5, radCar: 10 },
+  { id: 'lot_race', name: 'Parking lot', kind: 'lot', where: 'the Speedway', price: 26000, upkeepPerHr: 180, pos: { x: -1228, z: -560, yaw: -Math.PI / 2 }, col: '#5c8bff', grp: 'speed', base: 800, rad: 5, radCar: 10 }];
+for (const s of BZSITES) { const d = Object.assign({}, s); d.ratePerHr = s.kind === 'ice' || s.kind === 'dog' ? bzStandRate(s.kind, s.base) : s.kind === 'wash' ? bzWashRate(s.base) : bzLotRate(s.base, s.casino); bizRegister(d); }
+for (const s of BZSITES) { const d = BZ.defs.get(s.id); d.ratePerHr = d.ratePerHr.bind(d); }
+/* ── live extras: the car wash repair bay (crashes), race crowds (a lobby or a race running) ── */
+{ const _h = hit; hit = function (s) { try { if (started && !CAR.foot && s >= 5 && performance.now() - BZ.hitT > 1500) { BZ.hitT = performance.now(); bzCrash(150); } } catch (e) { /* the crash must happen */ } return _h(s); }; }
+{ const _w = wreckNpc; wreckNpc = function (n) { const r = _w(n); try { if (started) bzCrash(80); } catch (e) { /* optional */ } return r; }; }
+function bzCrash(v) { const S = bzState(); for (const id of BZ.order) { const def = BZ.defs.get(id), o = S.o[id]; if (def && o && def.addon && def.addon.id === 'repair' && o.ad) bzBonus(id, v * BZLV[o.lv]); } }
+function bzRaceLive() {                                     /* start/finish points of races in a lobby or running now (from presence, so live only) */
+  const R = window.__race; if (!R) return []; const out = [];
+  try { const rr = R.rcRoutes(), ent = R.rcLoad().ent; R.RC.T.forEach((t, ro) => { if ((t.s && t.s.rid && (t.s.ph === 0 || t.s.ph === 1)) || (ent && ent.ro === ro)) { const W = rr[ro].W; out.push(W[0], W[W.length - 1]); } }); } catch (e) { /* optional */ }
+  return out;
+}
+function bzLiveStep(dt) {
+  if ((BZ.liveT -= dt) > 0) return; BZ.liveT = 1; const pts = bzRaceLive(); const S = bzView().S, now = bzNow();
+  for (const id of BZ.order) { const def = BZ.defs.get(id), o = S.o[id]; if (!def || !o || !pts.length) continue; const p = bzPos(def); if (!p) continue;
+    const near = pts.some(q => Math.hypot(q[0] - p.x, q[1] - p.z) < 600), k = near ? 0.6 : def.kind === 'lot' ? 0.3 : 0; if (!k) continue;
+    BZ.liveAcc[id] = (BZ.liveAcc[id] || 0) + bzRate0(def, now) * BZLV[o.lv] * k / 3600; }
+  if ((BZ.flushT -= 1) <= 0) { BZ.flushT = 10; for (const id of Object.keys(BZ.liveAcc)) { const a = Math.floor(BZ.liveAcc[id]); if (a >= 1) { bzBonus(id, a); BZ.liveAcc[id] -= a; } } }
+}
+/* ── meshes: one merged mesh per site group, shared propMat ── */
+function bzBuildOne(b, def) {
+  const p = bzPos(def); if (!p) return; const y = groundAt(p.x, p.z, terrainH(p.x, p.z, 5) + 40), yaw = p.yaw || 0, c = Math.cos(yaw), s = Math.sin(yaw);
+  const at = (f, r, y0, y1, hf, hr, col) => b.obox(p.x + s * f + c * r, y + y0, y + y1, p.z + c * f - s * r, s, c, hf, hr, col);   /* f: forward (the customer side), r: right */
+  const K = def.kind, main = C(def.col), wh = C('#f2f2ee'), dk = C('#2b3038'), st = C('#9aa3ab'), yl = C('#ffd23a'), bl = C('#35c9ff');
+  if (K === 'ice' || K === 'dog') {
+    at(0, 0, 0.45, 1.45, 0.65, 1.2, main); at(0.05, 0, 1.45, 1.55, 0.72, 1.28, wh); at(-0.3, 0, 1.55, 2.25, 0.08, 1.15, wh); at(0.7, 0, 0.9, 1.0, 0.12, 1.1, st);
+    for (const r of [-0.85, 0.85]) at(0, r, 0, 0.45, 0.3, 0.06, dk);
+    at(-0.2, 0, 1.55, 3.3, 0.05, 0.05, st); prism(b, p.x - s * 0.2, p.z - c * 0.2, y + 3.0, y + 3.5, 2.1, 0.2, 10, K === 'ice' ? C('#ffd0ea') : C('#ffd23a'));
+    prism(b, p.x - s * 0.2, p.z - c * 0.2, y + 2.95, y + 3.0, 2.1, 2.1, 10, main);
+    if (K === 'ice') for (const [r, cc] of [[-0.6, '#ffd0ea'], [-0.2, '#fff6e0'], [0.2, '#9be7c4'], [0.6, '#c58b5e']]) at(-0.3, r, 2.25, 2.55, 0.12, 0.14, C(cc));
+    else { at(-0.3, -0.5, 2.25, 2.45, 0.1, 0.45, C('#c8463a')); at(-0.3, 0.5, 2.25, 2.45, 0.1, 0.35, yl); }
+    at(1.6, -1.4, 0, 0.5, 0.25, 0.25, st); at(1.6, 1.4, 0, 0.5, 0.25, 0.25, st); at(1.6, -1.4, 0.5, 0.56, 0.32, 0.32, main); at(1.6, 1.4, 0.5, 0.56, 0.32, 0.32, main);
+  } else if (K === 'wash') {
+    at(0, 0, -0.05, 0.06, 7.5, 3.4, C('#8e979f')); for (const f of [-5.5, 5.5]) for (const r of [-3.1, 3.1]) at(f, r, 0, 4.2, 0.18, 0.18, st);
+    at(0, 0, 4.2, 4.6, 6.2, 3.5, wh); at(5.7, 0, 3.4, 4.2, 0.12, 3.5, bl); at(-5.7, 0, 3.4, 4.2, 0.12, 3.5, bl); for (const r of [-2.3, 2.3]) for (const f of [-1.5, 1.5]) at(f, r, 0.2, 3.0, 0.35, 0.35, C('#2f7fbf'));
+    at(0, 0, 0.06, 0.08, 5, 1.2, C('#6fb8ff')); at(7.2, 3.9, 0, 3.6, 0.1, 0.1, st); at(7.2, 3.9, 2.6, 3.6, 0.08, 1.0, bl); at(7.25, 3.9, 2.8, 3.4, 0.06, 0.6, wh);
+  } else {
+    at(0, 0, 0, 2.4, 1.1, 1.1, C('#e9e6dc')); at(0, 0, 1.2, 2.0, 1.13, 0.9, C('#3f5a74')); at(0, 0, 2.4, 2.6, 1.3, 1.3, main); at(0, 1.6, 0, 1.0, 0.12, 0.12, dk);
+    for (let k = 0; k < 6; k++) at(0, 1.9 + k * 0.6, 0.95, 1.1, 0.06, 0.3, k % 2 ? wh : C('#c8463a'));
+    at(-1.6, -1.7, 0, 4.2, 0.08, 0.08, st); at(-1.6, -1.7, 3.0, 4.2, 0.06, 0.6, C('#2f5bd8')); at(-1.55, -1.7, 3.2, 4.0, 0.06, 0.12, wh); at(-1.55, -1.55, 3.85, 4.0, 0.06, 0.2, wh); at(-1.55, -1.55, 3.55, 3.65, 0.06, 0.2, wh); at(-1.55, -1.35, 3.6, 3.95, 0.06, 0.06, wh);
+    if (def.id === 'lot_race') { const g = (f, r) => { const x = p.x + s * f + c * r, z = p.z + c * f - s * r; return [x, groundAt(x, z, terrainH(x, z, 5) + 40) + 0.06, z]; }, asph = C('#3c3e44');   /* the lot surface follows the slope */
+      for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { const f0 = -26 + i * 4, r0 = -16 + j * 4; b.quad(g(f0, r0), g(f0 + 4, r0), g(f0 + 4, r0 + 4), g(f0, r0 + 4), asph); } }
+  }
+}
+function bzMeshes() {
+  if (BZ.built === BZ.order.length) return; BZ.built = BZ.order.length; const G = new Map(), done = BZ.done || (BZ.done = new Set());   /* businesses registered later get their own group mesh on the next frame */
+  for (const id of BZ.order) { const def = BZ.defs.get(id); if (done.has(id) || typeof def.pos === 'function' || def.mesh === false) continue; done.add(id); let g = def.grp; while (BZ.grp.has(g)) g += '+'; if (!G.has(g)) G.set(g, []); G.get(g).push(def); }
+  for (const [g, L] of G) { const b = new GB(); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+    for (const def of L) { try { if (def.build) def.build(b, bzPos(def)); else bzBuildOne(b, def); } catch (e) { /* a bad builder must not stop the rest */ } const p = bzPos(def); if (p) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); } }
+    if (b.empty) continue; const m = new T.Mesh(b.geo(), propMat); m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m);
+    BZ.grp.set(g, { m, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, r: Math.hypot(x1 - x0, z1 - z0) / 2 }); }
+}
+function bzDraw() {
+  bzMeshes(); const cam = camera.position, out = fiOut3();
+  for (const q of BZ.grp.values()) q.m.visible = out && Math.hypot(q.cx - cam.x, q.cz - cam.z) < q.r + 420;
+}
+/* ── the prompt ── */
+function bzPrompt() {
+  let act = null;
+  if (!bzBusy() && !bzYield() && fiOut3()) { const S = bzView().S;
+    for (const id of BZ.order) { if (!bzHere(id)) continue; const def = BZ.defs.get(id), o = S.o[id];
+      act = o ? { k: 'collect', id, t: 'Collect · ' + def.name + ' · ' + $$(bzPendV(id)) } : { k: 'buy', id, t: def.name + ' for sale · ' + $$(def.price) }; break; } }
+  BZ.act = act; const b = $('bzP'); b.hidden = !act || mapOpen || BZ.pan; if (act && !b.hidden) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; }
+}
+function bzDo() { const a = BZ.act; if (!a || bzBusy()) return false; if (a.k === 'collect') { bzCollect(a.id); return true; } if (a.k === 'buy') { bzPanel(true, a.id); return true; } return false; }
+/* ── the panel ── */
+function bzPanel(on, focId) {
+  if (on && !BZ.pan && bzBusy()) return false;
+  BZ.pan = !!on; $('bzPan').hidden = !on; BZ.sig = ''; BZ.sellAsk = ''; if (on) { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ } for (const k in keys) keys[k] = false; BZ.fi = 0; BZ.focId = focId || ''; bzPanDraw(); }
+  return BZ.pan;
+}
+function bzBtn(txt, fn, cls, dis, tag) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fiB' + (cls ? ' ' + cls : ''); b.textContent = txt; if (dis) b.disabled = true; if (tag) b.dataset.bz = tag;
+  b.addEventListener('click', ev => { ev.stopPropagation(); fn(); BZ.sig = ''; bzPanDraw(); }); return b; }
+const bzMk = (box, tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; box.appendChild(el); return el; };
+const bzHm = ms => { const m = Math.max(0, Math.round(ms / 60000)); return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+function bzPanDraw() {
+  if (!BZ.pan) return; const now = bzNow(), S = bzState(), L = bzLocal(), rows = BZ.order.map(id => [id, bzCalc(id, now, S, L)]);
+  if (BZ.sellAsk && now > BZ.sellT) BZ.sellAsk = '';
+  const sig = JSON.stringify([rows.map(r => [r[0], r[1].owned, r[1].pend > 0, r[1].lv, r[1].ad, Math.round(r[1].cap * 100)]), MONEY.v, BZ.sellAsk, bzWx(now), Math.floor(now / 20000), BZ.order.map(id => bzHere(id))]);
+  if (sig === BZ.sig) return; BZ.sig = sig; const box = $('bzB'); box.textContent = '';
+  const own = rows.filter(r => r[1].owned), tot = own.reduce((a, r) => a + r[1].pend, 0), hr = own.reduce((a, r) => { const d = BZ.defs.get(r[0]); return a + bzNetHr(d, r[1].lv, now); }, 0);
+  bzMk(box, 'div', 'fiI', own.length ? own.length + ' owned · ' + $$(tot) + ' waiting · about ' + $$(Math.round(hr)) + '/hr now. Collect in person; income stops 10 h after a collect.' : 'Buy a business and it earns while you play and while you are away (up to 10 h). Collect it in person.');
+  const ul = bzMk(box, 'ul', 'fiL bzL');
+  for (const [id, c] of rows) { const def = BZ.defs.get(id), li = document.createElement('li'), dot = document.createElement('i'), tx = document.createElement('div'), nm = document.createElement('b'), sub = document.createElement('small'), br = document.createElement('div');
+    li.dataset.id = id; dot.style.background = def.col; nm.textContent = def.name + (def.where ? ' · ' + def.where : ''); tx.append(nm, sub); br.className = 'bzBr';
+    if (c.owned) { const rate = bzNetHr(def, c.lv, now); sub.textContent = $$(c.pend) + ' waiting · ' + (c.cap >= 1 ? 'at the 10 h cap' : 'cap in ' + bzHm(c.capAt - now)) + ' · lv ' + (c.lv + 1) + ' · ' + (rate >= 0 ? '' : '-') + $$(Math.abs(Math.round(rate))) + '/hr' + (c.ad && def.addon ? ' · ' + def.addon.n : '') + (def.info ? ' · ' + def.info(now) : '');
+      const cap = document.createElement('u'), fill = document.createElement('s'); fill.style.width = Math.round(c.cap * 100) + '%'; cap.appendChild(fill); tx.appendChild(cap);
+      if (bzHere(id)) br.appendChild(bzBtn('Collect ' + $$(c.pend), () => bzCollect(id), '', !(c.pend > 0), 'collect'));
+      if (c.lv < BZLV.length - 1) { const uc = bzUpCost(def, c.lv); br.appendChild(bzBtn('Upgrade ' + $$(uc), () => bzUpgrade(id), 'sm', MONEY.v < uc, 'up')); }
+      if (def.addon && !c.ad) br.appendChild(bzBtn(def.addon.n + ' ' + $$(def.addon.price), () => bzAddon(id), 'sm', MONEY.v < def.addon.price, 'addon'));
+      const S2 = S.o[id], val = Math.floor(bzWorth(def, S2) * BZSELL / 10) * 10, ask = BZ.sellAsk === id;
+      br.appendChild(bzBtn(ask ? 'Sure? Sell ' + $$(val) : 'Sell ' + $$(val), () => { if (BZ.sellAsk === id) { BZ.sellAsk = ''; bzSell(id); } else { BZ.sellAsk = id; BZ.sellT = bzNow() + 5000; } }, 'sm sec' + (ask ? ' bzAsk' : ''), false, 'sell'));
+      if (ask && c.pend > 0 && !bzHere(id)) bzMk(tx, 'small', 'bzW', 'Uncollected ' + $$(c.pend) + ' is lost unless you sell it there');
+    } else { sub.textContent = 'For sale · about ' + $$(Math.round(bzNetHr(def, 0, now))) + '/hr now · upkeep ' + $$(def.upkeepPerHr) + '/hr' + (def.blurb ? ' · ' + def.blurb : '');
+      br.appendChild(bzBtn('Buy ' + $$(def.price), () => bzBuy(id), 'sm', MONEY.v < def.price, 'buy')); }
+    li.append(dot, tx, br); ul.appendChild(li); }
+  bzMk(box, 'div', 'fiI fiFt', 'Ice cream sells in a heat wave, hot dogs in fog and at night; rain cuts both. Crowds: race lines, the mall, the casino and the club at night. The car wash is busiest after rain. Parking pays more in rain (taxi surge) and while a race is on. Upkeep comes off the income.');
+  bzFocus(0);
+}
+function bzFocL() { return [...$('bzPan').querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent !== null); }
+function bzFocus(d) { const L = bzFocL(); if (!L.length) return; if (BZ.focId) { const i = L.findIndex(b => b.closest('li') && b.closest('li').dataset.id === BZ.focId); BZ.focId = ''; if (i >= 0) BZ.fi = i; }
+  BZ.fi = ((BZ.fi + d) % L.length + L.length) % L.length; L.forEach((b, i) => b.classList.toggle('foc', i === BZ.fi)); try { L[BZ.fi].scrollIntoView({ block: 'nearest' }); } catch (e) { /* optional */ } }
+function bzClick() { const b = bzFocL()[BZ.fi]; if (b) b.click(); }
+/* ── the map ── */
+function bzMap(g, k, labels) {
+  const S = bzView().S, F = (12 / k) + 'px sans-serif'; BZ.mapN = (BZ.mapN || 0) + 1;
+  for (const id of BZ.order) { const def = BZ.defs.get(id), p = bzPos(def); if (!p) continue; const o = S.o[id], x = mpx(p.x), y = mpy(p.z);
+    g.beginPath(); g.arc(x, y, (o ? 6 : 4.5) / k, 0, TAU); g.fillStyle = o ? '#ffd23a' : 'rgba(14,22,30,.75)'; g.fill(); g.lineWidth = 2 / k; g.strokeStyle = o ? '#0e161e' : def.col; g.stroke();
+    if (o) { g.fillStyle = '#0e161e'; g.font = 'bold ' + (8 / k) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', x, y + 0.5 / k); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }
+    if (labels) { g.font = F; g.fillStyle = o ? '#ffe9a8' : '#c9d0d8'; g.fillText(def.name + (o ? ' · ' + $$(bzPendV(id)) : ' · for sale'), x + 9 / k, y + 4 / k); } }
+}
+{ const _dm = drawMap; drawMap = function (g, k, labels) { const r = _dm(g, k, labels); try { if (BZ.ready && (MAPW || fiOut3())) bzMap(g, k, labels); } catch (e) { /* the map must draw */ } return r; }; }
+/* ── other prompts keep quiet while our panel is up; fishing yields to our prompt ── */
+const _bzFb0 = fiBusy;
+{ fiBusy = function () { return _bzFb0() || BZ.pan; }; }
+{ const _fy = fiYield; fiYield = function () { return !!BZ.act || _fy(); }; }
+{ const _jf = jbFrame; jbFrame = function (dt) { const r = _jf(dt); try { if (BZ.pan) { JB.act = null; $('jbP').hidden = true; } } catch (e) { /* jobs must run */ } return r; }; }
+{ const _rf = rcFrame; rcFrame = function (dt) { const r = _rf(dt); try { if (BZ.pan) { const X = window.__race; if (X) X.RC.act = null; const b = $('rcP'); if (b) b.hidden = true; } } catch (e) { /* races must run */ } return r; }; }
+{ const _mh = msHorn; msHorn = function () { if (BZ.act || BZ.pan || performance.now() - BZ.padT < 400) return; return _mh(); }; }   /* D-pad up at our prompt is not the horn */
+/* ── the pad: D-pad up at the prompt; in the panel the D-pad moves, A picks, B closes ── */
+{ const _ri = readInput; readInput = function (dt) {
+  if (!BZ.ready || !started) return _ri(dt);
+  const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !BZ.gpPrev[i], sup = [];
+    if (BZ.pan) { if (ed(12) || ed(14)) bzFocus(-1); if (ed(13) || ed(15)) bzFocus(1); if (ed(0)) bzClick(); if (ed(1)) bzPanel(false); sup.push(0, 1, 2, 3, 12, 13, 14, 15); }
+    else if (ed(12) && BZ.act && !bzBusy()) { bzDo(); sup.push(12); BZ.padT = performance.now(); setTimeout(() => { if (auto && !CAR.foot) setAuto(false); }, 0); }
+    BZ.gpPrev = gp.buttons.map((q, i) => B(i)); for (const i of sup) if (B(i)) gpPrev[i] = true;
+  } else BZ.gpPrev = [];
+  if (BZ.pan) { inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
+  _ri(dt);
+}; }
+/* ── the per-frame step ── */
+function bzFrame(dt) {
+  if (!started) { $('bzP').hidden = true; return; }
+  BZ.ready = true; if (!BZ.boot) { BZ.boot = true; bzWelcome(); }
+  if (BZ.pan && bzBusy()) bzPanel(false);
+  if ((BZ.adoptT = (BZ.adoptT || 0) - dt) <= 0) { BZ.adoptT = 5; bzAdopt(); }
+  bzLiveStep(dt); bzPrompt(); bzDraw();
+  if (BZ.pan && (BZ.uiT -= dt) <= 0) { BZ.uiT = 0.5; bzPanDraw(); }
+}
+function bzAdopt() {                                       /* owned here by state (another device, a cleared key) but no clock on this device: the clock starts now (nothing back-paid) */
+  const S = bzState(); let L = null; for (const id of Object.keys(S.o)) { if (!BZ.defs.has(id)) continue; L = L || bzLocal(); if (!L.b[id]) { const now = bzNow(); L.b[id] = { lc: now, seg: now, bank: 0, bn: 0 }; L.dirty = 1; } }
+  if (L && L.dirty) { delete L.dirty; bzSaveL(L); } }
+function bzWelcome() { bzAdopt(); const S = bzState(), now = bzNow(); let t = 0, n = 0; for (const id of BZ.order) if (S.o[id]) { t += bzPending(id, now); n++; } if (n && t > 0) setTimeout(() => toast('Your businesses have ' + $$(t) + ' waiting: collect in person (O lists them)'), 3500); }
+{ const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); try { bzFrame(dt); } catch (e) { BZ.errs++; if (BZ.errs < 4) console.error('biz', e); } }; }
+addEventListener('storage', e => { if (e.key === BZK || e.key === BZLK) { BZ.sig = ''; BZC.t = -1e9; if (e.key && e.newValue != null) BZ.mem[e.key] = e.newValue; } });
+addEventListener('storage', e => {                          /* another tab changed dd-cash (a collect there): take it, so this tab's stale MONEY.v is not written back over it later (vkFlush on pagehide) */
+  if (e.key !== 'dd-cash' || e.newValue == null) return; const v = parseInt(e.newValue, 10); if (!(v >= 0) || v === MONEY.v) return;
+  MONEY.v = v; const el = $('cash'); if (el) el.textContent = '$' + v.toLocaleString('en-US'); });
+/* ── DOM ── */
+{ const css = document.createElement('style'); css.id = 'bzCss';
+  css.textContent = '#bzP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#ffd23a;border:0;border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#bzP[hidden]{display:none}html.menuOn #bzP{display:none!important}'
+    + '#bzPan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.95);border:1px solid #ffd23a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif);scroll-padding-bottom:64px}#bzPan[hidden]{display:none}#bzPan .fiT{color:#ffd23a}#bzB{display:flex;flex-direction:column;gap:7px}'
+    + '.bzL li{flex-wrap:wrap;padding:5px 6px 5px 8px}.bzL li>i{width:10px;height:10px;border-radius:50%;flex:none}.bzL li>div:first-of-type{flex:1 1 180px;min-width:0;display:flex;flex-direction:column}.bzL b{font:700 13.5px var(--display);letter-spacing:.04em;text-transform:uppercase}.bzL small{font-size:11.5px;opacity:.85;line-height:1.3}.bzL small.bzW{color:#ffb27a;opacity:1}'
+    + '.bzL u{display:block;height:4px;background:rgba(255,255,255,.12);border-radius:2px;margin-top:3px;text-decoration:none}.bzL u s{display:block;height:100%;background:#ffd23a;border-radius:2px;text-decoration:none}.bzBr{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:0 1 auto}.fiB.bzAsk{background:#c8463a;color:#fff}'
+    + '#bzPan>.fiRow:last-child{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:6px 0 8px;background:rgb(14,22,30);border-radius:0 0 10px 10px;z-index:1}'
+    + '@media (max-height:520px){#bzPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#bzPan>.fiRow:last-child{bottom:-8px;margin:0 -8px -8px;padding:4px 0 6px}.bzL li{padding:3px 5px 3px 7px}}'
+    + '@media (max-height:360px){#bzPan .fiFt{display:none}#bzPan .fiT{font-size:15px}}'
+    + '@media (orientation:portrait){.is-touch #bzP{bottom:auto;top:30%;font-size:15px}}'
+    + '.is-touch .tools.open .tmenu{max-height:calc(100vh - 64px - env(safe-area-inset-top,0px));overflow-y:auto;overscroll-behavior:contain}';   /* the touch menu scrolls when its rows outgrow a short screen (7 rows at 568x320) */
+  document.head.appendChild(css);
+  const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };
+  add('<button id="bzP" type="button" data-touch-ctl hidden>Business</button>');
+  add('<div id="bzPan" data-dock role="dialog" aria-label="Businesses" hidden><div class="fiT">Businesses</div><div id="bzB"></div><div class="fiRow"><button id="bzPx" class="fiB sec" type="button">Close</button></div></div>');
+  $('bzP').addEventListener('click', ev => { ev.stopPropagation(); bzDo(); ev.currentTarget.blur(); });
+  $('bzPx').addEventListener('click', ev => { ev.stopPropagation(); bzPanel(false); });
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $('bzPan').addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  const b = document.createElement('button'); b.id = 'bBiz'; b.type = 'button'; b.textContent = 'Business'; $('tMenu').appendChild(b); b.addEventListener('click', ev => { if (BZ.pan) bzPanel(false); else if (started) bzPanel(true); ev.currentTarget.blur(); });
+  const k = document.querySelector('.keys'); if (k) { const kb = document.createElement('b'), s = document.createElement('span'); kb.textContent = 'O'; s.textContent = 'Your businesses (collect in person with F)'; k.append(kb, s); }
+}
+addEventListener('keydown', e => {                          /* capture: the panel takes the keys while open; F at our prompt; O opens the panel */
+  if (e.target && e.target.tagName === 'INPUT') return; const c = e.code;
+  if (BZ.pan) { const take = ['Escape', 'KeyF', 'KeyO', 'Backspace', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Enter', 'NumpadEnter', 'Space'];
+    if (!take.includes(c)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    if (c === 'Escape' || c === 'KeyF' || c === 'KeyO' || c === 'Backspace') bzPanel(false); else if (['ArrowUp', 'ArrowLeft', 'KeyW', 'KeyA'].includes(c)) bzFocus(-1); else if (['ArrowDown', 'ArrowRight', 'KeyS', 'KeyD'].includes(c)) bzFocus(1); else bzClick(); return; }
+  if (!started) return;
+  if (c === 'KeyF' && !e.repeat && !e.defaultPrevented && BZ.act && !bzBusy() && !bzYield()) { e.preventDefault(); e.stopImmediatePropagation(); bzDo(); return; }
+  if (c === 'KeyO' && !e.repeat && !bzBusy()) { e.preventDefault(); bzPanel(true); }
+}, true);
+window.__biz = { BZ, BZK, BZLK, BZCAP, BZLV, BZUPC, BZUPK, BZSELL, BZBNCAP, BZBNHR, BZSITES, bizRegister, bzState, bzLocal, bzCalc, bzPending, bzSeg, bzNetHr, bzRate0, bzBuy, bzUpgrade, bzAddon, bzSell, bzCollect, bzBonus, bzCrash,
+  bzBusy, bzHere, bzYield, bzPrompt, bzDo, bzPanel, bzPanDraw, bzFocus, bzClick, bzMap, bzDraw, bzMeshes, bzWx, bzNight, bzAfterRain, bzCrowd, bzRaceLive, bzLiveStep, bzAdopt, bzPos, bzUpCost, bzWorth, bzFrame,
+  bizList: () => BZ.order.map(id => BZ.defs.get(id)), fiBusy: () => fiBusy(), fiYield: () => fiYield(), msHorn: () => msHorn(), hit: s => hit(s), wreckNpc: n => wreckNpc(n) };
 /* ── V126 UFO nights, photo jobs and the night market (agent ag_ufo, FUTURE phase 3b) ──
    UFO events: worked out from the shared clock (NET.now()) like the weather, no network. Time is cut into 30 min slots; slot k's event starts at a seeded
    0..10 min into it and lasts 2..3 min, so events come 20..40 min apart and every player sees the same one. A saucer hovers over a seeded spot on the
@@ -12826,6 +13154,514 @@ addEventListener('keydown', e => {                          /* capture: F opens 
 window.__race = { RC, RCR, RCK, RCTIER, RCTIERR, RCBET, RCBETCAP, RCCUT, RCNPC, RCRAD, rcLoad, rcSave, rcRoutes, rcBuild, rcAt, rcProg, rcSlot, rcCheck, rcOdds, rcVerdict, rcStand, rcField, rcStartLobby, rcJoin, rcLeave, rcEnter, rcBet, rcPanel, rcResShow, rcOut, rcPeers, rcHUn, rcRUn, rcBusy, rcFocus, rcClick, rcRep, rcJobRow,
   jbPanel: v => jbPanel(v), respawn: () => respawn(), msHorn: () => msHorn(), busy: () => rcBusy() };
 { const st = document.createElement('style'); st.textContent = '#jbPan>.jbRow{position:sticky;bottom:-8px;z-index:1;background:rgba(14,22,30,.98);padding:4px 0 8px;margin-bottom:-8px}'; document.head.appendChild(st); }   /* V124: the Jobs panel grew a racing row; keep Close on screen on short landscape phones */
+/* ── V127 the food truck (agent ag_truck, FUTURE phase 4) ──
+   Buy it ($45,000) from the Truck panel (menu Truck) or at Velocity Motors in the mall (Secret rides). It is a CARS entry ('ftruck', a box truck under
+   the hood, hidden from the garage list) with its own Garage card once owned. Paint, menu (tacos, burgers, fish & chips, ice cream), a roof prop (giant
+   burger, hot dog, fish, cone) and three upgrades (grill: faster service, fridge: more stock, speaker: more customers) are bought in the Truck panel.
+   Serving: stop the truck (or stand by it, parked) and press F (pad: D-pad up, touch: the prompt) to open the serving window. Customers walk up, queue
+   at the hatch and buy over time; F again opens the panel; driving off or walking away closes the window (and cashes out the till).
+   Demand: a base rate x crowd x weather x speaker. Crowds: downtown, race start and finish lines while a race is in its lobby or running, the casino's
+   street door at night, the mall's door, crash scenes (wrecks seen in the last 2 min). Weather: rain and storms cut every item, fog a little, a heat
+   wave sends ice cream up (x2.6). Busy spots add a surge (up to x1.6 on standard items) and bigger orders.
+   Saves: 'dd-truck' = STATE (newer wins by t): { v, own, col, menu [4 x 0/1], prop, pr (props owned, bitmask), up [grill, fridge, speaker], drv, t }.
+   'dd-ftill' = money-like, device-local: { v, st [stock per item], fish [premium lots { id, n, left, p }], open { tillId: $ }, paid [last 80 till ids],
+   tot, n }. Sales go into a till entry keyed by an id per tab and serving session; a cash-out re-reads the key, marks every open till id paid and saves
+   that FIRST, then calls addCash once. A till a second tab already paid is never paid again (the other tab starts a fresh id). Stock is bought with
+   pay() before it is added. Fish from the HAUL: haulTake(id) removes it (and keeps 't:'+id) before the portions are saved; there is no way back.
+   Presence: ftk = 'rrggbb' + serving 0/1 + prop 0..4 (8 chars) while you drive the truck (a netSend proxy, like jb/fh/rc). Others repaint the
+   truck and add the prop and the open hatch. Draw calls: decoration +1 (always on the truck), the open hatch +1, the queue +1 (one InstancedMesh).
+   Tests: window.__truck. */
+const FTK = 'dd-truck', FTMK = 'dd-ftill', FTPRICE = 45000, FTPAID = 80, FTPAINTP = 400, FTQ = 14;
+const FTM = [
+  { id: 'taco', n: 'Tacos', p: 38, c: 9, col: '#e8a23a' }, { id: 'burger', n: 'Burgers', p: 44, c: 11, col: '#8a4a22' },
+  { id: 'fish', n: 'Fish & chips', p: 52, c: 13, col: '#e2c26a' }, { id: 'ice', n: 'Ice cream', p: 30, c: 6, col: '#ffb6d9' }];
+const FTWX = { sun: [1, 1, 1, 1], fog: [0.85, 0.85, 0.85, 0.75], rain: [0.55, 0.6, 0.55, 0.3], storm: [0.35, 0.4, 0.35, 0.15], heat: [0.9, 0.85, 0.8, 2.6] };
+const FTPAINT = [['Cherry', '#e2483a'], ['Mustard', '#f2c230'], ['Mint', '#2f9d6a'], ['Sky', '#2f6fd1'], ['Bubblegum', '#ff6fd0'], ['Cream', '#f2eee0'], ['Midnight', '#1c1e26'], ['Tangerine', '#ff8a3a']];
+const FTPROPS = [{ id: '', n: 'No prop', p: 0 }, { id: 'burger', n: 'Giant burger', p: 2000 }, { id: 'dog', n: 'Hot dog', p: 2000 }, { id: 'fish', n: 'Big fish', p: 2500 }, { id: 'cone', n: 'Ice cream cone', p: 2000 }];
+const FTUP = [{ n: 'Grill', d: 'faster service', p: [6000, 15000, 32000] }, { n: 'Fridge', d: 'more stock', p: [4000, 10000, 24000] }, { n: 'Speaker', d: 'more customers', p: [5000, 12000, 28000] }];
+const FTCAR = { id: 'ftruck', name: 'Food Truck', type: 'truck', color: '#e2483a', accel: 8, vmax: 38, grip: 8.4, driftGrip: 1.7, offDrag: 0.35, mass: 1.6, secret: true, hidden: true, blurb: 'Your food truck. Park where the crowds are and open the window (F).' };
+CARS.push(FTCAR); const FTI = CARS.length - 1;
+const FT = { rec: null, tm: null, tillId: null, act: null, pan: false, fi: 0, sig: '', uiT: 0, padT: -1e9, gpPrev: [], errs: 0, boot: false,
+  srv: { on: false, ax: 0, az: 0, q: [], gone: [], arr: 0, svcT: 0, seed: 12345, sold: 0, earn: 0, lost: 0, t: 0, onFoot: false },
+  ctx: { t: -1e9, m: 1, why: [], wx: 'sun', lam: 0 }, wrecks: new Map(), cust: null, custMat: null, card: null, mapT: 0 };
+const ftNow = () => NET.now();
+/* ── STATE: dd-truck (newer wins by t) ── */
+function ftClean(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const I = (v, a, b, d) => Number.isInteger(v) ? clamp(v, a, b) : d;
+  const menu = [0, 1, 2, 3].map(i => Array.isArray(o.menu) ? (o.menu[i] ? 1 : 0) : (i < 2 ? 1 : 0)); if (!menu.some(Boolean)) menu[0] = 1;
+  return { v: 1, own: o.own ? 1 : 0, col: hexOK(o.col) ? o.col.toLowerCase() : FTPAINT[0][1], menu, prop: I(o.prop, 0, FTPROPS.length - 1, 0), pr: I(o.pr, 0, 31, 1) | 1,
+    up: [0, 1, 2].map(i => I(Array.isArray(o.up) ? o.up[i] : 0, 0, 3, 0)), drv: o.drv ? 1 : 0, t: Number.isFinite(o.t) ? o.t : 0 };
+}
+function ftLoad() { if (FT.rec) return FT.rec; let o = null; try { o = JSON.parse(localStorage.getItem(FTK) || 'null'); } catch (e) { o = null; } FT.rec = ftClean(o); return FT.rec; }
+function ftSave(bump) { const o = ftLoad(); if (bump) o.t = Math.max(Date.now(), o.t + 1); try { localStorage.setItem(FTK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } FT.sig = ''; }
+const ftMerge = (a, b) => (b && b.t > a.t ? b : a);          /* STATE: the newer record wins as a whole */
+addEventListener('storage', e => { if (e.key !== FTK) return; try { const o = ftClean(JSON.parse(e.newValue || 'null')); const m = ftMerge(ftLoad(), o); if (m !== FT.rec) { FT.rec = m; FTCAR.color = m.col; FT.sig = ''; ftCardShow(); if (m.own && document.visibilityState !== 'hidden') ftLockAsk(); } } catch (err) { /* ignore */ } });
+const ftOwned = () => !!ftLoad().own;
+/* ── money-like: dd-ftill (device-local; re-read from storage before every change, so two tabs never pay one till twice) ── */
+function tmClean(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const I = (v, a, b) => Number.isInteger(v) ? clamp(v, a, b) : 0;
+  const open = {}; if (o.open && typeof o.open === 'object' && !Array.isArray(o.open)) for (const k of Object.keys(o.open).slice(0, 40)) if (/^t[a-z0-9]{4,30}$/.test(k)) { const v = I(o.open[k], 0, 1e7); if (v > 0) open[k] = v; }
+  const fish = Array.isArray(o.fish) ? o.fish.filter(f => f && typeof f.id === 'string' && f.id.length <= 40 && typeof f.n === 'string' && Number.isInteger(f.left) && f.left > 0 && Number.isInteger(f.p) && f.p > 0)
+    .slice(0, 12).map(f => ({ id: f.id, n: f.n.slice(0, 32), left: clamp(f.left, 1, 60), p: clamp(f.p, 1, 2000) })) : [];
+  return { v: 1, st: [0, 1, 2, 3].map(i => I(Array.isArray(o.st) ? o.st[i] : 0, 0, 1000)), fish, open, paid: Array.isArray(o.paid) ? o.paid.filter(x => typeof x === 'string' && x.length <= 40).slice(-FTPAID) : [], tot: I(o.tot, 0, 1e12), n: I(o.n, 0, 1e9) };
+}
+function tmLoad(fresh) {
+  if (FT.tm && !fresh) return FT.tm; let o;
+  try { const s = localStorage.getItem(FTMK); o = tmClean(JSON.parse(s || 'null')); } catch (e) { if (FT.tm) return FT.tm; o = tmClean(null); }
+  FT.tm = o; return o;
+}
+function tmSave(o) { FT.tm = o; try { localStorage.setItem(FTMK, JSON.stringify(o)); } catch (e) { /* storage unavailable: memory still has it */ } FT.sig = ''; }
+const ftCap = () => 30 + 25 * ftLoad().up[1];
+const ftTill = () => { const o = tmLoad(true); let s = 0; for (const k in o.open) if (!o.paid.includes(k)) s += o.open[k]; return s; };
+const ftNewTill = () => 't' + Math.floor(Date.now()).toString(36) + Math.floor(Math.random() * 2e9).toString(36);
+/* ── one tab runs the truck: localStorage is copied between tabs with a delay, so two tabs that both wrote stock or paid tills could each act on a stale copy.
+   The money-like actions (serve, restock, fish onto the menu, cash out) need the 'dd-ftruck' Web Lock (held while the tab is visible or serving; let go when hidden,
+   freed by the browser when the tab closes or reloads). Without Web Locks: a heartbeat in 'dd-ftlock' { tab, hb } (the tab id lives in sessionStorage, so a reload keeps it). ── */
+const FTL = { held: false, want: false, rel: null, mode: '', tab: '', hbT: 0 };
+function ftTab() {
+  if (FTL.tab) return FTL.tab; let t = ''; try { t = sessionStorage.getItem('dd-ftab') || ''; } catch (e) { t = ''; }
+  if (!/^[a-z0-9]{6,24}$/.test(t)) { t = Math.floor(Math.random() * 2e9).toString(36) + Date.now().toString(36).slice(-5); try { sessionStorage.setItem('dd-ftab', t); } catch (e) { /* optional */ } } return (FTL.tab = t);
+}
+function ftLockGot() { FTL.held = true; FTL.want = false; FT.tm = null; tmLoad(true); FT.sig = ''; }
+function ftHbTry() {
+  let o = null; try { o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); } catch (e) { o = null; } const now = Date.now();
+  if (!o || typeof o !== 'object' || o.tab === ftTab() || !(now - o.hb < 15000)) { try { localStorage.setItem('dd-ftlock', JSON.stringify({ tab: ftTab(), hb: now })); } catch (e) { /* storage unavailable: this tab runs it */ } ftLockGot(); FTL.hbT = 4; }
+}
+function ftLockAsk() {                                       /* queue for the lock: granted at once, or when the tab that holds it lets go */
+  if (FTL.held || FTL.want) return; FTL.want = true;
+  try { if (navigator.locks && navigator.locks.request) { FTL.mode = 'locks'; navigator.locks.request('dd-ftruck', () => { if (!FTL.want) return null; ftLockGot(); return new Promise(res => { FTL.rel = res; }); }).catch(() => { FTL.want = false; }); return; } } catch (e) { /* no Web Locks */ }
+  FTL.mode = 'hb'; FTL.want = false; ftHbTry();
+}
+function ftLockDrop() {
+  FTL.want = false; if (!FTL.held) return; FTL.held = false;
+  if (FTL.rel) { const r = FTL.rel; FTL.rel = null; r(); } else if (FTL.mode === 'hb') { try { const o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); if (o && o.tab === ftTab()) localStorage.setItem('dd-ftlock', JSON.stringify({ tab: '', hb: 0 })); } catch (e) { /* optional */ } }
+}
+function ftLockFrame(dt) {                                   /* heartbeat mode: refresh, or notice another tab took over */
+  if (FTL.mode !== 'hb') return; if (!FTL.held) { if ((FTL.hbT -= dt) <= 0) { FTL.hbT = 3; if (ftOwned() && document.visibilityState !== 'hidden') ftHbTry(); } return; }
+  if ((FTL.hbT -= dt) > 0) return; FTL.hbT = 4; let o = null; try { o = JSON.parse(localStorage.getItem('dd-ftlock') || 'null'); } catch (e) { o = null; }
+  if (o && o.tab && o.tab !== ftTab() && Date.now() - o.hb < 15000) { FTL.held = false; if (FT.srv.on) { FT.srv.on = false; FT.srv.q = []; toast('Your food truck opened in another tab'); } return; }
+  try { localStorage.setItem('dd-ftlock', JSON.stringify({ tab: ftTab(), hb: Date.now() })); } catch (e) { /* optional */ }
+}
+function ftRun(quiet) { if (FTL.held) return true; if (!quiet) toast('Your food truck is open in another tab: close it there to use it here'); if (ftOwned() && document.visibilityState !== 'hidden') ftLockAsk(); return false; }
+document.addEventListener('visibilitychange', () => { try { if (document.visibilityState === 'hidden') { if (!FT.srv.on) ftLockDrop(); } else if (ftOwned()) ftLockAsk(); } catch (e) { /* optional */ } });
+function ftCashOut(quiet) {                                  /* pays every open till once: the ids are saved as paid first, then the cash moves */
+  if (!ftRun(quiet)) return 0; const o = tmLoad(true); let sum = 0;
+  for (const id of Object.keys(o.open)) { const a = o.open[id]; delete o.open[id]; if (o.paid.includes(id)) continue; o.paid.push(id); sum += a; }
+  if (o.paid.length > FTPAID) o.paid = o.paid.slice(-FTPAID); tmSave(o); if (FT.tillId && o.paid.includes(FT.tillId)) FT.tillId = null;
+  if (sum > 0) { addCash(sum); if (!quiet) toast('Till cashed out: ' + $$(sum)); } return sum;
+}
+/* ── buying and customizing ── */
+function ftCardShow() { if (FT.card) FT.card.hidden = !ftOwned(); }
+function ftBuy() {
+  if (ftOwned()) { toast('You already own the food truck'); return false; }
+  if (!pay(FTPRICE, 'the Food Truck')) return false; const o = ftLoad(); o.own = 1; ftSave(true); ftCardShow(); ftLockAsk();
+  toast('The food truck is yours! Drive it from the Truck panel or the Garage'); return true;
+}
+function ftPaint(col) { const o = ftLoad(); if (!o.own || !hexOK(col)) return false; col = col.toLowerCase(); if (o.col === col) return true; if (!pay(FTPAINTP, 'a paint job')) return false; o.col = col; FTCAR.color = col; ftSave(true); toast('Fresh paint'); return true; }
+function ftProp(i) {
+  const o = ftLoad(); if (!o.own || !FTPROPS[i]) return false; if (o.prop === i) return true;
+  if (!(o.pr & (1 << i))) { if (!pay(FTPROPS[i].p, FTPROPS[i].n)) return false; o.pr |= 1 << i; }
+  o.prop = i; ftSave(true); toast(FTPROPS[i].n + (i ? ' on the roof' : '')); return true;
+}
+function ftMenu(i, on) { const o = ftLoad(); if (!o.own || !FTM[i]) return false; const m = o.menu.slice(); m[i] = on ? 1 : 0; if (!m.some(Boolean)) { toast('Keep at least one thing on the menu'); return false; } o.menu = m; ftSave(true); return true; }
+function ftUpgrade(k) {
+  const o = ftLoad(), u = FTUP[k]; if (!o.own || !u) return false; const lv = o.up[k]; if (lv >= 3) { toast(u.n + ' is maxed out'); return false; }
+  if (!pay(u.p[lv], u.n + ' upgrade')) return false; o.up[k] = lv + 1; ftSave(true); toast(u.n + ' level ' + (lv + 1) + ': ' + u.d); return true;
+}
+function ftRestock(i) {                                      /* fills item i to the fridge's capacity, or as much as you can pay for (money leaves first) */
+  if (!ftOwned() || !FTM[i] || !ftRun()) return 0; const o = tmLoad(true), need = ftCap() - o.st[i]; if (need <= 0) { toast(FTM[i].n + ': the fridge is full'); return 0; }
+  const k = Math.min(need, Math.floor(MONEY.v / FTM[i].c)); if (k <= 0) { toast('Not enough cash for ' + FTM[i].n.toLowerCase()); return 0; }
+  if (!pay(k * FTM[i].c, FTM[i].n + ' stock')) return 0; const o2 = tmLoad(true); o2.st[i] = Math.min(1000, o2.st[i] + k); tmSave(o2); toast(FTM[i].n + ' +' + k + ' (' + $$(k * FTM[i].c) + ')'); return k;
+}
+function ftFishLot(it) { const val = Math.max(1, haulValue(it)), left = clamp(Math.round(val / 60), 1, 40), p = clamp(Math.round(val * 1.3 / left), 30, 2000); return { left, p }; }
+function ftAddFish(id) {                                     /* a caught fish goes on the menu as premium fish & chips: out of the HAUL first, then the portions are saved */
+  if (!ftOwned() || !ftRun()) return 0; const it0 = haulList('fish').find(q => q.id === id); if (!it0) return 0;
+  if (tmLoad(true).fish.length >= 12) { toast('The fridge has no room for more fish'); return 0; }
+  const it = haulTake(id); if (!it) return 0; const lot = ftFishLot(it), o = tmLoad(true);
+  o.fish.push({ id: it.id, n: it.n.slice(0, 32), left: lot.left, p: lot.p }); tmSave(o);
+  if (!ftLoad().menu[2]) ftMenu(2, true); toast(it.n + ': ' + lot.left + ' premium fish & chips at ' + $$(lot.p)); return lot.left;
+}
+/* ── demand: crowds and weather ── */
+function ftCrowd(x, z) {                                     /* -> { m, why } */
+  let m = inCity(x, z, 0) ? 1.2 : 0.8; const why = [m > 1 ? 'Downtown' : 'Out of town'], now = ftNow();
+  try { for (const T of RC.T) { if (!T.s || (T.s.ph !== 0 && T.s.ph !== 1)) continue; const R = rcBuild(RCR[T.ro]), a = R.W[0], b = R.W[R.W.length - 1];
+    if (Math.hypot(x - a[0], z - a[1]) < 160 || Math.hypot(x - b[0], z - b[1]) < 160) { m += 2; why.push('Race crowd'); break; } } } catch (e) { /* races optional */ }
+  try { if (CASDOOR && nmNightness() >= 0.5 && Math.hypot(x - CASDOOR.x, z - CASDOOR.z) < 150) { m += 1.5; why.push('Casino night'); } } catch (e) { /* optional */ }
+  if (MALLDOOR && Math.hypot(x - MALLDOOR.x, z - MALLDOOR.z) < 160) { m += 0.8; why.push('Mall shoppers'); }
+  let wr = 0; for (const w of FT.wrecks.values()) if (now - w.t < 120000 && Math.hypot(x - w.x, z - w.z) < 100) wr++;
+  if (wr) { m += Math.min(1.5, 0.6 * wr); why.push('Crash scene'); }
+  return { m: Math.min(5, m), why };
+}
+function ftWrecksScan() {                                    /* remembers wrecks (traffic, other players) for 2 minutes: a crash scene draws a crowd */
+  const now = ftNow();
+  for (const n of npcs) if (n.live && n.wreck) { if (!n.ftW) n.ftW = 'n' + (FT.wrecks.size + 1) + '-' + Math.floor(now / 1000); if (!FT.wrecks.has(n.ftW)) FT.wrecks.set(n.ftW, { x: n.x, z: n.wz, t: now }); } else if (n.ftW) n.ftW = null;
+  for (const r of NET.rem.values()) if (r.init && r.pres && r.pres.w === 1 && r.pred) { const k = 'p' + String(r.id).slice(0, 16) + ':' + Math.floor(now / 120000); if (!FT.wrecks.has(k)) FT.wrecks.set(k, { x: r.pred.x, z: r.pred.z, t: now }); }
+  for (const [k, w] of FT.wrecks) if (now - w.t > 120000) FT.wrecks.delete(k);
+}
+const ftWxK = () => { try { return FTWX[WX.k] ? WX.k : 'sun'; } catch (e) { return 'sun'; } };
+function ftAvail() { const o = ftLoad(), s = tmLoad(); return FTM.map((q, i) => o.menu[i] ? s.st[i] + (i === 2 ? s.fish.reduce((a, f) => a + f.left, 0) : 0) : 0); }
+function ftDemand(x, z) {                                    /* customers a minute here, now: { lam, m, why, wx, f [per item] } */
+  const c = ftCrowd(x, z), k = ftWxK(), w = FTWX[k], av = ftAvail(), up = ftLoad().up; let sw = 0, n = 0;
+  for (let i = 0; i < 4; i++) if (av[i] > 0) { sw += w[i]; n++; }
+  const lam = n ? 5 * c.m * (sw / n) * (1 + 0.3 * up[2]) : 0;
+  return { lam, m: c.m, why: c.why, wx: k, f: w.map((q, i) => av[i] > 0 ? q : 0) };
+}
+const ftSvc = () => 7 / (1 + 0.4 * ftLoad().up[0]);
+const ftQMax = () => 6 + 2 * ftLoad().up[2];
+const ftSurge = m => 1 + Math.min(0.6, Math.max(0, 0.15 * (m - 1)));
+function ftRnd() { FT.srv.seed = (Math.imul(FT.srv.seed, 1664525) + 1013904223) >>> 0; return FT.srv.seed / 4294967296; }
+/* ── serving ── */
+function ftModel() { if (CAR.id === 'ftruck' && playerModel) return playerModel; if (PARK && PARK.car && PARK.car.id === 'ftruck' && PARK.model) return PARK.model; return null; }
+const ftXZ = m => (m === playerModel && CAR.id === 'ftruck' ? { x: P.x, z: P.z } : { x: m.position.x, z: m.position.z });   /* the truck's world spot (driven: it rides the player mesh) */
+function ftBusy() {                                          /* anything that should hold our prompt and panel back (our own panel not counted) */
+  try { if (msBusy() || _ftFiBusy()) return true; } catch (e) { return true; }
+  if (FI.st > 0 || HP.dead > 0 || RIDE) return true;
+  try { if (NW.cam || NW.pan || NM.pan || NW.res) return true; } catch (e) { /* ufo optional */ }
+  return false;
+}
+function ftYield() {                                         /* our prompt gives way to every other prompt (the fishing spot prompt gives way to ours) */
+  try { if (JB.act || RC.act || UF.act) return true; } catch (e) { /* optional */ }
+  if (OC.near || SHOPNEAR) return true; if (FI.act && FI.act.k !== 'fish') return true;
+  for (const id of FIPROMPTS.concat(['ufP'])) { const el = $(id); if (el && !el.hidden && el.style.display !== 'none') return true; } return false;
+}
+function ftHard() { try { if (jbLoad().run) return true; } catch (e) { /* jobs optional */ } try { if (rcLoad().ent) return true; } catch (e) { /* races optional */ } return false; }   /* a job run or a race entry closes the window */
+function ftWhere() {                                         /* -> { m, foot } when you can serve right here, else null */
+  const m = ftModel(); if (!m || !fiOut3() || OC.swim) return null;
+  if (CAR.id === 'ftruck') return Math.hypot(P.vx, P.vz) < 1.5 && !P.air ? { m, foot: false } : null;
+  if (CAR.foot && PARK && !PARK.wreck && !PARK.fall && Math.hypot(P.x - ftXZ(m).x, P.z - ftXZ(m).z) < 6.5) return { m, foot: true };
+  return null;
+}
+function ftServe(on) {
+  const S = FT.srv;
+  if (on) {
+    if (S.on) return true; if (!ftOwned() || ftBusy() || !ftRun()) return false; const w = ftWhere(); if (!w) { toast(CAR.id === 'ftruck' ? 'Stop the truck first' : 'Get to your food truck first'); return false; }
+    if (!ftAvail().some(v => v > 0)) { toast('Nothing to sell: restock in the Truck panel'); ftPanel(true); return false; }
+    w.m.updateMatrixWorld(true); const xz = ftXZ(w.m); S.on = true; S.ax = xz.x; S.az = xz.z; S.onFoot = w.foot; S.q = []; S.gone = []; S.arr = 0.6; S.svcT = 0; S.t = 0; S.sold = 0; S.earn = 0; S.lost = 0;
+    S.seed = (Math.floor(ftNow() / 1000) ^ 0x5bd1e995) >>> 0; FT.ctx.t = -1e9; toast('Serving window open'); return true;
+  }
+  if (!S.on) return false; S.on = false; S.q = []; S.gone = []; const paid = ftCashOut(true);
+  toast('Window closed' + (S.sold ? ' · ' + S.sold + ' orders' : '') + (paid ? ' · ' + $$(paid) + ' into your cash' : '')); return true;
+}
+function ftSale(i, n, m) {                                   /* one order: stock out, money into this tab's till (one save) -> $ */
+  if (!FTL.held) return 0; const o = tmLoad(true); let amt = 0, got = 0;
+  for (let k = 0; k < n; k++) {
+    if (i === 2) { const f = o.fish.find(q => q.left > 0); if (f) { f.left--; amt += f.p; got++; continue; } }
+    if (o.st[i] > 0) { o.st[i]--; amt += Math.round(FTM[i].p * ftSurge(m)); got++; }
+  }
+  o.fish = o.fish.filter(f => f.left > 0); if (!got) { tmSave(o); return 0; } amt = clamp(amt, 0, 5000);
+  if (!FT.tillId || o.paid.includes(FT.tillId)) FT.tillId = ftNewTill(); o.open[FT.tillId] = (o.open[FT.tillId] || 0) + amt; o.tot += amt; o.n++; tmSave(o);
+  FT.srv.sold++; FT.srv.earn += amt; return amt;
+}
+function ftStep(dt) {                                        /* the queue: arrivals from the demand, service at the hatch; a pure function of dt and the seeded draws */
+  const S = FT.srv; if (!S.on) return; S.t += dt;
+  if ((FT.ctx.t -= dt) <= 0) { FT.ctx.t = 1; const d = ftDemand(S.ax, S.az); FT.ctx.m = d.m; FT.ctx.why = d.why; FT.ctx.wx = d.wx; FT.ctx.lam = d.lam; FT.ctx.f = d.f; }
+  const c = FT.ctx; S.arr += c.lam / 60 * dt;
+  while (S.arr >= 1) { S.arr -= 1; if (S.q.length >= ftQMax()) { S.lost++; continue; }
+    const f = c.f || [1, 1, 1, 1], tw = f.reduce((a, b) => a + b, 0); if (!(tw > 0)) break; let r = ftRnd() * tw, i = 0; while (i < 3 && r >= f[i]) { r -= f[i]; i++; }
+    const n = 1 + (ftRnd() < Math.min(0.75, 0.25 * (c.m - 1)) ? 1 : 0) + (ftRnd() < Math.min(0.5, 0.15 * (c.m - 1.5)) ? 1 : 0), sd = Math.floor(ftRnd() * 1e6);
+    S.q.push({ i, n, w: 0, sd, p: 1, x: 0, z: 0, sp: 0.9 + ftRnd() * 0.5 }); }
+  for (const q of S.q) { q.w += dt; if (q.p < 1) q.p = Math.min(1, q.p + dt * q.sp / 12); }
+  const h = S.q[0]; if (h && h.p >= 1) { S.svcT += dt; if (S.svcT >= ftSvc()) { S.svcT = 0; const a = ftSale(h.i, h.n, c.m); S.q.shift(); S.gone.push(Object.assign(h, { a, g: 0 })); if (!a) S.lost++; } } else S.svcT = 0;
+  for (let k = S.q.length - 1; k >= 1; k--) if (S.q[k].w > 45) { S.gone.push(Object.assign(S.q[k], { a: 0, g: 0 })); S.q.splice(k, 1); S.lost++; }
+  for (const g of S.gone) g.g += dt; while (S.gone.length && S.gone[0].g > 8) S.gone.shift(); if (S.gone.length > 8) S.gone.splice(0, S.gone.length - 8);
+}
+function ftSim(secs, dt) { dt = dt || 0.25; for (let t = 0; t < secs - 1e-9; t += dt) ftStep(dt); return { sold: FT.srv.sold, earn: FT.srv.earn, lost: FT.srv.lost, q: FT.srv.q.length }; }
+/* ── the truck's looks: one decoration mesh (panels, hatch, roof prop) and one serving mesh (open hatch, counter, awning, menu board), both on the chassis ── */
+function ftProps(b, i, cz) {
+  const y = 3.3, pole = C('#5b5f66'); if (!i) return; b.box(-0.08, 0.08, y, y + 0.35, cz - 0.08, cz + 0.08, pole);
+  if (i === 1) { const bun = C('#d99a4a'), y0 = y + 0.3;
+    prism(b, 0, cz, y0, y0 + 0.32, 0.95, 1.05, 12, bun); prism(b, 0, cz, y0 + 0.32, y0 + 0.55, 1.12, 1.12, 12, C('#5a2e1a')); b.obox(0, y0 + 0.55, y0 + 0.6, cz, 0.707, 0.707, 1.0, 1.0, C('#f2c230'));
+    prism(b, 0, cz, y0 + 0.6, y0 + 0.68, 1.18, 1.16, 12, C('#4aa83a')); prism(b, 0, cz, y0 + 0.68, y0 + 1.0, 1.08, 0.92, 12, bun); prism(b, 0, cz, y0 + 1.0, y0 + 1.22, 0.92, 0.45, 12, bun);
+    for (const [sx, sz] of [[0.3, 0.2], [-0.35, -0.1], [0.05, -0.4], [-0.1, 0.45]]) b.box(sx - 0.05, sx + 0.05, y0 + 1.1, y0 + 1.16, cz + sz - 0.03, cz + sz + 0.03, C('#f6eccc')); }
+  else if (i === 2) { const y0 = y + 0.75; b.cylX(0, y0, cz, 0.5, 1.0, 10, C('#d99a4a')); b.cylX(0, y0 + 0.22, cz, 0.3, 1.32, 10, C('#a8402a'));
+    for (let k = 0; k < 7; k++) { const x0 = -0.9 + k * 0.27; b.box(x0, x0 + 0.2, y0 + 0.5, y0 + 0.56, cz + (k & 1 ? 0.04 : -0.14), cz + (k & 1 ? 0.14 : -0.04), C('#f2d02a')); } }
+  else if (i === 3) { const y0 = y + 0.9, sc = C('#3d8fb8'), bl = C('#e9eef2'); b.hex([[-0.25, y0 - 0.45, cz - 1.1], [0.25, y0 - 0.45, cz - 1.1], [0.32, y0 - 0.5, cz + 0.5], [-0.32, y0 - 0.5, cz + 0.5], [-0.15, y0 + 0.4, cz - 1.0], [0.15, y0 + 0.4, cz - 1.0], [0.2, y0 + 0.55, cz + 0.5], [-0.2, y0 + 0.55, cz + 0.5]], sc);
+    b.hex([[-0.32, y0 - 0.5, cz + 0.5], [0.32, y0 - 0.5, cz + 0.5], [0.12, y0 - 0.2, cz + 1.1], [-0.12, y0 - 0.2, cz + 1.1], [-0.2, y0 + 0.55, cz + 0.5], [0.2, y0 + 0.55, cz + 0.5], [0.08, y0 + 0.2, cz + 1.1], [-0.08, y0 + 0.2, cz + 1.1]], sc);
+    b.box(-0.06, 0.06, y0 - 0.7, y0 + 0.75, cz + 1.05, cz + 1.65, sc); b.box(-0.27, 0.27, y0 - 0.3, y0 + 0.1, cz - 1.12, cz - 0.6, bl);
+    for (const g of [-1, 1]) { b.box(g * 0.26 - 0.03, g * 0.26 + 0.03, y0 + 0.12, y0 + 0.28, cz - 0.86, cz - 0.7, C('#f2f2ee')); b.box(g * 0.29 - 0.02, g * 0.29 + 0.02, y0 + 0.16, y0 + 0.24, cz - 0.82, cz - 0.74, C('#111216')); } }
+  else if (i === 4) { const y0 = y + 0.3; prism(b, 0, cz, y0, y0 + 1.1, 0.06, 0.55, 10, C('#c98a45')); prism(b, 0, cz, y0 + 1.1, y0 + 1.42, 0.66, 0.62, 10, C('#ff9cc8'));
+    prism(b, 0, cz, y0 + 1.42, y0 + 1.68, 0.62, 0.45, 10, C('#ff9cc8')); prism(b, 0, cz, y0 + 1.68, y0 + 1.82, 0.45, 0.15, 10, C('#ffb6d9')); b.box(-0.08, 0.08, y0 + 1.8, y0 + 1.95, cz - 0.08, cz + 0.08, C('#d0202a')); }
+}
+function ftDecoGeo(col, prop) {
+  const b = new GB(), c = C(col), wh = C('#f6f3ea'), dk = C('#2b3038');
+  for (const g of [-1, 1]) { b.box(g * 1.252, g * 1.268, 1.02, 3.22, -1.52, 3.82, c); b.box(g * 1.268, g * 1.278, 2.32, 2.46, -1.52, 3.82, wh); }
+  b.box(-1.2, 1.2, 1.02, 3.22, 3.902, 3.918, c); b.box(-1.2, 1.2, 2.32, 2.46, 3.918, 3.926, wh);
+  b.box(1.278, 1.29, 1.55, 2.25, -0.55, 2.15, dk); b.box(1.278, 1.295, 2.25, 2.3, -0.6, 2.2, C('#9aa3ab')); b.box(1.278, 1.295, 1.5, 1.55, -0.6, 2.2, C('#9aa3ab'));
+  b.box(-1.15, 1.15, 3.3, 3.36, -1.4, 3.7, C('#d8d5cc'));
+  ftProps(b, prop, 1.4); return b.geo();
+}
+function ftSrvGeo(col) {
+  const b = new GB(), c = C(col), wh = C('#f6f3ea');
+  b.box(1.292, 1.3, 1.56, 2.24, -0.5, 2.1, C('#3a2a1c')); b.box(1.29, 1.72, 1.5, 1.57, -0.55, 2.15, C('#b8bcc2'));
+  for (let k = 0; k < 6; k++) { const z0 = -0.7 + k * 0.5, z1 = z0 + 0.5, cc = k & 1 ? wh : c; b.quad([1.3, 2.62, z0], [1.3, 2.62, z1], [2.25, 2.32, z1], [2.25, 2.32, z0], cc); b.box(2.24, 2.27, 2.12, 2.32, z0, z1, cc); }
+  b.box(1.3, 1.34, 1.15, 2.4, 2.55, 3.65, C('#16171a')); for (let i = 0; i < 4; i++) b.box(1.34, 1.36, 2.12 - i * 0.24, 2.26 - i * 0.24, 2.7, 3.5, C(FTM[i].col));
+  return b.geo();
+}
+function ftDress(m, col, prop, srv) {
+  if (!m || !m.userData || !m.userData.chassis) return; const u = m.userData, ch = u.chassis;
+  if (u.ftCol !== col && u.body && u.mk) { try { const g = carParts(u.mk.type, C(col), u.mk.player, u.mk.seeThrough).body.geo(); u.body.geometry.dispose(); u.body.geometry = g; } catch (e) { /* keep the old paint */ } u.ftCol = col; }
+  const dk = col + prop; if (u.ftDk !== dk) { if (u.ftDeco) { ch.remove(u.ftDeco); u.ftDeco.geometry.dispose(); } const d = new T.Mesh(ftDecoGeo(col, prop), carMat); d.castShadow = false; ch.add(d); u.ftDeco = d; u.ftDk = dk; }
+  if (srv && (!u.ftSrv || u.ftSrvC !== col)) { if (u.ftSrv) { ch.remove(u.ftSrv); u.ftSrv.geometry.dispose(); } const s = new T.Mesh(ftSrvGeo(col), carMat); s.castShadow = false; ch.add(s); u.ftSrv = s; u.ftSrvC = col; }
+  if (u.ftSrv) u.ftSrv.visible = !!srv;
+}
+function ftDressMine() { const m = ftModel(), o = ftLoad(); if (m) ftDress(m, o.col, o.prop, FT.srv.on); }
+/* ── the queue: one InstancedMesh of boxes (a body and a head each), in world space ── */
+function ftCustInit() {
+  if (FT.cust) return; FT.custMat = new T.MeshLambertMaterial({ color: 0xffffff }); const m = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), FT.custMat, FTQ * 2 * 2);
+  m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false; m.count = 0; m.visible = false; scene.add(m); FT.cust = m;
+}
+const FTSH = ['#e2483a', '#2f6fd1', '#f2c230', '#2f9d6a', '#ff8a3a', '#7a3bd0', '#f2f2ee', '#16171a', '#35c9ff', '#c8463a'], FTSK = ['#f1c9a5', '#c68e5d', '#8a5a3b', '#5a3a26', '#e8b48a'];
+const _ftM = new T.Matrix4(), _ftQ = new T.Quaternion(), _ftV = new T.Vector3(), _ftS = new T.Vector3(), _ftC = new T.Color(), _ftE = new T.Euler();
+function ftCustDraw(dt) {
+  const S = FT.srv, m = ftModel(); if (!S.on || !m) { if (FT.cust) FT.cust.visible = false; return; } ftCustInit(); const M = FT.cust;
+  if (Math.hypot(P.x - S.ax, P.z - S.az) > 160) { M.visible = false; return; }
+  m.updateMatrixWorld(true); const mw = m.matrixWorld, yaw = Math.atan2(mw.elements[8], mw.elements[10]); let n = 0;
+  const put = (lx, lz, face, sd, h) => { if (n >= FTQ * 4 - 1) return; _ftV.set(lx, 0, lz).applyMatrix4(mw); const gy = groundAt(_ftV.x, _ftV.z, _ftV.y + 2); const y = Number.isFinite(gy) ? gy : _ftV.y;
+    _ftQ.setFromEuler(_ftE.set(0, yaw + face, 0)); const sc = 0.92 + (sd % 7) * 0.025;
+    _ftM.compose(_ftS.set(_ftV.x, y + 0.55 * sc * h, _ftV.z), _ftQ, _ftV.set(0.5 * sc, 1.1 * sc * h, 0.3 * sc)); M.setMatrixAt(n, _ftM); M.setColorAt(n, _ftC.set(FTSH[sd % FTSH.length])); n++;
+    _ftV.set(lx, 0, lz).applyMatrix4(mw); _ftM.compose(_ftS.set(_ftV.x, y + (1.1 * h + 0.17) * sc, _ftV.z), _ftQ, _ftV.set(0.28 * sc, 0.3 * sc, 0.28 * sc)); M.setMatrixAt(n, _ftM); M.setColorAt(n, _ftC.set(FTSK[(sd >> 4) % FTSK.length])); n++; };
+  S.q.forEach((q, k) => { const tx = 2.1 + k * 0.85, tz = 0.75 + (k % 2) * 0.18; const f = q.p, sx = 13 + (q.sd % 5), sz = -6 + (q.sd % 9);
+    put(sx + (tx - sx) * f, sz + (tz - sz) * f, -Math.PI / 2, q.sd, 1); });
+  for (const g of S.gone) { const f = Math.min(1, g.g / 8); put(2.1 + f * 12, 0.75 + f * 9, Math.PI / 2, g.sd, 1); }
+  M.count = n; M.visible = n > 0; M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true;
+}
+/* ── the prompt ── */
+function ftPrompt() {
+  let act = null;
+  if (ftOwned() && !ftBusy() && !ftYield()) { const w = ftWhere(); if (w || FT.srv.on && ftModel()) act = FT.srv.on ? { k: 'pan', t: 'Serving · ' + FT.srv.q.length + ' in line · till ' + $$(ftTill()) } : { k: 'serve', t: 'Open the serving window' }; }
+  FT.act = act; const b = $('ftP'); b.hidden = !act || mapOpen; if (act && !b.hidden) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; }
+}
+function ftDo() { const a = FT.act; if (!a || ftBusy()) return false; if (a.k === 'serve') return ftServe(true); ftPanel(true); return true; }
+function ftDriveIt() {
+  if (!ftOwned() || !started) return false; if (CAR.id === 'ftruck') { toast('You are in it'); return false; }
+  if (ftBusy()) { toast('Not now'); return false; } if (!fiOut3() || OC.swim || CAR.boat || CAR.sub || CAR.plane && !P.grounded || CAR.heli && P.y - P.gy > 2) { toast('Head outside, onto dry land, for the truck'); return false; }
+  if (HP.carT > 0) { toast('New car in ' + Math.ceil(HP.carT) + ' s'); return false; } if (FT.srv.on) ftServe(false);
+  setCar(FTI); ftPanel(false); return true;
+}
+/* ── the panel ── */
+function ftPanPrep() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ } for (const k in keys) keys[k] = false; }
+function ftPanel(on) {
+  if (on && !FT.pan && (ftBusy() || !started)) { if (started) toast('Close what is open first'); return false; }
+  FT.pan = !!on; $('ftPan').hidden = !on; FT.sig = ''; if (on) { ftPanPrep(); FT.fi = 0; ftPanDraw(); } return true;
+}
+function ftBtn(txt, fn, cls, dis) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fiB' + (cls ? ' ' + cls : ''); b.textContent = txt; if (dis) b.disabled = true; b.addEventListener('click', ev => { ev.stopPropagation(); fn(); FT.sig = ''; ftPanDraw(); }); return b; }
+const ftMk = (box, tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; box.appendChild(el); return el; };
+function ftPanDraw() {
+  if (!FT.pan) return; const o = ftLoad(), s = tmLoad(true), S = FT.srv, till = ftTill(), fishes = haulList('fish');
+  const d = S.on ? FT.ctx : (() => { const m = ftModel(), xz = m ? ftXZ(m) : { x: P.x, z: P.z }, q = ftDemand(xz.x, xz.z); return { m: q.m, why: q.why, wx: q.wx, lam: q.lam }; })();
+  const sig = JSON.stringify([FTL.held, o, s.st, s.fish, till, S.on, S.q.length, S.sold, Math.round(d.lam * 10), d.why, d.wx, fishes.map(f => f.id), MONEY.v >= FTPRICE, CAR.id === 'ftruck']); if (sig === FT.sig) return; FT.sig = sig;
+  const box = $('ftB'); box.textContent = '';
+  if (!o.own) {
+    ftMk(box, 'div', 'fiH', 'Food truck · ' + $$(FTPRICE)); ftMk(box, 'div', 'fiI', 'Your own kitchen on wheels. Paint it, pick the menu, put a giant burger on the roof, then park where the crowds are: race lines, the casino at night, the mall, crash scenes. Heat waves sell ice cream; rain keeps people home.');
+    const r = ftMk(box, 'div', 'fiRow'); r.appendChild(ftBtn('Buy it · ' + $$(FTPRICE), () => ftBuy())); ftFootRow(); ftFocus(0); return;
+  }
+  if (!FTL.held) ftMk(box, 'div', 'fiI', 'Your food truck is open in another tab. Close it there (or hide it) to serve, stock or cash out here.');
+  const st = ftMk(box, 'div', 'fiI ftSt'); st.textContent = (S.on ? 'Serving · ' + S.q.length + ' in line · ' + S.sold + ' orders' : 'Window closed') + ' · till ' + $$(till) + ' · crowd ×' + d.m.toFixed(1) + ' (' + d.why.join(', ') + ') · ' + ({ sun: 'Sunny', fog: 'Fog', rain: 'Rain', storm: 'Storm', heat: 'Heat wave' }[d.wx] || 'Sunny') + ' · ~' + Math.round(d.lam) + ' customers/min';
+  { const r = ftMk(box, 'div', 'fiRow'); if (CAR.id !== 'ftruck') r.appendChild(ftBtn('Drive it', () => ftDriveIt())); if (!S.on && ftWhere()) r.appendChild(ftBtn('Open window', () => ftServe(true))); if (till > 0) r.appendChild(ftBtn('Cash out ' + $$(till), () => ftCashOut())); }
+  ftMk(box, 'div', 'fiH', 'Menu & stock (fridge ' + ftCap() + ' each)'); const g = ftMk(box, 'div', 'ftG');
+  FTM.forEach((q, i) => { const c = ftMk(g, 'div', 'ftC'); const prem = i === 2 ? s.fish.reduce((a, f) => a + f.left, 0) : 0; ftMk(c, 'b', '', q.n); ftMk(c, 'small', '', s.st[i] + '/' + ftCap() + (prem ? ' +' + prem + ' premium' : '') + ' · ' + $$(q.p));
+    c.appendChild(ftBtn(o.menu[i] ? 'On menu' : 'Off', () => ftMenu(i, !o.menu[i]), o.menu[i] ? 'on' : 'sec')); const need = ftCap() - s.st[i]; c.appendChild(ftBtn(need > 0 ? 'Stock ' + $$(need * q.c) : 'Full', () => ftRestock(i), 'sec', need <= 0)); });
+  ftMk(box, 'div', 'fiH', 'Your catch: premium fish & chips');
+  if (s.fish.length) ftMk(box, 'div', 'fiI', s.fish.map(f => f.n + ' ×' + f.left + ' @ ' + $$(f.p)).join(' · '));
+  if (fishes.length) { const r = ftMk(box, 'div', 'fiRow'); for (const f of fishes.slice(0, 6)) { const l = ftFishLot(f); r.appendChild(ftBtn(f.n + ' → ' + l.left + ' × ' + $$(l.p), () => ftAddFish(f.id), 'sec')); } }
+  else if (!s.fish.length) ftMk(box, 'div', 'fiI', 'Catch fish and put them on the menu here. They leave your Haul for good.');
+  ftMk(box, 'div', 'fiH', 'Paint · ' + $$(FTPAINTP)); const pg = ftMk(box, 'div', 'ftG ftP8');
+  for (const [n, c] of FTPAINT) { const b = ftBtn(o.col === c ? '✓' : '', () => ftPaint(c), 'ftSw'); b.style.background = c; b.setAttribute('aria-label', n + ' paint'); b.title = n; pg.appendChild(b); }
+  ftMk(box, 'div', 'fiH', 'Roof prop'); const rp = ftMk(box, 'div', 'fiRow');
+  FTPROPS.forEach((q, i) => rp.appendChild(ftBtn(q.n + (o.prop === i ? ' ✓' : o.pr & (1 << i) ? '' : ' · ' + $$(q.p)), () => ftProp(i), o.prop === i ? 'on' : 'sec')));
+  ftMk(box, 'div', 'fiH', 'Upgrades'); const ur = ftMk(box, 'div', 'fiRow');
+  FTUP.forEach((u, k) => ur.appendChild(ftBtn(u.n + ' ' + o.up[k] + '/3' + (o.up[k] < 3 ? ' · ' + $$(u.p[o.up[k]]) : ''), () => ftUpgrade(k), 'sec', o.up[k] >= 3)));
+  ftMk(box, 'div', 'fiI ftFt', 'Grill: faster service · Fridge: more stock · Speaker: more customers');
+  ftFootRow(); ftFocus(0);
+}
+function ftFootRow() { const r = $('ftRow'); r.textContent = ''; if (FT.srv.on) r.appendChild(ftBtn('Close window', () => ftServe(false), 'sec')); r.appendChild(ftBtn('Close', () => ftPanel(false), 'sec')); }
+const ftFocL = () => [...$('ftPan').querySelectorAll('button')].filter(b => !b.disabled);
+function ftFocus(d) { const L = ftFocL(); if (!L.length) return; FT.fi = clamp(FT.fi + d, 0, L.length - 1); L.forEach((b, i) => b.classList.toggle('foc', i === FT.fi)); if (d) { try { L[FT.fi].scrollIntoView({ block: 'nearest' }); } catch (e) { /* optional */ } } }
+function ftClick() { const b = ftFocL()[FT.fi]; if (b) b.click(); }
+/* ── the per-frame step ── */
+function ftFrame(dt) {
+  if (!started) { $('ftP').hidden = true; return; }
+  ftLockFrame(dt);
+  if (!FT.boot) { FT.boot = true; ftLoad(); tmLoad(); const t = ftTill(); if (t > 0) setTimeout(() => toast('Your food truck till holds ' + $$(t) + ': cash out in the Truck panel'), 3000); }
+  if ((FT.mapT -= dt) <= 0) { FT.mapT = 0.5; ftWrecksScan(); }
+  ftDressMine();
+  const S = FT.srv;
+  if (S.on) { const m = ftModel(); let why = '';
+    if (!m || !ftOwned()) why = 'Window closed'; else if (HP.dead > 0) why = 'Window closed: the truck is wrecked'; else if (Math.hypot(ftXZ(m).x - S.ax, ftXZ(m).z - S.az) > 5) why = 'Window closed: you drove off';
+    else if (CAR.foot && Math.hypot(P.x - S.ax, P.z - S.az) > 30) why = 'Window closed: you walked away';
+    else if (ftHard()) why = 'Window closed: you are on a job';
+    if (why) { ftServe(false); toast(why); } else ftStep(dt); }
+  ftPrompt(); ftCustDraw(dt);
+  if (FT.pan && (FT.uiT -= dt) <= 0) { FT.uiT = 0.5; ftPanDraw(); }
+}
+/* ── wrappers ── */
+const _ftFiBusy = fiBusy;
+{ fiBusy = function () { return _ftFiBusy() || FT.pan; }; }   /* no fishing prompt behind our panel */
+{ const _fy = fiYield; fiYield = function () { return !!FT.act || _fy(); }; }   /* the fishing prompt gives way to the truck's (we do not yield back to it: no flicker) */
+{ const _uy = ufYield; ufYield = function () { return FT.pan || _uy(); }; }   /* no newsstand or market prompt behind our panel */
+{ const _nc = nwCam; nwCam = function (on) { if (on && FT.pan) return false; return _nc(on); }; }
+{ const _jf = jbFrame; jbFrame = function (dt) { const r = _jf(dt); try { if (FT.pan) { JB.act = null; $('jbP').hidden = true; } } catch (e) { /* jobs must run */ } return r; }; }
+{ const _rf = rcFrame; rcFrame = function (dt) { const r = _rf(dt); try { if (FT.pan) { RC.act = null; const b = $('rcP'); if (b) b.hidden = true; } } catch (e) { /* races must run */ } return r; }; }
+{ const _sc = setCar; setCar = function (i) { const r = _sc(i); try { const o = ftLoad(), d = CAR.id === 'ftruck' ? 1 : 0; if (o.drv !== d) { o.drv = d; ftSave(false); } if (d) ftDressMine(); } catch (e) { /* the car must change */ } return r; }; }
+{ const _ms = msStock; msStock = function (d, cat) { const rows = _ms(d, cat); try { if (d && d.id === 'show' && cat === 'Secret rides' && Array.isArray(rows)) rows.push({ name: 'Food Truck', right: ftOwned() ? 'Owned' : $$(FTPRICE),
+  blurb: ftOwned() ? 'Yours. Pick it in the Garage, or Drive it from the Truck panel.' : 'A kitchen on wheels: paint it, pick the menu, serve the crowds (menu Truck).', buy: () => { if (ftOwned()) toast('Pick it in the Garage'); else ftBuy(); } }); } catch (e) { /* the shop must open */ } return rows; }; }
+{ const _dm = drawMap; drawMap = function (g, k, labels) { const r = _dm(g, k, labels); try { if (ftOwned() && (MAPW || fiOut3())) ftMap(g, k, labels); } catch (e) { /* the map must draw */ } return r; }; }
+function ftMap(g, k, labels) {
+  const F = '600 ' + (12 / k) + 'px sans-serif';
+  if (labels) { try { for (const T of RC.T) { if (!T.s || (T.s.ph !== 0 && T.s.ph !== 1)) continue; const R = rcBuild(RCR[T.ro]); for (const q of [R.W[0], R.W[R.W.length - 1]]) { g.beginPath(); g.arc(mpx(q[0]), mpy(q[1]), 160 / MS, 0, TAU); g.lineWidth = 1.5 / k; g.strokeStyle = 'rgba(255,177,58,.6)'; g.stroke(); } } } catch (e) { /* optional */ }
+    try { if (CASDOOR && nmNightness() >= 0.5) { g.beginPath(); g.arc(mpx(CASDOOR.x), mpy(CASDOOR.z), 150 / MS, 0, TAU); g.lineWidth = 1.5 / k; g.strokeStyle = 'rgba(255,177,58,.6)'; g.stroke(); } } catch (e) { /* optional */ } }
+  if (CAR.id === 'ftruck') return; const m = ftModel(); if (!m) return; const x = mpx(m.position.x), y = mpy(m.position.z), s = 5 / k;
+  g.fillStyle = FT.srv.on ? '#ffb13a' : ftLoad().col; g.fillRect(x - s, y - s * 0.7, s * 2, s * 1.4); g.lineWidth = 1.5 / k; g.strokeStyle = '#0e161e'; g.strokeRect(x - s, y - s * 0.7, s * 2, s * 1.4);
+  if (labels) { g.font = F; g.fillStyle = '#ffd9a0'; g.fillText(FT.srv.on ? 'Food truck · serving' : 'Food truck', x + 8 / k, y + 4 / k); }
+}
+/* presence: ftk while you drive the truck (proxy built once per room, like jb, fh and rc) */
+function ftOut() { if (CAR.id !== 'ftruck' || !ftOwned()) return null; const o = ftLoad(); return o.col.slice(1) + (FT.srv.on ? '1' : '0') + o.prop; }
+{ const _ns = netSend; let rr = null, px = null; netSend = function () { const r = NET.room; if (!r) return _ns(); try { if (rr !== r) { rr = r; px = Object.create(r, { presence: { value: o => { try { const v = ftOut(); if (v) o.ftk = v; } catch (e) { /* presence must go */ } return r.presence(o); } } }); } NET.room = px; } catch (e) { return _ns(); } try { return _ns(); } finally { if (NET.room === px) NET.room = r; } }; }
+{ const _nu = netUpdate; netUpdate = function (dt) { const v = _nu(dt); try { for (const r of NET.rem.values()) { if (r.carId !== 'ftruck' || !r.mesh) continue; const s = r.pres && typeof r.pres.ftk === 'string' && /^[0-9a-f]{6}[01][0-4]$/.test(r.pres.ftk) ? r.pres.ftk : null;
+  ftDress(r.mesh, s ? '#' + s.slice(0, 6) : FTPAINT[0][1], s ? +s[7] : 0, s ? s[6] === '1' : false); } } catch (e) { /* the network must run */ } return v; }; }
+/* input: the pad (D-pad up at our prompt; in the panel the D-pad moves, A picks, B closes), the horn */
+{ const _ri = readInput; readInput = function (dt) {
+  if (!started) return _ri(dt);
+  const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !FT.gpPrev[i], sup = [];
+    if (FT.pan) { if (ed(12) || ed(14)) ftFocus(-1); if (ed(13) || ed(15)) ftFocus(1); if (ed(0)) ftClick(); if (ed(1)) ftPanel(false); sup.push(0, 1, 2, 3, 12, 13, 14, 15); }
+    else if (ed(12) && FT.act && !ftBusy()) { ftDo(); sup.push(12); FT.padT = performance.now(); }
+    FT.gpPrev = gp.buttons.map((q, i) => B(i)); for (const i of sup) if (B(i)) gpPrev[i] = true;
+  } else FT.gpPrev = [];
+  if (FT.pan) { _ri(dt); inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; if (FT.srv.on && CAR.id === 'ftruck') inp.hb = 1; return; }
+  _ri(dt);
+  if (FT.srv.on && CAR.id === 'ftruck' && !auto && Math.abs(inp.thr || 0) < 0.05 && Math.abs(inp.brk || 0) < 0.05) inp.hb = 1;   /* parked at the window: the handbrake holds it until you drive off */
+}; }
+{ const _mh = msHorn; msHorn = function () { if (FT.act || FT.pan || performance.now() - FT.padT < 400) return; return _mh(); }; }   /* D-pad up at our prompt is not the horn */
+{ const _mf = morphFrame; morphFrame = function (dt) { _mf(dt); try { ftFrame(dt); } catch (e) { FT.errs++; if (FT.errs < 4) console.error('truck', e); } }; }
+/* ── DOM ── */
+{ const css = document.createElement('style'); css.id = 'ftCss';
+  css.textContent = '#ftP{position:fixed;left:50%;bottom:26%;transform:translateX(-50%);pointer-events:auto;font:600 17px var(--display);letter-spacing:.08em;text-transform:uppercase;color:#0e161e;background:#ffb13a;border:0;border-radius:6px;padding:9px 16px;min-height:44px;cursor:pointer;z-index:8;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box}#ftP[hidden]{display:none}html.menuOn #ftP{display:none!important}'
+    + '@media (orientation:portrait){.is-touch #ftP{bottom:auto;top:30%;font-size:15px}}@media (max-height:360px){#ftP{font-size:14px;padding:8px 12px}}'
+    + '#ftPan{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(470px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:rgba(14,22,30,.96);border:1px solid #ffb13a;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:7px;pointer-events:auto;z-index:31;color:#e9e6dc;font:500 14px var(--body,sans-serif);scroll-padding-bottom:64px}'
+    + '#ftPan[hidden]{display:none}#ftPan .fiT{color:#ffb13a}#ftB{display:flex;flex-direction:column;gap:7px}#ftB .fiRow{flex-wrap:wrap;gap:6px}#ftPan .fiB{min-height:36px}#ftPan .fiB.on{background:#ffb13a}'
+    + '#ftRow{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:6px 0 8px;background:rgb(14,22,30);border-radius:0 0 10px 10px;z-index:1}'
+    + '.ftG{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.ftC{background:rgba(255,177,58,.09);border-radius:6px;padding:4px 6px;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}.ftC b{font:700 13px var(--display);letter-spacing:.05em;text-transform:uppercase;color:#ffd27a}.ftC small{font-size:11px;opacity:.85;text-align:right}'
+    + '.ftP8{grid-template-columns:repeat(8,1fr)}.ftSw{min-height:36px!important;border:2px solid rgba(255,255,255,.35)!important;color:#fff!important;text-shadow:0 0 3px #000;padding:0!important}.ftSt{text-align:left}'
+    + '@media (max-height:520px){#ftPan{top:8px;transform:translateX(-50%);max-height:calc(100vh - 16px);padding:8px;gap:5px}#ftB{gap:5px}#ftRow{bottom:-8px;margin:0 -8px -8px;padding:4px 0 6px}.ftG{grid-template-columns:repeat(4,1fr)}.ftC{grid-template-columns:1fr}.ftC small{text-align:left}.ftP8{grid-template-columns:repeat(8,1fr)}}'
+    + '@media (max-height:520px){.is-touch .tools.open .tmenu{max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain}}'   /* the touch menu grew past a 320 px screen (Races already did): it scrolls */
+    + '@media (max-height:360px){#ftPan .ftFt{display:none}#ftPan .fiH{font-size:12.5px;margin-top:0}}';
+  document.head.appendChild(css);
+  const add = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); const el = t.content.firstChild; document.body.appendChild(el); return el; };
+  add('<button id="ftP" type="button" data-touch-ctl hidden>Food truck</button>');
+  add('<div id="ftPan" data-dock role="dialog" aria-label="Food truck" hidden><div class="fiT">Food truck</div><div id="ftB"></div><div class="fiRow" id="ftRow"></div></div>');
+  $('ftP').addEventListener('click', ev => { ev.stopPropagation(); ftDo(); ev.currentTarget.blur(); });
+  for (const ev of ['pointerdown', 'touchstart', 'mousedown']) $('ftPan').addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  const b = document.createElement('button'); b.id = 'bTruck'; b.type = 'button'; b.textContent = 'Truck'; $('tMenu').appendChild(b);
+  b.addEventListener('click', ev => { if (FT.pan) ftPanel(false); else if (started) ftPanel(true); ev.currentTarget.blur(); });
+  /* the Garage card (the base builds its cards at boot, before this entry existed) */
+  const box = $('cars'); if (box) { const el = document.createElement('button'); el.type = 'button'; el.className = 'car'; el.id = 'car-ftruck'; el.dataset.i = FTI; el.setAttribute('role', 'radio');
+    el.innerHTML = '<b><i style="background:#e2483a"></i>Food Truck</b><small>Your food truck. Park where the crowds are and open the serving window (F).</small>';
+    el.addEventListener('click', () => { if (!ftOwned()) toast('Buy it from the Truck menu'); else if (started && HP.carT > 0) toast('New car in ' + Math.ceil(HP.carT) + ' s'); else setCar(FTI); }); box.appendChild(el); FT.card = el; ftCardShow(); }
+  const k = document.querySelector('.keys'); if (k) { const kb = document.createElement('b'), s = document.createElement('span'); kb.textContent = 'F'; s.textContent = 'At your food truck: open the serving window'; k.append(kb, s); }
+}
+addEventListener('keydown', e => {                          /* capture: our panel takes the keys while open; F at our prompt */
+  if (e.target && e.target.tagName === 'INPUT') return; const c = e.code;
+  if (FT.pan) { const take = ['Escape', 'KeyF', 'Backspace', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Enter', 'NumpadEnter', 'Space'];
+    if (!take.includes(c)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+    if (c === 'Escape' || c === 'KeyF' || c === 'Backspace') ftPanel(false); else if (['ArrowUp', 'ArrowLeft', 'KeyW', 'KeyA'].includes(c)) ftFocus(-1); else if (['ArrowDown', 'ArrowRight', 'KeyS', 'KeyD'].includes(c)) ftFocus(1); else ftClick(); return; }
+  if (!started) return;
+  if (c === 'KeyF' && !e.repeat && !e.defaultPrevented && FT.act && !ftBusy() && !ftYield()) { e.preventDefault(); e.stopImmediatePropagation(); ftDo(); }
+}, true);
+{ const o = ftLoad(); FTCAR.color = o.col; if (o.own) ftLockAsk(); if (o.own && o.drv) { try { setCar(FTI); } catch (e) { /* back in the last car */ } } }   /* a reload puts you back in the truck if you were driving it */
+window.__truck = { FT, FTL, ftTab, ftLockAsk, ftLockDrop, ftRun, FTM, FTWX, FTPAINT, FTPROPS, FTUP, FTCAR, FTI, FTPRICE, FTK, FTMK, ftLoad, ftSave, ftClean, ftMerge, tmLoad, tmSave, ftCap, ftTill, ftCashOut, ftBuy, ftPaint, ftProp, ftMenu, ftUpgrade, ftRestock,
+  ftFishLot, ftAddFish, ftCrowd, ftDemand, ftWrecksScan, ftSvc, ftQMax, ftSurge, ftModel, ftBusy, ftYield, ftWhere, ftServe, ftSale, ftStep, ftSim, ftDress, ftPrompt, ftDo, ftDriveIt, ftPanel, ftPanDraw, ftFocus, ftClick, ftOut,
+  doors: () => ({ cas: CASDOOR && { x: CASDOOR.x, z: CASDOOR.z }, mall: MALLDOOR && { x: MALLDOOR.x, z: MALLDOOR.z } }), ftCustDraw, ftHard,
+  fiBusy: () => fiBusy(), fiYield: () => fiYield(), ufYield: () => ufYield(), msHorn: () => msHorn(), setCar: i => setCar(i), netUpdate: dt => netUpdate(dt) };
+/* ── V127 integration glue: the business block (window.__biz) and the food truck (window.__truck) together (agent ag_int) ──
+   1. One prompt, one action at a shared spot (lot_mall / mall door, lot_race / race lines, ice_beach / Harbour Run finish). In the truck (stopped
+      or serving) the truck owns the spot; on foot the business does, unless it has little to do (owned, under $100 pending, GL.min): then the truck's prompt shows, so F is never a dead
+      "Collect · $0" key beside your own truck.
+      Both blocks gate F, D-pad up and the prompt tap on their own .act, so making the two .act exclusive fixes all three inputs. The business block
+      also counts the truck panel as busy, so O / the Business button cannot open a second panel over it (the reverse was already true).
+   2. Imports (dd-biz is STATE and comes back from older saves; dd-bizc is device-local). A device-local key 'dd-bizg' = { v, sold: [sale ids], lv: { id: level the
+      clock here runs at } } adds two rules, enforced at boot, every 5 s (bzAdopt) and before every collect, sell, upgrade and add-on:
+      - a business sold on this device ('s:' + id + ':' + at in sold, or still in dd-bizc's paid ring) that an older save brings back is dropped again
+        (dd-biz is saved with a newer ts, so the sale also wins the next sync): no second refund, and no income from a business that was refunded;
+      - a level that changed outside this device's own upgrade (an import or a sync) banks what was earned here at the old level and restarts the level
+        clock, as bzUpgrade does, instead of repricing up to 10 h retroactively.
+   3. The business block's dd-cash storage listener makes each tab adopt the other tab's cash. The casino (CASREC), the prize wheel (WHREC) and the
+      home vault (VK) keep their ledgers in memory, so a second tab that boots while a bet or a spin is open settles it from storage, and the first
+      tab later settled its memory copy too. Before the listener the second credit was hidden by the first tab writing its stale cash back; with it
+      both credits stuck (t/cash.js: a $500 roulette bet paid back twice). Each settle now re-reads its own key first and skips a hand, spin or
+      robbery claim that storage says another tab already settled (and a storage event on the key does the same at once).
+   4. Touch scrolling. Both blocks made the touch menu (#tMenu, .tmenu) overflow-y:auto (biz: always, 100vh - 64px; truck: max-height 520px, 100vh - 92px,
+      which wins there), but the base's `document.addEventListener('touchmove', ... preventDefault, { passive: false })` (only .cars and .tvin are let
+      through) cancels every finger drag, so the menu, and the long Business and Truck panels, never scrolled by touch: Truck and Business were out of
+      reach at 568x320. A passive touchmove listener on those three stops the event before it reaches the document (only while they can scroll), so the
+      browser scrolls them natively. Nothing else listens for touchmove. */
+const GL = { min: 100 };
+function glTruckSpot() {                                   /* the truck's prompt would show here (ignoring the business prompt) */
+  try { return ftOwned() && !ftBusy() && !!(ftWhere() || (FT.srv.on && ftModel())); } catch (e) { return false; }
+}
+function glBizWants() {                                    /* a business here with something to do: for sale, or income waiting (display cache, 1 s) */
+  try { const S = bzView().S; for (const id of BZ.order) { if (!bzHere(id)) continue; if (!S.o[id] || bzPendV(id) >= GL.min) return true; } } catch (e) { /* optional */ }
+  return false;
+}
+{ const _bb = bzBusy; bzBusy = function () { return _bb() || FT.pan; }; }
+{ const _by = bzYield; bzYield = function () { if (_by()) return true; if (FT.pan) return true; if (!glTruckSpot()) return false; return CAR.id === 'ftruck' || !glBizWants(); }; }
+{ const _fy = ftYield; ftYield = function () { return _fy() || !!BZ.act; }; }   /* bzPrompt runs before ftPrompt in the same frame (morphFrame order), so BZ.act is current */
+Object.assign(window.__biz, { bzBusy, bzYield }); Object.assign(window.__truck, { ftYield });
+window.__int = { GL, glTruckSpot, glBizWants };
+/* ── 2. imports ── */
+const GLK = 'dd-bizg', GLSOLD = 400;
+function glRd() { let o = null; try { o = JSON.parse(localStorage.getItem(GLK) || 'null'); } catch (e) { o = null; } if (!o && GL.mem) o = JSON.parse(GL.mem);
+  if (!o || typeof o !== 'object' || Array.isArray(o)) o = {}; const lv = {};
+  if (o.lv && typeof o.lv === 'object') for (const k of Object.keys(o.lv).slice(0, 64)) if (/^[a-z][a-z0-9_-]{1,23}$/.test(k) && Number.isInteger(o.lv[k])) lv[k] = clamp(o.lv[k], 0, BZLV.length - 1);
+  return { v: 1, sold: Array.isArray(o.sold) ? o.sold.filter(x => typeof x === 'string' && x.length <= 64).slice(-GLSOLD) : [], lv }; }
+function glWr(o) { o.sold = o.sold.slice(-GLSOLD); const s = JSON.stringify(o); GL.mem = s; try { localStorage.setItem(GLK, s); } catch (e) { /* memory keeps it */ } }
+function glFix() {                                         /* fresh reads; returns true when it changed a save */
+  const S = bzState(), L = bzLocal(), G = glRd(), now = bzNow(); let dS = false, dL = false, dG = false;
+  for (const s of L.paid) if (s.indexOf('s:') === 0 && !G.sold.includes(s)) { G.sold.push(s); dG = true; }   /* sales made before the glue */
+  for (const id of Object.keys(S.o)) { const o = S.o[id], sid = 's:' + id + ':' + o.at;
+    if (G.sold.includes(sid)) { delete S.o[id]; dS = true; if (L.b[id]) { delete L.b[id]; dL = true; } if (id in G.lv) { delete G.lv[id]; dG = true; } GL.drop = (GL.drop || 0) + 1; continue; }
+    const def = BZ.defs.get(id), rec = L.b[id]; if (!def) continue;
+    if (!rec) { if (G.lv[id] !== o.lv) { G.lv[id] = o.lv; dG = true; } continue; }   /* bzAdopt starts the clock: it runs at this level */
+    if (!(id in G.lv)) { G.lv[id] = o.lv; dG = true; continue; }
+    if (G.lv[id] !== o.lv) { const old = G.lv[id];   /* bank at the level the clock ran at, then the new level runs from now */
+      rec.bank = clamp(Math.floor(rec.bank + Math.max(0, bzSeg(def, old, Math.max(rec.lc, rec.seg), Math.min(now, rec.lc + BZCAP)))), 0, 1e7); rec.seg = Math.max(now, rec.lc);
+      L.b[id] = rec; dL = true; G.lv[id] = o.lv; dG = true; GL.relv = (GL.relv || 0) + 1; } }
+  for (const id of Object.keys(G.lv)) if (!S.o[id]) { delete G.lv[id]; dG = true; }
+  if (dL) bzSaveL(L); if (dS) bzSaveS(S); if (dG) glWr(G); return dS || dL;
+}
+const glSafe = () => { try { glFix(); } catch (e) { if ((GL.errs = (GL.errs || 0) + 1) < 4) console.error('int', e); } };
+{ const _ba = bzAdopt; bzAdopt = function () { glSafe(); const r = _ba(); glSafe(); return r; }; }
+{ const _bc = bzCollect; bzCollect = function (id, quiet) { glSafe(); return _bc(id, quiet); }; }
+{ const _bu = bzUpgrade; bzUpgrade = function (id) { glSafe(); const r = _bu(id); if (r > 0) glSafe(); return r; }; }
+{ const _bd = bzAddon; bzAddon = function (id) { glSafe(); return _bd(id); }; }
+{ const _bb2 = bzBuy; bzBuy = function (id) { const r = _bb2(id); if (r > 0) glSafe(); return r; }; }
+{ const _bs = bzSell; bzSell = function (id) { glSafe(); const S = bzState(), o = S.o[id]; if (!o) { toast('That one is no longer yours'); BZ.sig = ''; return 0; }
+  const sid = 's:' + id + ':' + o.at, r = _bs(id); if (r > 0) { const G = glRd(); if (!G.sold.includes(sid)) G.sold.push(sid); delete G.lv[id]; glWr(G); } return r; }; }
+addEventListener('storage', e => { if (e.key === GLK) GL.mem = e.newValue; });
+Object.assign(window.__biz, { bzAdopt, bzCollect, bzUpgrade, bzAddon, bzBuy, bzSell }); Object.assign(window.__int, { GLK, glRd, glFix });
+/* ── 3. memory ledgers vs. the cross-tab dd-cash listener ── */
+function glJson(k) { try { const s = localStorage.getItem(k); if (s == null) return null; const o = JSON.parse(s); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; } catch (e) { return null; } }
+const glCasKey = q => q ? (q.kind === 'pk' ? 'pk:' + q.sid : q.t + ':' + q.r + ':' + q.seed) : '';
+function glCasDone() {                                     /* the open hand in memory was settled by another tab: take the stored record */
+  const m = CASREC, q = m && m.open; if (!q) return false; const o = glJson(CASK); if (!o || !Array.isArray(o.paid)) return false;
+  const k = glCasKey(q); if (!o.paid.includes(k) || (o.open && glCasKey(o.open) === k)) return false;
+  CASREC = o; CAS.last = null; GL.casSkip = (GL.casSkip || 0) + 1; return true;
+}
+{ const _cs = casSettle; casSettle = function (quiet) { try { if (glCasDone()) return; } catch (e) { /* settle as before */ } return _cs(quiet); }; }
+function glWhDone() {
+  const m = WHREC, q = m && m.open; if (!q) return false; const o = glJson(WHK); if (!o || !Array.isArray(o.paid) || !o.paid.includes(q.sid) || (o.open && o.open.sid === q.sid)) return false;
+  WHREC = null; whLoad(); if (WHEEL.mine && WHEEL.mine.sid === q.sid) WHEEL.mine = null; GL.whSkip = (GL.whSkip || 0) + 1; return true;
+}
+{ const _wp = wheelPay; wheelPay = function () { try { if (glWhDone()) return null; } catch (e) { /* pay as before */ } return _wp(); }; }
+{ const _va = vkAnswer; vkAnswer = function (r, rid, st, now) {
+  try { const o = glJson('dd-vault'); if (o) { if (Number.isFinite(o.cd) && o.cd > VK.cd) VK.cd = o.cd;
+    const a = Array.isArray(o.ans) && o.ans.find(x => Array.isArray(x) && x[1] === rid); if (a) { if (!VK.ans.some(x => x[1] === rid)) { VK.ans.push(a); if (VK.ans.length > 40) VK.ans.splice(0, VK.ans.length - 40); } GL.vkSkip = (GL.vkSkip || 0) + 1; return; } } } catch (e) { /* answer as before */ }
+  return _va(r, rid, st, now); }; }
+addEventListener('storage', e => { try { if (e.key === CASK) glCasDone(); else if (e.key === WHK) glWhDone(); } catch (err) { /* optional */ } });
+Object.assign(window.__drive, { wheelPay }); Object.assign(window.__int, { casSettle: q => casSettle(q), vkAnswer: (r, rid, st, now) => vkAnswer(r, rid, st, now), glCasDone, glWhDone });
+/* ── 4. touch scrolling of the menu and our two panels ── */
+for (const id of ['tMenu', 'bzPan', 'ftPan']) { const el = $(id); if (!el) continue;
+  el.addEventListener('touchmove', e => { if (el.scrollHeight > el.clientHeight + 1) e.stopPropagation(); }, { passive: true }); }
+{ const css = document.createElement('style'); css.id = 'glCss'; css.textContent = '#bzPan,#ftPan{overscroll-behavior:contain}'; document.head.appendChild(css); }
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
 Object.assign(window.__drive, { SJ, PL, PLJ, MORPH_EXTRA, sjToggle, sjMissile, sjFlares, sjBoom, sjHover, sjPadPlace, mmExtras, morphTo, morphPick, morphOpen, damage, explode, MSL, XNET, XPLAY, xFx });   // the Supersonic Jet
@@ -12852,7 +13688,7 @@ requestAnimationFrame(frame);
      synced or max-merged. Carrying it would let an old/other save re-open a chest already paid today. Keep it out of KEYS. */
   /* GitHub-only: dd-wheel (V115: the prize-wheel escrow: the open spin and the paid list of sids) and dd-vault (V118: the home vault/safe state:
      the robbery id, cooldown, pending robbery money) are DEVICE-LOCAL and money-like too: never exported, imported, synced or max-merged.
-     V121 mall: dd-bank (the loan), dd-pawn (pawn receipts), dd-photos and dd-mall2 are DEVICE-LOCAL too (not exported, imported or synced; the loan and receipts are money-like and never max-merged). V126: dd-ufo (UFO artifact claims, set progress and sales) and dd-news (photo assignment, paid ids, pending photo metadata) are DEVICE-LOCAL and money-like too. V125: dd-haul (fish, salvage, treasure map fragments, pay-once keys) is DEVICE-LOCAL and money-like too. V124: dd-race (street-race entry fees, bets, pay-once ids) is DEVICE-LOCAL and money-like too. V123: dd-jobs (job rep ranks and the open job, pays once by run id) is DEVICE-LOCAL and money-like too. Keep them out of KEYS. Known gap (same as spending money then importing an older save): dd-cash is a NUM key, so an 'add' import or the
+     V121 mall: dd-bank (the loan), dd-pawn (pawn receipts), dd-photos and dd-mall2 are DEVICE-LOCAL too (not exported, imported or synced; the loan and receipts are money-like and never max-merged). V127: dd-biz and dd-truck (business and food-truck ownership), dd-bizc, dd-ftill and dd-bizg (collect clocks, tills, sales; money-like) are DEVICE-LOCAL: our sync takes the larger number of unknown fields, which could bring a sold business back (sell refund twice), so ownership is not synced until a per-site newest-ts merge exists. dd-ftlock, dd-ftab and dd-ftruck are device-only. V126: dd-ufo (UFO artifact claims, set progress and sales) and dd-news (photo assignment, paid ids, pending photo metadata) are DEVICE-LOCAL and money-like too. V125: dd-haul (fish, salvage, treasure map fragments, pay-once keys) is DEVICE-LOCAL and money-like too. V124: dd-race (street-race entry fees, bets, pay-once ids) is DEVICE-LOCAL and money-like too. V123: dd-jobs (job rep ranks and the open job, pays once by run id) is DEVICE-LOCAL and money-like too. Keep them out of KEYS. Known gap (same as spending money then importing an older save): dd-cash is a NUM key, so an 'add' import or the
      first sign-in merge can restore cash a robbery took. */
   const SETS = ['dd-poi', 'dd-guns', 'dd-ward', 'dd-attown', 'dd-homes'], STATE = ['dd-fit', 'dd-att', 'dd-upg', 'dd-dec', 'dd-inv', 'dd-furn', 'dd-sat', 'dd-mine', 'dd-atk', 'dd-xam', 'dd-xunlock'], NUM = { 'dd-cash': 1e9, 'dd-armour': 100, 'dd-rockets': 99, 'dd-xheists': 9999 }, KEYS = [...SETS, ...STATE, 'dd-unlock', ...Object.keys(NUM), 'dd-car', 'dd-name', 'dd-lap', 'dd-laps', 'dd-qs'];
   const rd = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };

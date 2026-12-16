@@ -280,7 +280,12 @@
    "dd-race",
    "dd-haul",
    "dd-ufo",
-   "dd-news"
+   "dd-news",
+   "dd-biz",
+   "dd-truck",
+   "dd-bizc",
+   "dd-ftill",
+   "dd-bizg"
   ],
   "device_only": [
    "dd-gfx",
@@ -288,7 +293,10 @@
    "dd-acct-reloaded",
    "dd-acct-rev-",
    "dd-auth-nonce",
-   "dd-mesh-"
+   "dd-mesh-",
+   "dd-ftlock",
+   "dd-ftab",
+   "dd-ftruck"
   ]
  },
  "presence_key_limit": 64
