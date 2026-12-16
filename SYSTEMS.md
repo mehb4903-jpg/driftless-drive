@@ -980,3 +980,35 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - Saves: `dd-ufo` (claims, pieces, done mask, completions, set sales) and `dd-news` (assignment, paid ids, subjects, pending photo metadata; no image): money-like, device-local.
 - Draw calls: UFO in view +3, market +2, newsstand +1.
 - Tests: ufo sched 16, pickup 16, photo 30, market 16, drawcalls 6, phone 63, inputs 41, busy 23, more 12; every earlier suite passes.
+
+## V127: passive businesses, the food truck, and integration glue (1797380680-ff00)
+- **Businesses** (`ag_biz/src/biz.js`, inserted before the V126 header), `window.__biz`:
+  - `bizRegister({id, name, kind, price, upkeepPerHr, ratePerHr(ms), pos, ...})`.
+  - 7 sites: ice cream (Central Park, South Beach), hot dogs (Lookout Park, North Beach), a car wash with a Repair bay add-on, and parking lots at the mall and the Speedway.
+  - Income accrues in 1-minute cells from the collect clock, with a 10 h cap and upkeep deducted. Weather and crowds change the rate.
+  - Controls: F or D-pad up at a site, O or the Business menu button opens the panel.
+- **Food truck** (`ag_truck/src/truck.js`, before `const _sjUpdateMissiles`), `window.__truck`:
+  - CARS id `ftruck`, $45k.
+  - Customizing: paint, menu, roof prop, and grill/fridge/speaker upgrades.
+  - Serving: F at the truck. Customers queue and pay into a till, which cashes out once.
+  - Demand follows crowds (race lines, the casino at night, the mall, crash scenes) and the weather. HAUL fish become premium fish & chips.
+  - Money-like writes happen only in the tab holding the Web Lock `dd-ftruck`.
+- **Glue** (`ag_int/src/glue.js`, after the truck block):
+  - One prompt per press at shared sites: in the truck, the truck wins; on foot, the business wins when it is for sale or has ≥ $100 pending.
+  - One panel at a time.
+  - `dd-bizg` enforces sales made on this device and the level each clock runs at, so an older imported `dd-biz` can't resurrect a sold business or reprice past income.
+  - casSettle, wheelPay and vkAnswer are de-duplicated across tabs (the biz block's dd-cash storage listener made double settles stick).
+  - The touch menu and the business and truck panels now scroll by finger. A document touchmove handler blocked this before; jobs and fishing panels still have that old issue.
+- **Save keys:**
+  - STATE, newer wins: `dd-biz` (ts), `dd-truck` (t).
+  - Money-like, device-local: `dd-bizc` (collect clocks, banked income, paid ids), `dd-ftill` (stock, fish lots, tills, paid ids), `dd-bizg` (sales here, clock levels).
+  - Device-only: `dd-ftlock` (lock heartbeat).
+  - sessionStorage: `dd-ftab`. Web Lock name: `dd-ftruck`.
+- **Presence:** `ftk` (8 chars: paint, serving, prop), sent only while driving the truck. V126 peers render it as a Coupe and ignore `ftk`. A v126 host won't count a race finished in the truck.
+- **Cross-tab:** the biz block's storage listener adopts `dd-cash` from other tabs and never writes back.
+- **Tests:**
+  - ag_biz/t: 9 files.
+  - ag_truck/t: 10 files.
+  - ag_int/t: park, mp, imp, cash and menu.
+  - All 69 suites pass; uiprobe has 0 failures.
+  - Preflight vs V126: OK, 0 conflicts.
