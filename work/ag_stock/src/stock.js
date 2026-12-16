@@ -126,9 +126,9 @@ function skLocked(fn) {                                     /* one money step at
      tabs. With no shared storage (memory only) each tab is alone and the step runs as before. A lock request that fails is refused, never run unlocked. */
   return new Promise(res => { let ran = false; const go = () => { if (ran) return null; ran = true; let r; try { r = fn(); } catch (e) { r = { ok: false, why: 'error' }; if (SK.errs++ < 4) console.error('stock', e); } res(r); return null; };
     const no = why => { if (ran) return; ran = true; SK.why = why; res({ ok: false, pay: 0, why }); };
-    if (skCanLock()) { try { navigator.locks.request('dd-stocks', go).catch(() => no('the market lock failed: try again')); } catch (e) { no('the market lock failed: try again'); } return; }
-    if (skShared()) { no(SKNOLOCK); return; }
-    go(); });
+    if (!skShared()) { go(); return; }                       /* memory only: no other tab can see this tab's saves */
+    if (!skCanLock()) { no(SKNOLOCK); return; }
+    try { navigator.locks.request('dd-stocks', go).catch(() => no('the market lock failed: try again')); } catch (e) { no('the market lock failed: try again'); } });
 }
 const skRid = () => (Math.floor(Math.random() * 2176782336)).toString(36).padStart(6, '0');
 /* ── dividends: due ones settle on the holdings as they were (fewest shares through the period) ── */

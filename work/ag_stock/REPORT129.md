@@ -12,24 +12,25 @@ All runs used copies outside the agent folders (`scratchpad/run/m129.html`, `scr
 ## 4. Money created by two tabs without Web Locks (the important one)
 - **Reproduced first try** on m129: `no locks: ... cash 293641, worth 8651.40, fees in ledger 221` gave cash + shares **302,271.16 > 300,000**. In that run 21 orders reported success, but the ledger held only $221 of fees (20 locked orders leave about $430). The other writes were lost.
 - **Stress run** (two tabs, 4 simultaneous orders a round, `navigator.locks` removed): **+$1,309** after 20 rounds. With the ledger taken into account, the excess reached $2,055.
-- **Cause:** `skLocked` ran the money step directly when `navigator.locks` was missing, and also in the `.catch` of a failed lock request. Each tab then read a stale `dd-stocks` / `dd-cash` and wrote back over the other tab. For example, a sale in A is undone by B's buy, which was built on the old holding, so the shares come back while the sale's cash stays.
+- **Cause:** `skLocked` ran the money step directly when `navigator.locks` was missing, and also in the `.catch` of a failed lock request. Each tab then read a stale `dd-stocks` / `dd-cash` and wrote back over the other tab. For example, a sale in A is undone by B's buy, which was built on the old holding, so the shares come back while the sale's cash stays. This mechanism is inferred from the lost ledger writes and the excess; the individual stale reads were not logged.
 - **Fix (stock.js):**
-  - Without Web Locks, every trade and every dividend settlement is refused with `this browser has no Web Locks, so trading is off here (...)`. This applies whenever localStorage is shared between tabs.
-  - A lock request that throws or rejects is refused. It is never run unlocked.
-  - If storage is unavailable (memory only), each tab is on its own, so a step still runs as before.
-  - The panel shows a "Trading is off" line in this case.
+  - Storage is checked first. If localStorage is unavailable (memory only), each tab is on its own, so the step runs as before.
+  - If storage is shared and there are no Web Locks, every trade and every dividend settlement is refused with `this browser has no Web Locks, so trading is off here (...)`.
+  - If storage is shared and a lock request throws or rejects, the step is refused (`the market lock failed: try again`). It is never run unlocked.
+  - The panel shows a "Trading is off" line when locks are missing. A rejected request shows only as the order-refused toast.
+  - **Coordinator:** the market is now unusable in a browser with no Web Locks (Chrome 69+, Firefox 96+ and Safari 15.4+ have them).
   - Dividends are not lost, only deferred. Once locks are back, the period is paid once (div.js checks this).
 - **No-lock path after the fix:** tabs.js gets 24 of 24 orders refused, with cash 300,000 and `dd-stocks` byte-identical. A 20-round stress run created $0.00.
-- **With-locks path is exact.** tabs.js now checks it exactly instead of within ±24: stored cash = start + the sum of the orders' own `net` + `dv` (293,290 = 293,290); holdings = the sum of their signed shares; ledger fees = the sum of their fees (430). A 100-round, 396-order stress run never created money. The −$106 against the ledger is the intended rounding: cost is rounded up and gross is rounded down, about $0.27 an order.
+- **With-locks path is exact.** tabs.js now checks it exactly instead of within ±24: stored cash = start + the sum of the orders' own `net` + `dv` (293,290 = 293,290); holdings = the sum of their signed shares; ledger fees = the sum of their fees (430). A two-tab stress run checked the same exact sums at every 10th round: **exact over 396 orders in 100 rounds, both idle and under 4 CPU spinners**. The −$106 against the ledger is the intended rounding: cost is rounded up and gross is rounded down, about $0.27 an order.
 - **(b) older bug found while looping tabs.js** (1 of 10 runs: `MONEY.v` 292,221 in A against 293,290 stored):
   - The V127 dd-cash `storage` listener (biz block) sets `MONEY.v = e.newValue`. A storage event can arrive after the tab has written a newer dd-cash itself, and then MONEY.v goes back to the older value. The next plain `addCash` or `vkFlush` writes that stale value back, which loses or creates money.
-  - On v128 a late event takes MONEY.v from 5000 to 123, and `addCash(10)` then stores **133**. On m129 MONEY.v stays at 5000, and `addCash(10)` stores 5010.
+  - Demo with a dispatched (synthetic) late event: on v128 it takes MONEY.v from 5000 to 123, and `addCash(10)` then stores **133**. On m129 MONEY.v stays at 5000, and `addCash(10)` stores 5010. The natural case was seen 1 time in 10 tabs.js runs, with a stale MONEY.v of 292,221 against 293,290 stored.
   - **Fix:** stock.js registers a second `storage` listener after V127's. It re-reads the stored dd-cash, which is never older than MONEY.v. It does no writes, so it is clearly safe.
   - tabs.js has a new deterministic check for it.
   - **Coordinator:** the proper fix is to have the V127 listener read `localStorage.getItem('dd-cash')` instead of `e.newValue`. The stock wrapper can then go.
 
 ## 2 and 3. mall2 rob / compat: shoplifter on reload (test flake, older)
-- **Frequency:** rob failed 4 of 5 runs on m129 and 2 of 9 on v128. compat failed on run 3 on v128.
+- **Frequency:** rob failed 4 of 5 runs on m129 and 2 of 9 on v128. compat failed on run 3 on v128. The gap between the two rob rates is not explained beyond the random device id that seeds the slots; the samples are small.
 - **Evidence (rob, v128):** the owner's ledger logged `A shoplifter took $59 at Mall unit 1` one 1/30 s tick after the reload. Pending was 1097 = 1156 − 59.
 - **Evidence (compat, v128, old harness):** `A shoplifter took $35` right after the reload. Pending went 1389 → 1354.
 - **Cause:** a reloaded page boots with `ML.slT = 0`. `mh.js start()` ticks 5 frames before it sets `slT = 1e9`, so `mlShoplift` catches up a seeded slot. Whether a slot hits depends on the random device id, which is why it flakes. This is game behaviour as designed, and the harness turned it off too late.
