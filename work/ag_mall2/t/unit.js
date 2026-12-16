@@ -53,7 +53,7 @@ const S = p => p.evaluate(() => { const B = window.__biz, M = window.__mall2; re
   s = await S(p); ok(s.u.sec === 7 && (await p.evaluate(() => window.__biz.BZ.defs.get('mall_u13').upkeepPerHr)) === 230 + 60 + 140 + 50, 'guard and floor safe too: upkeep $480/hr');
   ok(await p.evaluate(() => window.__mall2.mlSecBuy('mall_u13', 2)) === 0, 'a second guard is refused');
   // shoplifters: with all three, chance ×0.4 and half the amount; find a slot with an event and check it applies once, also after a reload
-  const ev = await p.evaluate(() => { const M = window.__mall2, R = M.mlRd(), o = window.__biz.bzState().o.mall_u13, C = M.MLC, H = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return (h >>> 0) / 4294967296; };
+  const ev = await p.evaluate(() => { const M = window.__mall2, R = M.mlRd(), o = window.__biz.bzState().o.mall_u13, C = M.MLC, H = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
     const now = Date.now(); for (let s = Math.floor(now / C.SLOT) + 1; s < Math.floor(now / C.SLOT) + 400; s++) { const te = s * C.SLOT + Math.floor(H(R.id + 'mall_u13t' + s) * C.SLOT); if (H(R.id + 'mall_u13p' + s) < C.SLP * 0.5 * 0.8) return { s, te }; } return null; });
   ok(!!ev, 'a shoplifter slot found ahead: ' + JSON.stringify(ev));
   await p.evaluate(te => { window.__vt = te + 5000; window.__mall2.ML.slT = 0; }, ev.te); await H.tick(p, 3); const sl0 = await S(p);

@@ -1,0 +1,6 @@
+PASS the block has no pagehide/visibilitychange handler and never writes dd-cash
+PASS cafe with alarm + guard + safe: upkeep $370
+PASS older dd-mallu (sec 0) imported live: device follows from now on, pending 1389 -> 1389 (not repriced), cash unchanged
+PASS newer dd-mallu (jeweller) imported + reload: banked 1389, jeweller from now (1389)
+PASS a dd-mallu record from an older lease (other at) is ignored
+PASS junk dd-mallr / dd-mallu are cleaned (new device id 0apu)

@@ -1,2 +1,4 @@
-smoke: 8 pass, 0 fail, ALL PASS (8)
-unit: 16 pass, 1 fail,     at /tmp/claude-0/s/495735431475/scratchpad/w/ag_mall2/t/unit.js:59:86
+smoke: 7 pass, 1 fail, 1 FAIL, 7 PASS
+unit: 22 pass, 0 fail, ALL PASS (22)
+rob: 21 pass, 0 fail, ALL PASS (21)
+ads: 21 pass, 0 fail, ALL PASS (21)

@@ -44,7 +44,7 @@ const MLBWX = { sun: 1, heat: 1, fog: 0.8, rain: 0.95, storm: 0.85 };
 const MLUI = new Map(MLU.map(u => [u.id, u])), MLBI = new Map(MLB.map(b => [b.id, b])), MLIDS = MLU.map(u => u.id).concat(MLB.map(b => b.id));
 const ML = { pan: false, act: null, raid: null, mem: {}, sig: '', fi: 0, focId: '', uiT: 0, netT: 0, fixT: 0, slT: 0, rot: 0, rotT: 0, msg: '', out: '', buyTy: null, stay: new Map(), alerted: new Set(),
   gpPrev: [], padT: -1e9, errs: 0, ready: false, faces: [], frame: null, decor: null, decSig: '', signs: [], tx: '', txSet: false, relv: 0, peers: [], peerT: 0, hudT: 0, live: new Map() };
-const mlH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return (h >>> 0) / 4294967296; };
+const mlH = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
 const mlStr = (v, re) => typeof v === 'string' && re.test(v);
 const MLIDRE = /^[0-9a-z]{4}$/, MLTXRE = /^[A-Za-z0-9 &'.!-]{1,14}$/;
 function mlTx(s) { if (typeof s !== 'string') return ''; const t = s.replace(/[^A-Za-z0-9 &'.!-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14).trim(); return MLTXRE.test(t) ? t : ''; }   /* the only text a peer can put on a billboard */
