@@ -12,7 +12,7 @@ async function tab(W, base, tag) { const vt = await base.evaluate(() => window._
   await p.evaluate(n => { window.__drive.NET.name = n; }, nm); await H.start(p, vt); W.P.push(p); await W.sync(); return p; }
 const settle = async (W) => { for (const p of W.P) await p.waitForTimeout(60); await W.step(2, 0.1); for (const p of W.P) await p.waitForTimeout(60); };
 const money = p => p.evaluate(() => ({ v: window.__drive.MONEY.v, ls: +localStorage.getItem('dd-cash') }));
-const uSt = p => p.evaluate(() => { const M = window.__mall2, R = M.mlRd(), B = window.__biz; return { pend: B.bzPending('mall_u1'), ra: R.ra.map(a => [a[1], a[3], a[4], a[6]]), lc: (B.bzLocal().b.mall_u1 || {}).lc }; });
+const uSt = p => p.evaluate(() => { const M = window.__mall2, R = M.mlRd(), B = window.__biz; return { pend: B.bzPending('mall_u1'), ra: R.ra.map(a => [a[1], a[3], a[4], a[6]]), lc: (B.bzLocal().b.mall_u1 || {}).lc, t: Date.now() }; });
 
 async function robWorld(br, frozenFirst) {
   const W = new H.Q(br); const A1 = await W.add('a'); await H.setCash(A1, 100000);
@@ -38,7 +38,8 @@ async function raid(W, A, B, label) {   /* B robs A's unit once (cover over); re
   const log = await B.evaluate(() => window.__mall2.mlRd().log.slice(-1)[0]);
   console.log(label, 'prompt', JSON.stringify(pt), 'steps', n, 'ledger+', JSON.stringify(add), 'pend', u0.pend, '->', u1.pend, 'B', b0.v, '->', b1.v, 'owner tabs', JSON.stringify(others), 'robber log', JSON.stringify(log));
   ok(add.length === 1 && e[1] === 0, label + ': the owner\'s ledger got exactly one answer (code ' + e[1] + ')', add);
-  ok(Math.abs(u1.pend - (u0.pend - take)) <= 3 && u1.lc === u0.lc, label + ': the unit was debited once: pending ' + u0.pend + ' -> ' + u1.pend + ' (take ' + take + ')');
+  const acc = await A.evaluate(([t0, t1]) => { const B = window.__biz, d = B.BZ.defs.get('mall_u1'); return Math.ceil(Math.max(0, B.bzNetHr(d, 0, t0)) * (t1 - t0) / 3600000); }, [u0.t, u1.t]);   /* income that accrued meanwhile */
+  ok(u1.pend - (u0.pend - take) >= -3 && u1.pend - (u0.pend - take) <= acc + 3 && u1.lc === u0.lc, label + ': the unit was debited once: pending ' + u0.pend + ' -> ' + u1.pend + ' (take ' + take + ', +' + acc + ' accrued meanwhile)');
   ok(rg1 === rg0 + 1 && b1.v === b0.v + pay && b1.ls === b1.v, label + ': the robber was credited once: +' + (b1.v - b0.v) + ' (pay ' + pay + ')', [b0, b1, rg0, rg1]);
   ok(others.every(m => m.v === a0.v && m.ls === a0.v), label + ': the owner\'s cash is untouched in every tab ($' + a0.v + ')', others);
   return { take, pay };
@@ -53,7 +54,7 @@ async function adWorld(br, ownerTabs, buyerTabs, frozenFirst) {
 async function adBuy(W, A, Bs, label, buyerTab) {   /* the buyer (from buyerTab) offers; returns the movement on both sides */
   const ad = await A.evaluate(() => window.__mall2.MLB[3].adP); const a0 = await money(A), b0 = await money(buyerTab);
   const n0 = await A.evaluate(() => window.__mall2.mlRd().ao.length);
-  const sent = await buyerTab.evaluate(() => { const M = window.__mall2; M.ML.tx = 'Bo\'s Burgers'; const r = M.ML.peers.find(q => q.m2.own & 4); return r ? M.mlAdOffer(r.m2.id, 3) : 'no owner peer'; });
+  const sent = await buyerTab.evaluate(() => { const M = window.__mall2; M.ML.tx = 'Bo\'s Burgers'; const r = M.ML.peers.find(q => (q.m2.own >> (2 + 3)) & 1); return r ? M.mlAdOffer(r.m2.id, 3) : 'no owner peer'; });
   ok(sent === true, label + ': the offer is sent', sent);
   const n = await until(W, buyerTab, () => { const a = window.__mall2.mlRd().ab.slice(-1)[0]; return a && (a.st === 3 || a.st === 8 || a.st === 7); }, 400, 0.1);
   await settle(W); await W.step(30, 0.1); await settle(W);

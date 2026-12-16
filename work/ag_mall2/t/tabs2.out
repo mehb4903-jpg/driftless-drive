@@ -1,0 +1,71 @@
+PASS A leases unit 1 (tab A1)
+PASS tab A2 owns the unit too, with the same device id
+PASS both owner tabs advertise the unit with one id: ngdn0100 / ngdn0100
+(a) raid 1, owner 2 tabs prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["mv0f",0,428,535]] pend 2139 -> 1606 B 5000 -> 5428 owner tabs [{"v":60000,"ls":60000},{"v":60000,"ls":60000}] robber log [1767283212866.6638,"You robbed PA's till: +$428"]
+PASS (a) raid 1, owner 2 tabs: the owner's ledger got exactly one answer (code 0)
+PASS (a) raid 1, owner 2 tabs: the unit was debited once: pending 2139 -> 1606 (take 535, +3 accrued meanwhile)
+PASS (a) raid 1, owner 2 tabs: the robber was credited once: +428 (pay 428)
+PASS (a) raid 1, owner 2 tabs: the owner's cash is untouched in every tab ($60000)
+(a) raid 2, owner 2 tabs prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["a0a0",0,359,449]] pend 1795 -> 1348 B 5428 -> 5787 owner tabs [{"v":60000,"ls":60000},{"v":60000,"ls":60000}] robber log [1767284186433.3293,"You robbed PA's till: +$359"]
+PASS (a) raid 2, owner 2 tabs: the owner's ledger got exactly one answer (code 0)
+PASS (a) raid 2, owner 2 tabs: the unit was debited once: pending 1795 -> 1348 (take 449, +3 accrued meanwhile)
+PASS (a) raid 2, owner 2 tabs: the robber was credited once: +359 (pay 359)
+PASS (a) raid 2, owner 2 tabs: the owner's cash is untouched in every tab ($60000)
+(a) raid 3, owner 2 tabs prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["8f2b",0,307,384]] pend 1537 -> 1155 B 5787 -> 6094 owner tabs [{"v":60000,"ls":60000},{"v":60000,"ls":60000}] robber log [1767285159999.9949,"You robbed PA's till: +$307"]
+PASS (a) raid 3, owner 2 tabs: the owner's ledger got exactly one answer (code 0)
+PASS (a) raid 3, owner 2 tabs: the unit was debited once: pending 1537 -> 1155 (take 384, +3 accrued meanwhile)
+PASS (a) raid 3, owner 2 tabs: the robber was credited once: +307 (pay 307)
+PASS (a) raid 3, owner 2 tabs: the owner's cash is untouched in every tab ($60000)
+(a) raid 4, owner 2 tabs prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["jdln",0,268,336]] pend 1344 -> 1010 B 6094 -> 6362 owner tabs [{"v":60000,"ls":60000},{"v":60000,"ls":60000}] robber log [1767286133566.6604,"You robbed PA's till: +$268"]
+PASS (a) raid 4, owner 2 tabs: the owner's ledger got exactly one answer (code 0)
+PASS (a) raid 4, owner 2 tabs: the unit was debited once: pending 1344 -> 1010 (take 336, +3 accrued meanwhile)
+PASS (a) raid 4, owner 2 tabs: the robber was credited once: +268 (pay 268)
+PASS (a) raid 4, owner 2 tabs: the owner's cash is untouched in every tab ($60000)
+PASS (a) no page errors
+PASS [frozen] A leases unit 1 (tab A1)
+PASS tab A2 owns the unit too, with the same device id
+PASS both owner tabs advertise the unit with one id: hq8v0100 / hq8v0100
+robber sees owner peers ["hq8v-","hq8v-"]
+(a') raid, owner tab 1 frozen prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["7n7x",0,428,535]] pend 2139 -> 1606 B 5000 -> 5428 owner tabs [{"v":60000,"ls":60000}] robber log [1767283213366.6638,"You robbed PA's till: +$428"]
+PASS (a') raid, owner tab 1 frozen: the owner's ledger got exactly one answer (code 0)
+PASS (a') raid, owner tab 1 frozen: the unit was debited once: pending 2139 -> 1606 (take 535, +3 accrued meanwhile)
+PASS (a') raid, owner tab 1 frozen: the robber was credited once: +428 (pay 428)
+PASS (a') raid, owner tab 1 frozen: the owner's cash is untouched in every tab ($60000)
+(a') second raid, owner tab 1 frozen prompt "Rob the till · PA's shop  (F)" steps 97 ledger+ [["usyl",0,359,449]] pend 1795 -> 1348 B 5428 -> 5787 owner tabs [{"v":60000,"ls":60000}] robber log [1767284186933.3293,"You robbed PA's till: +$359"]
+PASS (a') second raid, owner tab 1 frozen: the owner's ledger got exactly one answer (code 0)
+PASS (a') second raid, owner tab 1 frozen: the unit was debited once: pending 1795 -> 1348 (take 449, +3 accrued meanwhile)
+PASS (a') second raid, owner tab 1 frozen: the robber was credited once: +359 (pay 359)
+PASS (a') second raid, owner tab 1 frozen: the owner's cash is untouched in every tab ($60000)
+PASS (a') no page errors
+PASS A rents billboard bb_s1
+PASS (b) ad 1, owner 2 tabs: the offer is sent
+(b) ad 1, owner 2 tabs steps 9 ad 2400 ao [["w11c",3,2400]] ab [["w11c",3,2400]] owner tabs [{"v":78400,"ls":78400},{"v":78400,"ls":78400}] buyer tabs [{"v":17600,"ls":17600}]
+PASS (b) ad 1, owner 2 tabs: one accepted, paid, confirmed ad in each ledger
+PASS (b) ad 1, owner 2 tabs: the owner received exactly once in every tab: $76000 -> 78400/78400 (+2400)
+PASS (b) ad 1, owner 2 tabs: the buyer paid exactly once in every tab: $20000 -> 17600 (-2400)
+PASS (b) ad 2, owner 2 tabs: the offer is sent
+(b) ad 2, owner 2 tabs steps 9 ad 2400 ao [["w11c",3,2400],["9d0n",3,2400]] ab [["w11c",3,2400],["9d0n",3,2400]] owner tabs [{"v":80800,"ls":80800},{"v":80800,"ls":80800}] buyer tabs [{"v":15200,"ls":15200}]
+PASS (b) ad 2, owner 2 tabs: one accepted, paid, confirmed ad in each ledger
+PASS (b) ad 2, owner 2 tabs: the owner received exactly once in every tab: $78400 -> 80800/80800 (+2400)
+PASS (b) ad 2, owner 2 tabs: the buyer paid exactly once in every tab: $17600 -> 15200 (-2400)
+PASS (b) owner 2 tabs: no page errors
+PASS A rents billboard bb_s1
+PASS (b) ad 1, buyer 2 tabs (offer from B1): the offer is sent
+(b) ad 1, buyer 2 tabs (offer from B1) steps 9 ad 2400 ao [["8yvw",3,2400]] ab [["8yvw",3,2400]] owner tabs [{"v":78400,"ls":78400}] buyer tabs [{"v":17600,"ls":17600},{"v":17600,"ls":17600}]
+PASS (b) ad 1, buyer 2 tabs (offer from B1): one accepted, paid, confirmed ad in each ledger
+PASS (b) ad 1, buyer 2 tabs (offer from B1): the owner received exactly once in every tab: $76000 -> 78400 (+2400)
+PASS (b) ad 1, buyer 2 tabs (offer from B1): the buyer paid exactly once in every tab: $20000 -> 17600/17600 (-2400)
+PASS (b) ad 2, buyer 2 tabs (offer from B2): the offer is sent
+(b) ad 2, buyer 2 tabs (offer from B2) steps 9 ad 2400 ao [["8yvw",3,2400],["7lqo",3,2400]] ab [["8yvw",3,2400],["7lqo",3,2400]] owner tabs [{"v":80800,"ls":80800}] buyer tabs [{"v":15200,"ls":15200},{"v":15200,"ls":15200}]
+PASS (b) ad 2, buyer 2 tabs (offer from B2): one accepted, paid, confirmed ad in each ledger
+PASS (b) ad 2, buyer 2 tabs (offer from B2): the owner received exactly once in every tab: $78400 -> 80800 (+2400)
+PASS (b) ad 2, buyer 2 tabs (offer from B2): the buyer paid exactly once in every tab: $17600 -> 15200/15200 (-2400)
+PASS (b) buyer 2 tabs: no page errors
+PASS A rents billboard bb_s1
+PASS (b') ad, owner tab 1 frozen: the offer is sent
+(b') ad, owner tab 1 frozen steps 9 ad 2400 ao [["apl3",3,2400]] ab [["apl3",3,2400]] owner tabs [{"v":78400,"ls":78400}] buyer tabs [{"v":17600,"ls":17600}]
+PASS (b') ad, owner tab 1 frozen: one accepted, paid, confirmed ad in each ledger
+PASS (b') ad, owner tab 1 frozen: the owner received exactly once in every tab: $76000 -> 78400 (+2400)
+PASS (b') ad, owner tab 1 frozen: the buyer paid exactly once in every tab: $20000 -> 17600 (-2400)
+PASS (b') owner frozen: no page errors
+PASS A rents billboard bb_s1

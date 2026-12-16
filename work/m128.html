@@ -13199,7 +13199,7 @@ function mlRobber(peers, now, R) {
     if (!mlAtTill(U, MLC.RV - 0.4) || bzBlocked0()) { ML.raid = null; toast('You left the till'); }
     else if (now - rz.t0 >= rz.need + 1500) { const R2 = mlRd(); R2.rp = { v: rz.v, r: rz.rid, u: rz.u, t: now, nm: rz.nm }; mlWr(R2); ML.raid = null; R = R2; toast('Grabbed it. Waiting for the till to give…'); } }
   const p = R.rp; if (!p) return;
-  const vic = peers.find(r => r.m2.id === p.v), q = vic && vic.m2.q;
+  const vs = peers.filter(r => r.m2.id === p.v), vic = vs.find(r => r.m2.q && r.m2.q.k === 'r' && r.m2.q.r === p.r) || vs[0], q = vic && vic.m2.q;   /* the owner may have several tabs (one id): any of them may carry the answer, a background one stays stale */
   if (q && q.k === 'r' && q.r === p.r) { const R2 = mlRd(), key = p.v + ':' + p.r; if (R2.rg.includes(key)) { if (R2.rp && R2.rp.r === p.r) { R2.rp = null; mlWr(R2); } return; }
     R2.rg.push(key); R2.rg = R2.rg.slice(-60); R2.rp = null; const amt = q.c === 0 ? clamp(Math.floor(q.a), 0, 20000) : 0; const nm = vic.name || p.nm || 'their';
     mlLog(R2, amt > 0 ? 'You robbed ' + nm + '\'s till: +' + $$(amt) : 'Raid on ' + nm + '\'s till: nothing'); mlWr(R2);   /* the raid id is saved before the cash moves */
@@ -13242,7 +13242,7 @@ function mlAdOffer(pid, bi) {
 }
 function mlBuyer(peers, now) {
   const R = mlRd(); let dirty = false;
-  for (const a of R.ab) { if (a.st !== 0 && a.st !== 2 && a.st !== 9) continue; const own = peers.find(r => r.m2.id === a.o), q = own && own.m2.q && own.m2.q.k === 'b' && own.m2.q.r === a.r ? own.m2.q : null;
+  for (const a of R.ab) { if (a.st !== 0 && a.st !== 2 && a.st !== 9) continue; const os = peers.filter(r => r.m2.id === a.o), qs = os.map(r => r.m2.q).filter(q => q && q.k === 'b' && q.r === a.r), q = qs.find(q => q.c === 3) || qs.find(q => q.c === 1) || qs[0] || null, own = os.find(r => r.m2.q === q) || os[0];   /* any tab of the owner (one id) may carry the answer */
     if (a.st === 0) { if (q && q.c === 1) { if (MONEY.v < a.p) { a.st = 9; a.pt = now; dirty = true; toast('Not enough cash for the ad: offer withdrawn'); continue; }
         a.st = 2; a.pt = now; const R2 = R; mlLog(R2, 'Ad on ' + (own.name || a.nm) + '\'s billboard: -' + $$(a.p)); mlWr(R2); dirty = false;   /* paid once: the ledger first */
         addCash(-a.p); toast('Your ad is up on ' + (own.name || a.nm) + '\'s billboard for an hour: -' + $$(a.p)); ML.sig = ''; continue; }
