@@ -1038,3 +1038,30 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - fish flow line 59 sets `FI.ph=0; FI.surgeT=9`. The reel window's random phase was failing about 14% of above-common fish.
   - jobs flow line 67 calls `setWx('sun')`. Fog gives 1 star instead of 2.
 - **Tests:** ag_mall2/t has 13 suites, including tabs2 (64 checks). The full 80-suite run plus reruns all pass. Preflight vs V127: OK, 0 conflicts.
+
+## V129: stock market (FUTURE phase 5) (1797407823-c193)
+- **Block** `ag_stock/src/stock.js`, `window.__stock`. It goes right after the `window.__mall2 = {…};` statement.
+- **Six companies:** Velocity Motors, Coastline Gaming, Harbor Retail Trust, Seaboard Petroleum, Coast Insurance, Caldera Gold & Mining.
+  - Prices are deterministic from Date.now in 1-minute ticks, so every player sees the same price.
+  - Events come from the wxAt weather schedule, the UFO schedule and seeded clock events. `skEvents('erup', a, b)` is the hook for the phase-6 volcano.
+  - A player's own trades only change `dd-stockn`, a local cosmetic "your view" key. They never move the shared price.
+- **Trading:** 1.5% fee with a $10 minimum, at most 2,000 shares per company.
+- **Dividends:** every 4 h on the fewest shares held during the period, paid once by id `d:CO:period`.
+- **Controls:** U key, the Market menu button, or L3+R3 on a gamepad. A ticker runs on the newsstand roof.
+- **Balance:** about $70k/week at most.
+- **Locks:** every trade and dividend runs inside Web Lock `dd-stocks`.
+  - When storage is shared and Web Locks are missing, it is refused and the panel shows "Trading is off". A failed lock request is refused too, with a toast.
+  - Memory-only storage trades unlocked.
+  - Without this rule, two tabs made money from nothing (+$400..+$2,271).
+- **Saves:**
+  - `dd-stocks`: money-like and device-local. Never imported or synced.
+  - `dd-stockn`: device-local and cosmetic.
+  - No presence.
+- **Known V127 bug, worked around here:**
+  - The biz block's `dd-cash` storage listener copies `e.newValue`. A late event can roll MONEY.v back to an older amount, and the next addCash then saves it.
+  - stock.js adds a second listener that re-reads the stored dd-cash and never writes.
+  - Proper fix later: the V127 listener should read `localStorage.getItem('dd-cash')`. The stock workaround can then go.
+- **Test-harness fixes** (old flakes, also on v128):
+  - `ag_mall2/t/mh.js` turns NPC shoplifters off before the first frame. A reloaded page was firing one at once.
+  - `ag_jobs/t/flow.js` uses a fixed clock and sun, re-teleports when there is no drop-off prompt, checks rep against the hits recorded, and clears the 0.8 s hit cooldown.
+- **Tests:** ag_stock/t has 10 suites (164 checks), including tabs (13 checks, exact cash and holdings across tabs). The full 91-suite run passes. Preflight vs V128: OK.
