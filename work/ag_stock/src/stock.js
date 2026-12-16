@@ -63,9 +63,9 @@ function skSig(k) {                                         /* the shared signal
   if (SK.sc.size > 3000) SK.sc.clear(); SK.sc.set(k, s); return s;
 }
 function skPx(i, k, e) { const c = SKCO[i], lg = skBase(i, k) + clamp(e * 0.01, -0.35, 0.35); return Math.round(clamp(c.p0 * Math.exp(lg), c.p0 * 0.4, c.p0 * 2.6) * 100) / 100; }
+function skEvTerm(k) { const e = [0, 0, 0, 0, 0, 0]; for (let j = 0; j < SKW; j++) { const s = skSig(k - j), w = SKDP[j]; for (let i = 0; i < 6; i++) e[i] += s[i] * w; } return e; }   /* the decayed sum of shared signals */
 function skPrices(k) {                                      /* all six prices at tick k: the same on every page with the same clock */
-  let p = SK.pc.get(k); if (p) return p; const e = [0, 0, 0, 0, 0, 0];
-  for (let j = 0; j < SKW; j++) { const s = skSig(k - j), w = SKDP[j]; for (let i = 0; i < 6; i++) e[i] += s[i] * w; }
+  let p = SK.pc.get(k); if (p) return p; const e = skEvTerm(k);
   p = SKCO.map((c, i) => skPx(i, k, e[i])); if (SK.pc.size > 800) SK.pc.clear(); SK.pc.set(k, p); return p;
 }
 const skPrice = (i, ms) => skPrices(skTick(ms == null ? skNow() : ms))[i];
@@ -174,7 +174,7 @@ const skBlocked = () => { try { return _skBz0() || BZ.pan; } catch (e) { return 
 function skPanel(on) {
   if (on && !SK.pan && (skBlocked() || !started)) return false;
   SK.pan = !!on; $('skPan').hidden = !on; SK.sig = '';
-  if (on) { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ } for (const k in keys) keys[k] = false; SK.fi = 0; skPanDraw(); }
+  if (on) { try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) { /* optional */ } for (const k in keys) keys[k] = false; SK.fi = 0; SK.foc = ''; skPanDraw(); }
   return SK.pan;
 }
 function skSpark(cv, L, col) {
@@ -187,7 +187,7 @@ function skBtn(txt, fn, cls, dis, tag) { const b = document.createElement('butto
 const skMk = (box, tag, cls, txt) => { const el = document.createElement(tag); if (cls) el.className = cls; if (txt !== undefined) el.textContent = txt; box.appendChild(el); return el; };
 function skPanDraw() {
   if (!SK.pan) return; const now = skNow(), k = skTick(now), R = skRd(), N = skNRd(), p = skPrices(k), p0 = skPrices(k - 60);
-  const sig = JSON.stringify([k, MONEY.v, R.h, R.dv, R.fee, R.log.length, N.news.length, SK.q, SK.busy, SKCO.map(c => Math.round(skView(N, c.i, now) * 1000))]);
+  const sig = JSON.stringify([k, MONEY.v, R.h, R.dv, R.fee, R.log.length, N.news.length, SK.q, SKCO.map(c => Math.round(skView(N, c.i, now) * 1000))]);
   const qrow = $('skQ'); for (const b of qrow.querySelectorAll('button[data-sk^="q:"]')) b.classList.toggle('on', +b.dataset.sk.slice(2) === SK.q);
   if (sig === SK.sig) return; SK.sig = sig; const box = $('skB'); box.textContent = '';
   const worth = skWorth(R, now), basis = SKCO.reduce((a, c) => a + (R.cb[c.id] || 0), 0);
@@ -202,8 +202,8 @@ function skPanDraw() {
     sm.textContent = c.what + (h ? ' · you hold ' + h + ' (' + $$(Math.round(h * px)) + ')' : '') + (Math.abs(vw) >= 0.05 ? ' · your view ' + (vw > 0 ? '▲' : '▼') + Math.abs(vw).toFixed(1) + '% (not in the price)' : '');
     const sp = document.createElement('canvas'); sp.className = 'skSp'; sp.width = 120; sp.height = 22; tx.append(nm, sm, sp); skSpark(sp, skSeries(c.i, k), c.col);
     br.className = 'bzBr'; const cost = Math.ceil(px * SK.q + skFee(px * SK.q)), sq = Math.min(SK.q, h);
-    br.appendChild(skBtn('Buy ' + SK.q, () => skOrder('b', c.i), 'sm', SK.busy || MONEY.v < cost || h + SK.q > SKMAX, 'buy:' + c.id));
-    br.appendChild(skBtn('Sell ' + (sq || SK.q), () => skOrder('s', c.i), 'sm sec', SK.busy || sq < 1, 'sell:' + c.id));
+    br.appendChild(skBtn('Buy ' + SK.q, () => skOrder('b', c.i), 'sm', MONEY.v < cost || h + SK.q > SKMAX, 'buy:' + c.id));
+    br.appendChild(skBtn('Sell ' + (sq || SK.q), () => skOrder('s', c.i), 'sm sec', sq < 1, 'sell:' + c.id));
     li.append(dot, tx, br); ul.appendChild(li); }
   skMk(box, 'div', 'mlH skH', 'Coast news');
   const nl = skMk(box, 'div', 'fiI skLog'), mine = N.news.slice(-3).map(a => [a[0], a[1] + ' (your view only)']);
@@ -213,7 +213,10 @@ function skPanDraw() {
   skFocus(0);
 }
 function skFocL() { return [...$('skPan').querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent !== null); }
-function skFocus(d) { const L = skFocL(); if (!L.length) return; SK.fi = ((SK.fi + d) % L.length + L.length) % L.length; L.forEach((b, i) => b.classList.toggle('foc', i === SK.fi)); if (d) { try { L[SK.fi].scrollIntoView({ block: 'nearest' }); } catch (e) { /* optional */ } } }
+function skFocus(d) {                                      /* the focus follows a button's tag (buy:VLM, q:10, close), so a redraw never moves it to another company */
+  const L = skFocL(); if (!L.length) return; let i = SK.foc ? L.findIndex(b => b.dataset.sk === SK.foc) : -1;
+  if (i < 0) { const all = [...$('skPan').querySelectorAll('button')].filter(b => b.offsetParent !== null), j = all.findIndex(b => b.dataset.sk === SK.foc); i = j < 0 ? 0 : Math.max(0, L.findIndex(b => all.indexOf(b) >= j)); }
+  i = ((i + d) % L.length + L.length) % L.length; SK.fi = i; SK.foc = L[i].dataset.sk || ''; L.forEach((b, k) => b.classList.toggle('foc', k === i)); if (d) { try { L[i].scrollIntoView({ block: 'nearest' }); } catch (e) { /* optional */ } } }
 function skClick() { const b = skFocL()[SK.fi]; if (b) b.click(); }
 function skQty(q) { if (SKQ.includes(q)) { SK.q = q; SK.sig = ''; skPanDraw(); } }
 /* ── the newsstand ticker: one small plane, one 1024x64 canvas, drawn only near the kiosk ── */
@@ -244,15 +247,17 @@ function skMallPoll() {                                     /* your own mall rai
 }
 { const _ri = readInput; readInput = function (dt) {            /* the pad: L3+R3 opens the market; in the panel the D-pad moves, A presses, X sets the amount, B closes */
   if (!SK.ready || !started) return _ri(dt);
-  const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !SK.gpPrev[i];
+  let was = SK.pan; const gp = gpPick(); if (gp) { const B = i => !!(gp.buttons[i] && (gp.buttons[i].pressed || gp.buttons[i].value > 0.5)), ed = i => B(i) && !SK.gpPrev[i];
     if (SK.pan) { if (ed(12) || ed(14)) skFocus(-1); if (ed(13) || ed(15)) skFocus(1); if (ed(0)) skClick(); if (ed(2)) skQty(SKQ[(SKQ.indexOf(SK.q) + 1) % SKQ.length]); if (ed(1)) skPanel(false); }
     else if (((B(10) && ed(11)) || (B(11) && ed(10))) && !skBlocked()) { skPanel(true); SK.padT = performance.now(); }
     const now = gp.buttons.map((q, i) => B(i)); SK.gpPrev = now;
-    if (SK.pan || performance.now() - SK.padT < 50) { for (let i = 0; i < now.length; i++) if (now[i]) gpPrev[i] = true; try { BZ.gpPrev = now.slice(); } catch (e) { /* optional */ } try { if (window.__mall2) window.__mall2.ML.gpPrev = now.slice(); } catch (e) { /* optional */ } }
+    if (was || SK.pan) { for (let i = 0; i < now.length; i++) if (now[i]) gpPrev[i] = true; skPadSync(now); }   /* no other block sees an edge under our panel, nor the press that closed it */
   } else SK.gpPrev = [];
-  if (SK.pan) { GP.pad = gp; inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
+  if (was || SK.pan) { GP.pad = gp; inp.steer = inp.thr = inp.brk = inp.hb = inp.boost = inp.jump = inp.roll = 0; return; }
   _ri(dt);
 }; }
+function skPadSync(now) { for (const o of [BZ, MLR, JB, UF, FT]) { try { o.gpPrev = now.slice(); } catch (e) { /* optional */ } }
+  try { if (window.__race) window.__race.RC.gpPrev = now.slice(); } catch (e) { /* optional */ } try { if (window.__mall2) window.__mall2.ML.gpPrev = now.slice(); } catch (e) { /* optional */ } }
 function skFrame(dt) {
   if (!started) return; SK.ready = true;
   if (SK.pan && skBlocked()) skPanel(false);                /* one panel at a time: another one opened over ours */
@@ -284,7 +289,7 @@ addEventListener('storage', e => { if (e.key === SKK) { SK.mem = e.newValue; SK.
 }
 addEventListener('keydown', e => {                          /* capture: the panel takes every key while open; U opens it */
   if (e.target && e.target.tagName === 'INPUT') return; const c = e.code;
-  if (SK.pan) { if (/^F\d+$/.test(c)) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
+  if (SK.pan) { if (/^F\d+$/.test(c) || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
     if (c === 'Escape' || c === 'KeyU' || c === 'KeyF' || c === 'Backspace') skPanel(false);
     else if (['ArrowUp', 'ArrowLeft', 'KeyW', 'KeyA'].includes(c)) skFocus(-1); else if (['ArrowDown', 'ArrowRight', 'KeyS', 'KeyD'].includes(c)) skFocus(1);
     else if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') skClick(); else if (c === 'Digit1' || c === 'Numpad1') skQty(1); else if (c === 'Digit2' || c === 'Numpad2') skQty(10); else if (c === 'Digit3' || c === 'Numpad3') skQty(100);
@@ -292,5 +297,5 @@ addEventListener('keydown', e => {                          /* capture: the pane
   if (!started) return;
   if (c === 'KeyU' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !skBlocked()) { e.preventDefault(); skPanel(true); }
 }, true);
-window.__stock = { SK, SKCO, SKEV, SKWX, SKK, SKNK, SKT, SKW, SKFEE, SKFMIN, SKMAX, SKDVP, SKCAP, skNow, skTick, skSig, skBase, skPrices, skPrice, skSeries, skEvents, skNews, skDiv, skFee,
+window.__stock = { SK, SKCO, SKEV, SKWX, SKK, SKNK, SKT, SKW, SKFEE, SKFMIN, SKMAX, SKDVP, SKCAP, skNow, skTick, skSig, skBase, skEvTerm, skPrices, skPrice, skSeries, skEvents, skNews, skDiv, skFee,
   skRd, skWr, skNRd, skView, skNudge, skCash, skRoll, skDivPay, skTrade, skOrder, skWorth, skBlocked, skPanel, skPanDraw, skFocus, skClick, skQty, skTicker, skFrame, skMallPoll };
