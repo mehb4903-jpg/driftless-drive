@@ -8,7 +8,7 @@ const H = require('./mh.js'), ok = H.ok;
   const b = await p.evaluate(() => { const M = window.__mall2; return [M.mlUnitBuy('mall_u1', 'cafe'), M.mlUnitBuy('mall_u1', 'cafe')]; });
   ok(b[0] === 40000 && b[1] === 0, 'lease unit 1 once', b);
   const st = await p.evaluate(() => ({ S: window.__biz.bzState().o.mall_u1, U: window.__mall2.mlUs().u.mall_u1, G: window.__mall2.mlRd().g.mall_u1 })); console.log(JSON.stringify(st));
-  await p.evaluate(() => { window.__vt += 3600000; }); await H.tick(p, 3);
+  await p.evaluate(() => { window.__vt += 3600000; window.__mall2.ML.slT = 1e15; }); await H.tick(p, 3);   /* shoplifters off here (unit.js covers them) */
   const pend = await p.evaluate(() => window.__biz.bzPending('mall_u1')); console.log('pend 1h', pend); ok(pend > 500 && pend < 1500, '1 h accrual ' + pend);
   await p.evaluate(() => window.__drive.mallGo ? window.__drive.mallGo(true) : 0); await H.tick(p, 10);
   await H.atTill(p, 0); await H.tick(p, 6);

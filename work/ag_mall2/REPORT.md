@@ -43,7 +43,30 @@ Sizes: idle 8 chars; worst case measured 39 B; whole presence peak 771 B with 48
 - Respects `msBusy` and the existing busy rules (`bzBusy` includes our panel and an active raid; our prompt yields to jobs/race/UFO/truck/fish prompts).
 
 ## Tests (`FILE=$PWD/index.html node t/<x>.js`, one at a time)
-RESULTS_PLACEHOLDER
+Own suites, final build (all pass):
+| test | covers | result |
+|---|---|---|
+| smoke.js | boot, idle m2, lease once, 1 h accrual, F collect at the till, rent board, mask | ALL PASS (8) |
+| unit.js | lease via prompt -> panel -> arrows/Enter; day/night rates; 10 h cap; collect once; Business panel 8 rows; SafeHaus rows; alarm upkeep, banking, next hour $60 less; guard+safe; shoplifter slot once incl. reload; sell 50% once | ALL PASS (22) |
+| rob.js | 2 players (h4): one payout, pending falls by the take, lc unchanged; cover/cooldown; robber reload after claim (credited once); owner reload after answering (paid once); walk away mid-raid; owner offline -> no prompt, claim clears after 45 s; m2 <= 25 B | ALL PASS (21) |
+| ads.js | NPC rent ($540/hr net); player ad paid once on both sides incl. owner reload after accept and buyer reload after paying; what A/B/C see; busy board refused; withdraw; absent owner -> offer expires; m2 worst 39 B, presence peak 771 B / 48 keys; malicious peer text ignored, no markup in DOM | ALL PASS (21) |
+| compat.js | no pagehide / no dd-cash write; older/newer dd-mallu import does not reprice; other-lease record ignored; junk cleaned; fresh device import (pending 0, then 1 h pays 1 h); forged answer clamped and paid once across reload; ad credit once across reloads; sold then old save imported -> no second refund; fresh device empty ledger | ALL PASS (16) |
+| mixed.js | A, C new + B v127 in one room: no errors, B ignores m2, robbery and ad work, presence < 960 B | ALL PASS (8) |
+| touch.js | CDP touch drags at 568x320 and 844x390 scroll #jbPan #fiPan #nwPan #nmPan #rcPan #cas #mlPan; control: same drags scroll none of them on v127; world drag does not scroll the page | ALL PASS (20) |
+| draw.js | +0 away; +2 at a board (frame + face); 3 canvases fixed; mall with 2 units +1; no shadows; biz grp still 4 | ALL PASS (9) |
+| pad.js | car at a board: D-pad up opens panel, no horn, auto-drive off; focus on board's Rent; D-pad moves; stick/trigger held; A rents; B closes; away D-pad up is still the horn; D-pad up at the till collects | ALL PASS (13) |
+| phone.js | 844x390, 568x320, 390x844: prompt on screen, tap opens; panel fits, no sideways scroll; sticky Close row visible at top and bottom of scroll; buttons >= 30 px; tap Rent; tap Close; Business panel fits; till prompt | ALL PASS (33) |
+| world.js | 6 boards: dry, 13 m off the road edge, clear of solids/boxes, off city streets, > 25 m from 87 other prompt spots; prompt shows at each | ALL PASS (14) |
+
+Regression suites (copies in `scratchpad/regr_mall2/`, FILE = this index.html, one at a time; outputs in `regr_mall2/out/`):
+ag_biz/t api 13, busy 24, draw 10, flow 36, pad 14, phone 39, tabs 10, world 18, wx 12 - all pass;
+ag_truck/t busy 30, buy 24, demand 17, drawcalls 8, fish 14, mp 19, pad 13, phone 51, serve 27, till 24 - all pass; smoke (probe, no asserts) no errors;
+ag_int/t park 37, mp 9, imp 16, cash 9, menu 16 - all pass;
+ag_stores/t stores 55/55, lock 6, mp 11/11 - all pass;
+ag_play4 t7_vault 15, t4_mall 15 - all pass; ag_vault t_rob - ALL PASS.
+(Full regression ran before the final hash fix; t4_mall, t7_vault, ag_biz flow and api were re-run on the final build: all pass.)
+
+Screenshots: `t/shots/` (phone-*, touch-*, draw-*, world-bb_*, mixed-*).
 
 ## Notes / findings
 - Billboard bb_s3 was first sited 16 m from a South Harbour night-market spot (world.js caught it); moved to z=3050 (110 m clear).

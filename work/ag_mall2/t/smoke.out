@@ -1,15 +1,15 @@
-{ m2: 'wayn0000', n: 48, len: 727 }
+{ m2: 'hjau0000', n: 48, len: 728 }
 PASS idle m2 is id + 0000
 PASS lease unit 1 once
-{"S":{"lv":0,"ad":0,"at":1767272401233,"bid":"mjvgcw29gi"},"U":{"at":1767272401233,"ty":"cafe","sec":0},"G":{"at":1767272401233,"ty":"cafe","sec":0}}
+{"S":{"lv":0,"ad":0,"at":1767272401233,"bid":"mjvgcw2988gh"},"U":{"at":1767272401233,"ty":"cafe","sec":0},"G":{"at":1767272401233,"ty":"cafe","sec":0}}
 pend 1h 710
 PASS 1 h accrual 710
-{"bz":{"k":"collect","id":"mall_u1","t":"Collect · Coffee bar · $680"},"ml":null,"vis":true,"txt":"Collect · Coffee bar · $680  (F)","P":[-24043.2,60,-70]}
+{"bz":{"k":"collect","id":"mall_u1","t":"Collect · Coffee bar · $710"},"ml":null,"vis":true,"txt":"Collect · Coffee bar · $710  (F)","P":[-24043.2,60,-70]}
 PASS collect prompt at the till
-FAIL F collects 680 (pending was 710 an hour in, plus the walk to the till), then 0 pending [680,710,0]
+PASS F collects 711 (pending was 710 an hour in, plus the walk to the till), then 0 pending
 PASS rent billboard
-m2 wayn2100
+m2 hjau2100
 PASS mask shows unit 1 + board s1 (bit 5)
-{"faces":[[-1,false,"BIG WAVE SURF WAX|RIDE THE SWELL|#f4efe2"],[-1,false,""],[-1,false,""]],"frame":false,"act":null}
+{"faces":[[-1,false,""],[-1,false,""],[-1,false,""]],"frame":false,"act":null}
 PASS no page errors
-1 FAIL, 7 PASS
+ALL PASS (8)
