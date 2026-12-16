@@ -1,7 +1,8 @@
 // flow: a full taxi fare and a full delivery by keyboard; pay = the formula (rank, rain surge, heat ice cream); fragile hits; rank-ups;
 // limo needs a nice car; the don't-ask crate gives stars (fewer in fog); a mocked controller's D-pad up; F leaves auto-drive alone.
 const H = require('./jh.js'), ok = H.ok;
-(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, process.env.VT ? +process.env.VT : 0); if (process.env.WX) await p.evaluate(k => window.__wx.wxForce(k), process.env.WX);
+(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, process.env.VT ? +process.env.VT : 0); await p.evaluate(() => { window.__hitLog = []; let last = 0; const si = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'dd-jobs') { try { const o = JSON.parse(v), h = o.run ? o.run.hits | 0 : 0; if (h > last) window.__hitLog.push([h, (window.__drive.P.x).toFixed(1), (window.__drive.P.z).toFixed(1), new Error().stack.split('\n').slice(2, 9).map(x => x.trim().replace(/file:.*index.html:|file:.*\.html:/, '')).join(' | ')]); last = h; } catch (e) {} } return si.call(this, k, v); }; });
+  if (process.env.WX) await p.evaluate(k => window.__wx.wxForce(k), process.env.WX);
   const setRep = (j, xp) => p.evaluate(([j, xp]) => { const J = window.__jobs, o = J.jbLoad(); o.rep[j] = xp; J.jbSave(); }, [j, xp]);
   const setWx = k => p.evaluate(k => { if (window.__wx) window.__wx.wxForce(k || null); else window.WX = k ? { k } : undefined; }, k);
   const finishAt = async () => { const r = await H.run(p); await H.at(p, r.to[0], r.to[1]); const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
@@ -81,4 +82,4 @@ const H = require('./jh.js'), ok = H.ok;
   ok(pan.on && pan.rows.length === 6 && pan.rows.filter(t => /Coming soon/.test(t)).length >= 0 /* V126: photo jobs went live, none may be left (ag_ufo) */ && pan.rows.filter(t => /Coming soon/.test(t)).length <= 4 && /rank 6/.test(pan.rows[1]), 'the Jobs panel lists six jobs, four coming soon', pan.rows);
   await H.shot(p, 'flow-panel.png'); await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.getElementById('jbPan').hidden), 'Esc closes it');
   ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3));
-  await br.close(); H.done(); })();
+  console.log('HITLOG', JSON.stringify(await p.evaluate(() => window.__hitLog)).slice(0, 3000)); await br.close(); H.done(); })();
