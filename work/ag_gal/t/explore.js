@@ -1,0 +1,14 @@
+const H = require('./gh.js'), path = require('path');
+(async () => { const br = await H.chromium.launch(); const p = await H.open(br, 'a');
+  const w = await H.nextWin(p, H.VT0); console.log('win', JSON.stringify(w), new Date(w.a).toISOString());
+  const ws = await p.evaluate(t => window.__gal.gnWindows(t, t + 7 * 864e5), H.VT0); console.log('per week', ws.length, 'mins', ws.map(q => Math.round((q.b - q.a) / 60000)).join(','));
+  await H.prep(p, { cash: 100000 }); await H.inStorm(p, w);
+  const pose = await p.evaluate(() => { const G = window.__gal, w = G.gnCur(Date.now()), q = G.gnPose(w); return { x: q.x, z: q.z, y: q.y, ch: q.ch, fl: window.__drive.groundAt(q.x, q.z, 0) }; }); console.log('pose', JSON.stringify(pose));
+  console.log('rule', await p.evaluate(() => { const G = window.__gal; return G.gnRule(G.gnRd(), Date.now(), G.gnCur(Date.now()), 1); }));
+  console.log('permit', JSON.stringify(await p.evaluate(() => window.__gal.gnPermit())));
+  const r = await H.pry(p, 1); console.log('pry', JSON.stringify(r), 'swim', await p.evaluate(() => [window.__drive.P.y, window.__gal.GN.act]));
+  await H.shot(p, 'explore_under.png');
+  const r2 = await H.pry(p, 2); console.log('pry2', JSON.stringify(r2));
+  const c0 = await H.cash(p); await H.surface(p); console.log('cash', c0, '->', await H.cash(p), JSON.stringify(await H.rd(p)));
+  await p.evaluate(([x, z]) => { const D = window.__drive; D.teleport(x + 60, z + 60, 0.8); }, [pose.x, pose.z]); await H.tick(p, 4); await H.shot(p, 'explore_surface.png');
+  console.log('errs', p.errs); await br.close(); })();

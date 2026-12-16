@@ -23,7 +23,7 @@
    Presence: none. Controls: no new key or menu button: the Haul panel (I, the Haul menu button, or the Bait & Tackle stall: D-pad up, then the D-pad
    and A) carries the galleon section; at a chest F, D-pad up or the prompt button. Tests: window.__gal. */
 const GNK = 'dd-gal', GNH = 3600000, GNCYC = 8 * GNH, GNOFF = 4 * GNH, GNWK = 7 * 24 * GNH, GNW0 = 4 * 24 * GNH, GNCOOL = 72 * GNH, GNBACK = 120000,
-  GNPERMIT = 25000, GNRANK = 10, GNCARRY = 2, GNPRY = 2.5, GNCIRC = 150, GNCAP = 999999999, GNPAIDN = 300;
+  GNPERMIT = 25000, GNRANK = 10, GNCARRY = 2, GNPRY = 2.5, GNCIRC = 110, GNCAP = 999999999, GNPAIDN = 300;
 const GNTIER = { F: { n: 'The Mother Lode', ch: [100000, 60000, 60000, 60000, 60000, 60000], rel: 1 }, W: { n: 'The weekly hoard', ch: [25000, 25000, 25000, 25000, 25000, 25000], rel: 0 } };
 const GNCH = ['Captain\'s strongbox', 'Pay chest', 'Bullion chest', 'Coin chest', 'Plate chest', 'Gem casket'];
 const GNCHL = [[0, 7.7, 13.6], [-1.4, 1.2, -9.5], [1.5, 1.2, -4.5], [-1.3, 1.2, 0.8], [1.4, 1.2, 5.5], [-0.6, 1.2, 10]];   /* chest spots in the ship's frame (bow at -z) */
@@ -47,12 +47,12 @@ function gnCur(t) { const c = Math.floor(t / GNCYC); for (const k of [c, c - 1])
 function gnNext(t) { const c = Math.floor(t / GNCYC); for (let k = c; k < c + 12; k++) { const w = gnWin(k); if (w && w.a > t) return w; } return null; }
 function gnWindows(a, b) { const out = []; for (let c = Math.floor(a / GNCYC) - 1; c <= Math.floor(b / GNCYC); c++) { const w = gnWin(c); if (w && w.b > a && w.a < b) out.push(Object.assign({}, w)); } return out; }
 /* ── where she lies (static terrain and the storm's seed, so every player agrees) ── */
-function gnCentre() { const hs = POI.find(q => q.id === 'harbourS'); return hs ? { x: hs.x + 40, z: hs.z + 1000 } : { x: 0, z: 4200 }; }
+function gnCentre() { const hs = POI.find(q => q.id === 'harbourS'); return hs ? { x: hs.x - 13, z: hs.z + 560 } : { x: -150, z: 3760 }; }   /* the deep channel off South Harbour, inside the map (the edge turns you back past 4,160 m) */
 function gnPose(w) {
   if (GN.pose && GN.poseW === w.id) return GN.pose; const C = gnCentre(), s = parseInt(w.id, 36) | 0; let x = C.x, z = C.z;
-  for (let k = 0; k < 16; k++) { const a = rnd2(s, 7400 + k) * TAU, r = Math.sqrt(rnd2(s, 7500 + k)) * (GNCIRC - 30), px = C.x + Math.cos(a) * r, pz = C.z + Math.sin(a) * r;
-    if (seaFloor(px, pz, 0) < -55 && seaFloor(px + 20, pz, 0) < -55 && seaFloor(px, pz + 20, 0) < -55) { x = px; z = pz; break; } }
-  const yaw = rnd2(s, 7600) * TAU, y = seaFloor(x, z, 0) - 1.4, m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0.04, yaw, 0.09, 'YXZ')), new T.Vector3(1, 1, 1));
+  for (let k = 0; k < 24; k++) { const a = rnd2(s, 7400 + k) * TAU, r = Math.sqrt(rnd2(s, 7500 + k)) * (GNCIRC - 30), px = C.x + Math.cos(a) * r, pz = C.z + Math.sin(a) * r;
+    if (seaFloor(px, pz, 0) < -55 && seaFloor(px + 15, pz, 0) < -52 && seaFloor(px - 15, pz, 0) < -52 && seaFloor(px, pz + 15, 0) < -52 && seaFloor(px, pz - 15, 0) < -52) { x = px; z = pz; break; } }
+  const yaw = rnd2(s, 7600) * TAU, y = seaFloor(x, z, 0) - 0.6, m = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(0.04, yaw, 0.09, 'YXZ')), new T.Vector3(1, 1, 1));
   const ch = GNCHL.map(q => { const v = new T.Vector3(q[0], q[1], q[2]).applyMatrix4(m); return { x: v.x, y: v.y, z: v.z }; });
   GN.pose = { x, z, y, yaw, m, ch, id: w.id }; GN.poseW = w.id; return GN.pose;
 }
@@ -151,7 +151,7 @@ function gnCarryStep(dt) {
   GN.lx = P.x; GN.ly = P.y; GN.lz = P.z;
   if (!(CAR.foot && OC.swim)) { gnDrop(); return; }
   if (!OC.under && !C.bank) { C.bank = true; gnBank().then(r => { if (r && r.ok) { GN.carry = null; if (r.pay > 0) { toast('Banked ' + $$(r.pay) + ' of galleon gold' + (r.rel ? ' and a legendary relic: ' + r.rel.n + '!' : '') + (r.left ? ' · ' + r.left + ' chest' + (r.left === 1 ? '' : 's') + ' left' : ' · the hoard is yours')); personSound(P.x, P.z, 0.7, 2600); } }
-    else { C.bank = false; C.retry = 3; if (r && r.why) toast('Galleon: ' + r.why); } GN.secSig = ''; }); }
+    else { C.retry = 3; if (r && r.why) toast('Galleon: ' + r.why); } GN.secSig = ''; }); }
   if (C.retry > 0 && (C.retry -= dt) <= 0) C.bank = false;
 }
 /* ── prying ── */
@@ -161,8 +161,9 @@ function gnNearChest() {                                          /* the closest
   return best;
 }
 function gnCarrying(i) { return !!(GN.carry && GN.carry.ii.includes(i)); }
+const gnBlocked = () => { try { return bzBusy() || BZ.pan || fiBusy(); } catch (e) { return true; } };   /* every panel and busy state before us (the Grand Prix and the market included) */
 function gnPrompt() {
-  let act = null; if (started && !mapOpen && !GN.pry && !fiBusy()) { const n = gnNearChest();
+  let act = null; if (started && !mapOpen && !GN.pry && !gnBlocked()) { const n = gnNearChest();
     if (n && !gnCarrying(n.i)) { const R = gnRd(), why = gnRule(R, gnNow(), n.w, n.i) || (GN.carry && GN.carry.ii.length >= GNCARRY ? 'gold is heavy: two chests a trip. Swim up to bank them' : '');
       if (!(why === 'that chest is already up')) act = { i: n.i, off: why, t: why ? GNCH[n.i] + ' · locked' : 'Pry open · ' + GNCH[n.i] }; } }
   GN.act = act; const b = $('gnP'); b.hidden = !act; if (act) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; b.classList.toggle('off', !!act.off); }
@@ -183,7 +184,7 @@ function gnPryStep(dt) {
 }
 /* ── the world: one merged mesh for the ship (+1 draw call within 650 m during a galleon storm), one InstancedMesh for the chests (+1 within 140 m) ── */
 function gnBuild() {
-  if (GN.mesh) return; const b = new GB(), wd = C('#4a3424'), dk = C('#2a1f17'), rot = C('#5e4a36'), mast = C('#3b2c20'), sail = C('#7d7464'), gold = C('#d9b44a'), lamp = C('#ffe27a'), iron = C('#2b2d30');
+  if (GN.mesh) return; const b = new GB(), wd = C('#7a5638'), dk = C('#3e2c1e'), rot = C('#8a7050'), mast = C('#5a4430'), sail = C('#a89c84'), gold = C('#e8c24e'), lamp = C('#ffe27a'), iron = C('#3a3d42'), flag = C('#b0302a');
   b.box(-2.6, 2.6, 0, 1.2, -15, 15, dk);                                                      /* keel and floor of the hold */
   for (const g of [-1, 1]) { b.hex([[g * 2.6, 0.2, -15], [g * 2.6, 0.2, 15], [g * 4.4, 6.6, 15], [g * 4.4, 6.6, -15], [g * 2.95, 0.2, -15], [g * 2.95, 0.2, 15], [g * 4.75, 6.6, 15], [g * 4.75, 6.6, -15]], wd);   /* the flared sides */
     for (let k = -3; k <= 3; k++) b.box(g * 4.55 - 0.12, g * 4.55 + 0.12, 3.6, 4.2, k * 4 - 0.5, k * 4 + 0.5, iron);                      /* gun ports */
@@ -196,7 +197,7 @@ function gnBuild() {
   for (let z = -12; z <= 12; z += 4) b.box(-4.2, 4.2, 5.9, 6.2, z - 0.2, z + 0.2, rot);                                                     /* deck beams over the open hold */
   const M = (z, h, brk) => { b.box(-0.35, 0.35, 1.2, h, z - 0.35, z + 0.35, mast); if (brk) return;
     for (const f of [0.55, 0.78]) b.box(-4.2 * (1.1 - f), 4.2 * (1.1 - f), h * f, h * f + 0.35, z - 0.18, z + 0.18, mast);
-    b.box(-1.1, 1.1, h * 0.6 - 0.2, h * 0.6 + 0.6, z - 1.1, z + 1.1, dk); b.box(-0.45, 0.45, h - 0.4, h + 0.5, z - 0.45, z + 0.45, lamp);   /* crow's nest, the lantern at the top */
+    b.box(-1.1, 1.1, h * 0.6 - 0.2, h * 0.6 + 0.6, z - 1.1, z + 1.1, dk); b.box(-0.8, 0.8, h - 0.6, h + 0.9, z - 0.8, z + 0.8, lamp); b.box(-0.05, 0.05, h + 0.9, h + 4.2, z - 0.05, z + 0.05, mast); b.box(0.05, 2.6, h + 2.6, h + 4.0, z - 0.04, z + 0.04, flag);   /* crow's nest, a lantern and a torn flag at the top */
     b.box(-3.2, 3.2, h * 0.3, h * 0.48, z - 0.06, z + 0.06, sail); };
   M(-9, 73); M(9, 71); M(0, 26, true);                                                                                                       /* fore and mizzen break the surface; the main snapped */
   b.obox(9, 0.6, 1.4, -6, 0.86, 0.5, 18, 0.4, mast);                                                                                        /* the main's top on the sand */
@@ -271,6 +272,10 @@ function gnHud() {
   h.hidden = !t; if (t && h.textContent !== t) h.textContent = t;
 }
 /* ── what we hook (reassignment only) ── */
+/* a chart spent on the galleon is gone in every tab: the haul is cached per tab, so another tab's copy could still show it and dig it */
+function gnMu() { let s = null; try { s = localStorage.getItem(GNK); } catch (e) { s = GN.mem; } if (s !== GN.muS || !GN.mu) { GN.muS = s; GN.mu = gnRd().mu; } return GN.mu; }   /* the spent charts (cached on the raw save) */
+{ const _fm = fiMaps; fiMaps = function () { const L = _fm(); try { if (!L.length) return L; const mu = gnMu(); return mu.length ? L.filter(m => !mu.includes(m.id)) : L; } catch (e) { return L; } }; }
+{ const _fd = fiDigPay; fiDigPay = function (id) { try { if (gnRd().mu.includes(id)) { toast('That chart was spent on the galleon'); return 0; } } catch (e) { /* the dig goes on */ } return _fd(id); }; }
 { const _wu = ocWashUp; ocWashUp = function () { if (GN.carry) gnDrop('You blacked out: the gold sank back into the hold'); GN.pry = null; return _wu(); }; }
 { const _mh = msHorn; msHorn = function () { if (GN.act || GN.pry || performance.now() - GN.padT < 400) return; return _mh(); }; }
 { const _ri = readInput; readInput = function (dt) {             /* the pad: D-pad up at a chest pries it open (the base would toggle auto-drive) */
@@ -283,7 +288,7 @@ function gnHud() {
 function gnFrame(dt) {
   if (!started) { $('gnP').hidden = true; $('gnHud').hidden = true; return; } GN.ready = true; GN.age += dt;
   gnPryStep(dt); gnCarryStep(dt); gnPrompt(); gnHud(); gnDraw();
-  const now = gnNow(), w = gnCur(now); if (w && !GN.toasted.has(w.id) && GN.age > 3) { GN.toasted.add(w.id); toast('A galleon storm! The sunken galleon shows off South Harbour (the gold circle on the map)'); }
+  const now = gnNow(), w = gnCur(now); if (w && !GN.toasted.has(w.id) && GN.age > 3) { GN.toasted.add(w.id); const R = gnRd(); if (gnRank() >= GNRANK || R.paid.includes('p:' + w.id)) toast('A galleon storm! The sunken galleon shows off South Harbour (the gold circle on the map)'); }
   if (FI.pan && (GN.secT -= dt) <= 0) { GN.secT = 0.5; if (FI.mode === 'bag' || FI.mode === 'tackle') { if (!$('gnSec') || gnSecSig(now) !== GN.secSig) gnSecDraw(); } }
   if ((GN.clampT -= dt) <= 0) { GN.clampT = 0.15; gnClampDock(); }
 }
@@ -308,5 +313,5 @@ addEventListener('keydown', e => {                                /* capture: F 
 }, true);
 window.__gal = { GN, GNK, GNCYC, GNOFF, GNWK, GNW0, GNCOOL, GNPERMIT, GNRANK, GNCARRY, GNPRY, GNCIRC, GNTIER, GNCH, GNCHL, GNREL,
   gnNow, gnWk, gnWin, gnCur, gnNext, gnWindows, gnCentre, gnPose, gnRd, gnWr, gnLocked, gnRank, gnMap, gnTier, gnRule, gnPermitFor, gnPermitWhy, gnPermit, gnOpen, gnBank,
-  gnMapDraw, gnDrop, gnNearChest, gnPrompt, gnDo, gnBuild, gnDraw, gnSecDraw, gnClampDock, gnClaimOpen,
+  gnMapDraw, gnDrop, gnNearChest, gnBlocked, fiMaps: () => fiMaps(), fiDigPay: id => fiDigPay(id), gnPrompt, gnDo, gnBuild, gnDraw, gnSecDraw, gnClampDock, gnClaimOpen,
   relic: () => { const r = gnRd().rel; return r ? Object.assign({}, r) : null; }, relicId: () => { const r = gnRd().rel; return r ? r.id : null; } };
