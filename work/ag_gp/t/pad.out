@@ -1,0 +1,15 @@
+PASS in a car
+PASS LB + RB opens the Grand Prix; no camera change, no horn, still in the car
+PASS D-pad down walks the focus to the stake button
+PASS X cycles the stake ($2,500)
+PASS D-pad down to the first pro
+PASS A places the bet ($2,500 on the first pro)
+PASS stick and trigger held under the panel
+PASS B closes it; still in the car
+PASS Y alone still changes the camera in a car
+PASS D-pad up alone still honks
+PASS on foot: LB + RB does not open it (the emote menu keeps it)
+PASS plane: LB + RB does not open it
+PASS sjet: LB + RB does not open it
+PASS no page errors
+ALL PASS (14)

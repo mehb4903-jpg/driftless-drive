@@ -1,0 +1,19 @@
+PASS bets closed 100 min before (bets open 90 min before a round and close when it opens)
+PASS two $2,500 bets taken, a third refused at the $5,000 cap; cash $95,000
+PASS bets close when the round opens
+PASS nothing paid before the round settles
+PASS the winning bet pays 2,500 × 2.22 once, the losing one nothing (100550)
+PASS a reload and more settles pay no bet again
+pros final [125,95,65,53,43,42,42,36,36,23]
+PASS the week is not paid before it ends
+PASS champion: $600,000 once + the GP Trophy unlocked, the garage card opens
+PASS a reload, a second settle and the next week pay the championship nothing again
+PASS the trophy can be picked in the garage
+PASS after a reload the trophy card stays unlocked (a reload starts in the Coupe, as for any car the base boots before)
+last week pros [[118,[25,25,25,25,18]],[87,[25,25,25,8,4]],[82,[18,18,18,18,10]],[74,[25,18,15,12,4]],[63,[18,15,12,10,8]],[46,[18,12,10,4,2]],[34,[12,10,8,2,2]],[30,[10,8,6,4,2]],[24,[12,6,2,2,2]],[22,[10,8,2,1,1]]]
+PASS P2 week (25+25+25+25+15): paid 250000
+PASS a week with 1 point (no podium): paid 0
+PASS a winning week more than 4 weeks old: paid 0
+PASS a clock 10 min behind the ledger moves no money
+PASS no page errors
+ALL PASS (16)

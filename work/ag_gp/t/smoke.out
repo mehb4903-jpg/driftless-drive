@@ -1,0 +1,12 @@
+PASS the course: 5483 m, 28 gates
+PASS menu button, locked trophy card, key help
+PASS fillCards runs with the new car
+PASS '.' opens the panel
+PASS '.' closes it
+PASS the menu button opens it
+PASS Close closes it
+PASS the market open: the Grand Prix panel stays shut (one panel at a time)
+PASS the Grand Prix open: U does not open the market over it
+PASS names: no "Chaos Coast" in the page, no "Rampage" in the block
+PASS no page errors
+ALL PASS (11)

@@ -1,0 +1,34 @@
+PASS 844x390: a tap on the Grand Prix menu button opens the panel
+PASS 844x390: the panel fits, no sideways scroll
+PASS 844x390: Close on screen (sticky)
+PASS 844x390: buttons >= 30 px (36)
+PASS 844x390: a finger drag scrolls the panel (0 -> 81, overflow 478)
+PASS 844x390: Close on screen at the bottom of the scroll
+PASS 844x390: a tap on the stake cycles it
+PASS 844x390: a tap on Close closes
+PASS 844x390: racing on touch: gas and brake visible, the HUD fits and covers neither
+PASS 844x390: the touch gas drives during the run (thr 1)
+PASS 844x390: no page errors
+PASS 568x320: a tap on the Grand Prix menu button opens the panel
+PASS 568x320: the panel fits, no sideways scroll
+PASS 568x320: Close on screen (sticky)
+PASS 568x320: buttons >= 30 px (36)
+PASS 568x320: a finger drag scrolls the panel (0 -> 81, overflow 672)
+PASS 568x320: Close on screen at the bottom of the scroll
+PASS 568x320: a tap on the stake cycles it
+PASS 568x320: a tap on Close closes
+PASS 568x320: racing on touch: gas and brake visible, the HUD fits and covers neither
+PASS 568x320: the touch gas drives during the run (thr 1)
+PASS 568x320: no page errors
+PASS 390x844: a tap on the Grand Prix menu button opens the panel
+PASS 390x844: the panel fits, no sideways scroll
+PASS 390x844: Close on screen (sticky)
+PASS 390x844: buttons >= 30 px (36)
+PASS 390x844: a finger drag scrolls the panel (0 -> 81, overflow 500)
+PASS 390x844: Close on screen at the bottom of the scroll
+PASS 390x844: a tap on the stake cycles it
+PASS 390x844: a tap on Close closes
+PASS 390x844: racing on touch: gas and brake visible, the HUD fits and covers neither
+PASS 390x844: the touch gas drives during the run (thr 1)
+PASS 390x844: no page errors
+ALL PASS (33)

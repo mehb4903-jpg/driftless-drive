@@ -1,0 +1,8 @@
+PASS away: +0
+PASS near the start, round open: +2 (stands + crowd), no shadows
+PASS round closed: +1 (no crowd)
+PASS the open panel adds no draw calls (131 vs 131)
+PASS during your run near the start: +3 (stands, crowd, ghosts + gate)
+PASS mid-course: +1 (only the ghosts + gate)
+PASS no page errors
+ALL PASS (7)

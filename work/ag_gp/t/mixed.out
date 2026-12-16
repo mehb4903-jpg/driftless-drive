@@ -1,0 +1,13 @@
+PASS B runs v129 (no Grand Prix block)
+PASS A sends gx [2921,43,45458,1054] (25 B)
+PASS C sees A: 43 pts and the round time
+PASS C's panel lists A as a player row (display only)
+PASS forged peers: bad types, 999 points, another week and 5 fields dropped; a too-fast time ignored; markup stripped from the name
+PASS no markup reaches the panel
+PASS C's place is against the seeded pros only (P1), A's faster time does not push it down
+PASS A keeps its results and its entry across a reload in the mixed room
+PASS B (v129) sees A and C
+presence max / keys [[773,49],[756,48],[788,49]]
+PASS presence under 960 B / 64 keys
+PASS no page errors on A, B (v129) or C
+ALL PASS (11)

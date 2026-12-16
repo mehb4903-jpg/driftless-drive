@@ -10,7 +10,7 @@ const PANELS = [
   ['rcPan', () => window.__race.rcPanel(true)],
   ['cas', () => { const D = window.__drive, T = D.CAS.T.find(t => t.L.id === 'bj1') || D.CAS.T[0]; D.casSit(T, 0); }],
   ['mlPan', () => window.__mall2 && window.__mall2.mlPanel(true)]];
-const CLOSE = () => { try { window.__jobs.jbPanel(false); } catch (e) {} try { document.getElementById('fiPan').hidden = true; window.__fish && window.__fish.FI && (window.__fish.FI.pan = false); } catch (e) {}
+const CLOSE = () => { document.querySelectorAll('.__fill').forEach(x => x.remove()); try { window.__jobs.jbPanel(false); } catch (e) {} try { document.getElementById('fiPan').hidden = true; window.__fish && window.__fish.FI && (window.__fish.FI.pan = false); } catch (e) {}
   try { const U = window.__ufo; for (let i = 0; i < 3; i++) U.ufClose(); U.NW.pan = U.NM.pan = false; } catch (e) {} try { window.__race.rcPanel(false); } catch (e) {} try { window.__drive.casLeave && window.__drive.casLeave(); } catch (e) {}
   try { window.__mall2 && window.__mall2.mlPanel(false); } catch (e) {}
   for (const id of ['jbPan', 'fiPan', 'nwPan', 'nmPan', 'rcPan', 'cas', 'mlPan']) { const e = document.getElementById(id); if (e) e.hidden = true; } };
@@ -33,7 +33,7 @@ async function run(br, w, h, file, tag) {
       // the element that scrolls: the panel itself or its first scrollable descendant
       const sc = el => { const s = getComputedStyle(el); return /auto|scroll/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 4; };
       let t = sc(e) ? e : [...e.querySelectorAll('*')].find(sc);
-      let filled = false; if (!t) { const f = document.createElement('div'); f.className = '__fill'; f.style.cssText = 'height:900px;flex:none'; f.textContent = 'filler'; const st = getComputedStyle(e); if (/auto|scroll/.test(st.overflowY)) { e.insertBefore(f, e.firstChild.nextSibling); t = e; filled = true; } }
+      let filled = false; if (!t) { const f = document.createElement('div'); f.className = '__fill'; const st = getComputedStyle(e); f.style.cssText = 'height:' + Math.max(900, (parseFloat(st.maxHeight) || 0) + 300) + 'px;flex:none'; f.textContent = 'filler'; if (/auto|scroll/.test(st.overflowY)) { e.insertBefore(f, e.firstChild.nextSibling); t = e; filled = true; } }
       if (!t || !(t.scrollHeight > t.clientHeight + 4)) return { none: true };
       t.scrollTop = 0; t.dataset.__t = '1'; const r = t.getBoundingClientRect(), vr = e.getBoundingClientRect();
       const top = Math.max(r.top, vr.top, 0), bot = Math.min(r.bottom, vr.bottom, innerHeight); const y = top + Math.min((bot - top) * 0.6, 150);

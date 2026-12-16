@@ -1,0 +1,9 @@
+PASS a due round settled in both tabs at once pays 40000 once; both tabs show the stored cash
+PASS both tabs enter round 245459 at once: one entry, one fee
+PASS three $2,500 bets from two tabs at once: the $5,000 cap holds
+PASS a tab with a stale MONEY.v adopts the stored cash before paying: 220000 + 40000
+PASS no Web Locks: entries, bets and settles refused in both tabs; cash and dd-gp unchanged
+PASS the panel says the Grand Prix takes no money here
+PASS the block has no pagehide/unload handler and never writes dd-cash itself
+PASS no page errors
+ALL PASS (8)

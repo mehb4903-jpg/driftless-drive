@@ -1,0 +1,14 @@
+PASS reload: an imported dd-unlock with the trophy pays nothing
+PASS live: an imported dd-unlock with the trophy pays nothing
+PASS tab: an imported dd-unlock with the trophy pays nothing
+PASS reload: imported dd-cash 777780 (stored before the step 50000) then the due round: +40000 once on the stored value, MONEY.v = stored
+PASS live: imported dd-cash 777781 (stored before the step 777781) then the due round: +40000 once on the stored value, MONEY.v = stored
+PASS tab: imported dd-cash 777782 (stored before the step 817781) then the due round: +40000 once on the stored value, MONEY.v = stored
+PASS a round settled by another tab is adopted here and not paid again (897781)
+PASS a junk dd-gp is sanitized: bad rows dropped, an entry with no valid finish settles as a DNF, nothing paid
+PASS a corrupt dd-gp: nothing paid, no error
+PASS a finish too fast for the car (95 m/s in a Coupe) settles as a DNF
+PASS dd-car gptrophy without the unlock boots in another car
+PASS one new key only (dd-gp): dd-gp
+PASS no page errors
+ALL PASS (13)

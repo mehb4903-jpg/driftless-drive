@@ -1,0 +1,15 @@
+PASS closed: entry refused (The next round opens in 10 min)
+PASS entered and finished round 245458 in 100.25 s
+PASS the fee left once ($85,000), the entry and the finish are in the ledger
+PASS a second entry to the same round is refused (you have raced round 47 already)
+PASS nothing is paid before the round settles
+PASS settled once: P1 (25 pts, 40000); the best pro did 112680
+PASS a reload and more settles pay nothing again
+PASS reload mid-run (gate 2): no second entry, no refund (you have raced round 48 already)
+PASS that round settles as a DNF: 0 points, no purse
+PASS a slow run (137.5 s) places P11
+PASS starts close at 27 min (Starts for round 50 have closed)
+PASS the 9th start of a week is refused (you have used your 8 starts this week)
+PASS back to road mid-run puts you at the last gate (0.0 m), still racing
+PASS no page errors
+ALL PASS (14)
