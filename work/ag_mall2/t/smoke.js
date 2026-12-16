@@ -14,7 +14,7 @@ const H = require('./mh.js'), ok = H.ok;
   await H.atTill(p, 0); await H.tick(p, 6);
   const act = await p.evaluate(() => ({ bz: window.__biz.BZ.act, ml: window.__mall2.ML.act && window.__mall2.ML.act.k, vis: !document.getElementById('bzP').hidden, txt: document.getElementById('bzP').textContent, P: [window.__drive.P.x, window.__drive.P.y, window.__drive.P.z] }));
   console.log(JSON.stringify(act)); ok(act.bz && act.bz.k === 'collect' && act.vis, 'collect prompt at the till');
-  const c0 = await H.cash(p); await H.key(p, 'KeyF'); await H.tick(p, 2); const c1 = await H.cash(p); ok(c1 - c0 === pend, 'F collects ' + (c1 - c0));
+  const c0 = await H.cash(p); await H.key(p, 'KeyF'); await H.tick(p, 2); const c1 = await H.cash(p); const pend2 = await p.evaluate(() => window.__biz.bzPending('mall_u1')); ok(c1 - c0 >= pend && c1 - c0 <= pend + 40 && pend2 === 0, 'F collects ' + (c1 - c0) + ' (pending was ' + pend + ' an hour in, plus the walk to the till), then 0 pending', [c1 - c0, pend, pend2]);
   const rb = await p.evaluate(() => window.__mall2.mlBoardBuy('bb_s1')); ok(rb === 24000, 'rent billboard');
   await H.tick(p, 30); const m2 = await p.evaluate(() => window.__myPres.m2); console.log('m2', m2); ok(/^[0-9a-z]{4}2100$/.test(m2), 'mask shows unit 1 + board s1 (bit 5)', m2);
   await H.atBoard(p, 3); await H.tick(p, 10); const f = await p.evaluate(() => ({ faces: window.__mall2.ML.faces.map(f => [f.b, f.m.visible, f.key]), frame: window.__mall2.ML.frame.visible, act: window.__biz.BZ.act }));
