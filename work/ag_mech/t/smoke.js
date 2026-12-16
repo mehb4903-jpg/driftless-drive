@@ -1,0 +1,25 @@
+// smoke: the page boots with the crawler block (window.__mech), no page errors; the CARS entry is hidden + secret and has its own locked Garage card;
+// the Haul panel (bag) shows the crawler section; no new presence key; a garbage dd-mech is sanitized; the hangar shows near the UFO Crash Site;
+// the map draws; riding the crawler a while (auto-drive too) throws nothing; setSite() moves the assembly site (the bunker hook).
+const H = require('./mk'); const { ok, done } = H;
+(async () => { const br = await H.chromium.launch(); const p = await H.open(br, 'a'); await H.clearMech(p);
+  ok(await p.evaluate(() => !!(window.__mech && window.__gal && window.__gp && window.__haul)), 'the page has __mech (and the blocks before it)');
+  await H.tick(p, 30, 0.1); ok(p.errs.length === 0, 'no page errors after boot', p.errs.slice(0, 3));
+  const c = await p.evaluate(() => { const M = window.__mech, e = M.CWCAR, el = document.getElementById('car-crawler'); return [e.hidden, e.secret, M.D.CARS[M.CWI] === e, !!el, el && el.classList.contains('locked'), !!window.__drive.UNL.crawler]; });
+  ok(c[0] && c[1] && c[2] && c[3] && c[4] && !c[5], 'CARS has the hidden, secret crawler with its own locked Garage card', c);
+  const R0 = await H.rd(p); ok(R0.mk === null && R0.paid.length === 0 && R0.used.length === 0, 'an empty ledger', R0);
+  await p.evaluate(() => window.__haul.panel(true, 'bag')); await H.tick(p, 3); const s = await p.evaluate(() => { const e = document.getElementById('cwSec'); return e ? e.textContent : null; });
+  ok(s && /Alien tech/.test(s) && /Assemble the crawler/.test(s) && /not at the hangar/.test(s), 'the bag shows the crawler section', s); await p.evaluate(() => window.__haul.panel(false)); await H.tick(p, 2);
+  const pres = await p.evaluate(() => Object.keys(window.__myPres || {})); ok(pres.length > 5 && !pres.some(k => /^cw/.test(k)) && (await p.evaluate(() => window.__presKeys)) <= 48, 'no new presence key (' + pres.length + ' keys sent)', pres);
+  await p.evaluate(() => localStorage.setItem('dd-mech', JSON.stringify({ used: ['ok-1', '<bad>', 5], mk: { id: 'cw-zz', st: 'built' }, paid: ['a:cw-abcdef123', 's:cw-!!', 7], done: ['F', 'X1'], seen: 'x', drv: 3, log: 'no' })));
+  const Rg = await H.rd(p); ok(Rg.mk === null && Rg.used.length === 1 && Rg.paid.length === 1 && Rg.done.length === 1 && Rg.seen === 0 && Rg.drv === 1 && Rg.log.length === 0, 'a garbage dd-mech is sanitized', Rg);
+  await H.clearMech(p);
+  const site = await H.atSite(p); await H.tick(p, 3); const hv = await p.evaluate(() => { const M = window.__mech; return [M.CW.hangar && M.CW.hangar.visible, !!M.CW.act, !document.getElementById('cwP').hidden, Math.hypot(M.cwSite().x - window.__drive.POI.find(q => q.id === 'ufo2').x, M.cwSite().z - window.__drive.POI.find(q => q.id === 'ufo2').z)]; });
+  ok(hv[0] && hv[1] && hv[2] && hv[3] > 25 && hv[3] < 60, 'at the hangar by the UFO Crash Site (' + Math.round(hv[3]) + ' m from it): visible, the prompt is up', hv);
+  await p.evaluate(() => { window.__drive.toggleMap(); }); await H.tick(p, 3); await p.evaluate(() => { window.__drive.toggleMap(); }); await H.tick(p, 2); ok(p.errs.length === 0, 'the map draws', p.errs.slice(0, 2));
+  await H.at(p, 0, 300, 0); await H.ride(p); ok(await p.evaluate(() => window.__mech.D.car().id === 'crawler' && window.__mech.isCw()), 'riding the crawler');
+  await H.keyDown(p, 'KeyW', true); await H.tick(p, 90); await H.keyDown(p, 'KeyW', false); await p.evaluate(() => window.__drive.setAuto(true)); await H.tick(p, 60); await p.evaluate(() => window.__drive.setAuto(false)); await H.tick(p, 5);
+  ok(p.errs.length === 0 && await p.evaluate(() => Number.isFinite(window.__drive.P.y)), 'walking and auto-drive in the crawler: no errors', p.errs.slice(0, 3));
+  const ss = await p.evaluate(() => { const M = window.__mech; M.setSite(() => ({ x: 500, z: 500, yaw: 1 })); const a = M.cwSite(); M.setSite(null); const b = M.cwSite(); return [a.x, a.z, a.ext, b.x !== 500]; });
+  ok(ss[0] === 500 && ss[1] === 500 && ss[2] && ss[3], 'setSite(fn) moves the assembly site (the bunker hook); setSite(null) restores the hangar', ss);
+  ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3)); await br.close(); done(); })().catch(e => { console.error(e); process.exit(1); });
