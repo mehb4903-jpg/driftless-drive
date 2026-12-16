@@ -1,6 +1,6 @@
 # ag_mall2: FUTURE phase 4b (mall units, coast-road billboards, panel touch scroll)
 
-Files: `src/mall2.js` (one block, ~330 lines), `apply.py` (build), `index.html` (built from `../v127.html`, ~1.715 MB), `chk.sh` (syntax check), `t/*.js` (tests, harness `t/mh.js` on top of `ag_play4/h4.js`), `t/shots/` (screenshots).
+Files: `src/mall2.js` (one block, ~500 lines), `apply.py` (build), `index.html` (built from `../v127.html`, ~1.715 MB), `chk.sh` (syntax check), `t/*.js` (tests, harness `t/mh.js` on top of `ag_play4/h4.js`), `t/shots/` (screenshots).
 Build: `cd ag_mall2 && python3 apply.py && bash chk.sh`. v127.html is not modified; no shared line edited; no git, nothing published.
 
 ## Anchor
@@ -31,8 +31,8 @@ No `pagehide` handler; `dd-cash` is never written by this block except through `
 ## Presence
 One key `m2`, a string: device id (4) + owned mask (2 hex: units bits 0-1, boards bits 2-7) + security (2 hex, +8 = covered) + at most one message, rotating every 350 ms:
 `R vid rid u` (raid claim), `r rid code amt36` (answer), `B oid rid b text` (ad offer), `b rid code` (ad answer), `k rid` (paid), `x rid` (withdrawn), `A b oid text` (live ad).
-Sizes: idle 8 chars; worst case measured 39 B; whole presence peak 771 B with 48 top-level keys (budget 960 B / 64 keys). Chained through a `netSend` proxy (presence object gets `m2`).
-**Peer text is untrusted**: every message is regex-validated; ad text must equal its own sanitised form (`[A-Za-z0-9 &'.!-]`, max 14 chars, whole value max 32), otherwise ignored; text only reaches canvases (`fillText`) and DOM via `textContent`. v126/v127 peers ignore the unknown key (mixed-room test).
+Sizes: value 8 chars idle, at most 32 chars; the whole `"m2":"…"` entry at most 39 B (measured worst case 39 B, +1 for the separating comma); whole presence peak 771 B with 48 top-level keys (budget 960 B / 64 keys). Chained through a `netSend` proxy (presence object gets `m2`).
+**Peer text is untrusted**: every message is regex-validated; ad text must equal its own sanitised form (`[A-Za-z0-9 &'.!-]`, max 14 chars; the whole m2 value max 32 chars), otherwise ignored; text only reaches canvases (`fillText`) and DOM via `textContent`. v126/v127 peers ignore the unknown key (mixed-room test).
 
 ## Wrapped functions (reassignment only)
 `bzBuy` (mall units need a shop type -> opens our panel; writes dd-mallu/g after buy), `bzWorth` (+security), `bzSell` (clears dd-mallu/g), `bzBusy` (+our panel/raid), `bzHere` (mall units: at the till, inside the mall where `fiOut3()` is false), `bzPrompt` (Collect prompt inside the mall), `fiBusy`, `fiYield`, `ftYield`, `jbFrame`, `rcFrame` (yield to our prompt/panel), `msHorn` (no horn on D-pad up at our prompt/panel), `shopStock` (SafeHaus "Shop security"), `readInput` (pad in our panel, input held), `drawMap` (markers), `netSend` (presence proxy), `morphFrame` (runs our frame). `window.__biz`/`window.__truck` entries re-pointed to the wrapped versions. Exports `window.__mall2`.
@@ -52,7 +52,8 @@ Own suites, final build (all pass):
 | ads.js | NPC rent ($540/hr net); player ad paid once on both sides incl. owner reload after accept and buyer reload after paying; what A/B/C see; busy board refused; withdraw; absent owner -> offer expires; m2 worst 39 B, presence peak 771 B / 48 keys; malicious peer text ignored, no markup in DOM | ALL PASS (21) |
 | compat.js | no pagehide / no dd-cash write; older/newer dd-mallu import does not reprice; other-lease record ignored; junk cleaned; fresh device import (pending 0, then 1 h pays 1 h); forged answer clamped and paid once across reload; ad credit once across reloads; sold then old save imported -> no second refund; fresh device empty ledger | ALL PASS (16) |
 | mixed.js | A, C new + B v127 in one room: no errors, B ignores m2, robbery and ad work, presence < 960 B | ALL PASS (8) |
-| touch.js | CDP touch drags at 568x320 and 844x390 scroll #jbPan #fiPan #nwPan #nmPan #rcPan #cas #mlPan; control: same drags scroll none of them on v127; world drag does not scroll the page | ALL PASS (20) |
+| touch.js | CDP touch drags at 568x320 and 844x390 scroll #jbPan #fiPan #nwPan #nmPan #rcPan #cas #mlPan (a test filler where a panel does not overflow at that size); #fiPan with a real full bag: last row reached by drags; control: the same drags scroll none of them on v127; world drag does not scroll the page | ALL PASS (20) |
+| sec.js | 2 players: alarmed unit, owner alerted within 2 s, robber must stay 12 s, paid once; 9 s stay refused (code 2); guard stops ~45% (177/400), alarm ~30% (113/400), refusals pay 0, are in the ledger and start the cover; retry with a new raid id -> code 1; caps $6,000 (no safe) / $2,500 (safe, 10%) | SEC_RES |
 | draw.js | +0 away; +2 at a board (frame + face); 3 canvases fixed; mall with 2 units +1; no shadows; biz grp still 4 | ALL PASS (9) |
 | pad.js | car at a board: D-pad up opens panel, no horn, auto-drive off; focus on board's Rent; D-pad moves; stick/trigger held; A rents; B closes; away D-pad up is still the horn; D-pad up at the till collects | ALL PASS (13) |
 | phone.js | 844x390, 568x320, 390x844: prompt on screen, tap opens; panel fits, no sideways scroll; sticky Close row visible at top and bottom of scroll; buttons >= 30 px; tap Rent; tap Close; Business panel fits; till prompt | ALL PASS (33) |
@@ -71,5 +72,7 @@ Screenshots: `t/shots/` (phone-*, touch-*, draw-*, world-bb_*, mixed-*).
 ## Notes / findings
 - Billboard bb_s3 was first sited 16 m from a South Harbour night-market spot (world.js caught it); moved to z=3050 (110 m clear).
 - The seeded hash (FNV-1a) was badly skewed for ids differing only at the end (~25% of devices would never get shoplifters); a murmur finaliser was added (now 0% never, median 8.75% vs the 8.8% target).
-- At 568x320 the base fish/haul panel gets a large inline max-height from its own placement code (v127 too), so it can extend ~10 px past the bottom edge; not changed (base layout).
-- The till prompt and draw calls: away +0; at a board +2 (frame + face; at most +4 with 3 faces); in the mall with 2 units +1..3.
+- A raid stopped by the guard (code 4) or the alarm (code 5) also starts the 15-min cover (prompt shows "on alert"), so a robber cannot just retry with a new raid id until the dice fall their way (sec.js checks it).
+- `#fiPan` (Haul) is also checked with real content (a full bag of 24 rows) at 568x320 and 844x390: the last row is reached by touch drags on this build, not on v127.
+- Draw calls: away +0; at a board +2 (merged frame + 1 face; at most +4 with 3 faces in view); in the mall with 2 owned units +1 (merged fit-out; signs +1 each when in view).
+- Shoplifter/robbery amount caps ($6,000 / $2,500) are only reachable with a very rich till; sec.js checks them with a test rate.

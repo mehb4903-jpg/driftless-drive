@@ -16,7 +16,7 @@
    Saves: 'dd-mallu' STATE (newer wins by ts) { v, ts, u: { id: { at, ty, sec } } } (shop type and security, tied to the dd-biz buy time at).
           'dd-mallr' MONEY-LIKE, device-local, never synced or imported: { v, id, n, g (type/security the clock here runs at), ra (robberies answered),
           cd (cover until), rp (my pending raid), rg (raids credited), sl (shoplifter slots), ao (ads sold), ab (ads bought), log }.
-   Presence: one key m2, a string < 32 chars (e.g. "k3x9" + owned mask + security digits + at most one message in flight). */
+   Presence: one key m2, a string of at most 32 chars (the "m2":"…" entry at most 39 B) (e.g. "k3x9" + owned mask + security digits + at most one message in flight). */
 const MLK = 'dd-mallu', MLRK = 'dd-mallr';
 const MLC = { COOL: 900000, WAIT: 45000, KEEP: 600000, AWAY: 5000, RV: 3.0, RR: 2.2, NEED: 8000, NEEDA: 12000, CUT: 0.25, CUTS: 0.10, CAP: 6000, CAPS: 2500, PAY: 0.8,
   AD: 3600000, OFFER: 60000, ACK: 1800000, SLOT: 1200000, SLP: 0.22, SLCUT: 0.05, SLCAP: 300, SLAGE: 1800000, MSG: 350 };

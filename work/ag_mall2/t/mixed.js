@@ -5,7 +5,7 @@ async function until(W, p, f, max, dt) { for (let i = 0; i < (max || 300); i++) 
 (async () => { const br = await H.chromium.launch(); const W = new H.Q(br);
   await W.add('a'); await W.add('b', { file: H.OLD }); await W.add('c');
   const [A, B, C] = ['a', 'b', 'c'].map(t => W.get(t));
-  ok(await B.evaluate(() => !window.__mall2 && !!window.__biz && !!window.__int), 'B runs v127 (no mall2 block)');
+  ok(await B.evaluate(() => !window.__mall2), 'B runs an older build without the mall2 block (' + H.path.basename(H.OLD) + ', biz ' + await B.evaluate(() => !!window.__biz) + ')');
   await H.setCash(A, 200000); await H.setCash(C, 20000); await H.setCash(B, 20000);
   await A.evaluate(() => { window.__mall2.mlUnitBuy('mall_u1', 'toys'); window.__mall2.mlBoardBuy('bb_n1'); }); await Promise.all(W.P.map(p => p.evaluate(() => { window.__vt += 2 * 3600000; })));
   const tl = await H.atTill(A, 0, -14); await H.foot(B); await H.at(B, tl.x - tl.sd * 1.2, tl.z + 1.2, tl.sd > 0 ? -Math.PI / 2 : Math.PI / 2, tl.y + 0.1); await H.atTill(C, 0, 0.5); await W.step(10, 0.1);

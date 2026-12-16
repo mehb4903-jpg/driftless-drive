@@ -45,6 +45,12 @@ async function run(br, w, h, file, tag) {
     if (file === H.FILE) await H.shot(p, 'touch-' + w + 'x' + h + '-' + id + '.png');
   }
   await p.evaluate(CLOSE); await H.tick(p, 2);
+  // the Haul panel with REAL content (a full bag), opened from the menu button: drag until the last row is reachable
+  { await p.evaluate(() => { for (let i = 0; i < 40; i++) if (!window.__haul.haulAdd({ k: 'ufo', t: 'artifact', n: 'Test shard ' + i, r: 1 + i % 3, val: 100 + i })) break; document.getElementById('bHaul').click(); }); await H.tick(p, 3); await p.waitForTimeout(120);
+    const g = await p.evaluate(() => { const e = document.getElementById('fiPan'), r = e.getBoundingClientRect(); return { open: !e.hidden, sh: e.scrollHeight, ch: e.clientHeight, top: r.top, bot: r.bottom, ih: innerHeight, x: r.x + r.width / 2, y: Math.max(r.top, 0) + Math.min((Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) * 0.6, 150) }; });
+    let k = 0; for (; k < 30; k++) { const v = await p.evaluate(() => { const e = document.getElementById('fiPan'), L = [...e.querySelectorAll('li')], li = L[L.length - 1]; if (!li) return true; const r = li.getBoundingClientRect(), pr = e.getBoundingClientRect(); return r.bottom <= Math.min(pr.bottom, innerHeight) + 1; }); if (v) break; await drag(g.x, g.y); }
+    const last = await p.evaluate(() => { const e = document.getElementById('fiPan'), L = [...e.querySelectorAll('li')], li = L[L.length - 1], r = li ? li.getBoundingClientRect() : null, pr = e.getBoundingClientRect(); return { n: L.length, st: e.scrollTop, vis: !!r && r.bottom <= Math.min(pr.bottom, innerHeight) + 1 && r.top >= Math.max(pr.top, 0) - 1, pr: [pr.top, pr.bottom], ih: innerHeight }; });
+    res.fiReal = Object.assign(g, last, { drags: k }); if (file === H.FILE) await H.shot(p, 'touch-' + w + 'x' + h + '-fiPan-real.png'); await p.evaluate(CLOSE); await H.tick(p, 2); }
   // a drag on the open world still never scrolls the page (document-level preventDefault kept)
   await drag(w / 2, h / 2); const ps = await p.evaluate(() => [document.scrollingElement.scrollTop, window.scrollY]);
   res._page = ps; res._errs = p.errs.slice(); await p.context().close(); return res;
@@ -61,6 +67,7 @@ async function run(br, w, h, file, tag) {
       if (id !== 'mlPan') console.log('   v127 control ' + id + ': ' + (o && o.st != null ? 'scrollTop ' + o.st : JSON.stringify(o)));
     }
     const ctl = PANELS.filter(([id]) => id !== 'mlPan' && b[id] && b[id].st != null); ok(ctl.length >= 5 && ctl.every(([id]) => b[id].st === 0), w + 'x' + h + ': control: the same drags do not scroll these panels on v127 (' + ctl.length + ' panels)', ctl.map(([id]) => id + '=' + b[id].st));
+    { const f = a.fiReal; ok(f.open && f.n >= 8 && f.vis, w + 'x' + h + ': the Haul panel with a full bag (' + f.n + ' rows, ' + f.sh + '/' + f.ch + ' px, panel ' + Math.round(f.pr[0]) + '-' + Math.round(f.pr[1]) + ' of ' + f.ih + '): the last row is reached by touch drags (' + f.drags + ' drags, scrollTop ' + f.st + ')', f); console.log('   v127 control fiPan real: ' + JSON.stringify(b.fiReal)); }
     ok(a._page[0] === 0 && a._page[1] === 0, w + 'x' + h + ': a drag on the world does not scroll the page', a._page);
     ok(a._errs.length === 0, w + 'x' + h + ': no page errors', a._errs);
   }

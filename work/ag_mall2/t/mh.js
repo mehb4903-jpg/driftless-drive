@@ -33,7 +33,7 @@ function hook(p) { p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e
 async function ctxNew(br, opt) { opt = opt || {}; const ctx = await br.newContext(Object.assign({ viewport: opt.vp || { width: 1280, height: 720 } }, opt.ctx || {}));
   await ctx.route('**/three.min.js', r => r.fulfill({ body: THREE, contentType: 'application/javascript' })); await ctx.route(/fonts\.(googleapis|gstatic)/, r => r.abort()); return ctx; }
 async function pageIn(ctx, tag, opt) { opt = opt || {}; const p = await ctx.newPage(); p.tag = tag; p.ctx = ctx; p.file = opt.file || FILE; hook(p); await p.addInitScript(ROOM_INIT, tag || null);
-  await p.goto('file://' + p.file); await p.waitForFunction(() => window.__drive && window.__drive.SJ && window.__biz, null, { timeout: 120000 });
+  await p.goto('file://' + p.file); await p.waitForFunction(nb => window.__drive && window.__drive.SJ && (!nb || window.__biz), p.file === FILE, { timeout: 120000 });
   if (tag) await p.evaluate(n => { try { localStorage.setItem('dd-name', n); } catch (e) {} window.__drive.NET.name = n; }, 'P' + tag.toUpperCase()); return p; }
 const tick = (p, n, dt) => p.evaluate(([n, dt]) => { const D = window.__drive; for (let i = 0; i < n; i++) { window.__vt += dt * 1000; D.tick(dt); } }, [n || 1, dt || 1 / 30]);
 async function start(p, vt) { await p.evaluate(vt => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = vt; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); }, vt || VT0);
@@ -42,7 +42,7 @@ const clearKeys = p => p.evaluate(() => { for (const k of ['dd-biz', 'dd-bizc', 
   localStorage.setItem('dd-cash', '0'); if (window.__biz) window.__biz.BZ.mem = {}; if (window.__mall2) window.__mall2.ML.mem = {}; });
 async function open(br, tag, opt) { opt = opt || {}; const p = await pageIn(await ctxNew(br, opt), tag, opt); if (opt.clear !== false) await clearKeys(p); await start(p, opt.vt); return p; }
 async function reload(p) { const vt = await p.evaluate(() => { sessionStorage.setItem('__vt', String(window.__vt)); return window.__vt; }); await p.reload();
-  await p.waitForFunction(() => window.__drive && window.__drive.SJ && window.__biz, null, { timeout: 120000 }); if (p.tag) await p.evaluate(n => { window.__drive.NET.name = n; }, 'P' + p.tag.toUpperCase());
+  await p.waitForFunction(nb => window.__drive && window.__drive.SJ && (!nb || window.__biz), p.file === FILE, { timeout: 120000 }); if (p.tag) await p.evaluate(n => { window.__drive.NET.name = n; }, 'P' + p.tag.toUpperCase());
   await start(p, vt); await p.evaluate(() => sessionStorage.removeItem('__vt')); }
 class Q extends H4.Q {   /* h4's world, but our pages (clock, file) and our tick */
   async add(tag, opt) { const p = await open(this.br, tag, Object.assign({ vt: VT0 }, opt || {})); this.P.push(p); return p; }
