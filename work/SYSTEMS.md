@@ -1039,7 +1039,7 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - jobs flow line 67 calls `setWx('sun')`. Fog gives 1 star instead of 2.
 - **Tests:** ag_mall2/t has 13 suites, including tabs2 (64 checks). The full 80-suite run plus reruns all pass. Preflight vs V127: OK, 0 conflicts.
 
-## V129: stock market (FUTURE phase 5) (id pending)
+## V129: stock market (FUTURE phase 5) (1797407823-c193)
 - **Block** `ag_stock/src/stock.js`, `window.__stock`. It goes right after the `window.__mall2 = {…};` statement.
 - **Six companies:** Velocity Motors, Coastline Gaming, Harbor Retail Trust, Seaboard Petroleum, Coast Insurance, Caldera Gold & Mining.
   - Prices are deterministic from Date.now in 1-minute ticks, so every player sees the same price.
@@ -1064,4 +1064,4 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
 - **Test-harness fixes** (old flakes, also on v128):
   - `ag_mall2/t/mh.js` turns NPC shoplifters off before the first frame. A reloaded page was firing one at once.
   - `ag_jobs/t/flow.js` uses a fixed clock and sun, re-teleports when there is no drop-off prompt, checks rep against the hits recorded, and clears the 0.8 s hit cooldown.
-- **Tests:** ag_stock/t has 10 suites (164 checks), including tabs (13 checks, exact cash and holdings across tabs). Preflight vs V128: OK.
+- **Tests:** ag_stock/t has 10 suites (164 checks), including tabs (13 checks, exact cash and holdings across tabs). The full 91-suite run passes. Preflight vs V128: OK.
