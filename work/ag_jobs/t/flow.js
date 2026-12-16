@@ -64,7 +64,7 @@ const H = require('./jh.js'), ok = H.ok;
   // 8. don't-ask crate: rank 6 only; 2 stars, 1 in fog
   d = await dep('crate'); ok(d[0] !== 0 || d[1] !== 0, 'the crate bay is at the bunker', d);
   await H.at(p, d[0], d[1]); a = await H.act(p); ok(!a, 'below rank 6 the crate bay offers nothing', a);
-  await setRep('delivery', 350); await H.tick(p, 2); a = await H.act(p); ok(a && a.k === 'load' && /crate/i.test(a.t), 'rank 6: load a don\'t-ask crate', a);
+  await setRep('delivery', 350); await setWx('sun'); /* the run locks the weather at load: in a natural fog spell (~16% of the wall clock) the crate gives 1 star */ await H.tick(p, 2); a = await H.act(p); ok(a && a.k === 'load' && /crate/i.test(a.t), 'rank 6: load a don\'t-ask crate', a);
   await p.evaluate(() => window.__drive.clearWanted(true)); await H.pressF(p); await H.tick(p, 2);
   ok(await p.evaluate(() => window.__drive.WANTED.lv) === 2, 'the crate gives 2 wanted stars');
   f = await finishAt(); ok(f.got === H.expectPay(f.r), 'crate pays 3x: ' + f.got, f.r);

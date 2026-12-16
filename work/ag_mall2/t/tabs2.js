@@ -6,7 +6,7 @@
 // FILE=/abs/index.html node t/tabs2.js
 const H = require('./mh.js'), ok = H.ok;
 const adv = (W, ms) => Promise.all(W.P.map(p => p.evaluate(ms => { window.__vt += ms; }, ms)));
-async function until(W, p, f, max, dt) { for (let i = 0; i < (max || 400); i++) { if (await p.evaluate(f)) return i; await W.step(1, dt || 0.1); } return -1; }
+async function until(W, p, f, max, dt, arg) { for (let i = 0; i < (max || 400); i++) { if (await p.evaluate(f, arg)) return i; await W.step(1, dt || 0.1); } return -1; }
 /* a second tab of `base`'s player: same context (localStorage), its own presence tag; the clock set to base's */
 async function tab(W, base, tag) { const vt = await base.evaluate(() => window.__vt); const p = await H.pageIn(base.ctx, tag); const nm = await base.evaluate(() => window.__drive.NET.name);
   await p.evaluate(n => { window.__drive.NET.name = n; }, nm); await H.start(p, vt); W.P.push(p); await W.sync(); return p; }
@@ -30,7 +30,7 @@ async function raid(W, A, B, label) {   /* B robs A's unit once (cover over); re
   const u0 = await uSt(A), a0 = await money(A), b0 = await money(B), rg0 = await B.evaluate(() => window.__mall2.mlRd().rg.length);
   const pt = await B.evaluate(() => document.getElementById('mlP').hidden ? '' : document.getElementById('mlP').textContent);
   await H.key(B, 'KeyF'); await W.step(2, 0.1);
-  const n = await until(W, B, (rg0) => { const R = window.__mall2.mlRd(); return R.rg.length > rg0 || (!R.rp && !window.__mall2.ML.raid); }, 700, 0.1);
+  const n = await until(W, B, (rg0) => { const R = window.__mall2.mlRd(); return R.rg.length > rg0 || (!R.rp && !window.__mall2.ML.raid); }, 700, 0.1, rg0);
   await settle(W); await W.step(20, 0.1); await settle(W);
   const u1 = await uSt(A), a1 = await money(A), b1 = await money(B), rg1 = await B.evaluate(() => window.__mall2.mlRd().rg.length);
   const others = await Promise.all(W.P.filter(p => p !== B).map(p => money(p)));
