@@ -10,16 +10,16 @@ The script inserts `src/glue.js` (90 lines) right after the truck block's last l
 
 No shared line, block source, m*.html or v*.html file was edited. Every hook is a function reassignment, a new listener or one new `<style>`. The result is `ag_int/index.html` (md5 `844621f5…`, 1.65 MB, and its script compiles).
 
-**Tests:** these are in `ag_int/t/`. `ih.js` is a harness on its own (pages on any file, a mock room, `Date.now` tied to the virtual clock, and a reload that keeps the clock). Run them with `FILE=/abs/page.html node t/<x>.js`. Screenshots go to `t/shots/`.
+**Tests:** these are in `ag_int/t/`. A baseline run on `m127.html` writes its screenshots as `m127-*.png`, so it does not overwrite the glue build's shots. `ih.js` is a harness on its own (pages on any file, a mock room, `Date.now` tied to the virtual clock, and a reload that keeps the clock). Run them with `FILE=/abs/page.html node t/<x>.js`. Screenshots go to `t/shots/`.
 
 ## Results by check
 
 | check | test | m127.html (no glue) | ag_int/index.html |
 |---|---|---|---|
-| 1 truck parked at a business site | t/park.js | 21 FAIL, 13 PASS | ALL PASS (34) |
+| 1 truck parked at a business site | t/park.js | 21 FAIL, 16 PASS | ALL PASS (37) |
 | 2 mixed-version room (v126 + new) | t/mp.js | ALL PASS (9) | ALL PASS (9) |
 | 3 import / fresh-device payouts | t/imp.js | 4 FAIL, 12 PASS | ALL PASS (16) |
-| 4 cross-tab dd-cash listener | t/cash.js | 3 FAIL, 6 PASS (vault part through a test-only export build) | ALL PASS (9) |
+| 4 cross-tab dd-cash listener | t/cash.js | 2 FAIL, 5 PASS (the vault part is skipped: m127 has no `vkAnswer` export) | ALL PASS (9) |
 | 5 touch menu scroll | t/menu.js | 10 FAIL, 6 PASS | ALL PASS (16) |
 
 ### 1. Truck parked at a business site
@@ -31,6 +31,8 @@ No shared line, block source, m*.html or v*.html file was edited. Every hook is 
 - **A tap hit whichever button was on top**, which was `#ftP`.
 - **O or the Business menu button opened the business panel over the open truck panel.** `bzBusy` never saw `FT.pan`. The reverse case was already blocked, because `ftBusy` goes through the biz `fiBusy` wrapper.
 - **The same happened at lot_race and ice_beach.**
+
+The 21 failures include the knock-on effects of these: for example, the truck never opened, so "serving sells" failed too.
 
 **The priority I chose:**
 - **In the truck** (stopped, or serving), the truck owns the spot.
@@ -54,6 +56,8 @@ You can still collect from inside the truck: O opens the business panel, and its
 
 *Pad:*
 - D-pad up in the truck opens only the window, with no horn. Again opens only the truck panel; B closes it.
+- Inside the open truck panel the D-pad only moves its focus: no collect, no second panel.
+- Inside the business panel (opened with O in the truck) the D-pad only moves its focus: no truck panel, and the window is unchanged.
 - On foot, D-pad up collects once and opens nothing.
 
 *Touch* (844×390, a real `touchscreen.tap`):
@@ -66,6 +70,8 @@ You can still collect from inside the truck: O opens the business panel, and its
 - `bzYield` uses pure state: the truck's spot and the business's need.
 - `ftYield` uses `BZ.act`. That is safe because `bzFrame` runs before `ftFrame` in the same frame (`morphFrame` order).
 - `bzBusy` adds `FT.pan`.
+
+**Trade-off:** at a site that is *for sale*, the business prompt always wins on foot. There, the truck's window opens from inside the truck or from the Truck panel.
 
 ### 2. Mixed-version multiplayer
 
@@ -108,6 +114,8 @@ I could not find the importer in the page. I simulated an import three ways:
 
 After the fix, the business does not come back (with reload or live), the refund pays 0 even after 125 collects, and the imported upgrade gives $3,339 → $3,341.
 
+**Action for the coordinator:** add `dd-bizg` to the importer and sync list of device-local keys, next to `dd-bizc`. It must never be imported, synced or max-merged.
+
 **Truck save older than the open till.** An older `dd-truck` with `own: 0` arrives while a $312 till is open. The till is kept (no lock is held, so nothing pays). Once the newer record is back, the till pays once: $312, then $0, then $0 after a reload. **No change was needed.**
 
 **Out of contract, noted only:** if an importer ever restored the device-local keys (`dd-bizc`, `dd-ftill`) from an older copy, their paid lists would go back with them, and old collects or tills could pay again. FUTURE.md says those keys are never imported. Keep it that way.
@@ -126,6 +134,10 @@ After the fix, the business does not come back (with reload or live), the refund
   | $500 roulette bet | ends at **$11,500** | $10,500 |
   | prize wheel spin | ends at **$75,000** | $65,000 |
   | one robbery claim answered by two tabs of the victim (`vkAnswer`) | takes 30% twice: $100,000 → **$49,000** | $70,000 |
+
+  **How these were measured:**
+  - The casino and wheel cases run the real boot-settle path in a second tab.
+  - The vault case is synthetic: a direct `vkAnswer` call in each tab with a made-up dwell. m127 does not export `vkAnswer`, so its number comes from a test-only copy, `scratchpad/m127_vkexp.html`, which is m127 plus one export line and lives outside `ag_int`.
 
   These are clearly broken, so I fixed them in the glue. Each settle (`casSettle`, `wheelPay`, `vkAnswer`) now re-reads its key first. It skips a hand, spin or claim that storage says another tab already settled, and adopts the stored record (and the vault's cooldown). A storage event on `dd-casino` or `dd-wheel` does the same at once, so a later write-through from the stale tab cannot restore the open hand. After the fix: $10,500, $65,000 and $70,000.
 
@@ -164,12 +176,16 @@ The blocks' own phone tests passed because they scroll with `scrollIntoView` fro
 
 The test uses CDP `Input.dispatchTouchEvent` drags. `synthesizeScrollGesture` scrolls nothing in this headless build, even on a plain page.
 
-**Screenshots I checked** (`t/shots`):
+**Screenshots I checked** (`t/shots`, all from the glue build):
 - `menu-568x320-top.png` / `-bottom.png` (scrolled: Business, Races, Truck visible);
 - `menu-844x390-*`;
 - `menu-*-bzPan-scrolled.png`, `menu-*-ftPan-scrolled.png`;
 - `park-touch-foot.png` (one yellow "Collect · Parking lot · $864" beside the truck);
-- `park-touch-truck.png`, `park-foot.png`.
+- `park-touch-truck.png` (one orange "Serving · 0 in line · till $0");
+- `mp-v126-sees-truck.png` (v126 lists A as a Coupe and draws a coupe);
+- `mp-m127-sees-truck.png` (blue truck with the burger on the roof, listed as Food Truck).
+
+**A cosmetic point, not fixed:** the `.keys` hint now lists two F lines, "F Auto-drive" (the base) and "F At your food truck…" (the truck block).
 
 **Pre-existing, not fixed:** other scrollable panels (for example the jobs and fishing panels) have the same touch-drag problem. I left them alone to keep the change in scope. Adding their ids to the same loop would fix them.
 
@@ -213,4 +229,16 @@ I ran copies of the suites from `scratchpad/regr_int/`, so the other agents' `t/
 | ag_truck/t | busy 30, buy 24, demand 17, drawcalls 8, fish 14, mp 19, pad 13, phone 51, serve 27, till 24: **all pass** |
 | ag_ufo/t/busy.js | 23: **all pass** |
 | ag_jobs/t/horn.js | 5: **all pass** |
-| ag_int/t | park 34, mp 9, imp 16, cash 9, menu 16: **all pass** |
+| ag_int/t | park 37, mp 9, imp 16, cash 9, menu 16: **all pass** |
+
+**Extra suites for code the glue wraps outside the two blocks** (casino, wheel, vault, touch). I ran each on both builds:
+
+| suite | m127.html | ag_int/index.html |
+|---|---|---|
+| ag_play4/t5_bj.js (4 players at blackjack, disconnects mid-hand) | 11 pass | 11 pass |
+| ag_play4/t7_vault.js (vault robbery, disconnects) | 15 pass | 15 pass |
+| ag_games/t inputs, phone, play | 36, 26, 39 pass | 36, 26, 39 pass |
+| ag_games/t/engine.js | 15 pass | 1 fail, then 15 pass on 3 of 3 reruns |
+| ag_ui/uiprobe.js (all UI states at 5 viewports) | 0 failures | 0 failures |
+
+The engine.js failure is its Monte Carlo slot-return check (40,000 `Math.random` spins, 0.9115 against 0.952 ± 0.04). It is statistical noise: the glue does not touch the slots.
