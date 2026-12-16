@@ -14488,7 +14488,7 @@ addEventListener('resize', () => setTimeout(() => { try { gnClampDock(); } catch
 /* ── HUD ── */
 function gnHud() {
   const h = $('gnHud'); let t = ''; const now = gnNow(), w = gnCur(now);
-  if (started && !mapOpen) { if (GN.pry) t = 'Prying open the ' + GNCH[GN.pry.i] + '… ' + Math.round(clamp(GN.pry.t / GNPRY, 0, 1) * 100) + '%';
+  if (started && !mapOpen && !GN.act) { if (GN.pry) t = 'Prying open the ' + GNCH[GN.pry.i] + '… ' + Math.round(clamp(GN.pry.t / GNPRY, 0, 1) * 100) + '%';
     else if (GN.carry && GN.carry.ii.length) t = 'Galleon gold · ' + GN.carry.ii.length + '/' + GNCARRY + ' chests · swim up to bank it';
     else if (w && CAR.foot && OC.swim) { const p = gnPose(w); if (Math.hypot(P.x - p.x, P.z - p.z) < 220) t = 'The galleon · the storm ends in ' + gnDur(w.b - now); } }
   h.hidden = !t; if (t && h.textContent !== t) h.textContent = t;
