@@ -1,0 +1,14 @@
+PASS in a car at a billboard for rent: the prompt says D-pad up
+PASS D-pad up opens the Mall & ads panel
+PASS no horn
+PASS auto-drive stays off
+PASS the focus starts on that board's Rent button
+PASS D-pad down/up move the focus
+PASS stick and trigger are held while the panel is open
+PASS A rents the board (24000)
+PASS B closes the panel
+PASS still no horn after A/B in the panel
+PASS away from our spots D-pad up is still the horn
+PASS at the till D-pad up collects 711
+PASS no page errors
+ALL PASS (13)

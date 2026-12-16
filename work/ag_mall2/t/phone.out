@@ -1,0 +1,34 @@
+PASS 844x390: the billboard prompt shows on screen, finger-sized, no key hint (Billboard to rent · $24,000)
+PASS 844x390: a tap on the prompt opens the panel
+PASS 844x390: the panel fits the screen, no sideways scroll
+PASS 844x390: the sticky button row is on screen at the top of the scroll (Close)
+PASS 844x390: buttons at least 30 px tall (36)
+PASS 844x390: and at the bottom of the scroll
+PASS 844x390: a tap on Rent rents the board
+PASS 844x390: a tap on Close closes the panel
+PASS 844x390: the Business panel lists the billboard and fits
+PASS 844x390: the till prompt (Collect) shows on screen (Collect · Phone repair · $0)
+PASS 844x390: no page errors
+PASS 568x320: the billboard prompt shows on screen, finger-sized, no key hint (Billboard to rent · $24,000)
+PASS 568x320: a tap on the prompt opens the panel
+PASS 568x320: the panel fits the screen, no sideways scroll
+PASS 568x320: the sticky button row is on screen at the top of the scroll (Close)
+PASS 568x320: buttons at least 30 px tall (36)
+PASS 568x320: and at the bottom of the scroll
+PASS 568x320: a tap on Rent rents the board
+PASS 568x320: a tap on Close closes the panel
+PASS 568x320: the Business panel lists the billboard and fits
+PASS 568x320: the till prompt (Collect) shows on screen (Collect · Phone repair · $0)
+PASS 568x320: no page errors
+PASS 390x844: the billboard prompt shows on screen, finger-sized, no key hint (Billboard to rent · $24,000)
+PASS 390x844: a tap on the prompt opens the panel
+PASS 390x844: the panel fits the screen, no sideways scroll
+PASS 390x844: the sticky button row is on screen at the top of the scroll (Close)
+PASS 390x844: buttons at least 30 px tall (36)
+PASS 390x844: and at the bottom of the scroll
+PASS 390x844: a tap on Rent rents the board
+PASS 390x844: a tap on Close closes the panel
+PASS 390x844: the Business panel lists the billboard and fits
+PASS 390x844: the till prompt (Collect) shows on screen (Collect · Phone repair · $0)
+PASS 390x844: no page errors
+ALL PASS (33)

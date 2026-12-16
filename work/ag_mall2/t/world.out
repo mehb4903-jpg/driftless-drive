@@ -1,0 +1,15 @@
+PASS collected 87 other prompt spots
+PASS bb_n1: dry (ground 7.7), 13 m off the road edge, 409.6 m from the nearest solid, 538 m from the nearest other spot (atm)
+PASS bb_n2: dry (ground 39.5), 13 m off the road edge, 779.2 m from the nearest solid, 550 m from the nearest other spot (bb_n3)
+PASS bb_n3: dry (ground 8.9), 13 m off the road edge, 275.1 m from the nearest solid, 278 m from the nearest other spot (biz dog_beach)
+PASS bb_s1: dry (ground 7.7), 13 m off the road edge, 432.8 m from the nearest solid, 52 m from the nearest other spot (race start harb)
+PASS bb_s2: dry (ground 23.5), 13 m off the road edge, 448.4 m from the nearest solid, 607 m from the nearest other spot (fish )
+FAIL bb_s3: dry (ground 6.9), 13 m off the road edge, 49.6 m from the nearest solid, 16 m from the nearest other spot (market South Harbour container yard) {"id":"bb_s3","y":6.9,"t":6.9,"sd":49.6,"box":0,"near":"market South Harbour container yard","nd":16,"street":false,"road":13,"bridge":false,"river":962}
+PASS bb_n1: on foot in front of it our prompt shows (Billboard to rent · $24,000  (F))
+PASS bb_n2: on foot in front of it our prompt shows (Billboard to rent · $14,000  (F))
+PASS bb_n3: on foot in front of it our prompt shows (Billboard to rent · $18,000  (F))
+PASS bb_s1: on foot in front of it our prompt shows (Billboard to rent · $24,000  (F))
+PASS bb_s2: on foot in front of it our prompt shows (Billboard to rent · $14,000  (F))
+PASS bb_s3: on foot in front of it our prompt shows (Billboard to rent · $28,000  (F))
+PASS no page errors
+1 FAIL, 13 PASS

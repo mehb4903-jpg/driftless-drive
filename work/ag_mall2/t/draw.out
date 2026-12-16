@@ -1,0 +1,10 @@
+PASS away from everything: +0
+PASS a fixed pool of 3 billboard canvases (512x256)
+PASS billboard 0 in view: +2 (frame + 1 faces)
+PASS billboard 3 in view: +2 (frame + 1 faces)
+PASS billboard 5 in view: +2 (frame + 1 faces)
+PASS in the mall with 2 owned units: +1 (fit-out + signs), no billboard faces
+PASS the business block still has its 4 site meshes
+PASS back outside, away: +0 (mall fit-out hidden)
+PASS no page errors
+ALL PASS (9)

@@ -6,7 +6,7 @@ const PANELS = [
   ['jbPan', () => window.__jobs.jbPanel(true)],
   ['fiPan', () => document.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyI', key: 'i', bubbles: true }))],
   ['nwPan', () => { const U = window.__ufo; U.UF.act = { k: 'news' }; U.ufDo(); }],
-  ['nmPan', () => { const U = window.__ufo; U.UF.act = { k: 'market' }; U.ufDo(); }],
+  ['nmPan', 'market'],
   ['rcPan', () => window.__race.rcPanel(true)],
   ['cas', () => { const D = window.__drive, T = D.CAS.T.find(t => t.L.id === 'bj1') || D.CAS.T[0]; D.casSit(T, 0); }],
   ['mlPan', () => window.__mall2 && window.__mall2.mlPanel(true)]];
@@ -23,9 +23,11 @@ async function run(br, w, h, file, tag) {
     for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y - i * 12 }] }); await p.waitForTimeout(16); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(80); };
   const res = {};
-  for (const [id, fn] of PANELS) {
+  for (let [id, fn] of PANELS) {
     await p.evaluate(CLOSE); await H.tick(p, 2);
     const has = await p.evaluate(id => !!document.getElementById(id), id); if (!has) { res[id] = null; continue; }
+    if (fn === 'market') { await p.evaluate(() => window.__drive.setTod(0.02)); const sp = await p.evaluate(() => window.__ufo.nmSpotOf(window.__ufo.nmNight(window.__vt)));
+      await H.at(p, sp.x + Math.cos(sp.yaw) * 4, sp.z + Math.sin(sp.yaw) * 4, 0); await H.tick(p, 8); fn = () => window.__ufo.ufDo(); }
     await p.evaluate(fn).catch(e => console.log(tag, id, 'open failed', String(e).slice(0, 120))); await H.tick(p, 2); await p.waitForTimeout(120);
     const g = await p.evaluate(id => { const e = document.getElementById(id); if (!e || e.hidden || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return null;
       // the element that scrolls: the panel itself or its first scrollable descendant
@@ -58,6 +60,7 @@ async function run(br, w, h, file, tag) {
       ok(r.st > 0, w + 'x' + h + ': ' + id + ' (' + r.sh + ' > ' + r.ch + ' px' + (r.filled ? ', test filler' : '') + ') scrolls by touch on this build (scrollTop ' + r.st + ')', r);
       if (id !== 'mlPan') console.log('   v127 control ' + id + ': ' + (o && o.st != null ? 'scrollTop ' + o.st : JSON.stringify(o)));
     }
+    const ctl = PANELS.filter(([id]) => id !== 'mlPan' && b[id] && b[id].st != null); ok(ctl.length >= 5 && ctl.every(([id]) => b[id].st === 0), w + 'x' + h + ': control: the same drags do not scroll these panels on v127 (' + ctl.length + ' panels)', ctl.map(([id]) => id + '=' + b[id].st));
     ok(a._page[0] === 0 && a._page[1] === 0, w + 'x' + h + ': a drag on the world does not scroll the page', a._page);
     ok(a._errs.length === 0, w + 'x' + h + ': no page errors', a._errs);
   }
