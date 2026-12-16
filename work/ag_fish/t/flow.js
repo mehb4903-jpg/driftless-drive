@@ -56,7 +56,7 @@ const H = require('./fh.js'), ok = H.ok;
   ok((await p.evaluate(() => window.__haul.haulValue(window.__haul.haulList('map')[0]))) === 0 && (await p.evaluate(() => window.__haul.haulSellAt(window.__haul.haulList('map')[0].id, 1, 'x'))) === 0, 'maps are not sold');
   const len = await p.evaluate(() => localStorage.getItem('dd-haul').length); ok(len < 6000, 'a full save stays small (' + len + ' bytes)');
   // a full haul: a landed fish is let go
-  await H.pier(p); await p.evaluate(() => { const X = window.__fish; X.fiStart(); X.FI.bx = window.__drive.P.x + 8; X.FI.bz = window.__drive.P.z; X.fiReelInit(); X.FI.prog = 0.999; X.FI.ten = X.FI.cwin; }); await H.tick(p, 3);
+  await H.pier(p); await p.evaluate(() => { const X = window.__fish; X.fiStart(); X.FI.bx = window.__drive.P.x + 8; X.FI.bz = window.__drive.P.z; X.fiReelInit(); X.FI.ph = 0; X.FI.surgeT = 9; X.FI.prog = 0.999; X.FI.ten = X.FI.cwin; }); await H.tick(p, 3);   /* ph 0, no surge: the green window starts where ten is (a random phase put it out of reach ~14% of the time) */
   ok(await p.evaluate(() => { const r = window.__fish.FI.res; return r && !r.ok && /full/.test(r.t); }), 'a fish landed with a full haul is let go');
   await p.evaluate(() => window.__fish.fiStop()); await p.evaluate(() => window.__fish.fiSellAll('fish', 1, 't'));
   // rod upgrades at Bait & Tackle
