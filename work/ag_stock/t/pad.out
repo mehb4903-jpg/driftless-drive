@@ -1,0 +1,15 @@
+PASS in a car
+PASS L3+R3 opens the market; no horn, no morph menu, still in the car
+PASS D-pad down walks the focus to Coast Insurance's Buy
+PASS A twice buys 20 CIN, nothing else; focus stays
+PASS X cycles the amount to x100
+PASS X x2 more: x1 then x10
+PASS stick and trigger held under the panel
+PASS B closes the panel and you stay in the car (B held over several frames)
+PASS at the newsstand the news prompt shows (control)
+PASS market open at the newsstand: D-pad up does not open the assignment board
+PASS at an owned business the Collect prompt shows (control)
+PASS market open there: D-pad up does not collect
+PASS market closed: D-pad up collects again (+787)
+PASS no page errors
+ALL PASS (14)

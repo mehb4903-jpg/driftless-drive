@@ -1,0 +1,27 @@
+PASS buy 1 HRT at 54.28: minimum fee $10, paid 65
+PASS buy 500: fee 1.5% = 407
+PASS sell 501: gross minus fee 408
+PASS holding gone; fees paid tracked 825
+PASS more than 2,000 shares refused: at most 2,000 shares of CGM
+PASS exactly 2,000 shares allowed
+PASS one more refused: at most 2,000 shares of CGM
+PASS selling what you do not hold refused: you hold 0 VLM
+PASS sold the 2,000
+PASS no cash, no buy, no shares: not enough cash ($153)
+PASS a sale that would pass the 1e9 cash cap is refused, shares kept
+PASS a double tap buys once (10 CGC)
+PASS the same order id twice is one trade (already done)
+PASS a clock 10 min behind the last trade cannot trade: your clock is behind your last trade
+PASS holdings survive a reload
+PASS Enter twice on Coast Insurance's Buy (x10) buys 20 CIN; focus stays on it
+PASS a click on Sell sells 10
+PASS dealer after your own wreck (damage -> wreckOut): price unchanged 142.52 -> 142.52
+PASS   buy 1,000 then sell: -4276 (two fees ~4276); your view moved 1.0% only
+PASS casino after a $50k win: price unchanged 91.51 -> 91.51
+PASS   buy 1,000 then sell: -2746 (two fees ~2746); your view moved -1.0% only
+PASS mall after 3 own raids: price unchanged 54.26 -> 54.26
+PASS   buy 1,000 then sell: -1628 (two fees ~1628); your view moved -3.0% only
+["You wrecked a car: dealer chatter up","Your $50,000 casino win: Coastline Gaming grumbles","Trouble at the mall tills: Harbor Retail Trust looks shaky"]
+PASS three news lines from the real hooks (wreck, casino win, mall raids)
+PASS no page errors
+ALL PASS (25)

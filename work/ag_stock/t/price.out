@@ -1,0 +1,22 @@
+PASS two pages, same clock 1767272400000: identical prices and series [142.5,91.6,54.28,166.89,74.93,45.38]
+PASS two pages, same clock 1767284220000: identical prices and series [138.46,89.24,51.41,183.38,79.6,44.28]
+PASS two pages, same clock 1797390090000: identical prices and series [122.16,80.97,55.09,136.33,105.97,51.76]
+PASS an hour later the prices differ
+PASS a scheduled storm found {"k":"storm","a":1767272318653,"b":1767272992693,"prev":"sun","next":"rain"}
+PASS wxForce(null/sun/storm/heat) inside a scheduled storm: the same price 142.38,91.36,53.81,168.14,73.17,45.88
+PASS another page with a forced storm agrees
+PASS across the storm Coast Insurance's event term falls (-7.21 -> -11.19)
+PASS and Velocity Motors' rises (crash weather) (6.69 -> 8.09)
+PASS and oil's rises (rigs shut)
+events over 3 days {"pile":{"n":18,"c":0,"d":4},"jack":{"n":16,"c":1,"d":-4},"rob":{"n":6,"c":2,"d":-4},"lift":{"n":54,"c":2,"d":-1},"trem":{"n":6,"c":5,"d":4},"erup":{"n":1,"c":5,"d":8}}
+PASS a seeded pile-up lifts the dealer's signal
+PASS a seeded jackpot lowers the casino's
+PASS mall robberies and shoplifting waves lower the mall's
+PASS volcano tremors / venting move gold
+PASS a scheduled UFO visit is a claim on Coast Insurance
+90-day sim {"lo":[0.8096666666666666,0.7385882352941177,0.7326666666666667,0.7603571428571428,0.6427368421052632,0.7606666666666666],"hi":[1.44575,1.232235294117647,1.3488333333333336,1.333,1.1849473684210525,1.4573333333333334],"pnl":896967,"trips":18,"maxPos":934620,"perWeek":69764}
+PASS prices stay within 0.4x..2.6x of base over 90 days
+PASS largest position at the cap 934620 (far under the 1e9 cash cap)
+PASS no "Rampage" or "Chaos Coast" anywhere in the block
+PASS no page errors
+ALL PASS (19)

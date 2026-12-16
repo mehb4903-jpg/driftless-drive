@@ -1,0 +1,15 @@
+PASS both tabs see $500,000
+PASS both tabs sell the same 100 at once: one sale, one credit (499572) in both tabs and storage
+PASS a tab with a stale MONEY.v adopts the stored cash before buying: paid 930 from 499572
+locks: ok orders 20, holdings {"VLM":30,"CGC":10,"HRT":20}, cash 293290, worth 6276.60, fees in ledger 430
+PASS locks: MONEY.v equals stored dd-cash in both tabs
+PASS locks: no money created: cash + shares 299566.60 <= 300000
+PASS locks: cash + shares = start - fees in the ledger (to rounding): 299570 vs 299567
+no locks: ok orders 20, holdings {"VLM":10,"CGC":30,"HRT":30}, cash 293976, worth 5801.40, fees in ledger 221
+  no locks: a late storage event left a tab's MONEY.v at [[293976,293976],[296491,293976]] (the V127 listener); the next money step re-adopts
+PASS no locks: MONEY.v equals stored dd-cash in both tabs
+PASS no locks: no money created: cash + shares 299756.16 <= 300000
+PASS after a reload the same sale is refused (already done), cash unchanged
+PASS the block has no pagehide/unload handler and never writes dd-cash itself (only addCash)
+PASS no page errors
+ALL PASS (11)

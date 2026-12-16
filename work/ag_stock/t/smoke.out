@@ -1,0 +1,10 @@
+{"n":6,"names":["Velocity Motors","Coastline Gaming","Harbor Retail Trust","Seaboard Petroleum","Coast Insurance","Caldera Gold & Mining"],"p":[142.5,91.6,54.28,166.89,74.93,45.38],"btn":true}
+PASS 6 companies, Market menu button
+PASS neutral names
+PASS prices finite
+PASS U opens the panel
+PASS Esc closes
+PASS buy 10 at 142.5 fee 21
+PASS sell 10 same tick
+PASS no page errors
+ALL PASS (8)

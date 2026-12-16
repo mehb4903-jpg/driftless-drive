@@ -1,0 +1,14 @@
+PASS found 4 paying periods in a row for VLM from period 122767
+Web Locks on this origin: works
+PASS shares bought 10 min into a period earn nothing for it
+PASS sold 30 and bought 50: fewest held this period 70
+PASS period 122768 pays 70 x 0.5 = 35
+PASS the id is in the ledger
+PASS a second run pays nothing
+PASS a reload pays nothing more (981250)
+  locks: settle calls that paid in their own tab: 1 (stale reads without locks collapse onto one stored credit)
+PASS Web Locks: two tabs, period 122769 paid once (120 x 0.32); cash in both tabs and in storage 981288
+  no locks: settle calls that paid in their own tab: 2 (stale reads without locks collapse onto one stored credit)
+PASS no Web Locks: two tabs, period 122770 paid once (120 x 0.4); cash in both tabs and in storage 981336
+PASS no page errors
+ALL PASS (10)

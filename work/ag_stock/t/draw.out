@@ -1,0 +1,9 @@
+PASS away: +0
+view 9 0.00 {"d":0,"vis":true,"sh":false,"w":1024,"h":64}
+view 9 3.14 {"d":1,"vis":true,"sh":false,"w":1024,"h":64}
+PASS near the newsstand: +1 (the ticker)
+PASS the ticker scrolls
+PASS the open panel adds no draw calls (261 vs 261)
+PASS away again: +0
+PASS no page errors
+ALL PASS (6)

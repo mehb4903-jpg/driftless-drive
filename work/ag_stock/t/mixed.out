@@ -1,0 +1,9 @@
+PASS B runs v128 (no stock block)
+PASS A and C see the same prices [142.5,91.6,54.28,166.89,74.93,45.38]
+PASS no new presence key from the market (A 48 keys, B 48)
+PASS B sees A and C
+PASS A keeps its shares across a reload in the mixed room
+presence max / keys [[725,48],[725,48],[781,48]]
+PASS presence under 960 B / 64 keys
+PASS no page errors on A, B (v128) or C
+ALL PASS (7)

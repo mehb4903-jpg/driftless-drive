@@ -1,0 +1,30 @@
+PASS the map: U, the menu button and skPanel(true) all refused
+PASS the map over: U opens it again
+PASS the Business panel: U, the menu button and skPanel(true) all refused
+PASS the Business panel over: U opens it again
+PASS the Mall & ads panel: U, the menu button and skPanel(true) all refused
+PASS the Mall & ads panel over: U opens it again
+PASS the Truck panel: U, the menu button and skPanel(true) all refused
+PASS the Truck panel over: U opens it again
+PASS the Jobs panel: U, the menu button and skPanel(true) all refused
+PASS the Jobs panel over: U opens it again
+PASS the Haul panel: U, the menu button and skPanel(true) all refused
+PASS the Haul panel over: U opens it again
+PASS the assignment board: U, the menu button and skPanel(true) all refused
+PASS the assignment board over: U opens it again
+PASS the viewfinder: U, the menu button and skPanel(true) all refused
+PASS the viewfinder over: U opens it again
+PASS a taxi run: U, the menu button and skPanel(true) all refused
+PASS a taxi run over: U opens it again
+PASS the casino seat flag (CAS.on): U, the menu button and skPanel(true) all refused
+PASS the casino seat flag (CAS.on) over: U opens it again
+PASS at a billboard for rent the Mall prompt shows (control)
+PASS market open: bzBusy, ufBusy (and fiBusy) are true; the billboard prompt hides
+PASS O / L / I / J do nothing (M swallowed too) while the market is open
+PASS W held: no movement under the panel
+PASS Ctrl+R is not swallowed by the panel
+menu Business over the market {"sk":true,"bz":false}
+PASS never two panels: Business over the market -> {"sk":true,"bz":false}
+PASS Mall & ads forced open over the market: the market closes
+PASS no page errors
+ALL PASS (28)
