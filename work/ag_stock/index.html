@@ -13514,8 +13514,8 @@ window.__mall2 = { ML, MLC, MLTY, MLSEC, MLU, MLB, MLK, MLRK, MLNPC, mlUs, mlRd,
       cash after a sale kept under 1e9. Dividends: every 4 h each company may pay (seeded, 0.2-0.6% of the price at the period start) on the fewest
       shares held through the whole period (shares bought mid-period earn nothing for it), paid once per id 'd:CO:period'.
    Saves: 'dd-stocks' MONEY-LIKE, device-local, never synced or imported: { v, h (shares), cb (cost basis), lo (period, fewest shares), tx (trade ids),
-          dp (dividend ids), seen (latest clock a trade/dividend used), fee, dv, log }. Every write happens inside the Web Lock 'dd-stocks' (when the
-          browser has it) on a fresh read, with dd-cash adopted from storage first. A buy saves the position, then takes the cash; a sale saves the
+          dp (dividend ids), seen (latest clock a trade/dividend used), fee, dv, log }. Every write happens inside the Web Lock 'dd-stocks' on a fresh read
+          (V129: no lock, no trade or dividend while storage is shared between tabs), with dd-cash adopted from storage first. A buy saves the position, then takes the cash; a sale saves the
           smaller holding and its id, then pays (both in one task, so a reload cannot split them). A clock more than 2 min behind 'seen' cannot trade.
           'dd-stockn' cosmetic, device-local: { ls: { CO: [view, t] }, news: [[t, text]] }.
    Presence: none. Controls: U, the Market menu button, controller L3+R3 (click both sticks); in the panel arrows / D-pad move, Enter / A press,
@@ -13610,9 +13610,17 @@ function skCash() {                                         /* adopt the stored 
   try { const v = parseInt(localStorage.getItem('dd-cash'), 10); if (v >= 0 && v !== MONEY.v) { MONEY.v = v; addCash(0); } } catch (e) { /* storage unavailable */ }
   return MONEY.v;
 }
-function skLocked(fn) {                                     /* one money step at a time across tabs (Web Lock), else straight away; fn runs once */
+function skShared() { try { void localStorage.length; return true; } catch (e) { return false; } }   /* storage other tabs can see (else every tab is on its own) */
+const skCanLock = () => { try { return !!(navigator.locks && navigator.locks.request); } catch (e) { return false; } };
+const SKNOLOCK = 'this browser has no Web Locks, so trading is off here (two tabs could otherwise make money from nothing)';
+function skLocked(fn) {                                     /* one money step at a time across tabs (Web Lock); fn runs once, or never */
+  /* V129: without the lock, two tabs read stale copies of dd-stocks / dd-cash and the last write wins: a sale undone by the other tab's buy keeps
+     both the shares and the cash (tabs.js measured +$400..+$2,271 in 12 rounds). So no lock, no money step, whenever storage is shared between
+     tabs. With no shared storage (memory only) each tab is alone and the step runs as before. A lock request that fails is refused, never run unlocked. */
   return new Promise(res => { let ran = false; const go = () => { if (ran) return null; ran = true; let r; try { r = fn(); } catch (e) { r = { ok: false, why: 'error' }; if (SK.errs++ < 4) console.error('stock', e); } res(r); return null; };
-    try { if (navigator.locks && navigator.locks.request) { navigator.locks.request('dd-stocks', go).catch(() => go()); return; } } catch (e) { /* no Web Locks */ }
+    const no = why => { if (ran) return; ran = true; SK.why = why; res({ ok: false, pay: 0, why }); };
+    if (skCanLock()) { try { navigator.locks.request('dd-stocks', go).catch(() => no('the market lock failed: try again')); } catch (e) { no('the market lock failed: try again'); } return; }
+    if (skShared()) { no(SKNOLOCK); return; }
     go(); });
 }
 const skRid = () => (Math.floor(Math.random() * 2176782336)).toString(36).padStart(6, '0');
@@ -13689,6 +13697,7 @@ function skPanDraw() {
   const qrow = $('skQ'); for (const b of qrow.querySelectorAll('button[data-sk^="q:"]')) b.classList.toggle('on', +b.dataset.sk.slice(2) === SK.q);
   if (sig === SK.sig) return; SK.sig = sig; const box = $('skB'); box.textContent = '';
   const worth = skWorth(R, now), basis = SKCO.reduce((a, c) => a + (R.cb[c.id] || 0), 0);
+  if (!skCanLock() && skShared()) skMk(box, 'div', 'fiI', 'Trading is off: ' + SKNOLOCK + '.');
   skMk(box, 'div', 'fiI', 'Prices are shared: every player sees the same ones. They move with the weather, storms, UFOs and coast news. Fee 1.5% (min $10) each way; up to 2,000 shares a company; dividends every 4 h on shares held the whole time.');
   skMk(box, 'div', 'skSum', 'Holdings ' + $$(Math.round(worth)) + (basis ? ' · ' + (worth - basis >= 0 ? '+' : '-') + $$(Math.abs(Math.round(worth - basis))) + ' vs cost' : '') + ' · cash ' + $$(MONEY.v) + ' · fees paid ' + $$(R.fee) + ' · dividends ' + $$(R.dv));
   const pv = []; for (let j = k - SKN; j <= k; j++) { const q = skPrices(j); pv.push(SKCO.reduce((a, c) => a + (R.h[c.id] || 0) * q[c.i], 0)); }

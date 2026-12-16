@@ -1,5 +1,6 @@
 // dividends: shares bought mid-period earn nothing for that period; the fewest shares held through a period are paid, once by id (d:CO:period);
-// a second run, a reload, and two tabs (with Web Locks, then with navigator.locks removed) never pay it again; MONEY.v and stored dd-cash agree in every tab.
+// a second run, a reload, and two tabs (with Web Locks) never pay it again; MONEY.v and stored dd-cash agree in every tab.
+// V129: with navigator.locks removed nothing settles (no lock, no money step); with locks back the deferred dividend is paid once.
 const H = require('./sh'); const { ok, done } = H;
 (async () => { const br = await H.chromium.launch(); const ctx = await H.ctxNew(br); const A = await H.pageIn(ctx, 'A'); await H.clearKeys(A); await H.start(A, H.VT0); await H.clearSk(A);
   const DVP = 4 * 3600000;
@@ -24,9 +25,14 @@ const H = require('./sh'); const { ok, done } = H;
     const rs = await Promise.all([A.evaluate(() => window.__stock.skDivPay()), B.evaluate(() => window.__stock.skDivPay()), A.evaluate(() => window.__stock.skDivPay()), B.evaluate(() => window.__stock.skDivPay())]);
     await Promise.all([H.tick(A, 20), H.tick(B, 20)]); await A.waitForTimeout(300);
     const st = await Promise.all([A, B].map(x => x.evaluate(() => [window.__drive.MONEY.v, +localStorage.getItem('dd-cash')])));
-    const want = base + Math.floor(hq * dq);
+    const want = base + (nolock ? 0 : Math.floor(hq * dq));
     const paidN = rs.filter(x => x && x.pay > 0).length, led = (await H.rd(A)).dp.filter(x => x === 'd:VLM:' + (q - 1)).length;
-    console.log('  ' + (nolock ? 'no locks' : 'locks') + ': settle calls that paid in their own tab: ' + paidN + ' (stale reads without locks collapse onto one stored credit)');
-    ok((nolock || paidN === 1) && led === 1 && st.every(s => s[0] === want && s[1] === want), (nolock ? 'no Web Locks' : 'Web Locks') + ': two tabs, period ' + (q - 1) + ' paid once (' + hq + ' x ' + dq + '); cash in both tabs and in storage ' + want, [rs, st, want]);
+    console.log('  ' + (nolock ? 'no locks' : 'locks') + ': settle calls that paid in their own tab: ' + paidN + (nolock ? ' (V129: no lock, no dividend: ' + JSON.stringify(rs[0]) + ')' : ''));
+    if (!nolock) ok(paidN === 1 && led === 1 && st.every(s => s[0] === want && s[1] === want), 'Web Locks: two tabs, period ' + (q - 1) + ' paid once (' + hq + ' x ' + dq + '); cash in both tabs and in storage ' + want, [rs, st, want]);
+    else { ok(paidN === 0 && led === 0 && rs.every(r => r && r.ok === false && /Web Locks/.test(r.why)) && st.every(s => s[0] === want && s[1] === want), 'no Web Locks: two tabs, 4 settle calls: none runs, nothing paid, cash ' + want + ' in both tabs and in storage', [rs, st, want]);
+      for (const x of [A, B]) await x.evaluate(() => { delete navigator.locks; });   /* locks back: the deferred dividend is paid once, not lost */
+      const r2 = await Promise.all([A.evaluate(() => window.__stock.skDivPay()), B.evaluate(() => window.__stock.skDivPay())]); await Promise.all([H.tick(A, 20), H.tick(B, 20)]); await A.waitForTimeout(300);
+      const st2 = await Promise.all([A, B].map(x => x.evaluate(() => [window.__drive.MONEY.v, +localStorage.getItem('dd-cash')]))), w2 = base + Math.floor(hq * dq), led2 = (await H.rd(A)).dp.filter(x => x === 'd:VLM:' + (q - 1)).length;
+      ok(r2.filter(x => x && x.pay > 0).length === 1 && led2 === 1 && st2.every(s => s[0] === w2 && s[1] === w2), 'with Web Locks back the deferred dividend is paid once: cash ' + w2 + ' in both tabs and in storage', [r2, st2, w2]); }
   }
   ok(A.errs.length === 0 && B.errs.length === 0, 'no page errors', A.errs.concat(B.errs).slice(0, 3)); await br.close(); done(); })().catch(e => { console.error(e); process.exit(1); });

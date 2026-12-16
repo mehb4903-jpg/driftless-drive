@@ -1,8 +1,8 @@
 // two tabs of one player (one browser context, shared localStorage, the V127 dd-cash storage listener):
 // - both tabs sell the same 100 shares at once: one sale, one credit, MONEY.v = stored dd-cash in both tabs;
 // - a tab with a stale MONEY.v (missed storage event) buys: it adopts the stored cash first, so the other tab's spend is not undone (no free shares);
-// - 12 rounds of mixed orders fired in both tabs at once; then the same with navigator.locks removed;
-//   check: no money is created: final cash + shares at the (fixed) price <= start; with locks the ledger matches exactly;
+// - 12 rounds of mixed orders fired in both tabs at once: with locks the stored cash, holdings and fees match the orders' own results exactly;
+//   then with navigator.locks removed (V129): every order is refused, cash and dd-stocks unchanged, so no money can be created;
 // - a reload right after a sale does not sell again; the block never writes dd-cash itself and has no pagehide handler.
 const H = require('./sh'); const { ok, done } = H;
 (async () => { const br = await H.chromium.launch(); const ctx = await H.ctxNew(br);
@@ -22,18 +22,21 @@ const H = require('./sh'); const { ok, done } = H;
   for (const nolock of [false, true]) {
     if (nolock) for (const x of [A, B]) await x.evaluate(() => { try { Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true }); } catch (e) {} });
     await H.setCash(A, 300000); await B.waitForTimeout(200); await H.clearSk(A); await B.evaluate(() => { const S = window.__stock.SK; S.mem = null; }); await B.waitForTimeout(100);
-    const prices = await A.evaluate(() => window.__stock.skPrices(window.__stock.skTick(Date.now()))), start = 300000; let okN = 0;
+        const ids = ['VLM', 'CGC', 'HRT', 'SBP', 'CIN', 'CGM'], prices = await A.evaluate(() => window.__stock.skPrices(window.__stock.skTick(Date.now()))), start = 300000;
+    const sk0 = nolock ? await A.evaluate(() => localStorage.getItem('dd-stocks')) : null; let okN = 0, net = 0, dv = 0, fee = 0; const sh = {}, why = new Set();
     for (let round = 0; round < 12; round++) { const i = round % 3, side = round % 4 < 2 ? 'b' : 's';
-      const rr = await Promise.all([H.trade(A, side, i, 20), H.trade(B, round % 2 ? 'b' : 's', (i + 1) % 3, 10)]); okN += rr.filter(r => r.ok).length; await A.waitForTimeout(60); }
+      const rr = await Promise.all([H.trade(A, side, i, 20), H.trade(B, round % 2 ? 'b' : 's', (i + 1) % 3, 10)]);
+      for (const r of rr) if (r && r.ok) { okN++; net += r.net; dv += r.dv || 0; fee += r.fee; sh[r.id] = (sh[r.id] || 0) + (r.side === 'b' ? r.q : -r.q); } else if (r) why.add(r.why);
+      await A.waitForTimeout(60); }
     await A.waitForTimeout(300); await Promise.all([H.tick(A, 3), H.tick(B, 3)]);
-    let R = await H.rd(A); const s3 = await cashSt(); let worth = Object.keys(R.h).reduce((a, k) => a + R.h[k] * prices[['VLM', 'CGC', 'HRT', 'SBP', 'CIN', 'CGM'].indexOf(k)], 0);
-    let fees = R.fee, total = s3[0][1] + worth;
-    console.log((nolock ? 'no locks' : 'locks') + ': ok orders ' + okN + ', holdings ' + JSON.stringify(R.h) + ', cash ' + s3[0][1] + ', worth ' + worth.toFixed(2) + ', fees in ledger ' + fees);
-    if (nolock && !s3.every(s => s[0] === s3[0][1])) { console.log('  no locks: a late storage event left a tab\'s MONEY.v at ' + JSON.stringify(s3) + ' (the V127 listener); the next money step re-adopts'); await H.trade(B, 'b', 5, 1); await H.trade(A, 'b', 5, 1); await A.waitForTimeout(300); s3.splice(0, 2, ...(await cashSt())); }
+    const R = await H.rd(A), s3 = await cashSt(), worth = Object.keys(R.h).reduce((a, k) => a + R.h[k] * prices[ids.indexOf(k)], 0), total = s3[0][1] + worth;
+    console.log((nolock ? 'no locks' : 'locks') + ': ok orders ' + okN + ', holdings ' + JSON.stringify(R.h) + ', cash ' + s3[0][1] + ', worth ' + worth.toFixed(2) + ', fees in ledger ' + R.fee + (why.size ? ', refused: ' + [...why].join(' / ') : ''));
     ok(s3.every(s => s[0] === s3[0][1] && s[1] === s3[0][1]), (nolock ? 'no locks' : 'locks') + ': MONEY.v equals stored dd-cash in both tabs', s3);
-    R = await H.rd(A); worth = Object.keys(R.h).reduce((a, k) => a + R.h[k] * prices[['VLM', 'CGC', 'HRT', 'SBP', 'CIN', 'CGM'].indexOf(k)], 0); fees = R.fee; total = s3[0][1] + worth;
     ok(total <= start + 1e-6, (nolock ? 'no locks' : 'locks') + ': no money created: cash + shares ' + total.toFixed(2) + ' <= ' + start, [total, start]);
-    if (!nolock) ok(Math.abs(start - fees - total) <= 12 * 2, 'locks: cash + shares = start - fees in the ledger (to rounding): ' + (start - fees).toFixed(0) + ' vs ' + total.toFixed(0)); }
+    if (!nolock) { const hOk = ids.every(k => (R.h[k] || 0) === (sh[k] || 0));
+      ok(okN > 0 && s3[0][1] === start + net + dv && hOk && R.fee === fee, 'locks: exact: stored cash = start + the ' + okN + ' orders\' own nets (' + (start + net + dv) + '), holdings = their shares, ledger fees = their fees (' + fee + ')', [s3[0][1], start + net + dv, R.h, sh, R.fee, fee]); }
+    else ok(okN === 0 && s3[0][1] === start && (await A.evaluate(() => localStorage.getItem('dd-stocks'))) === sk0 && [...why].every(w => /Web Locks/.test(w)), 'no locks: all 24 orders refused (no lock, no trade): cash ' + start + ' and dd-stocks unchanged', [okN, s3, [...why]]); }
+  for (const x of [A, B]) await x.evaluate(() => { delete navigator.locks; });   /* locks back for the rest */
   // reload right after a sale
   await H.setCash(A, 100000); await H.trade(A, 'b', 2, 10); const sid = 'zz99yy'; await H.trade(A, 's', 2, 10, sid); const cA = await H.cash(A); await H.reload(A); await H.tick(A, 10);
   const again = await H.trade(A, 's', 2, 10, sid); ok(!again.ok && (await H.cash(A)) === cA, 'after a reload the same sale is refused (' + again.why + '), cash unchanged');

@@ -1,7 +1,7 @@
 // flow: a full taxi fare and a full delivery by keyboard; pay = the formula (rank, rain surge, heat ice cream); fragile hits; rank-ups;
 // limo needs a nice car; the don't-ask crate gives stars (fewer in fog); a mocked controller's D-pad up; F leaves auto-drive alone.
 const H = require('./jh.js'), ok = H.ok;
-(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p);
+(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, 1767225600000 + 13 * 3600000); await p.evaluate(() => { if (window.__wx) window.__wx.wxForce('sun'); });   /* a fixed clock and sun: no wall-clock weather, UFO or traffic */
   const setRep = (j, xp) => p.evaluate(([j, xp]) => { const J = window.__jobs, o = J.jbLoad(); o.rep[j] = xp; J.jbSave(); }, [j, xp]);
   const setWx = k => p.evaluate(k => { if (window.__wx) window.__wx.wxForce(k || null); else window.WX = k ? { k } : undefined; }, k);
   const finishAt = async () => { const r = await H.run(p); await H.at(p, r.to[0], r.to[1]); const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
@@ -20,7 +20,7 @@ const H = require('./jh.js'), ok = H.ok;
   ok(f.a && f.a.k === 'drop', 'at the destination: the drop-off prompt', f.a);
   ok(f.got === H.expectPay(f.r) && f.got >= 200 && f.got <= 5000, 'fare pays the formula: ' + f.got + ' = ' + H.expectPay(f.r), f.r);
   ok(!f.left, 'the run is closed after paying');
-  let o = await p.evaluate(() => window.__jobs.jbLoad()); ok(o.paid.includes(f.r.id) && o.rep.taxi === (f.r.tp ? 15 : 20) && (f.r.tp === 1 || !window.__wxTP), 'paid id recorded; rep +' + (f.r.tp ? '15 (the test teleports to the drop: speed bonus void, clean)' : '20 (fast and clean)'), { rep: o.rep.taxi });
+  let o = await p.evaluate(() => window.__jobs.jbLoad()); const xp1 = (f.r.tp ? 10 : 15) + ((f.r.hits | 0) ? 0 : 5); ok(o.paid.includes(f.r.id) && o.rep.taxi === xp1 && (f.r.tp === 1 || !window.__wxTP), 'paid id recorded; rep +' + xp1 + ' (10' + (f.r.tp ? ', no speed bonus: the test teleports to the drop' : ' + 5 fast') + ((f.r.hits | 0) ? ', ' + f.r.hits + ' hit(s) on the way: no clean bonus' : ' + 5 clean') + ')', { rep: o.rep.taxi, hits: f.r.hits, tp: f.r.tp });
   await H.tick(p, 1); ok(await p.evaluate(() => { const v = window.__jobs.JB.vis; return !v; }), 'the passenger is gone after the drop-off');
   // 2. rain surge, rank 5: expected pay, and the same run in the sun pays less
   await setRep('taxi', 240); await setWx('rain'); c = await H.fareHere(p, 'std', 7, 3, 2); await H.at(p, c.rx, c.rz); await H.pressF(p); await H.tick(p, 10);
@@ -57,7 +57,7 @@ const H = require('./jh.js'), ok = H.ok;
   const crash = await p.evaluate(() => { const D = window.__drive, J = window.__jobs; const x0 = -1200 + 14 * 120; D.teleport(x0 - 4, -1200 + 9 * 120 + 85, -Math.PI / 2); D.setAuto(false);
     for (let i = 0; i < 90; i++) { D.P.vx = 22; D.P.vz = 0; D.tick(1 / 30); if (J.jbLoad().run.hits) break; } const r = J.jbLoad().run; return { hits: r.hits, fv: r.fv }; });
   ok(crash.hits >= 1 && crash.fv < 1, 'driving into a building cuts the fragile value', crash);
-  await H.tick(p, 30); const fv0 = (await H.run(p)).fv; await p.evaluate(() => window.__jobs.hit(12)); r = await H.run(p); ok(r.fv < fv0 && r.hits === crash.hits + 1, 'another hit: value ' + Math.round(fv0 * 100) + '% -> ' + Math.round(r.fv * 100) + '%');
+  await H.tick(p, 30); const r6 = await H.run(p), fv0 = r6.fv; await p.evaluate(() => { window.__jobs.JB.hitCd = 0; window.__jobs.hit(12); }); r = await H.run(p); ok(r.fv < fv0 && r.hits === r6.hits + 1, 'another hit: value ' + Math.round(fv0 * 100) + '% -> ' + Math.round(r.fv * 100) + '%');
   await p.evaluate(() => window.__jobs.hit(1)); ok((await H.run(p)).hits === r.hits, 'a scrape (strength 1) is not a hit');
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('dd-jobs')).run.fv) === r.fv, 'the lost value is saved at once');
   f = await finishAt(); ok(f.got === H.expectPay(f.r) && f.got < H.expectPay(Object.assign({}, f.r, { fv: 1 })), 'fragile pays less after hits: ' + f.got, f.r);
