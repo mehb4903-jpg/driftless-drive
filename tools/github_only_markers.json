@@ -290,7 +290,8 @@
    "dd-mallr",
    "dd-stocks",
    "dd-stockn",
-   "dd-gp"
+   "dd-gp",
+   "dd-gal"
   ],
   "device_only": [
    "dd-gfx",
