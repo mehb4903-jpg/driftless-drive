@@ -13720,8 +13720,8 @@ function skQty(q) { if (SKQ.includes(q)) { SK.q = q; SK.sig = ''; skPanDraw(); }
 /* ── the newsstand ticker: one small plane, one 1024x64 canvas, drawn only near the kiosk ── */
 function skTicker(dt) {
   let T0 = SK.tick; const kio = (() => { try { return nwKiosk(); } catch (e) { return null; } })(); if (!kio) return;
-  if (!T0) { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tex = new T.CanvasTexture(cv), m = new T.Mesh(new T.PlaneGeometry(3.4, 0.34), new T.MeshBasicMaterial({ map: tex, side: T.DoubleSide }));
-    m.position.set(kio.x, kio.y + 3.05, kio.z); m.rotation.y = kio.yaw; m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); T0 = SK.tick = { m, cv, tex, off: 0 }; }
+  if (!T0) { const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 64; const tex = new T.CanvasTexture(cv), m = new T.Mesh(new T.PlaneGeometry(3.4, 0.34), new T.MeshBasicMaterial({ map: tex }));
+    m.position.set(kio.x - Math.sin(kio.yaw) * 0.2, kio.y + 2.6, kio.z - Math.cos(kio.yaw) * 0.2); m.rotation.y = kio.yaw + Math.PI;   /* faces the street */ m.castShadow = m.receiveShadow = false; m.visible = false; m.matrixAutoUpdate = false; m.updateMatrix(); scene.add(m); T0 = SK.tick = { m, cv, tex, off: 0 }; }
   const cam = camera.position, near = fiOut3() && Math.hypot(cam.x - kio.x, cam.z - kio.z) < 140; T0.m.visible = near; if (!near) return;
   const k = skTick(skNow()); if (k !== SK.tkK) { SK.tkK = k; const p = skPrices(k), p0 = skPrices(k - 60); SK.tkTxt = SKCO.map(c => c.id + ' ' + p[c.i].toFixed(2) + ' ' + (p[c.i] >= p0[c.i] ? '▲' : '▼') + Math.abs((p[c.i] - p0[c.i]) / p0[c.i] * 100).toFixed(1) + '%').join('   ·   ') + '   ·   MARKET: U   ·   '; SK.tkW = 0; }
   if ((SK.tkT -= dt) > 0) return; SK.tkT = 0.12; const g = T0.cv.getContext('2d'); g.font = '700 40px "Barlow Condensed", Arial Narrow, sans-serif'; if (!SK.tkW) SK.tkW = Math.max(200, g.measureText(SK.tkTxt).width);
