@@ -17,7 +17,7 @@ async function atSite(p) { const s = await p.evaluate(() => { const q = window._
 async function ride(p) { await p.evaluate(() => { const D = window.__drive, M = window.__mech; D.unlock(M.CWCAR.id); if (D.foot()) { D.P.vx = D.P.vz = 0; } D.setCar(M.CWI); }); await H.tick(p, 4); }
 const settle = async p => { await p.waitForTimeout(150); await H.tick(p, 2); };
 /* night at the hangar: set the time of day */
-const night = (p, on) => p.evaluate(on => { window.__drive.setTodRaw(on ? 0.0 : 0.5); }, on);
+const night = (p, on) => p.evaluate(on => { const P = 540000, w = on ? 470000 : 200000; let t = Math.floor(window.__vt / P) * P + w; if (t <= window.__vt) t += P; window.__vt = t; }, on).then(() => H.tick(p, 2));   /* 400 s of day, 140 s of night on the shared clock: forward to the middle of the next night (or day) */
 const keyDown = (p, code, on) => p.evaluate(([c, on]) => { window.__drive.keys[c] = on; }, [code, on]);
 const SHOTS = path.join(__dirname, '..', 'shots'); fs.mkdirSync(SHOTS, { recursive: true });
 async function shot(p, name) { await p.evaluate(() => window.__drive.draw()); await p.screenshot({ path: path.join(SHOTS, name) }); }

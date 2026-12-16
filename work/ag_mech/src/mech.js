@@ -64,6 +64,9 @@ const cwCash = () => skCash();                                    /* adopt the s
 /* the pieces spent on a crawler, cached on the raw save (another tab or an old dd-haul may still show them) */
 function cwUsed() { let s = null; try { s = localStorage.getItem(CWK); } catch (e) { s = CW.mem; } if (s == null) s = CW.mem; if (s !== CW.usedS || !CW.used) { CW.usedS = s; CW.used = new Set(cwRd().used); } return CW.used; }
 function cwFreshHaul() { try { if (cwShared() && localStorage.getItem(FIK) != null) FI.rec = null; } catch (e) { /* memory haul */ } return haulLoad(); }
+/* a decided crawler is also marked in the haul's own paid list ('m:' + id), so an older dd-mech imported alone cannot sell or keep it again */
+const cwGone = id => { try { return cwFreshHaul().paid.includes('m:' + id); } catch (e) { return false; } };
+function cwMarkGone(id) { try { const o = haulLoad(); if (!o.paid.includes('m:' + id)) { o.paid.push('m:' + id); haulSave(); } } catch (e) { /* the ledger has it */ } }
 function cwHeld(s, used) {                                        /* piece -> item id of set s, unspent pieces only */
   const m = new Map(), U = used || cwUsed(); for (const it of haulList('ufo')) { if (U.has(it.id)) continue; const q = /^([a-z]+)-(\d)$/.exec(it.t); if (!q || +q[2] > 4) continue;
     if (UFSETS.findIndex(S => S.id === q[1]) === s && !m.has(+q[2])) m.set(+q[2], it.id); } return m;
@@ -117,25 +120,28 @@ function cwAssemble() {
 }
 function cwSell(how) {                                            /* 'gov' or 'nm': the sale pays once by 's:id' */
   return cwLocked(() => { const now = cwNow(), R = cwRd(), why = cwDecideWhy(R, now, how); if (why) return { ok: false, why };
+    if (cwGone(R.mk.id)) return { ok: false, why: 'that crawler is already gone' };
     const k = R.mk, t = cwTier(R, now), full = how === 'nm' ? cwNmPay(t.id, k.val) : cwGovPay(t.id, k.val), b = how === 'nm' ? cwBuyer(k) : 'full', pay = b === 'sting' ? 0 : b === 'part' ? cwR1k(full * CWPART) : full;
     if (cwCash() + pay > CWCAP) return { ok: false, why: 'your safe is full' };
     R.paid.push('s:' + k.id); k.how = how; k.pay = pay; k.st = b === 'sting' ? 'seized' : 'sold'; R.seen = Math.max(R.seen, now);
     if (b !== 'sting') { R.done.push(t.id); R.last = now; R.won += pay; }
     cwLog(R, (how === 'nm' ? 'Night market: ' : 'Government: ') + (b === 'sting' ? 'a sting, the crawler was seized' : 'sold for ' + $$(pay) + (b === 'part' ? ' (the buyer short-paid)' : ''))); cwWr(R);   /* the ledger first, then the cash */
-    if (pay > 0) addCash(pay); return { ok: true, pay, b, tier: t.id }; })
+    cwMarkGone(k.id); if (pay > 0) addCash(pay); return { ok: true, pay, b, tier: t.id }; })
     .then(r => { if (r && r.ok) { if (r.b === 'sting') { toast('It was a sting! The crawler is seized and the police are coming'); try { wantedAtLeast(3); } catch (e) { /* stars are optional */ } }
       else toast((how === 'nm' ? 'The night-market crew paid ' : 'The government paid ') + $$(r.pay) + (r.b === 'part' ? ' (they short-paid you)' : '') + ' for the crawler'); personSound(P.x, P.z, 0.6, 2400); }
       else if (r && r.why) toast('Sale refused: ' + r.why); CW.secSig = ''; CW.dispId = ''; return r; });
 }
 function cwKeep() {
   return cwLocked(() => { const now = cwNow(), R = cwRd(), why = cwDecideWhy(R, now, 'keep'); if (why) return { ok: false, why };
-    R.paid.push('k:' + R.mk.id); R.mk.st = 'kept'; R.mk.how = 'keep'; R.seen = Math.max(R.seen, now); cwLog(R, 'Kept the crawler (in the Garage)'); cwWr(R); return { ok: true }; })
+    if (cwGone(R.mk.id)) return { ok: false, why: 'that crawler is already gone' };
+    R.paid.push('k:' + R.mk.id); R.mk.st = 'kept'; R.mk.how = 'keep'; R.seen = Math.max(R.seen, now); cwLog(R, 'Kept the crawler (in the Garage)'); cwWr(R); cwMarkGone(R.mk.id); return { ok: true }; })
     .then(r => { if (r && r.ok) { try { unlock(CWCAR.id); } catch (e) { /* it stays kept */ } cwCard(); } else if (r && r.why) toast('Keep refused: ' + r.why); CW.secSig = ''; CW.dispId = ''; return r; });
 }
 /* ── the model: one merged body, one visor/glow mesh, one InstancedMesh for six tentacle legs (7 segments each) ── */
 const CWV = new T.Vector3(), CWV2 = new T.Vector3(), CWY = new T.Vector3(0, 1, 0), CWQ = new T.Quaternion(), CWM4 = new T.Matrix4(), CWS = new T.Vector3(), CWCOL = new T.Color(), CWCOL2 = new T.Color();
 const CWHIP = [[-1, -1.8], [-1, -0.4], [-1, 1.0], [1, -1.8], [1, -0.4], [1, 1.0]], CWFOOT = [[-5.6, -4.8], [-6.1, -0.5], [-5.4, 3.9], [5.6, -4.8], [6.1, -0.5], [5.4, 3.9]], CWGRP = [0, 1, 0, 1, 0, 1];
-const cwLegMat = PBR({ color: 0xffffff, specular: 0x333333, shininess: 30 }, { color: 0xffffff, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.6 }), cwVisMat = new T.MeshBasicMaterial({ color: 0xff2618 });
+const cwLegMat = PBR({ color: 0xffffff, specular: 0x1c1c1c, shininess: 14 }, { color: 0xffffff, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.6 }), cwVisMat = new T.MeshBasicMaterial({ color: 0xff2618 });
+const cwBodyMat = PBR({ vertexColors: true, side: T.DoubleSide, specular: 0x1c1c1c, shininess: 14 }, { vertexColors: true, side: T.DoubleSide, roughness: 0.6, metalness: 0.25, envMapIntensity: 0.5 });   /* a matte armour (the car paint flares white in the sun) */
 function cwSeg(b, a, c, w0, h0, w1, h1, col) {                    /* a square-section strut from a to c (half-widths w across, h up) */
   const dx = c[0] - a[0], dy = c[1] - a[1], dz = c[2] - a[2], l = Math.hypot(dx, dy, dz) || 1, d = [dx / l, dy / l, dz / l]; let u = [d[2], 0, -d[0]]; let ul = Math.hypot(u[0], u[2]);
   if (ul < 1e-3) { u = [1, 0, 0]; ul = 1; } u = [u[0] / ul, 0, u[2] / ul]; const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
@@ -175,7 +181,7 @@ function cwVisGeo() {                                             /* the red vis
 }
 function cwModel(colHex, player) {                                /* the same groups as makeCar: chassis, wheels (four empty stand-ins for the car frame), halfLen */
   const g = new T.Group(), ch = new T.Group(), bodyG = new T.Group(); g.userData.mk = { type: 'crawler', player, seeThrough: false }; ch.add(bodyG); g.add(ch);
-  const body = new T.Mesh(cwBodyGeo(), carMat), vis = new T.Mesh(cwVisGeo(), cwVisMat); for (const m of [body, vis]) { m.castShadow = m.receiveShadow = false; bodyG.add(m); }
+  const body = new T.Mesh(cwBodyGeo(), cwBodyMat), vis = new T.Mesh(cwVisGeo(), cwVisMat); for (const m of [body, vis]) { m.castShadow = m.receiveShadow = false; bodyG.add(m); }
   const legs = new T.InstancedMesh(new T.CylinderGeometry(0.5, 0.5, 1, 6, 1), cwLegMat, 6 * CWLEGN); legs.castShadow = legs.receiveShadow = false; legs.frustumCulled = false; g.add(legs);
   const c0 = CWCOL.set('#3d434e'), c1 = CWCOL2.set('#b8743c');
   for (let i = 0; i < 6; i++) for (let k = 0; k < CWLEGN; k++) { const f = k / (CWLEGN - 1), c = new T.Color().copy(c0).lerp(c1, f * f); if (k === CWLEGN - 1) c.set('#ddd3bb'); legs.setColorAt(i * CWLEGN + k, c); }
