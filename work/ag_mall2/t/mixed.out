@@ -1,5 +1,5 @@
 PASS B runs an older build without the mall2 block (v127.html, biz true)
-PASS B receives A's and C's presence with m2 in it: [{"n":"PA","m2":"cxqz0500"},{"n":"PC","m2":"5rxx0000"}]
+PASS B receives A's and C's presence with m2 in it: [{"n":"PA","m2":"vq9u0500"},{"n":"PC","m2":"e3jy0000"}]
 PASS B (v127) shows no robbery prompt at A's counter
 PASS C sees one mall2 peer (A; B has no m2) and gets the rob prompt
 PASS C robbed A once with B in the room (+307); B untouched

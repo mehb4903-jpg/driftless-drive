@@ -43,7 +43,7 @@ Sizes: value 8 chars idle, at most 32 chars; the whole `"m2":"…"` entry at mos
 - Respects `msBusy` and the existing busy rules (`bzBusy` includes our panel and an active raid; our prompt yields to jobs/race/UFO/truck/fish prompts).
 
 ## Tests (`FILE=$PWD/index.html node t/<x>.js`, one at a time)
-Own suites, final build (all pass):
+Own suites, final build: each run twice in a row (sec.js 4 times), all pass every time:
 | test | covers | result |
 |---|---|---|
 | smoke.js | boot, idle m2, lease once, 1 h accrual, F collect at the till, rent board, mask | ALL PASS (8) |
@@ -51,9 +51,9 @@ Own suites, final build (all pass):
 | rob.js | 2 players (h4): one payout, pending falls by the take, lc unchanged; cover/cooldown; robber reload after claim (credited once); owner reload after answering (paid once); walk away mid-raid; owner offline -> no prompt, claim clears after 45 s; m2 <= 25 B | ALL PASS (21) |
 | ads.js | NPC rent ($540/hr net); player ad paid once on both sides incl. owner reload after accept and buyer reload after paying; what A/B/C see; busy board refused; withdraw; absent owner -> offer expires; m2 worst 39 B, presence peak 771 B / 48 keys; malicious peer text ignored, no markup in DOM | ALL PASS (21) |
 | compat.js | no pagehide / no dd-cash write; older/newer dd-mallu import does not reprice; other-lease record ignored; junk cleaned; fresh device import (pending 0, then 1 h pays 1 h); forged answer clamped and paid once across reload; ad credit once across reloads; sold then old save imported -> no second refund; fresh device empty ledger | ALL PASS (16) |
-| mixed.js | A, C new + B v127 in one room: no errors, B ignores m2, robbery and ad work, presence < 960 B | ALL PASS (8) |
-| touch.js | CDP touch drags at 568x320 and 844x390 scroll #jbPan #fiPan #nwPan #nmPan #rcPan #cas #mlPan (a test filler where a panel does not overflow at that size); #fiPan with a real full bag: last row reached by drags; control: the same drags scroll none of them on v127; world drag does not scroll the page | ALL PASS (20) |
-| sec.js | 2 players: alarmed unit, owner alerted within 2 s, robber must stay 12 s, paid once; 9 s stay refused (code 2); guard stops ~45% (177/400), alarm ~30% (113/400), refusals pay 0, are in the ledger and start the cover; retry with a new raid id -> code 1; caps $6,000 (no safe) / $2,500 (safe, 10%) | SEC_RES |
+| mixed.js | A, C new + B old in one room: no errors, B ignores m2, robbery and ad work, presence < 960 B. Run with B = v127 (default) and with `OLD=../v126.html` | ALL PASS (8) both |
+| touch.js | CDP touch drags at 568x320 and 844x390 scroll #jbPan #fiPan #nwPan #nmPan #rcPan #cas #mlPan (a test filler where a panel does not overflow at that size); #fiPan with a real full bag: last row reached by drags; control: the same drags scroll none of them on v127; world drag does not scroll the page | ALL PASS (22) |
+| sec.js | 2 players: alarmed unit, owner alerted within 2 s, robber must stay 12 s, paid once; 9 s stay refused (code 2); guard stops ~45% (177/400), alarm ~30% (113/400), refusals pay 0, are in the ledger and start the cover; retry with a new raid id -> code 1; caps $6,000 (no safe) / $2,500 (safe, 10%) | ALL PASS (13) |
 | draw.js | +0 away; +2 at a board (frame + face); 3 canvases fixed; mall with 2 units +1; no shadows; biz grp still 4 | ALL PASS (9) |
 | pad.js | car at a board: D-pad up opens panel, no horn, auto-drive off; focus on board's Rent; D-pad moves; stick/trigger held; A rents; B closes; away D-pad up is still the horn; D-pad up at the till collects | ALL PASS (13) |
 | phone.js | 844x390, 568x320, 390x844: prompt on screen, tap opens; panel fits, no sideways scroll; sticky Close row visible at top and bottom of scroll; buttons >= 30 px; tap Rent; tap Close; Business panel fits; till prompt | ALL PASS (33) |
@@ -65,7 +65,7 @@ ag_truck/t busy 30, buy 24, demand 17, drawcalls 8, fish 14, mp 19, pad 13, phon
 ag_int/t park 37, mp 9, imp 16, cash 9, menu 16 - all pass;
 ag_stores/t stores 55/55, lock 6, mp 11/11 - all pass;
 ag_play4 t7_vault 15, t4_mall 15 - all pass; ag_vault t_rob - ALL PASS.
-(Full regression ran before the final hash fix; t4_mall, t7_vault, ag_biz flow and api were re-run on the final build: all pass.)
+(All of the above re-run on the final build.) Shoplifters are off by default in the harness (`ML.slT`) so amount checks are deterministic; unit.js switches them on for its shoplifter section.
 
 Screenshots: `t/shots/` (phone-*, touch-*, draw-*, world-bb_*, mixed-*).
 

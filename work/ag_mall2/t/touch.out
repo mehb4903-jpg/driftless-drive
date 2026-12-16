@@ -16,3 +16,22 @@ PASS 568x320: the Haul panel with a full bag (24 rows, 1989/214 px, panel 98-314
    v127 control fiPan real: {"open":true,"sh":1989,"ch":214,"top":98,"bot":314,"ih":320,"x":377,"y":227.6,"n":24,"st":58,"vis":false,"pr":[98,314],"drags":30}
 PASS 568x320: a drag on the world does not scroll the page
 PASS 568x320: no page errors
+PASS 844x390: jbPan (414 > 279 px) scrolls by touch on this build (scrollTop 114)
+   v127 control jbPan: scrollTop 0
+PASS 844x390: fiPan (1054 > 166 px, test filler) scrolls by touch on this build (scrollTop 114)
+   v127 control fiPan: scrollTop 0
+PASS 844x390: nwPan (328 > 279 px) scrolls by touch on this build (scrollTop 49)
+   v127 control nwPan: scrollTop 0
+PASS 844x390: nmPan (1156 > 259 px, test filler) scrolls by touch on this build (scrollTop 114)
+   v127 control nmPan: scrollTop 0
+PASS 844x390: rcPan (1056 > 259 px, test filler) scrolls by touch on this build (scrollTop 114)
+   v127 control rcPan: scrollTop 0
+PASS 844x390: cas (1158 > 261 px, test filler) scrolls by touch on this build (scrollTop 114)
+   v127 control cas: scrollTop 0
+PASS 844x390: mlPan (827 > 279 px) scrolls by touch on this build (scrollTop 114)
+PASS 844x390: control: the same drags do not scroll these panels on v127 (6 panels)
+PASS 844x390: the Haul panel with a full bag (24 rows, 2121/286 px, panel 96-384 of 390): the last row is reached by touch drags (28 drags, scrollTop 1768)
+   v127 control fiPan real: {"open":true,"sh":2121,"ch":286,"top":96,"bot":384,"ih":390,"x":217,"y":246,"n":24,"st":58,"vis":false,"pr":[96,384],"drags":30}
+PASS 844x390: a drag on the world does not scroll the page
+PASS 844x390: no page errors
+ALL PASS (22)

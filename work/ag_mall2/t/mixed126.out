@@ -1,0 +1,10 @@
+PASS B runs an older build without the mall2 block (v126.html, biz false)
+PASS B receives A's and C's presence with m2 in it: [{"n":"PA","m2":"dr2p0500"},{"n":"PC","m2":"gkl20000"}]
+PASS B (v127) shows no robbery prompt at A's counter
+PASS C sees one mall2 peer (A; B has no m2) and gets the rob prompt
+PASS C robbed A once with B in the room (+307); B untouched
+PASS C bought an hour on A's billboard: paid once, credited once
+presence max / keys / m2 [[725,48,15],[709,47,0],[728,48,32]]
+PASS presence under 960 B and 64 keys; m2 under 40 B
+PASS no page errors on A, B (v127) or C
+ALL PASS (8)
