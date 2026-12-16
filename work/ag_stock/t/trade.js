@@ -41,17 +41,17 @@ const H = require('./sh'); const { ok, done } = H;
   for (const i of [0, 1, 2]) { const before = await p.evaluate(i => { const K = window.__stock; K.SK.pc.clear(); K.SK.sc.clear(); return K.skPrice(i); }, i);
     const q = 1000; c0 = await H.cash(p); const R0 = await H.rd(p); const have = R0.h[['VLM', 'CGC', 'HRT'][i]] || 0; await H.trade(p, 'b', i, q);
     await p.evaluate(i => { const D = window.__drive, K = window.__stock;
-      if (i === 0) for (let n = 0; n < 20; n++) K.skNudge(0, 0.01, 'test wreck');
-      if (i === 1) { D.casCash ? D.casCash({}, 50000) : null; }
+      if (i === 0) { if (D.foot()) D.toggleFoot(); D.HP.v = 100; D.damage(4000); }
+      if (i === 1) K._test.cas(50000);
       if (i === 2) { const o = JSON.parse(localStorage.getItem('dd-mallr') || '{}'); o.rg = (o.rg || []).concat(['aaaa:bbbb', 'aaaa:cccc', 'aaaa:dddd']); localStorage.setItem('dd-mallr', JSON.stringify(o)); }
     }, i);
-    if (i === 1) await p.evaluate(() => window.__stock.skNudge(1, -0.01, 'test casino win'));
+    if (i === 1) { const cc = await H.cash(p); c0 += 50000; }
     await H.tick(p, 1, 0.001); await p.evaluate(() => { window.__stock.SK.pollT = 0; }); await H.tick(p, 1, 0.001);
     const after = await p.evaluate(i => { const K = window.__stock; K.SK.pc.clear(); K.SK.sc.clear(); return K.skPrice(i); }, i);
     const view = await p.evaluate(i => { const K = window.__stock; return K.skView(K.skNRd(), i, K.skNow()); }, i);
     const sr = await H.trade(p, 's', i, q); const c9 = await H.cash(p);
     const fees = Math.max(10, Math.round(before * q * 0.015)) * 2;
-    ok(after === before && sr.px === before, ['dealer after 20 own wrecks', 'casino after a $50k win', 'mall after 3 own raids'][i] + ': price unchanged ' + before + ' -> ' + after);
+    ok(after === before && sr.px === before, ['dealer after your own wreck (damage -> wreckOut)', 'casino after a $50k win', 'mall after 3 own raids'][i] + ': price unchanged ' + before + ' -> ' + after);
     ok(c9 - c0 <= 0 && c0 - c9 >= fees - 1 && Math.abs(view) > 0.005, '  buy 1,000 then sell: ' + (c9 - c0) + ' (two fees ~' + fees + '); your view moved ' + (view * 100).toFixed(1) + '% only', [c0, c9, view]); }
-  const D = await p.evaluate(() => typeof window.__drive.casCash); console.log('casCash on __drive:', D);
+  const nn = await p.evaluate(() => window.__stock.skNRd().news.map(x => x[1])); console.log(JSON.stringify(nn)); ok(nn.length === 3, 'three news lines from the real hooks (wreck, casino win, mall raids)', nn);
   ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3)); await br.close(); done(); })().catch(e => { console.error(e); process.exit(1); });

@@ -13796,6 +13796,8 @@ addEventListener('keydown', e => {                          /* capture: the pane
   if (c === 'KeyU' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !skBlocked()) { e.preventDefault(); skPanel(true); }
 }, true);
 window.__stock = { SK, SKCO, SKEV, SKWX, SKK, SKNK, SKT, SKW, SKFEE, SKFMIN, SKMAX, SKDVP, SKCAP, skNow, skTick, skSig, skBase, skEvTerm, skPrices, skPrice, skSeries, skEvents, skNews, skDiv, skFee,
+  _test: { cas: n => casCash(casLoad(), n) },
+  busyNow: () => ({ bz: bzBusy(), fi: fiBusy(), uf: ufBusy(), ft: ftYield() }),   /* tests: a casino payout through the wrapped casCash */
   skRd, skWr, skNRd, skView, skNudge, skCash, skRoll, skDivPay, skTrade, skOrder, skWorth, skBlocked, skPanel, skPanDraw, skFocus, skClick, skQty, skTicker, skFrame, skMallPoll };
 const _sjUpdateMissiles = updateMissiles;
 updateMissiles = function (dt) { _sjUpdateMissiles(dt); sjFrame(dt); };
