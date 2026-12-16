@@ -1,0 +1,34 @@
+PASS 844x390: a tap on the Market menu button opens the panel
+PASS 844x390: the panel fits, no sideways scroll
+PASS 844x390: sticky row on screen at the top of the scroll
+PASS 844x390: buttons >= 30 px (36)
+PASS 844x390: holdings chart + 6 sparklines
+PASS 844x390: a finger drag scrolls the panel (0 -> 81, overflow 512)
+PASS 844x390: sticky row on screen at the bottom of the scroll
+PASS 844x390: a tap on x100 sets the amount
+PASS 844x390: a tap on Buy buys 100 HRT
+PASS 844x390: a tap on Close closes
+PASS 844x390: no page errors
+PASS 568x320: a tap on the Market menu button opens the panel
+PASS 568x320: the panel fits, no sideways scroll
+PASS 568x320: sticky row on screen at the top of the scroll
+PASS 568x320: buttons >= 30 px (36)
+PASS 568x320: holdings chart + 6 sparklines
+PASS 568x320: a finger drag scrolls the panel (0 -> 81, overflow 828)
+PASS 568x320: sticky row on screen at the bottom of the scroll
+PASS 568x320: a tap on x100 sets the amount
+PASS 568x320: a tap on Buy buys 100 HRT
+PASS 568x320: a tap on Close closes
+PASS 568x320: no page errors
+PASS 390x844: a tap on the Market menu button opens the panel
+PASS 390x844: the panel fits, no sideways scroll
+PASS 390x844: sticky row on screen at the top of the scroll
+PASS 390x844: buttons >= 30 px (36)
+PASS 390x844: holdings chart + 6 sparklines
+PASS 390x844: a finger drag scrolls the panel (0 -> 81, overflow 670)
+PASS 390x844: sticky row on screen at the bottom of the scroll
+PASS 390x844: a tap on x100 sets the amount
+PASS 390x844: a tap on Buy buys 100 HRT
+PASS 390x844: a tap on Close closes
+PASS 390x844: no page errors
+ALL PASS (33)

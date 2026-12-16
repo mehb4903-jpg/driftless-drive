@@ -1,6 +1,6 @@
 # ag_stock: FUTURE phase 5 (the coast stock market)
 
-Files: `src/stock.js` (one block, ~330 lines), `apply.py` (build), `index.html` (built from `../v128.html`, 1,750,4xx bytes), `chk.sh` (syntax check), `t/*.js` (tests, harness `t/sh.js` on top of `ag_mall2/t/mh.js` / `ag_play4/h4.js`), `t/all.sh` (runs every test twice), `t/shots/` (screenshots).
+Files: `src/stock.js` (one block, 303 lines), `apply.py` (build), `index.html` (built from `../v128.html`, 1755727 bytes), `chk.sh` (syntax check), `t/*.js` (tests, harness `t/sh.js` on top of `ag_mall2/t/mh.js` / `ag_play4/h4.js`), `t/all.sh` (runs every test twice), `t/shots/` (screenshots).
 Build: `cd ag_stock && python3 apply.py && bash chk.sh`. v128.html is not modified; no shared line edited; no git, nothing published.
 
 ## Anchor
@@ -32,7 +32,7 @@ The block must come after mall2 because it wraps `bzBusy` after mall2 did, and i
   - There is no volcano in the game yet; the gold events are this block's own seeded volcano schedule. Phase 6 can line its eruptions up with `window.__stock.skEvents('erup', a, b)`.
   - Street races are hosted by players (no shared schedule), so races are not in the price.
 - **Your own doings never move the price.** Your wrecks (`wreckOut`), casino payouts of $10k+ (`casCash`) and mall raids / shoplifted tills (read from mall2's `dd-mallr` ledger) only nudge a small local "your view" number per company, shown separately ("not in the price"), plus a news line marked "your view only". So the pump is exactly 0: your actions cannot raise the price you sell at at all, let alone by more than the fee (trade.js checks it through the real hooks).
-- **Trading:** at the current tick's shared price; fee 1.5%, minimum $10, on every buy and every sell (a money sink); at most 2,000 shares per company; a sale that would push cash over 999,999,999 is refused. Largest possible position at the cap is ~$2.4M, far under 1e9.
+- **Trading:** at the current tick's shared price; fee 1.5%, minimum $10, on every buy and every sell (a money sink); at most 2,000 shares per company; a sale that would push cash over 999,999,999 is refused. Largest possible position at the cap is 2,000 x 2.6 x the sum of base prices = ~$2.8M, far under 1e9.
 - **Dividends:** every 4 h each company may pay (seeded 45% chance, 0.2–0.6% of the price at the period start) on the **fewest** shares held through that whole period, so shares bought mid-period earn nothing for it (no dividend capture). Paid once per id `d:CO:period`, at most 6 periods caught up.
 - **Value charts:** a 90-minute sparkline per company and a 90-minute chart of your holdings' value (2D canvases in the panel).
 - **Ticker:** one 3.4 m plane with a 1024x64 CanvasTexture on the downtown newsstand kiosk roof, facing the street, scrolling the six prices. Visible only within 140 m (+1 draw call there, +0 elsewhere).
@@ -77,7 +77,7 @@ None. The market needs no network: every client computes the same prices from th
 | phone.js | 844x390, 568x320, 390x844: the Market menu button by tap opens; fits, no sideways scroll; sticky row on screen at top and bottom; buttons ≥ 36 px; chart + 6 sparklines; a CDP finger drag scrolls the panel (0 → 81 px); tap x100; tap Buy buys 100; tap Close | ALL PASS (33) |
 | mixed.js | A, C new + B v128 in one room: no errors, B sees both, no new presence key, same prices on A and C, reloads | ALL PASS (7) |
 
-FINAL_RUNS
+Final build: `t/all.sh` ran every test twice in a row, and all 20 runs gave ALL PASS (see `t/summary.txt`).
 
 Web Locks on `file://` in headless Chromium: available and working (div.js probes it), so the default runs exercise the lock path; div.js and tabs.js also run the no-lock path by removing `navigator.locks`.
 

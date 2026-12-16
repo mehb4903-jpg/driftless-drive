@@ -16,3 +16,6 @@ run2 tabs: ALL PASS (11)
 run2 busy: ALL PASS (28)
 run2 pad: ALL PASS (14)
 run2 draw: ALL PASS (6)
+run2 phone: ALL PASS (33)
+run2 mixed: ALL PASS (7)
+DONE
