@@ -1,7 +1,7 @@
 // flow: a full taxi fare and a full delivery by keyboard; pay = the formula (rank, rain surge, heat ice cream); fragile hits; rank-ups;
 // limo needs a nice car; the don't-ask crate gives stars (fewer in fog); a mocked controller's D-pad up; F leaves auto-drive alone.
 const H = require('./jh.js'), ok = H.ok;
-(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, process.env.VT ? +process.env.VT : 0);
+(async () => { const br = await H.chromium.launch(); const p = await H.page(br); await H.start(p, process.env.VT ? +process.env.VT : 0); if (process.env.WX) await p.evaluate(k => window.__wx.wxForce(k), process.env.WX);
   const setRep = (j, xp) => p.evaluate(([j, xp]) => { const J = window.__jobs, o = J.jbLoad(); o.rep[j] = xp; J.jbSave(); }, [j, xp]);
   const setWx = k => p.evaluate(k => { if (window.__wx) window.__wx.wxForce(k || null); else window.WX = k ? { k } : undefined; }, k);
   const finishAt = async () => { const r = await H.run(p); await H.at(p, r.to[0], r.to[1]); const r2 = await H.run(p), a = await H.act(p), c0 = await H.cash(p); await H.pressF(p); const c1 = await H.cash(p); return { r: r2, a, got: c1 - c0, left: await H.run(p) }; };
