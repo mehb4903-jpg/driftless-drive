@@ -37,7 +37,7 @@ async function pageIn(ctx, tag, opt) { opt = opt || {}; const p = await ctx.newP
   if (tag) await p.evaluate(n => { try { localStorage.setItem('dd-name', n); } catch (e) {} window.__drive.NET.name = n; }, 'P' + tag.toUpperCase()); return p; }
 const tick = (p, n, dt) => p.evaluate(([n, dt]) => { const D = window.__drive; for (let i = 0; i < n; i++) { window.__vt += dt * 1000; D.tick(dt); } }, [n || 1, dt || 1 / 30]);
 async function start(p, vt) { await p.evaluate(vt => { const D = window.__drive; D.DTMAX.paused = true; window.__vt = vt; D.NET.now = () => window.__vt; D.NET.sendT = 0; document.getElementById('go').click(); }, vt || VT0);
-  await tick(p, 5); await p.evaluate(() => { if (window.__wx) window.__wx.wxForce('sun'); window.__drive.setAuto(false); }); await tick(p, 2); }
+  await tick(p, 5); await p.evaluate(() => { if (window.__wx) window.__wx.wxForce('sun'); window.__drive.setAuto(false); if (window.__mall2 && !window.__mlShop) window.__mall2.ML.slT = 1e9; }); await tick(p, 2); }   /* NPC shoplifters off unless a test sets ML.slT = 0 (unit.js) or __mlShop */
 const clearKeys = p => p.evaluate(() => { for (const k of ['dd-biz', 'dd-bizc', 'dd-bizg', 'dd-mallu', 'dd-mallr', 'dd-truck', 'dd-ftill', 'dd-haul', 'dd-ufo', 'dd-news', 'dd-race', 'dd-jobs']) localStorage.removeItem(k);
   localStorage.setItem('dd-cash', '0'); if (window.__biz) window.__biz.BZ.mem = {}; if (window.__mall2) window.__mall2.ML.mem = {}; });
 async function open(br, tag, opt) { opt = opt || {}; const p = await pageIn(await ctxNew(br, opt), tag, opt); if (opt.clear !== false) await clearKeys(p); await start(p, opt.vt); return p; }

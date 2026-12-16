@@ -27,14 +27,14 @@ async function untilP(W, p, f, max, dt) { for (let i = 0; i < (max || 400); i++)
   ok(Math.abs(a1.pend - (a0.pend - take)) <= 3 && a1.lc === lc0, 'A\'s pending fell by the take (' + a0.pend + ' -> ' + a1.pend + ') and the collect clock did not move');
   await W.step(40, 0.1); const b2 = await st(B), a2 = await st(A); ok(b2.cash === b1.cash && a2.ra === 1 && b2.rg === 1, 'no second payout after 4 more seconds', [b2.cash, a2.ra, b2.rg]);
   // the cover: B's prompt says so and refuses; C forces a claim anyway and A's game refuses it (code 1)
-  ok(/robbed lately/.test(b2.pt), 'B\'s prompt shows the cover: ' + b2.pt); await H.key(B, 'KeyF'); await W.step(2, 0.1); ok(!(await st(B)).raid, 'B cannot start another raid during the cover');
+  ok(/on alert/.test(b2.pt), 'B\'s prompt shows the cover: ' + b2.pt); await H.key(B, 'KeyF'); await W.step(2, 0.1); ok(!(await st(B)).raid, 'B cannot start another raid during the cover');
   await H.atTill(C, 0); await W.step(3, 0.1);
   await C.evaluate(() => { const M = window.__mall2, r = M.ML.peers.find(q => (q.m2.own & 1)); M.ML.raid = { u: 0, v: r.m2.id, nm: 'PA', t0: window.__drive.NET.now(), need: 8000, rid: 'zz' + (Math.random() * 1e3 | 0).toString(36).padStart(2, '0') }; });
   const n2 = await untilP(W, C, () => window.__mall2.mlRd().rg.length > 0, 200); const c2 = await st(C), a3 = await st(A), R3 = await A.evaluate(() => window.__mall2.mlRd().ra);
   ok(n2 > 0 && c2.cash === 5000 && R3.length === 2 && R3[1][3] === 1 && Math.abs(a3.pend - a2.pend) <= 3, 'a forced claim during the cover: A answers "covered" (code 1), nothing moves', R3[1]);
   await H.atTill(C, 0, 6);
   // after the cover: rob again; B reloads right after posting the claim (before seeing the answer): credited once
-  await adv(W, 16 * 60000); await W.step(5, 0.1); const a4 = await st(A), b4 = await st(B); ok(!/robbed lately/.test(b4.pt) && b4.act === 'rob', 'cover over after 15 min');
+  await adv(W, 16 * 60000); await W.step(5, 0.1); const a4 = await st(A), b4 = await st(B); ok(!/on alert/.test(b4.pt) && b4.act === 'rob', 'cover over after 15 min');
   await H.key(B, 'KeyF'); const n3 = await untilP(W, B, () => !!window.__mall2.mlRd().rp, 200); ok(n3 > 0, 'B\'s claim posted');
   await H.tick(A, 1); await W.sync(); await H.tick(A, 3); await W.reload('b'); await W.step(10, 0.1);   /* A has seen it; B reconnects */
   const n4 = await untilP(W, B, () => window.__mall2.mlRd().rg.length >= 2, 100); const a5 = await st(A), b5 = await st(B), R5 = await A.evaluate(() => window.__mall2.mlRd().ra);

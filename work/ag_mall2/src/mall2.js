@@ -182,7 +182,7 @@ function mlAnswer(r, q, now) {                              /* one synchronous c
   else if ((g.sec & 2) && h < 0.45) code = 4; else if ((g.sec & 1) && mlH(q.r + pid) < 0.3) code = 5;
   else { const pend = bzCalc(U.id, bzNow()).pend, safe = g.sec & 4, ty = MLTY[g.ty] || MLTY.cafe;
     take = Math.min(safe ? MLC.CAPS : MLC.CAP, Math.floor(pend * (safe ? MLC.CUTS : MLC.CUT) * (ty.rob || 1))); if (take < 50) { code = 3; take = 0; } else pay = Math.floor(take * MLC.PAY); }
-  R.ra.push([pid, q.r, q.u, code, pay, now, take]); R.ra = R.ra.slice(-60); if (code === 0) R.cd[q.u] = now + MLC.COOL;
+  R.ra.push([pid, q.r, q.u, code, pay, now, take]); R.ra = R.ra.slice(-60); if (code === 0 || code === 4 || code === 5) R.cd[q.u] = now + MLC.COOL;   /* a raid stopped by the guard or the alarm puts the shop on alert too: no instant retry with a new raid id */
   const nm = r.name || 'Someone', tn = MLTY[g.ty] ? MLTY[g.ty].n : 'shop';
   mlLog(R, code === 0 ? nm + ' robbed your ' + tn + ': -' + $$(take) : code === 4 ? 'Your guard stopped ' + nm + ' at the ' + tn : code === 5 ? 'Your alarm scared ' + nm + ' off' : nm + ' tried your till and got nothing');
   if (st) { st.in = st.inside ? now : null; st.out = null; }   /* each stay at the till backs one claim */
@@ -301,7 +301,7 @@ function mlPrompt() {
   if (!bzBusy() && !mlYield()) { const S = bzView().S;
     if (inMall(P.x)) { for (const U of MLU) { if (!mlAtTill(U)) continue;
       if (!S.o[U.id] || !BZ.defs.has(U.id)) { const r = mlRobTarget(U, ML.peers, ML.Rv || mlRd());
-        act = r ? { k: 'rob', u: U, r, t: 'Rob the till · ' + (r.name || 'their') + '\'s shop' + (r.m2.cov[U.i] ? ' (robbed lately)' : '') } : S.o[U.id] ? null : { k: 'lease', id: U.id, t: U.label + ' to lease · ' + $$(U.price) }; }
+        act = r ? { k: 'rob', u: U, r, t: 'Rob the till · ' + (r.name || 'their') + '\'s shop' + (r.m2.cov[U.i] ? ' (on alert)' : '') } : S.o[U.id] ? null : { k: 'lease', id: U.id, t: U.label + ' to lease · ' + $$(U.price) }; }
       break; } }
     else if (fiOut3()) for (const B of MLB) { if (S.o[B.id] || !mlBHere(B)) continue; act = { k: 'board', id: B.id, t: 'Billboard to rent · ' + $$(B.price) }; break; } }
   ML.act = act; const b = $('mlP'); b.hidden = !act || mapOpen || ML.pan || BZ.pan; if (act && !b.hidden) { const t = act.t + (touchMode ? '' : '  (' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; }

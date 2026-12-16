@@ -14,20 +14,3 @@ PASS 568x320: mlPan (1025 > 214 px) scrolls by touch on this build (scrollTop 11
 PASS 568x320: control: the same drags do not scroll these panels on v127 (6 panels)
 PASS 568x320: a drag on the world does not scroll the page
 PASS 568x320: no page errors
-PASS 844x390: jbPan (414 > 279 px) scrolls by touch on this build (scrollTop 114)
-   v127 control jbPan: scrollTop 0
-PASS 844x390: fiPan (1054 > 166 px, test filler) scrolls by touch on this build (scrollTop 114)
-   v127 control fiPan: scrollTop 0
-PASS 844x390: nwPan (328 > 279 px) scrolls by touch on this build (scrollTop 49)
-   v127 control nwPan: scrollTop 0
-PASS 844x390: nmPan (1156 > 259 px, test filler) scrolls by touch on this build (scrollTop 114)
-   v127 control nmPan: scrollTop 0
-PASS 844x390: rcPan (1056 > 259 px, test filler) scrolls by touch on this build (scrollTop 114)
-   v127 control rcPan: scrollTop 0
-PASS 844x390: cas (1158 > 261 px, test filler) scrolls by touch on this build (scrollTop 114)
-   v127 control cas: scrollTop 0
-PASS 844x390: mlPan (827 > 279 px) scrolls by touch on this build (scrollTop 114)
-PASS 844x390: control: the same drags do not scroll these panels on v127 (6 panels)
-PASS 844x390: a drag on the world does not scroll the page
-PASS 844x390: no page errors
-ALL PASS (20)
