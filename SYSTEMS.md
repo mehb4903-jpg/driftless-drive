@@ -1152,3 +1152,29 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - Get out: Z, B, or Get out.
   - Hangar: F or D-pad up.
 - **Tests:** ag_mech/t has 10 suites; `runall.sh` now has 122 (backup runall.sh.bak131). The full run passes, after fixing a test-timing problem in move.js. Preflight vs V131: OK.
+
+## V133: volcano gold rush (FUTURE phase 6, step 4) (1797456020-2776)
+- **Block** `ag_volc/src/volc.js`, `window.__volc`. It goes after the `window.__mech = {…};` statement and before `const _sjUpdateMissiles`.
+- **Volcano:** Mount Cinderback, the natural peak at (2508, -644), about 89 m high. The ground is unchanged. A basalt crown is painted through the `tColor` wrapper, and one merged mesh holds the rim, boulders and vent.
+- **Schedule:** 3 h slots; slot j erupts at minute `30 + floor(rnd2(j,7151)*121)`. That is 8 a day, 1–5 h apart.
+  - Phases: 10 min rumble, 4 min lava (the front moves 2 m/s), 3 min cooling.
+  - The gold field then stays open until the next eruption, and the yield halves every 45 min (30% floor).
+- **Stock link:** the stock `erup` row is retuned through `__stock.SKEV`, and `skEvTick` is wrapped. Caldera Gold & Mining now reacts to these exact eruptions.
+  - In a room mixed with V132, Caldera quotes differ near eruptions: 0.74% on average, 7.3% at most.
+- **Visuals:** the lava is a ribbon mesh with a small shader, the glow an additive sprite, the ash 72 preallocated points, and the veins one InstancedMesh of 24. No shadows, no lights.
+  - Extra draw calls: +0 idle in town, +2 in town mid-eruption, +4 near the volcano.
+- **Lava damage** goes through base damage(): on foot 26/s, in a car 34/s, 8/s while cooling. The crater pool does 40/s during the eruption and 12/s while rumbling. Aircraft are immune.
+  - A respawn spot in lava moves you to the road.
+  - Nothing hurts for 5 s after a respawn or 3 s after a load.
+- **Veins:** 6 per eruption, seeded and the same for every player. Each holds 6–16 oz at $2,000/oz × freshness, paid to cash.
+  - Mining takes 5 s by hand, 2.5 s with the lunar drill (Y) out, or 1.5 s in the Starhull Crawler.
+  - A fresh eruption pays $72k–$192k.
+- **Sink:** a $15k permit per eruption, at most 2 a UTC day and 6 a week. The worst case is about $1.06M a week.
+- **Saves:** `dd-volc` is money-like and device-local.
+  - Paid once per vein per eruption, ledger first, inside the Web Lock `dd-stocks`, adopting the stored dd-cash first.
+  - Clock-back guard; no pagehide writes.
+- **Presence:** `vc` = [eruption minute % 1e6, mined mask], 16–17 B, sent only after you have mined the current eruption. It is display only ("N got here first"). Peak use is 49 of 64 keys, 741 B.
+- **Wrapped functions:** skEvTick, skTicker, tColor, terrainH (only during buildProps), buildProps, drawMap, fiPanDraw, fiYield, msHorn, readInput, morphFrame, netSend.
+- **Controls:** hold F at a vein (captured only there), hold D-pad up, or hold the touch "Hold to mine" button. The permit is bought in the Haul panel.
+- **Hooks:** `__volc.setSite(fn)` for the Volcano Lair; `__volc.gold()` gives the raw and refined gold and the recent lots, for the refinery; `vcWindows(a,b)`.
+- **Tests:** ag_volc/t has 12 suites; `runall.sh` now has 134 (backup runall.sh.bak132). The full run passes. Preflight vs V132: OK.
