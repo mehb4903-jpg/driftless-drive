@@ -277,7 +277,7 @@ function vcPrompt(now, p) {
     if (v) { const R = vcRdC(); if (!(((R.ms[p.e.id] | 0) >> v.i) & 1)) { const y = vcYield(p.e, v.i, now), pn = vcPeerN(p.e, v.i), car = !CAR.foot && !(isCw() && !CAR.foot);
       const off = car ? 'get out to mine it (or ride the crawler)' : !R.pm[p.e.id] ? 'you need a mining permit for this eruption (Haul panel)' : now < R.seen - VCBACK ? 'your clock is behind the volcano ledger' : '';
       act = { i: v.i, off, pay: y.pay, pn, t: off ? 'Gold vein · ' + (car ? 'get out to mine' : 'permit needed') : (touchMode ? 'Hold to mine · ' : 'Gold vein · ') + $$(y.pay) + (pn ? ' · ' + pn + ' got here first' : '') }; } } }
-  VC.act = act; const b = $('vcP'); b.hidden = !act; if (act) { const t = act.t + (touchMode || act.off ? '' : '  (hold ' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; b.classList.toggle('off', !!act.off); b.classList.toggle('on', VC.mt > 0); }
+  VC.act = act; const b = $('vcP'); b.hidden = !act; if (act) { const t = !act.off && VC.mt > 0 ? 'Mining the gold vein… ' + Math.round(clamp(VC.mt, 0, 1) * 100) + '%' : act.t + (touchMode || act.off ? '' : '  (hold ' + (GP.pad ? 'D-pad up' : 'F') + ')'); if (b.textContent !== t) b.textContent = t; b.classList.toggle('off', !!act.off); b.classList.toggle('on', VC.mt > 0); }
   if (!act) { VC.kHold = VC.pHold = false; }
 }
 function vcMineStep(dt) {
@@ -294,7 +294,7 @@ function vcPress() { const a = VC.act; if (!a) return false; if (a.off) { toast(
 function vcHud(now, p) {
   const h = $('vcHud'); let t = ''; const S = vcSite(), d = Math.hypot(P.x - S.x, P.z - S.z);
   if (started && !mapOpen && fiOut3() && !($('gnHud') && !$('gnHud').hidden) && !($('cwHud') && !$('cwHud').hidden)) {
-    if (VC.act && !VC.act.off && VC.mt > 0) t = 'Mining the gold vein… ' + Math.round(clamp(VC.mt, 0, 1) * 100) + '%';
+    if (VC.act) t = '';
     else if (VC.inLava) t = 'Lava! Get out of it';
     else if (d < 1500) { if (p.ph === 'erupt') t = VCNAME + ' is erupting · the veins cool in ' + vcMS(p.e.a + VCOPEN - now);
       else if (p.ph === 'cool') t = 'The lava is cooling · gold veins in ' + vcMS(p.e.a + VCOPEN - now);
@@ -386,7 +386,7 @@ addEventListener('keyup', e => { if (e.code === 'KeyF') VC.kHold = false; }, tru
 { const S = vcSiteBase(); try { for (const c of [...chunks.values()]) { const x0 = c.cx * CH, z0 = c.cz * CH; if (x0 + CH > S.x - 300 && x0 < S.x + 300 && z0 + CH > S.z - 300 && z0 < S.z + 300) { c.trees = null; buildChunk(c.cx, c.cz, c.lod); } } } catch (e) { /* recoloured when rebuilt */ } }
 window.__volc = { VC, VCK, VCSLOT, VCOFF0, VCOFFN, VCSD, VCRUM, VCHOT, VCOPEN, VCSPD, VCWK, VCW0, VCDAY, VCBACK, VCPERMIT, VCPDAY, VCPWK, VCOZ, VCHALF, VCFLOOR, VCNV, VCNF, VCHOLD, VCNEAR, VCNEARCW, VCNAME, VCDMG, VCSK,
   vcNow, vcAt, vcCur, vcNext, vcWindows, vcById, vcPhase, vcDay, vcWk, vcSummit, vcSite, vcSiteBase, setSite: fn => vcSetSite(fn), vcH, vcFlows, vcAlong, vcDecay, vcYield, vcRd, vcRdC, vcWr, vcParse, vcLocked,
-  vcPermitFor, vcPermitWhy, vcMineWhy, vcAtVein, vcPermit, vcMine, vcOut, vcPeerN, vcLavaAt, vcTool, vcHoldT, vcNearVein, vcPrompt, vcPress, vcOpenSec, vcSecDraw, vcMapDraw, vcTickerTxt, vcDraw, vcBuild,
+  vcPermitFor, vcPermitWhy, vcMineWhy, vcAtVein, vcPermit, vcMine, vcOut, vcPeerN, vcLavaAt, vcLavaStep, vcTool, vcHoldT, vcNearVein, vcPrompt, vcPress, vcOpenSec, vcSecDraw, vcMapDraw, vcTickerTxt, vcDraw, vcBuild,
   gold: () => { const R = vcRd(); return { raw: R.raw, rf: R.rf, won: R.won, lots: R.lots.map(l => ({ id: l[0], oz: l[1], pay: l[2], at: l[3] })) }; },
   skEvTick: (E, j) => skEvTick(E, j), fiYield: () => fiYield(),
   D: { treesNear: (x, z, r) => { let n = 0; for (const c of chunks.values()) { const L = c.trees; if (!L) continue; for (let i = 0; i + 2 < L.length; i += 3) if (Math.hypot(L[i] - x, L[i + 1] - z) < r) n++; } return n; },

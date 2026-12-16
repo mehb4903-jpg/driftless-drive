@@ -21,9 +21,9 @@ const H = require('./vh'); const { ok, done } = H;
   /* by hand, with a real F hold; letting go early pays nothing */
   await H.atVein(p, 0); await p.evaluate(() => { document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', bubbles: true, cancelable: true })); });
   for (let k = 0; k < 45; k++) { await H.tick(p, 1, 1 / 15); await p.evaluate(() => { const D = window.__drive, V = window.__volc, v = V.vcFlows(V.vcPhase(Date.now()).e).veins[0]; D.P.x = v.x + 1.2; D.P.z = v.z; D.P.vx = D.P.vz = 0; }); }
-  const mid = await p.evaluate(() => [window.__volc.VC.mt, document.getElementById('vcHud').textContent]);
+  const mid = await p.evaluate(() => [window.__volc.VC.mt, document.getElementById('vcP').textContent, document.getElementById('vcHud').hidden]);
   await p.evaluate(() => { document.body.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyF', key: 'f', bubbles: true })); }); await H.tick(p, 15, 1 / 15); const c1 = await H.cash(p);
-  ok(mid[0] > 0.5 && mid[0] < 0.7 && /Mining the gold vein… \d+%/.test(mid[1]) && c1 === c0 - 15000, 'holding F 3 s by hand: ' + Math.round(mid[0] * 100) + '% (' + mid[1] + '); let go: nothing paid', mid);
+  ok(mid[0] > 0.5 && mid[0] < 0.7 && /Mining the gold vein… \d+%/.test(mid[1]) && mid[2] && c1 === c0 - 15000, 'holding F 3 s by hand: ' + Math.round(mid[0] * 100) + '% (' + mid[1] + '); let go: nothing paid', mid);
   const tool = await p.evaluate(() => [window.__volc.vcTool(), window.__volc.vcHoldT()]); ok(tool[0] === 'hand' && tool[1] === 5, 'by hand: 5 s', tool);
   const want = await p.evaluate(() => { const V = window.__volc; return V.vcYield(V.vcPhase(Date.now()).e, 0, Date.now()); });
   let m = await H.mine(p, 0, 2.6, 'key'); const c2 = await H.cash(p); let R = await H.rd(p);
