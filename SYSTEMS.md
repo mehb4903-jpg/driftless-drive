@@ -1065,3 +1065,37 @@ New test: `pi/pkresit.js` covers a re-sit with the same and a different buy-in: 
   - `ag_mall2/t/mh.js` turns NPC shoplifters off before the first frame. A reloaded page was firing one at once.
   - `ag_jobs/t/flow.js` uses a fixed clock and sun, re-teleports when there is no drop-off prompt, checks rep against the hits recorded, and clears the 0.8 s hit cooldown.
 - **Tests:** ag_stock/t has 10 suites (164 checks), including tabs (13 checks, exact cash and holdings across tabs). The full 91-suite run passes. Preflight vs V128: OK.
+
+## V130: Coast Grand Prix (FUTURE phase 6, step 1) (1797424363-c09f)
+- **Block** `ag_gp/src/gp.js`, `window.__gp`. It goes after the `window.__stock = {…};` statement and before `const _sjUpdateMissiles`.
+- **Course:** the coast highway southbound, North Beach (z −2420) to South Harbour (z 3000). It is 5.4 km with 27 gates, built with `rcBuild`.
+  - A gate counts if the path driven between frames crosses it. A finish must pass `rcCheck`.
+- **Schedule:** from Date.now alone, so every device agrees.
+  - A round every 2 h on even UTC hours: 84 a week, Monday 00:00 UTC to Monday.
+  - Each round is open 30 min and settles at minute 36.
+- **Field:** 10 seeded pros. Their times come from rnd2 on round and week ids, and ghost cars show them. Peer results arrive in presence and are shown only, never paid on.
+- **Money:**
+  - Entry $15k per round, at most 8 starts a week. No refund; a reload mid-run is a did-not-finish.
+  - Purse: P1 $40k, P2 $25k, P3 $15k, P4 $8k, P5 $5k.
+  - Points 25-18-15-12-10-8-6-4-2-1; the best 5 rounds count.
+  - Week end: $600k plus the GP Trophy car (`gptrophy`, paid once by week id), $250k, $100k.
+  - Bets on the fastest pro: odds ×1.05–×10 after a 10% cut. Limits: $5k a round and $25k a week.
+  - House worst case: about $1.0M a week.
+- **Tie-ins while a round is open:**
+  - bzRaceLive crowds at both ends.
+  - ftCrowd +1.5 for food trucks within 200 m.
+  - Owned billboards get a +50% sponsor premium through bzBonus. Unsold boards show the GP face.
+- **Saves:**
+  - `dd-gp`: money-like and device-local, never synced or imported. The ledger is written first, then addCash once.
+  - The Web Lock is a copy of skLocked on the same lock name, `dd-stocks`.
+  - `dd-unlock` gains `gptrophy`, through the base unlock().
+- **Presence:** `gx` = [week, points, round, time], at most 27 B. Peers are sanitized. 48 of 64 presence keys are now used.
+- **Wrapped functions:** netSend, bzRaceLive, ftCrowd, mlBoardText, drawMap, bzBusy, fiBusy, ufBusy, ftYield, jbFrame, rcFrame, msHorn, msEmoMenu, skPanel, respawn, readInput, morphFrame.
+- **Controls:** `.` key, the "Grand Prix" menu button, LB+RB in a road car.
+- **Old peers:** a V129 peer draws a gptrophy driver in CARS[1] (fallback at remote car lookup).
+- **Known issue, also on V129:** at 568x320, opening the Haul panel with the I key after the jobs panel leaves #fiPan with a max-height of about 1,000 px. It then runs off-screen without scrolling. Opened from the bHaul button it is fine (max-height 216 px). Fix pending.
+- **Test changes:**
+  - `ag_mall2/t/touch.js`: the filler is taller than the panel's max-height, and CLOSE removes `.__fill`.
+  - `runall.sh` adds 10 ag_gp suites, for 101 in total; the backup is runall.sh.bak129.
+- **Flake:** `ag_int/t/mp` page.goto load timeouts happen on both v129 and m130 (harness).
+- **Tests:** the full 101-suite run passes. Preflight vs V129: OK.
