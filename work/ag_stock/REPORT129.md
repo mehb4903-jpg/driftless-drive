@@ -48,7 +48,7 @@ All runs used copies outside the agent folders (`scratchpad/run/m129.html`, `scr
   - `finishAt` teleports again (up to 3 times) when there is no drop prompt.
   - The rep is checked as `(tp ? 10 : 15) + (hits ? 0 : 5)`, from the run's recorded hits, the same way the pay check already uses `expectPay(f.r)`.
   - The "another hit" check clears `JB.hitCd` and compares against the hits just before.
-- **After the fix:** v128 passed 5/5. m129 passed 2/2 before the hit-at-drop run, and the deterministic (4,796) case now gets its prompt. Results of the final run are below.
+- **After the fix:** the final flow.js (with the re-teleport) passed 10/10 on m129 and 5/5 on v128. A copy with the first fare's drop forced to (4,796) gives ALL PASS (47) on both files, with `rep +10 (... 1 hit(s) on the way: no clean bonus)`.
 
 ## Files changed
 - `ag_stock/src/stock.js`:
@@ -65,7 +65,13 @@ All runs used copies outside the agent folders (`scratchpad/run/m129.html`, `scr
 - Debug scripts are only in `scratchpad/run/` (stress.js, fares.js, drop.js, late.js). Originals are saved there as `*.orig`.
 
 ## Final run on the rebuilt m129 (one at a time)
-All 25 suites ALL PASS, 484 checks, 0 FAIL:
+All 25 suites passed, 484 checks, 0 FAIL. The last stock.js edit only reordered checks inside `skLocked` (storage first). After that edit:
+- all of ag_stock/t ran again: 10/10 suites ALL PASS;
+- all of ag_mall2/t ran again: 13/13 ALL PASS;
+- ag_int/t/cash ran again: ALL PASS (9);
+- tabs.js was looped 10/10.
+
+The per-suite counts below match on both runs:
 
 - `ag_stock/smoke`: ALL PASS (8)
 - `ag_stock/price`: ALL PASS (19)
