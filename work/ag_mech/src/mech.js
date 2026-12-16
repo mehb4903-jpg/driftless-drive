@@ -372,7 +372,7 @@ function cwSecDraw() {
   else { const why = cwBuildWhy(R, now); btn('Assemble the crawler · ' + $$(CWFEE), cwAssemble, '', !!why || MONEY.v < CWFEE); if (why) add('fiI', why);
     if (R.mk) add('fiI', 'Your last crawler: ' + (R.mk.st === 'kept' ? 'kept, in the Garage' : R.mk.st === 'seized' ? 'seized in a sting' : 'sold for ' + $$(R.mk.pay)) + '.'); }
   if (UNL[CWCAR.id]) add('fiI cwOwn', 'You keep a Starhull Crawler: pick it in the Garage.');
-  if (old) old.replaceWith(sec); else body.appendChild(sec);
+  const gn = $('gnSec'); if (old) old.replaceWith(sec); else if (gn && gn.parentNode === body) body.insertBefore(sec, gn); else body.appendChild(sec);   /* above the galleon section (its end stays at the end) */
 }
 function cwAct(fn) { if (CW.busy || !started) return; CW.busy = true; Promise.resolve(fn()).then(r => { CW.busy = false; CW.last = r; CW.secSig = ''; FI.sig = ''; if (FI.pan) fiPanDraw(); return r; }, () => { CW.busy = false; }); }
 { const _pd = fiPanDraw; fiPanDraw = function () { const r = _pd(); try { if (FI.pan && FI.mode === 'bag' && !$('cwSec')) cwSecDraw(); } catch (e) { if (CW.errs++ < 4) console.error('crawler', e); } return r; }; }
