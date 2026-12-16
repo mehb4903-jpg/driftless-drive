@@ -69,3 +69,10 @@ PASS (b') ad, owner tab 1 frozen: the owner received exactly once in every tab: 
 PASS (b') ad, owner tab 1 frozen: the buyer paid exactly once in every tab: $20000 -> 17600 (-2400)
 PASS (b') owner frozen: no page errors
 PASS A rents billboard bb_s1
+PASS (b') ad, buyer tab 1 frozen (offer from B2): the offer is sent
+(b') ad, buyer tab 1 frozen (offer from B2) steps 9 ad 2400 ao [["14s2",3,2400]] ab [["14s2",3,2400]] owner tabs [{"v":78400,"ls":78400}] buyer tabs [{"v":17600,"ls":17600}]
+PASS (b') ad, buyer tab 1 frozen (offer from B2): one accepted, paid, confirmed ad in each ledger
+PASS (b') ad, buyer tab 1 frozen (offer from B2): the owner received exactly once in every tab: $76000 -> 78400 (+2400)
+PASS (b') ad, buyer tab 1 frozen (offer from B2): the buyer paid exactly once in every tab: $20000 -> 17600 (-2400)
+PASS (b') buyer frozen: no page errors
+ALL PASS (64)
