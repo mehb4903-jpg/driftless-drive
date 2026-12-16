@@ -14802,6 +14802,8 @@ function cwStep(dt) {
         if ((CW.m === 'g' && CW.v > 0.5 && into > 0.45) || (CW.m === 'a' && vin > 0.5 && ny < q[4] - 1)) cwGrab(q, P.x, P.z);
         else { P.x = nx; P.z = nz; if (f.nx) P.x = f.nx < 0 ? Math.min(P.x, q[0] - CWR) : Math.max(P.x, q[1] + CWR); else P.z = f.nz < 0 ? Math.min(P.z, q[2] - CWR) : Math.max(P.z, q[3] + CWR); if (CW.m === 'g') CW.v *= 0.5; } }
       else { P.x = nx; P.z = nz; } }
+    for (const q of SOLIDS) { if (q[2] < 1.5 || q[3] <= P.y + 6) continue; const dx = P.x - q[0], dz = P.z - q[1], rr = q[2] + CWR * 0.6; if (dx > rr || dx < -rr || dz > rr || dz < -rr) continue;   /* tall round things (towers, the lighthouse) push it out; posts and trees are stepped over */
+      const d = Math.hypot(dx, dz); if (d < rr && d > 1e-4) { P.x = q[0] + dx / d * rr; P.z = q[1] + dz / d * rr; if (CW.m === 'g') CW.v *= 0.7; } }
     if (CW.m !== 'w') {
       const g = cwG(P.x, P.z, Math.max(ny, P.y));
       if (CW.m === 'a') { P.y = ny; if (P.y <= g) { if (P.vy < -14) { shake = Math.min(1, shake + 0.5); personSound(P.x, P.z, 0.8, 90); } P.y = g; P.vy = 0; CW.m = 'g'; CW.v = P.vx * fx + P.vz * fz; } }
@@ -14848,10 +14850,12 @@ const _cwC = new T.Vector3(), _cwE = new T.Vector3(), _cwF = new T.Vector3();
   if (isCw() && !CAR.foot) { P.pitch = P.roll = 0; CW.pit = 0; }
   return _go(force); }; }
 { const _sc = setCar; setCar = function (i) { const r = _sc(i); try { CW.m = 'g'; CW.wall = null; CW.v = 0; CW.pit = 0; CW.lx = null; const d = isCw() ? 1 : 0, R = cwRd(); if (R.drv !== d && (d || localStorage.getItem(CWK) != null)) { R.drv = d; cwWr(R); } } catch (e) { /* the car is set */ } return r; }; }
+{ const _re = rcEnter; rcEnter = function (ro, rid, ti) { if (isCw() && !CAR.foot) { toast('The crawler cannot race: take a road car'); return false; } return _re(ro, rid, ti); }; }   /* it walks over buildings: no street races, */
+{ const _ge = gxCanEnter; gxCanEnter = function (now) { if (isCw() && !CAR.foot) return 'The crawler cannot race: take a road car'; return _ge(now); }; }   /* and no Grand Prix */
 { const _dm = damage; damage = function (d) { return _dm(isCw() && !CAR.foot && d > 0 && d < 5000 ? d * 0.5 : d); }; }   /* alien armour: half damage */
 /* the chest cannon: the bazooka's rocket from the chest, one every 3 s */
 function cwFire() {
-  if (!isCw() || CAR.foot || !started || HP.dead > 0 || CW.gun > 0) return false; CW.gun = CWGUN; playerMesh.updateMatrixWorld(true);
+  if (!isCw() || CAR.foot || !started || HP.dead > 0 || CW.gun > 0) return false; CW.gun = CWGUN; CW.shots = (CW.shots || 0) + 1; playerMesh.updateMatrixWorld(true);
   _cwE.set(0, 6.05, -5.4); playerMesh.localToWorld(_cwE); _cwF.set(0, -0.05, -1).applyQuaternion(playerMesh.quaternion).normalize();
   launchRocket(_cwE.x, _cwE.y, _cwE.z, _cwF.x, _cwF.y, _cwF.z); shake = Math.min(1, shake + 0.3); personSound(P.x, P.z, 0.6, 200); return true;
 }
@@ -14916,7 +14920,7 @@ function cwPrompt() {
 }
 function cwDo() { if (!CW.act) return false; HAUL.panel(true, 'bag'); setTimeout(() => { try { const s = $('cwSec'); if (s) { s.scrollIntoView({ block: 'nearest' }); const L = fiFoc(), i = L.findIndex(q => s.contains(q)); if (i >= 0) { FI.fi = i - 1; fiFocus(1); } } } catch (e) { /* focus is optional */ } }, 0); return true; }
 function cwHud() {
-  const h = $('cwHud'); let t = ''; if (started && isCw() && !CAR.foot && !mapOpen) { if (CW.m === 'w') t = 'Climbing · ' + (touchMode ? 'Gas up, Brake down, Leap jumps off' : 'W up, S down, Space jumps off'); else if (CW.m === 'a') t = 'Leaping'; }
+  const h = $('cwHud'); let t = ''; if (started && isCw() && !CAR.foot && !mapOpen) { if (CW.m === 'w') t = 'Climbing · ' + (touchMode ? 'Gas or stick up, Brake down, Leap jumps off' : 'W up, S down, Space jumps off'); else if (CW.m === 'a') t = 'Leaping'; }
   h.hidden = !t; if (t && h.textContent !== t) h.textContent = t;
 }
 function cwPadPlace() {                                           /* the two touch buttons: the first spot near the pad that covers nothing else (as the jet's) */
@@ -14943,7 +14947,8 @@ function cwKeysShow() { const on = isCw() && !CAR.foot; if (CW.keysOn === on) re
     if (!FI.pan && CW.act && ed(12)) { cwDo(); CW.padT = performance.now(); gpPrev[12] = true; try { FI.gpPrev[12] = true; OC.gpPrev[12] = true; } catch (e) { /* optional */ } }
     if (isCw() && !CAR.foot && ed(2) && !FI.pan && !mapOpen) CW.fireReq = true;
     CW.gpPrev = gp.buttons.map((q, i) => B(i)); } else CW.gpPrev = [];
-  return _ri(dt);
+  const r = _ri(dt); if (isCw() && !CAR.foot && touch.sy && !MM.on && !SHOP.on && !CAS.on) { inp.thr = Math.max(inp.thr, touch.sy); inp.brk = Math.max(inp.brk, -touch.sy); }   /* touch: the stick walks and climbs it too (as on foot) */
+  return r;
 }; }
 { const _nu = netUpdate; netUpdate = function (dt) { _nu(dt); try { for (const r of NET.rem.values()) { if (r.carId !== CWCAR.id || !r.mesh || !r.mesh.userData.cw || !r.init) continue;
   _cwF.set(0, 0, -1).applyQuaternion(r.quat); const sp = r.sv.length(), sg = r.sv.dot(_cwF) < -0.3 ? -1 : 1; cwLegs(r.mesh, sp > 0.3 ? sp * sg : 0, dt); r.tag.position.y = r.pos.y + 10.2; } } catch (e) { if (CW.errs++ < 4) console.error('crawler', e); } }; }

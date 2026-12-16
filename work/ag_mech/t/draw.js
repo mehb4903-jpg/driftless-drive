@@ -1,6 +1,5 @@
 // draw calls (renderer.info, the same frame drawn with our objects shown and hidden): the ridden crawler +3 (merged body, the visor/cannon glow, one
-// InstancedMesh for the 42 leg segments); the hangar +1 within 500 m,
-// +0 far away; a crawler waiting at the hangar +3 more; a remote crawler +3. No castShadow / receiveShadow anywhere in any crawler or the hangar.
+// InstancedMesh for the 42 leg segments); the hangar +1 within 500 m, +0 far away; a crawler waiting at the hangar +3 more; a remote crawler +3. No castShadow / receiveShadow anywhere in any crawler or the hangar.
 const H = require('./mk'); const { ok, done } = H;
 const meas = (p, which) => p.evaluate(w => { const D = window.__drive, M = window.__mech, C = M.CW; const L = (w === 'player' ? [M.D.mesh()] : w === 'hangar' ? [C.hangar] : w === 'disp' ? [C.disp] : [...M.D.rem().values()].map(r => r.mesh)).filter(Boolean);
   D.draw(); const on = D.ri().calls, vis = L.map(m => m.visible); L.forEach(m => { m.visible = false; }); D.draw(); const off = D.ri().calls; L.forEach((m, i) => { m.visible = vis[i]; });

@@ -1,6 +1,6 @@
 // smoke: the page boots with the crawler block (window.__mech), no page errors; the CARS entry is hidden + secret and has its own locked Garage card;
 // the Haul panel (bag) shows the crawler section; no new presence key; a garbage dd-mech is sanitized; the hangar shows near the UFO Crash Site;
-// the map draws; riding the crawler a while (auto-drive too) throws nothing; setSite() moves the assembly site (the bunker hook).
+// the map draws; riding the crawler a while (auto-drive too) throws nothing; it cannot enter a street race or the Grand Prix; setSite() moves the assembly site (the bunker hook).
 const H = require('./mk'); const { ok, done } = H;
 (async () => { const br = await H.chromium.launch(); const p = await H.open(br, 'a'); await H.clearMech(p);
   ok(await p.evaluate(() => !!(window.__mech && window.__gal && window.__gp && window.__haul)), 'the page has __mech (and the blocks before it)');
@@ -20,6 +20,8 @@ const H = require('./mk'); const { ok, done } = H;
   await H.at(p, 0, 300, 0); await H.ride(p); ok(await p.evaluate(() => window.__mech.D.car().id === 'crawler' && window.__mech.isCw()), 'riding the crawler');
   await H.keyDown(p, 'KeyW', true); await H.tick(p, 90); await H.keyDown(p, 'KeyW', false); await p.evaluate(() => window.__drive.setAuto(true)); await H.tick(p, 60); await p.evaluate(() => window.__drive.setAuto(false)); await H.tick(p, 5);
   ok(p.errs.length === 0 && await p.evaluate(() => Number.isFinite(window.__drive.P.y)), 'walking and auto-drive in the crawler: no errors', p.errs.slice(0, 3));
+  const rc = await p.evaluate(async () => { const c0 = window.__drive.MONEY.v; const a = window.__race.rcStartLobby(0, 0); const g = await window.__gp.gxEnter(); return [a, g.ok, g.why, window.__drive.MONEY.v === c0]; });
+  ok(rc[0] === false && rc[1] === false && /cannot race/.test(rc[2]) && rc[3], 'the crawler cannot enter a street race or the Grand Prix (it walks over buildings)', rc);
   const ss = await p.evaluate(() => { const M = window.__mech; M.setSite(() => ({ x: 500, z: 500, yaw: 1 })); const a = M.cwSite(); M.setSite(null); const b = M.cwSite(); return [a.x, a.z, a.ext, b.x !== 500]; });
   ok(ss[0] === 500 && ss[1] === 500 && ss[2] && ss[3], 'setSite(fn) moves the assembly site (the bunker hook); setSite(null) restores the hangar', ss);
   ok(p.errs.length === 0, 'no page errors', p.errs.slice(0, 3)); await br.close(); done(); })().catch(e => { console.error(e); process.exit(1); });
