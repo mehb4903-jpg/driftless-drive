@@ -1,7 +1,7 @@
 // draw calls (renderer.info, the same frame drawn with the volcano's five objects shown and hidden, the camera aimed at the summit). In town (2.6 km
 // off) idle: +0; in town mid-eruption: +2 (glow sprite, ash points). 300 m from the summit with the gold field open: +4 (merged crown, crust lava mesh, veins, smoke); the same spot
 // mid-eruption: +4 (crown, lava, glow, ash; no veins). No shadows on any. No allocation per frame: the geometry and texture counts stay put over 3 s of
-// eruption, and the lava geometry is the same object. Triangle counts are printed.
+// eruption, and the lava geometry is the same object. Triangle counts are printed. Shot: shots/draw-near-erupt.png.
 const H = require('./vh'); const { ok, done } = H;
 const meas = (p, f, t) => p.evaluate(([f, t]) => { const D = window.__drive, V = window.__volc.VC, L = [V.crown, V.lava, V.glow, V.plume, V.veins], c = D.cam();
   const aim = () => { c.position.set(f[0], f[1], f[2]); c.lookAt(t[0], t[1], t[2]); c.updateMatrixWorld(true); }; aim(); D.draw(); const on = D.ri().calls, vis = L.map(m => m.visible);
@@ -12,7 +12,7 @@ const meas = (p, f, t) => p.evaluate(([f, t]) => { const D = window.__drive, V =
   const top = [S.x, S.y - 10, S.z], nearCam = [S.x + 230, S.y + 55, S.z + 230], townCam = async () => { const c = await p.evaluate(() => window.__drive.cam().position.toArray()); return c; };
   await H.setT(p, e.a - 60 * 60000); await H.at(p, 0, 0, Math.atan2(S.x, S.z)); await H.tick(p, 4);
   const tc = await townCam(); let m = await meas(p, tc, top); ok(m.d === 0 && !m.sh, 'in town, idle, looking at the volcano: +0', m);
-  await H.setT(p, e.a + 100000); await H.tick(p, 4); m = await meas(p, tc, top); ok(m.d === 2 && m.vis === '00110' && !m.sh, 'in town, mid-eruption, looking at the volcano: +2 (glow, ash)', m); await p.screenshot({ path: H.SHOTS + '/draw-town-erupt.png' });
+  await H.setT(p, e.a + 100000); await H.tick(p, 4); m = await meas(p, tc, top); ok(m.d === 2 && m.vis === '00110' && !m.sh, 'in town, mid-eruption, looking at the volcano: +2 (glow, ash)', m);
   await H.setT(p, e.a - 60 * 60000); await near(); m = await meas(p, nearCam, top); ok(m.d === 4 && m.vis === '11011' && !m.sh, '300 m from the summit, the gold field open: +4 (crown, crust, smoke, veins)', m);
   await H.setT(p, e.a + 100000); await near(); m = await meas(p, nearCam, top); ok(m.d === 4 && m.vis === '11110' && !m.sh, 'the same spot mid-eruption: +4 (crown, lava, glow, ash)', m); await p.screenshot({ path: H.SHOTS + '/draw-near-erupt.png' });
   for (let k = 0; k < 20; k++) { await H.tick(p, 10); await p.evaluate(() => window.__drive.draw()); }   /* let the terrain around the spot load and upload first */
