@@ -1,0 +1,20 @@
+PASS the lease prompt at unit 13: Mall unit 13 to lease · $36,000  (F)
+PASS F opens the panel on unit 13 with 4 shop types: buy:mall_u13:cafe buy:mall_u13:tech buy:mall_u13:jewel buy:mall_u13:toys
+PASS arrows move along the types: buy:mall_u13:jewel
+PASS Enter leases it as a jeweller: dd-biz, dd-mallu (STATE) and dd-mallr.g agree, the clock starts now
+PASS leasing it again is refused
+{"g1":1375,"gn":2002,"net":1145,"up":230,"p1":1291,"p10":12850,"p11":12850,"p30":12850}
+PASS jeweller in the sun: $1,375/hr by day (1100 x 1.25 mall crowd), $2,002 at night (x1.3 casino winners x1.4), $230 upkeep; 1 h (day and night) = 1291
+PASS the 10 h cap: same at 10 h, 11 h and 30 h (12850)
+PASS at the counter: the business prompt "Collect · Jeweller · $0  (F)" (and not ours)
+PASS F collects 1291 once; a second F pays 0
+PASS away from the counter bzCollect pays 0
+PASS the Business panel lists the 7 sites + the leased unit (8)
+PASS SafeHaus has a Shop security category: Mall unit 13 · Shop alarm $9,000 | Mall unit 13 · Security guard $18,000 | Mall unit 13 · Floor safe $14,000
+PASS alarm fitted: -$9,000, STATE + device agree, upkeep +$60, what had built up was banked (1291 -> 1291)
+PASS the next hour earns $60 less than it would have (1210 vs 1270); the past is not repriced
+PASS guard and floor safe too: upkeep $480/hr
+PASS a second guard is refused
+FAIL a shoplifter slot found ahead: null 
+TypeError: Cannot read properties of null (reading 'te')
+    at /tmp/claude-0/s/495735431475/scratchpad/w/ag_mall2/t/unit.js:59:86

@@ -1,0 +1,15 @@
+{ m2: '4ak60000', n: 48, len: 728 }
+PASS idle m2 is id + 0000
+PASS lease unit 1 once
+{"S":{"lv":0,"ad":0,"at":1767272401233,"bid":"mjvgcw29kr0o"},"U":{"at":1767272401233,"ty":"cafe","sec":0},"G":{"at":1767272401233,"ty":"cafe","sec":0}}
+pend 1h 710
+PASS 1 h accrual 710
+{"bz":{"k":"collect","id":"mall_u1","t":"Collect · Coffee bar · $710"},"ml":null,"vis":true,"txt":"Collect · Coffee bar · $710  (F)","P":[-24043.2,60,-70]}
+PASS collect prompt at the till
+PASS F collects 711 (pending was 710 an hour in, plus the walk to the till), then 0 pending
+PASS rent billboard
+m2 4ak62100
+PASS mask shows unit 1 + board s1 (bit 5)
+{"faces":[[-1,false,"SEASIDE SMILES|FAMILY DENTIST|#f4efe2"],[-1,false,""],[-1,false,""]],"frame":false,"act":null}
+PASS no page errors
+ALL PASS (8)
